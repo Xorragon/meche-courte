@@ -6311,7 +6311,7 @@ function updateHumanFree(p, dt) {
   p.moving = moved > 1e-5;
 }
 function updateHuman(p, dt) {
-  if (G.mode === 'br') { updateHumanFree(p, dt); updateHumanActions(p); return; }
+  if (G.mode === 'br' || G.tw) { updateHumanFree(p, dt); updateHumanActions(p); return; }   // battle royale et tour de l'horloge (campagne 2, défi 9) : déplacement libre
   const dist = speedOf(p) * dt, st = p.dirStack;
   p.moving = false;
   for (let i = st.length - 1; i >= 0; i--) {
