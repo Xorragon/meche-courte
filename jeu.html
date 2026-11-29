@@ -3306,20 +3306,34 @@ const faceOf = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'l
 function njInit(p, kind = 'ninja') {
   Object.assign(p, { ninja: true, god: true, spMul: kind === 'cowboy' ? 1.05 : 1.08, njCast: null });
   const hp = kind === 'cowboy' ? CB_HP : NJ_HP;
-  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 5 : 7, shurCd: kind === 'cowboy' ? 3.5 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
+  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 3 : 7, shurCd: kind === 'cowboy' ? 3.5 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
 }
 /* ---------- Campagne 2, défi 2 : le Cow-boy (même moteur que le Ninja, G.nj.kind = 'cowboy') : coups de revolver en ligne
    (ils soufflent et font sauter les bombes), lasso qui te tire vers lui (suivi d'un tir rapide), dynamite, roulade d'esquive ;
    4 PV ; double tir après le 1er coup, barrage de dynamite après le 2e, roulades plus fréquentes après le 3e ; fusillade après chaque coup ---------- */
 const CB_HP = 4, CB_BULLET_V = 11, CB_CD = [3.0, 2.6, 2.2, 1.9], CB_CAST_K = [1, 0.93, 0.86, 0.8], CB_SHOT_CD = [1.9, 1.65, 1.4, 1.2];
 const CB_ROLL_CD = [5, 4.3, 3.6, 2.8], CB_DYNA_T = 1.5, CB_LASSO_MAX = 7;
-const CB_NAMES = { shot: 'Coup de feu', lasso: 'Lasso', dyna: 'Dynamite', barrage: 'Barrage de dynamite', rain: 'Fusillade' };
-const CB_DUR = { shot: 0.42, lasso: 0.8, dyna: 0.75, barrage: 1.0 };
+const CB_NAMES = { shot: 'Coup de feu', lasso: 'Lasso', dyna: 'Dynamite', barrage: 'Barrage de dynamite', rain: 'Fusillade', breach: 'Place nette' };
+const CB_DUR = { shot: 0.42, lasso: 0.8, dyna: 0.75, barrage: 1.0, breach: 0.55 };
 const njKind = () => (G.nj && G.nj.kind) || 'ninja';
 const njName = () => njKind() === 'cowboy' ? 'Le Cow-boy' : 'Le Ninja';
 function cbChoose(p) {
   const nj = G.nj, me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), opts = [];
   const ln = njLine(sx, sy, px, py), d0 = Math.abs(sx - px) + Math.abs(sy - py);
+  // enfermé derrière les caisses (il ne peut pas te rejoindre) : il les fait sauter à la dynamite, du côté où tu es
+  {
+    const sk = idx(sx, sy), pk = idx(px, py), reach = new Set([sk]), q = [sk];
+    for (let qi = 0; qi < q.length && reach.size < 40; qi++) for (const [dx, dy] of NB) { const nk = q[qi] + dx + dy * COLS; if (!reach.has(nk) && passableAI(nk, -1)) { reach.add(nk); q.push(nk); } }
+    if (!reach.has(pk)) {
+      let best = null, bd = 1e9;
+      for (const k of reach) {
+        const x = k % COLS, y = (k / COLS) | 0;
+        if (!NB.some(([dx, dy]) => G.grid[idx(x + dx, y + dy)] === CRATE)) continue;
+        const d = Math.abs(x - px) + Math.abs(y - py) + Math.random() * 0.5; if (d < bd) { bd = d; best = [x, y]; }
+      }
+      if (best && (reach.size < 14 || !ln)) return { k: 'breach', tx: best[0], ty: best[1] };
+    }
+  }
   if (ln && d0 >= 3 && d0 <= CB_LASSO_MAX) opts.push([1.6, { k: 'lasso', dx: ln[0], dy: ln[1] }]);
   { const c = njFreeNear(px, py, 1); if (c) opts.push([1.3, { k: 'dyna', tx: c[0], ty: c[1] }]); }
   if (nj.phase >= 2) opts.push([1.2, { k: 'barrage', tx: px, ty: py }]);
@@ -3363,6 +3377,7 @@ function cbFire(p, c) {
     return;
   }
   if (c.k === 'dyna') { cbDyna(p, c.tx, c.ty, CB_DYNA_T); Sfx.play('throw'); return; }
+  if (c.k === 'breach') { cbDyna(p, c.tx, c.ty, 1.0); Sfx.play('throw'); nj.cd = 1.4 + Math.random() * 0.4; return; }   // sa propre dynamite ne le blesse pas
   if (c.k === 'barrage') {
     const used = new Set(), cells = [[c.tx, c.ty]];
     for (let j = 0; j < 2; j++) { const f = njFreeNear(c.tx, c.ty, 2); if (f && !used.has(f + '')) { used.add(f + ''); cells.push(f); } }
