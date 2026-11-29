@@ -1628,7 +1628,7 @@ const CAMP = [
   { name: 'Le Cow-boy', desc: 'Le Cow-boy est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
     foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
   { name: 'La tour de l\'horloge', desc: 'Te voilà au pied de la tour de Cadranor. Pour atteindre son cadran, tout en haut, il faut traverser ses rayons, ses aiguilles de feu, ses pistons et ses grilles brûlantes, et faire sauter les interrupteurs qui ouvrent le passage. Et vite : Cadranor n\'aime pas qu\'on le fasse attendre.',
-    foe: TOWER_SKIN, dname: 'La tour de l\'horloge', tower: true, wins: 1, rows: 57, noCrates: true, time: 90, spawns: { 0: [7, 55, 'up'] } },   // carte dessinée à la main : TW_MAP
+    foe: TOWER_SKIN, dname: 'La tour de l\'horloge', tower: true, wins: 1, rows: 68, noCrates: true, time: 105, spawns: { 0: [7, 66, 'up'] } },   // carte dessinée à la main : TW_MAP
   { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
@@ -5187,48 +5187,59 @@ function drawDuoBossBar(c, t) {
   }
 }
 /* ---------- Campagne 2, défi 9 : la tour de l'horloge. Un parcours d'adresse dessiné à la main, sans piliers : monter la tour
-   de Cadranor jusqu'à son cadran, le plus vite possible, à travers 5 salles (rayons qui se déplacent, aiguilles de feu qui tournent,
-   pistons, grilles de feu), et les pièges font sauter les bombes qu'ils touchent. Chaque salle est fermée par une grille qu'ouvre un interrupteur (les deux dernières : deux) : il faut faire
+   de Cadranor jusqu'à son cadran, le plus vite possible, à travers 6 salles (rayons qui se déplacent, aiguilles de feu qui tournent,
+   pistons, grilles de feu), et les pièges font sauter les bombes qu'ils touchent. Chaque salle est fermée par une grille qu'ouvre un interrupteur (les 4e et 5e : deux, la 6e : trois, qui se rembobinent) : il faut faire
    exploser une bombe juste à côté, et ils sont entourés de pièges. Soufflé, tu repars du début de la salle, une seule fois :
-   la deuxième chute, c'est raté ; 1 min 30 en tout ---------- */
-const TW_MAP = [   // x = 1 à 13, y = 1 (en haut) à 55 ; # mur, . sol, X sortie, chiffre : grille, lettre : interrupteur, o : axe d'aiguille, g / G : grille de feu (deux temps)
-  '#####XXX#####', '#####555#####', '#...........#', '#.GG.....GG.#', '#.GG.....GG.#', '##.........##', '##.........##', '#f....o....h#', '##.........##', '##.........##', '#.gg.....gg.#',
+   la deuxième chute, c'est raté ; 1 min 45 en tout ---------- */
+const TW_MAP = [   // x = 1 à 13, y = 1 (en haut) à 66 ; # mur, . sol, X sortie, chiffre : grille, lettre : interrupteur, o : axe d'aiguille, g / G : grille de feu (deux temps)
+  '#####XXX#####', '#####666#####', '#...........#', '#.i...o...j.#', '#...........#', '#.###...###.#', '#.#.......#.#', '#...o.k.o...#', '#.#.......#.#', '#.###...###.#', '#...........#',
+  '#...........#', '#####555#####', '#...........#', '#.GG.....GG.#', '#.GG.....GG.#', '##.........##', '##.........##', '#f....o....h#', '##.........##', '##.........##', '#.gg.....gg.#',
   '#.gg.....gg.#', '#####444#####', '#d.........e#', '#.ggg...ggg.#', '#.ggg...ggg.#', '#.....o.....#', '#GGG.GGG.GGG#', '#GGG.GGG.GGG#', '#...........#', '#####...#####', '#####333#####',
   '#.....#.....#', '#.###.c.###.#', '#.###...###.#', '#.###.o.###.#', '#.#########.#', '#.#########.#', '#.#########.#', '#.#########.#', '#...........#', '#####...#####', '#####222#####',
   '#...........#', '#...........#', '#...........#', '#........o..#', '#.....b.....#', '#..o........#', '#...........#', '#...........#', '#...........#', '#...........#', '#####111#####',
   '#...........#', '#...........#', '#...........#', '#...........#', '#..........a#', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#',
 ];
-const TW_GATES = { 1: ['a'], 2: ['b'], 3: ['c'], 4: ['d', 'e'], 5: ['f', 'h'] };
-const TW_CHECK = [[7, 55], [7, 43], [7, 32], [7, 21], [7, 12]];   // départ de chaque salle (de bas en haut) ; on y repart après une chute
-const TW_GATE_Y = [44, 33, 22, 13, 2];
+const TW_GATES = { 1: ['a'], 2: ['b'], 3: ['c'], 4: ['d', 'e'], 5: ['f', 'h'], 6: ['i', 'k', 'j'] };
+const TW_REWIND = { 6: 9 };   // salle 6 : un interrupteur se rembobine au bout de 9 s si la grille n'est pas encore ouverte
+const TW_CHECK = [[7, 66], [7, 54], [7, 43], [7, 32], [7, 23], [7, 12]];   // départ de chaque salle (de bas en haut) ; on y repart après une chute
+const TW_GATE_Y = [55, 44, 33, 24, 13, 2];
 const TW_LASERS = [   // v : rayon vertical des rangées a0 à a1, qui va et vient de la colonne b0 à b1 ; hs : barre horizontale de longueur len sur la rangée y, dont le milieu va et vient de b0 à b1
   // (pas de rayon qui barre toute la largeur : on ne pourrait jamais le franchir)
-  { ax: 'v', a0: 52, a1: 54, b0: 2, b1: 12, per: 3.0, ph: 0 },
-  { ax: 'v', a0: 52, a1: 54, b0: 2, b1: 12, per: 3.0, ph: 1.5 },
-  { ax: 'hs', y: 50, len: 4, b0: 3.5, b1: 10.5, per: 2.0, ph: 0 },
-  { ax: 'hs', y: 48, len: 4, b0: 3.5, b1: 10.5, per: 2.6, ph: 0.9 },
-  { ax: 'v', a0: 48, a1: 50, b0: 6, b1: 12, per: 2.4, ph: 0.3 },
-  { ax: 'v', a0: 45, a1: 46, b0: 2, b1: 12, per: 3.2, ph: 0 },
-  { ax: 'hs', y: 35, len: 5, b0: 3.5, b1: 10.5, per: 2.4, ph: 0.4 },
-  { ax: 'v', a0: 31, a1: 31, b0: 2, b1: 12, per: 2.6, ph: 0.9 },
+  { ax: 'v', a0: 63, a1: 65, b0: 2, b1: 12, per: 3.0, ph: 0 },
+  { ax: 'v', a0: 63, a1: 65, b0: 2, b1: 12, per: 3.0, ph: 1.5 },
+  { ax: 'hs', y: 61, len: 4, b0: 3.5, b1: 10.5, per: 2.0, ph: 0 },
+  { ax: 'hs', y: 59, len: 4, b0: 3.5, b1: 10.5, per: 2.6, ph: 0.9 },
+  { ax: 'v', a0: 59, a1: 61, b0: 6, b1: 12, per: 2.4, ph: 0.3 },
+  { ax: 'v', a0: 56, a1: 57, b0: 2, b1: 12, per: 3.2, ph: 0 },
+  { ax: 'hs', y: 46, len: 5, b0: 3.5, b1: 10.5, per: 2.4, ph: 0.4 },
+  { ax: 'v', a0: 42, a1: 42, b0: 2, b1: 12, per: 2.6, ph: 0.9 },
   // salle 5 : la barre sous la sortie, deux rayons qui balaient les coins
-  { ax: 'hs', y: 3, len: 4, b0: 3.5, b1: 10.5, per: 2.2, ph: 0.3 },
-  { ax: 'v', a0: 6, a1: 7, b0: 3, b1: 11, per: 2.8, ph: 0 },
-  { ax: 'v', a0: 9, a1: 10, b0: 3, b1: 11, per: 2.8, ph: 1.4 },
+  { ax: 'hs', y: 14, len: 4, b0: 3.5, b1: 10.5, per: 2.2, ph: 0.3 },
+  { ax: 'v', a0: 17, a1: 18, b0: 3, b1: 11, per: 2.8, ph: 0 },
+  { ax: 'v', a0: 20, a1: 21, b0: 3, b1: 11, per: 2.8, ph: 1.4 },
+  // salle 6 : deux barres en haut, deux rayons en sens contraire en bas
+  { ax: 'hs', y: 3, len: 4, b0: 3.5, b1: 10.5, per: 2.0, ph: 0 },
+  { ax: 'hs', y: 5, len: 5, b0: 3.5, b1: 10.5, per: 1.8, ph: 0.9 },
+  { ax: 'v', a0: 11, a1: 12, b0: 2, b1: 12, per: 2.4, ph: 0 },
+  { ax: 'v', a0: 11, a1: 12, b0: 2, b1: 12, per: 2.4, ph: 1.2 },
 ];
 const TW_HANDS = [   // aiguilles de feu : axe, longueur (cases), vitesse (radians/s)
-  { x: 4, y: 39, len: 3, w: 1.7, a0: 0 },
-  { x: 10, y: 37, len: 3, w: -1.4, a0: 2 },
-  { x: 7, y: 26, len: 1.45, w: 3.2, a0: 0 },
-  { x: 7, y: 17, len: 3, w: 1.5, a0: 1 },
-  { x: 7, y: 8, len: 4, w: 1.2, a0: 0 }, { x: 7, y: 8, len: 4, w: 1.2, a0: Math.PI },   // salle 5 : la grande aiguille double
+  { x: 4, y: 50, len: 3, w: 1.7, a0: 0 },
+  { x: 10, y: 48, len: 3, w: -1.4, a0: 2 },
+  { x: 7, y: 37, len: 1.45, w: 3.2, a0: 0 },
+  { x: 7, y: 28, len: 3, w: 1.5, a0: 1 },
+  { x: 7, y: 19, len: 4, w: 1.2, a0: 0 }, { x: 7, y: 19, len: 4, w: 1.2, a0: Math.PI },   // salle 5 : la grande aiguille double
+  { x: 7, y: 4, len: 3, w: 1.8, a0: 0.5 }, { x: 5, y: 8, len: 2.2, w: -2.2, a0: 0 }, { x: 9, y: 8, len: 2.2, w: 2.2, a0: Math.PI },   // salle 6 : trois aiguilles, comme des engrenages
 ];
 const TW_PISTONS = [   // la case du mur d'où il sort, sa direction, sa période ; il frappe la case voisine
-  { x: 1, y: 25, dx: 1, dy: 0, per: 1.6, ph: 0 }, { x: 1, y: 27, dx: 1, dy: 0, per: 1.6, ph: 0.55 }, { x: 1, y: 29, dx: 1, dy: 0, per: 1.6, ph: 1.1 },
-  { x: 13, y: 26, dx: -1, dy: 0, per: 1.6, ph: 0.3 }, { x: 13, y: 28, dx: -1, dy: 0, per: 1.6, ph: 0.85 }, { x: 13, y: 30, dx: -1, dy: 0, per: 1.6, ph: 1.4 },
-  { x: 5, y: 24, dx: 1, dy: 0, per: 1.4, ph: 0 }, { x: 9, y: 24, dx: -1, dy: 0, per: 1.4, ph: 0.7 },
-  { x: 3, y: 13, dx: 0, dy: 1, per: 1.5, ph: 0 }, { x: 1, y: 15, dx: 1, dy: 0, per: 1.5, ph: 0.75 },
-  { x: 11, y: 13, dx: 0, dy: 1, per: 1.5, ph: 0.4 }, { x: 13, y: 15, dx: -1, dy: 0, per: 1.5, ph: 1.15 },
+  { x: 1, y: 36, dx: 1, dy: 0, per: 1.6, ph: 0 }, { x: 1, y: 38, dx: 1, dy: 0, per: 1.6, ph: 0.55 }, { x: 1, y: 40, dx: 1, dy: 0, per: 1.6, ph: 1.1 },
+  { x: 13, y: 37, dx: -1, dy: 0, per: 1.6, ph: 0.3 }, { x: 13, y: 39, dx: -1, dy: 0, per: 1.6, ph: 0.85 }, { x: 13, y: 41, dx: -1, dy: 0, per: 1.6, ph: 1.4 },
+  { x: 5, y: 35, dx: 1, dy: 0, per: 1.4, ph: 0 }, { x: 9, y: 35, dx: -1, dy: 0, per: 1.4, ph: 0.7 },
+  { x: 3, y: 24, dx: 0, dy: 1, per: 1.5, ph: 0 }, { x: 1, y: 26, dx: 1, dy: 0, per: 1.5, ph: 0.75 },
+  { x: 11, y: 24, dx: 0, dy: 1, per: 1.5, ph: 0.4 }, { x: 13, y: 26, dx: -1, dy: 0, per: 1.5, ph: 1.15 },
+  // salle 6 : les couloirs des côtés et l'entrée du centre
+  { x: 1, y: 7, dx: 1, dy: 0, per: 1.3, ph: 0 }, { x: 1, y: 9, dx: 1, dy: 0, per: 1.3, ph: 0.65 }, { x: 13, y: 7, dx: -1, dy: 0, per: 1.3, ph: 0.35 }, { x: 13, y: 9, dx: -1, dy: 0, per: 1.3, ph: 1.0 },
+  { x: 3, y: 7, dx: 1, dy: 0, per: 1.5, ph: 0.2 }, { x: 11, y: 9, dx: -1, dy: 0, per: 1.5, ph: 0.95 },
 ];
 const TW_P_EXT = 0.45, TW_P_WARN = 0.35, TW_GRATE = [2.6, 0.9, 0.5], TW_BACK = 1.2, TW_DEATH_HIT = 0.4, TW_REVIVES = 1;   // une seule seconde chance (demande du joueur)
 function twInit(c) {
@@ -5240,8 +5251,8 @@ function twInit(c) {
     else if (ch === '.' || ch === 'X') G.grid[k] = EMPTY;
     else if (ch === 'g' || ch === 'G') { G.grid[k] = EMPTY; grates.set(k, ch === 'G' ? 1 : 0); }
     else if (ch === 'o') { G.grid[k] = STONE; pivots.add(k); special.add(k); }
-    else if (/[1-5]/.test(ch)) { G.grid[k] = STONE; special.add(k); if (!gates.has(+ch)) gates.set(+ch, { cells: [], open: false, t: 0 }); gates.get(+ch).cells.push(k); }
-    else if (/[a-fh]/.test(ch)) { G.grid[k] = STONE; special.add(k); sw.set(k, { id: ch, x, y, on: false, t: 0 }); }
+    else if (/[1-6]/.test(ch)) { G.grid[k] = STONE; special.add(k); if (!gates.has(+ch)) gates.set(+ch, { cells: [], open: false, t: 0 }); gates.get(+ch).cells.push(k); }
+    else if (/[a-fh-k]/.test(ch)) { G.grid[k] = STONE; special.add(k); sw.set(k, { id: ch, x, y, on: false, t: 0 }); }
   }));
   G.groundDirty = true;
   return { sw, gates, pivots, grates, special, t: 0, cp: 0, deaths: 0, dead: false, deadT: 0, won: false, endT: 0, best: ROWS - 2, why: '' };
@@ -5265,7 +5276,7 @@ function twSwitch(k) {
   for (const [g, ids] of Object.entries(TW_GATES)) {
     if (!ids.includes(s.id)) continue;
     const gate = W.gates.get(+g), n = ids.filter(id => [...W.sw.values()].some(o => o.id === id && o.on)).length;
-    if (n < ids.length) { G.rageMsg = [`Interrupteur ${n} sur ${ids.length}`, 'Il reste celui de l\'autre côté']; G.rageFlash = 1.6; continue; }
+    if (n < ids.length) { G.rageMsg = [`Interrupteur ${n} sur ${ids.length}`, TW_REWIND[g] ? `Vite, avant que Cadranor ne rembobine (${TW_REWIND[g]} s) !` : 'Il reste celui de l\'autre côté']; G.rageFlash = 1.6; continue; }
     gate.open = true; for (const ck of gate.cells) G.grid[ck] = EMPTY;
     const last = +g === TW_GATE_Y.length; G.rageMsg = [last ? 'La dernière grille s\'ouvre !' : 'Grille ouverte !', last ? 'Le cadran de Cadranor est juste au-dessus' : 'Monte vite à la salle suivante']; G.rageFlash = 1.6;
     Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 3);
@@ -5276,6 +5287,11 @@ function twTick(dt) {
   W.t += dt;
   for (const b of G.bombs) if (b.timer > 0 && !b.mdx && !b.mdy && twLethal(b.x, b.y, W.t)) b.timer = 0;   // un piège touche la bombe : elle saute
   for (const s of W.sw.values()) s.t += dt;
+  // salle 6 : un interrupteur activé se rembobine si sa grille n'est pas ouverte à temps
+  for (const [g, ids] of Object.entries(TW_GATES)) {
+    const lim = TW_REWIND[g]; if (!lim || W.gates.get(+g).open) continue;
+    for (const s of W.sw.values()) if (ids.includes(s.id) && s.on && s.t >= lim) { s.on = false; s.t = 0; G.rageMsg = ['Cadranor rembobine !', 'Un interrupteur est revenu en arrière : les trois, plus vite !']; G.rageFlash = 1.8; Sfx.play('poof'); }
+  }
   for (const g of W.gates.values()) if (g.open) g.t = Math.min(1, g.t + dt * 2.5);
   if (W.won) { W.endT += dt; return; }
   if (!me.alive) {   // soufflé : retour au début de la salle
@@ -5351,6 +5367,8 @@ function drawTwTop(c, t) {
     c.fillStyle = '#7a5a2a'; rr(c, x - 18, y - 16, 36, 34, 6); c.fill(); c.fillStyle = '#b8893e'; rr(c, x - 15, y - 13, 30, 28, 5); c.fill();
     c.strokeStyle = '#3a2a18'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x + (s.on ? 10 : -10), y - 10); c.stroke();
     const lamp = s.on ? '#5dff7a' : (Math.sin(t * 6) > 0 ? '#ff3a2a' : '#a01810');
+    const rw = s.on && Object.entries(TW_GATES).find(([g, ids]) => ids.includes(s.id) && TW_REWIND[g] && !W.gates.get(+g).open);
+    if (rw) { const q = 1 - s.t / TW_REWIND[rw[0]]; c.strokeStyle = q < 0.3 ? '#ff6a4a' : '#ffd166'; c.lineWidth = 3; c.beginPath(); c.arc(x, y + 1, 22, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, q)); c.stroke(); }
     c.save(); c.shadowColor = lamp; c.shadowBlur = 12; c.fillStyle = lamp; c.beginPath(); c.arc(x, y - 20, 5, 0, TAU); c.fill(); c.restore();
   }
   for (const P of TW_PISTONS) {   // tête d'acier qui sort du mur (rayée de rouge en alerte)
