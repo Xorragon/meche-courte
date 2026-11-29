@@ -5247,7 +5247,7 @@ const TW_PISTONS = [   // la case du mur d'où il sort, sa direction, sa périod
   { x: 1, y: 7, dx: 1, dy: 0, per: 1.3, ph: 0 }, { x: 1, y: 9, dx: 1, dy: 0, per: 1.3, ph: 0.65 }, { x: 13, y: 7, dx: -1, dy: 0, per: 1.3, ph: 0.35 }, { x: 13, y: 9, dx: -1, dy: 0, per: 1.3, ph: 1.0 },
   { x: 3, y: 7, dx: 1, dy: 0, per: 1.5, ph: 0.2 }, { x: 11, y: 9, dx: -1, dy: 0, per: 1.5, ph: 0.95 },
 ];
-const TW_P_EXT = 0.45, TW_P_WARN = 0.35, TW_GRATE = [2.6, 0.9, 0.5], TW_BACK = 1.2, TW_DEATH_HIT = 0.4, TW_REVIVES = 1;   // une seule seconde chance (demande du joueur)
+const TW_P_EXT = 0.45, TW_P_WARN = 0.35, TW_GRATE = [2.6, 0.9, 0.5], TW_BACK = 1.2, TW_BODY = 0.36, TW_REVIVES = 1;   // une seule seconde chance (demande du joueur)
 function twInit(c) {
   const sw = new Map(), gates = new Map(), pivots = new Set(), grates = new Map(), special = new Set();
   TW_MAP.forEach((row, j) => [...row].forEach((ch, i) => {
@@ -5320,17 +5320,25 @@ function twTick(dt) {
 }
 // un piège touche-t-il la position (x, y) à l'instant t ?
 function twLethal(x, y, t) {
+  // le corps du joueur est une boîte de ± TW_BODY : le moindre contact avec un piège le souffle (demande du joueur)
+  const B = TW_BODY;
   for (const L of TW_LASERS) {
     const p = twLaserPos(L, t);
-    if (L.ax === 'hs' ? Math.abs(y - L.y) < TW_DEATH_HIT && Math.abs(x - p) < L.len / 2 - 0.1 : L.ax === 'h' ? Math.abs(y - p) < TW_DEATH_HIT && x > L.a0 - 0.45 && x < L.a1 + 0.45 : Math.abs(x - p) < TW_DEATH_HIT && y > L.a0 - 0.45 && y < L.a1 + 0.45) return true;
+    if (L.ax === 'hs' ? Math.abs(y - L.y) < B + 0.08 && Math.abs(x - p) < L.len / 2 + B - 0.12 : L.ax === 'h' ? Math.abs(y - p) < B + 0.08 && x > L.a0 - 0.5 - B && x < L.a1 + 0.5 + B : Math.abs(x - p) < B + 0.08 && y > L.a0 - 0.5 - B && y < L.a1 + 0.5 + B) return true;
   }
   for (const H of TW_HANDS) {
-    const a = twHandAng(H, t), ex = Math.cos(a), ey = Math.sin(a), rx = x - H.x, ry = y - H.y, u = clamp(rx * ex + ry * ey, 0, H.len);
-    if (Math.hypot(rx - ex * u, ry - ey * u) < 0.42 && Math.hypot(rx, ry) > 0.45) return true;
+    const a = twHandAng(H, t), ex = Math.cos(a), ey = Math.sin(a), rx = x - H.x, ry = y - H.y, u = clamp(rx * ex + ry * ey, 0, H.len + 0.1);
+    if (Math.hypot(rx - ex * u, ry - ey * u) < B + 0.14 && Math.hypot(rx, ry) > 0.45) return true;
   }
-  for (const P of TW_PISTONS) if (twPiston(P, t) === 2 && Math.abs(x - (P.x + P.dx)) < 0.62 && Math.abs(y - (P.y + P.dy)) < 0.62) return true;
-  const gk = idx(Math.round(x), Math.round(y));
-  return !!(G.tw && G.tw.grates.has(gk) && twGrate(G.tw.grates.get(gk), t) === 2);
+  for (const P of TW_PISTONS) if (twPiston(P, t) === 2 && Math.abs(x - (P.x + P.dx)) < 0.5 + B && Math.abs(y - (P.y + P.dy)) < 0.5 + B) return true;
+  if (G.tw) {
+    const rx0 = Math.round(x), ry0 = Math.round(y);
+    for (let gy = ry0 - 1; gy <= ry0 + 1; gy++) for (let gx = rx0 - 1; gx <= rx0 + 1; gx++) {
+      const gk = idx(gx, gy);
+      if (G.tw.grates.has(gk) && Math.abs(x - gx) < 0.5 + B - 0.06 && Math.abs(y - gy) < 0.5 + B - 0.06 && twGrate(G.tw.grates.get(gk), t) === 2) return true;
+    }
+  }
+  return false;
 }
 const fmtTime = s => { s = Math.max(0, Math.round(s)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; };
 // au sol : parquet sombre de la tour, grilles de feu (alerte orange, puis flammes)
