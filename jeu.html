@@ -3552,7 +3552,7 @@ function drawArGround(c, t) {
   c.save();
   for (const [k, o] of A.hz) {
     const x = (k % COLS) * T, y = ((k / COLS) | 0) * T;
-    if (o.warn > 0) { c.fillStyle = `rgba(170,90,255,${(0.18 + 0.18 * Math.sin(t * 18)).toFixed(3)})`; c.fillRect(x + 3, y + 3, T - 6, T - 6); c.strokeStyle = 'rgba(210,160,255,.8)'; c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeRect(x + 4, y + 4, T - 8, T - 8); c.setLineDash([]); }
+    if (o.warn > 0) { c.fillStyle = `rgba(150,60,255,${(0.34 + 0.14 * Math.sin(t * 18)).toFixed(3)})`; c.fillRect(x + 3, y + 3, T - 6, T - 6); c.strokeStyle = 'rgba(235,200,255,.95)'; c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeRect(x + 4, y + 4, T - 8, T - 8); c.setLineDash([]); }
     else { const g = c.createRadialGradient(x + T / 2, y + T / 2, 2, x + T / 2, y + T / 2, T * 0.6); g.addColorStop(0, 'rgba(255,220,255,.95)'); g.addColorStop(0.5, 'rgba(190,80,255,.8)'); g.addColorStop(1, 'rgba(90,20,160,0)'); c.fillStyle = g; c.fillRect(x - 4, y - 4, T + 8, T + 8); }
   }
   for (const r of A.runes) {
