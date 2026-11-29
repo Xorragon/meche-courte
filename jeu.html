@@ -1542,7 +1542,7 @@ function allySafe(p, owner) {
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
 const Q_SKIN = 91;     // icône d'un défi pas encore créé (campagne 2)
-const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
+const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88, DEF_SKIN = 87;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
 const DEMON_SKIN = 94, TARGET8_SKIN = 93;   // TARGET8_SKIN : icône du défi 8 (cible dorée ×4)   // défi 10 : Brasimir, le Chevalier des braises (planche du joueur)
 const NPC_SKIN = 99, BOSS_SKIN = 98, BOSS_ID = 9, CLOWN_SKIN = 97, MIME_SKIN = 96, TARGET_SKIN = 95;   // TARGET_SKIN : icône du défi 4 (cible)
    // Clown et Mime (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
@@ -1624,7 +1624,9 @@ const CAMP = [
     foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
   { name: 'Le retour de Kaboum', desc: 'Kaboum est de retour, et il s\'est installé dans un vieux fort. Il court sur les remparts, allume les canons en passant à côté et te lance ses nouvelles bombes : des bombes brûlantes dont le feu reste au sol, des bombes qui éclatent en petites bombes… et pire encore. Tiens une minute et demie !',
     foe: NPC_SKIN, npc: 'Kaboum', survive: 90, rageAt: 30, fort: true, noCrates: true, inset: 0, wins: 1, spawns: { 0: [7, 6, 'down'] } },
-  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  { name: 'La défense du fort', desc: 'Kaboum a sauté, mais ses petites bombes sur pattes, elles, se sont réveillées. Elles marchent sur le cristal du fort par trois portes, vague après vague, et sautent dès qu\'elles l\'atteignent. Fais-les exploser avant : six vagues, et le cristal ne tiendra pas éternellement.',
+    foe: DEF_SKIN, dname: 'Les bombes sur pattes', defense: true, noCrates: true, wins: 1, time: 999, spawns: { 0: [7, 11, 'up'] } },   // arène classique : le cristal en (7, 9), portes en (0, 3), (7, 0), (14, 3)
+  { foe: Q_SKIN }, { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
 const CAMP_N = 10;
@@ -1915,8 +1917,8 @@ const Music = {
     const cur = this.slots[this.ci];
     if (!this.on()) { for (const sl of this.slots) if (!sl.el.paused) sl.el.pause(); this.paused = true; return; }
     if (this.paused) { this.paused = false; if (cur.name && !cur.el.ended) this.start(cur); }
-    const raging = (G.boss && G.boss.rage) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
-    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb) ? (raging ? 'rage' : 'boss') : 'classic')
+    const raging = (G.boss && G.boss.rage) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.df && G.df.w >= 4) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
+    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb || G.camp.defense) ? (raging ? 'rage' : 'boss') : 'classic')
       : (!document.getElementById('camp').hidden || !document.getElementById('vs').hidden) ? 'camp' : 'home';
     const ph = G.phase, newGame = (this.prevPh === 'matchEnd' || this.prevPh === 'brEnd') && ph !== this.prevPh && !REPLAY.on
       || (scene === 'classic' && G.round < this.prevRound);
@@ -2097,7 +2099,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.df = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2310,6 +2312,7 @@ function newRound() {
   G.esc = campFlag('escort') ? escInit(G.camp) : null;
   G.duo = campFlag('duo') ? duoInit() : null;
   G.cn = campFlag('fort') ? cnInit(G.camp) : null;
+  G.df = campFlag('defense') ? dfInit(G.camp) : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -2605,6 +2608,7 @@ function explode(b) {
     let prev = k0;
     for (let s = 1; s <= b.range; s++) {
       const x = cx + dx * s, y = cy + dy * s, k = idx(x, y), g = G.grid[k];
+      if (g === STONE && G.df && k === G.df.ck && b.dfMob) dfCrystalHit(b);   // défi 8 : une bombe sur pattes touche le cristal
       if (g === WALL || g === PILLAR || g === STONE) break;
       if (G.tg) {   // défi 4 : l'explosion touche la cible (ou allume le baril) et s'arrête dessus
         const tg = tgtAt(x, y), kg = !tg && kegAt(x, y);
@@ -2749,7 +2753,7 @@ function kill(p, by) {
   // 2 contre 2 : une petite tombe reste quelques secondes ; un coéquipier qui marche dessus le relève (il garde ses bonus)
   if (campFlag('split') && p.gen !== undefined && p.gen < 2 && G.phase === 'play') gloopSplit(p);
   if (campFlag('tomb') && G.phase === 'play') G.tombs.push({ p, x: Math.round(p.x), y: Math.round(p.y), t: G.camp.tomb, max: G.camp.tomb, kick: p.kick });   // bonus éjectés quand même ; seule la poussée est rendue à la résurrection
-  if (!(G.tg && campFlag('retryWave')) && !p.mirror) scatterLoot(p);   // un reflet n'a pas de bonus à lui (il copie les tiens)   // défi 8 : on recommence la vague avec ses pouvoirs, sans bonus éparpillés
+  if (!(G.tg && campFlag('retryWave')) && !p.mirror && !G.df) scatterLoot(p);   // un reflet n'a pas de bonus à lui (il copie les tiens)   // défi 8 : on recommence la vague avec ses pouvoirs, sans bonus éparpillés
 }
 // Défi 6 : un Gloop soufflé se divise en deux Gloop plus petits et plus rapides, sur des cases libres tout près
 function gloopSetGen(o, gen) { o.gen = gen; o.size = GLOOP_SIZE[gen]; o.spMul = GLOOP_SPEED[gen]; }
@@ -4832,6 +4836,256 @@ function drawCnBar(c, t) {
   c.fillStyle = C.stage === 2 ? '#ff6a4a' : C.stage === 1 ? '#ffb347' : '#ffd36e'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
   c.restore();
 }
+/* ---------- Campagne 2, défi 8 : la défense du fort.
+   Le cristal du fort est en bas, au centre. Des bombes sur pattes entrent par trois portes (ouest, nord, est) et marchent
+   vers lui ; arrivées à côté, elles s'allument et sautent : le cristal perd des PV. Une flamme (la tienne ou celle d'une autre
+   bombe sur pattes) les fait sauter là où elles sont, et leur explosion fait sauter les voisines. Tes bombes leur barrent la route.
+   6 vagues ; soufflé, tu reviens 2 s plus tard, mais le cristal perd 2 PV ---------- */
+const DF_HP = 10, DF_DEATH = 2, DF_BACK = 2, DF_PREP = [3, 5, 5, 6, 6, 6];
+const DF_GATES = { W: [0, 3, 1, 0], N: [7, 0, 0, 1], E: [14, 3, -1, 0] };   // case de la porte et direction vers l'intérieur
+const DF_GATE_TXT = { W: 'l\'ouest', N: 'le nord', E: 'l\'est' };
+const DF_MOB = {   // vitesse (cases/s), PV, portée de l'explosion, dégâts au cristal, mèche une fois arrivée
+  petard: { v: 1.4, hp: 1, r: 1, dmg: 1, arm: 0.5, name: 'Pétard' },
+  fusee: { v: 2.6, hp: 1, r: 1, dmg: 1, arm: 0.4, name: 'Fusée' },
+  baril: { v: 0.9, hp: 2, r: 2, dmg: 2, arm: 0.6, name: 'Baril' },
+  traqueur: { v: 1.9, hp: 1, r: 1, dmg: 1, arm: 0.6, name: 'Traqueur' },
+};
+const DF_NEW = { fusee: ['La Fusée', 'elle court deux fois plus vite'], baril: ['Le Baril', 'il encaisse deux flammes et souffle loin'], traqueur: ['Le Traqueur', 'lui, c\'est toi qu\'il vise'] };
+const DF_WAVES = [
+  { gates: ['W'], mix: { petard: 6 }, gap: 1.7 },
+  { gates: ['W', 'E'], mix: { petard: 7, fusee: 2 }, gap: 1.5 },
+  { gates: ['N', 'W', 'E'], mix: { petard: 7, fusee: 2, baril: 2 }, gap: 1.35 },
+  { gates: ['N', 'W', 'E'], mix: { petard: 7, fusee: 3, baril: 2, traqueur: 2 }, gap: 1.2 },
+  { gates: ['N', 'W', 'E'], mix: { petard: 8, fusee: 4, baril: 2, traqueur: 3 }, gap: 1.1 },
+  { gates: ['N', 'W', 'E'], mix: { petard: 9, fusee: 5, baril: 3, traqueur: 3 }, gap: 0.95 },
+];
+const DF_BONUS = [0, 1, 0, 2, 1];   // bonus qui tombe près du cristal après les vagues 1 à 5 : bombe, portée, bombe, vitesse, portée
+function dfInit(c) {
+  const cx = (COLS / 2) | 0, cy = ROWS - 4, ck = idx(cx, cy);
+  G.grid[ck] = STONE; G.hidden[ck] = -1;   // le cristal : un bloc que rien ne traverse
+  const gates = new Map(), gateK = new Set();
+  for (const [g, [x, y, dx, dy]] of Object.entries(DF_GATES)) { const gx = g === 'E' ? COLS - 1 : x; gates.set(g, { x: gx, y, ix: gx + dx, iy: y + dy, k: idx(gx, y), hot: 0 }); G.grid[idx(gx + dx, y + dy)] = EMPTY; gateK.add(idx(gx, y)); }
+  const owner = { id: BOSS_ID, npc: true, name: 'Les bombes sur pattes', skin: DEF_SKIN, cs: [0, 0, 0, 0, 0, 0], pal: { ...palFor(3), coat: '#3a3a40', ui: '#6ad0ff' }, active: 0, alive: true };
+  return { ck, cx, cy, gates, gateK, owner, hp: DF_HP, hit: 0, w: -1, state: 'prep', prepT: DF_PREP[0], queue: [], mobs: [], left: 0, distC: null, distP: null, fieldT: 0,
+    ann: false, deadT: 0, dead: false, won: false, endT: 0, seen: new Set(['petard']), lostAt: 0, deaths: 0, leaks: 0, kills: 0 };
+}
+// distances à pied jusqu'aux cases voisines d'une case cible (avec block : les bombes bloquent)
+function dfField(srcs, block) {
+  const D = new Int16Array(N).fill(32767), q = [];
+  for (const k of srcs) if (G.grid[k] === EMPTY && D[k] > 0) { D[k] = 0; q.push(k); }
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i];
+    for (const [dx, dy] of NB) { const nk = k + dx + dy * COLS; if (D[nk] !== 32767 || G.grid[nk] !== EMPTY || (block && G.bombAt[nk])) continue; D[nk] = D[k] + 1; q.push(nk); }
+  }
+  return D;
+}
+function dfWaveStart(F) {
+  F.w++; const W = DF_WAVES[F.w], list = [];
+  for (const [kind, n] of Object.entries(W.mix)) for (let i = 0; i < n; i++) list.push(kind);
+  for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; }
+  // elles sortent par deux, de la même porte (les portes tournent)
+  const n = W.gates.length, rot = (Math.random() * n) | 0; let t = 0.4;
+  F.queue = list.map((kind, i) => { const o = { kind, g: W.gates[(Math.floor(i / 2) + rot) % n], t }; t += i % 2 ? W.gap * 2 * (0.75 + Math.random() * 0.5) - 0.55 : 0.55; return o; });
+  F.left = list.length; F.state = 'wave'; F.waveT = 0;
+  for (const g of W.gates) F.gates.get(g).hot = 1;
+}
+function dfAnnounce(F) {
+  const W = DF_WAVES[F.w + 1], gates = W.gates.length === 3 ? 'Par les trois portes' : 'Par ' + W.gates.map(g => DF_GATE_TXT[g]).join(' et ');
+  const nk = Object.keys(W.mix).find(k => !F.seen.has(k)), n = Object.values(W.mix).reduce((a, v) => a + v, 0);
+  if (nk) { F.seen.add(nk); G.rageMsg = [`${DF_NEW[nk][0]} !`, `Vague ${F.w + 2} sur 6 · ${DF_NEW[nk][1]}`]; }
+  else G.rageMsg = [`Vague ${F.w + 2} sur 6`, `${gates} · ${n} bombes sur pattes`];
+  G.rageFlash = 2.4; Sfx.play('njcast');
+}
+function dfSpawn(F, o) {
+  const G0 = F.gates.get(o.g), M = DF_MOB[o.kind];
+  F.mobs.push({ kind: o.kind, x: G0.x, y: G0.y, tx: G0.ix, ty: G0.iy, hp: M.hp, inv: 0, arm: -1, hitT: 0, ph: Math.random() * 6, face: [G0.ix - G0.x, G0.iy - G0.y], wait: 0, pref: Math.random() < 0.5 ? 'h' : 'v' });
+  fx('land', G0.ix, G0.iy);
+}
+// une bombe sur pattes saute : une vraie bombe (mèche à zéro) sur sa case, au nom des bombes sur pattes
+function dfBoom(F, m, i) {
+  F.mobs.splice(i, 1);
+  const x = Math.round(m.x), y = Math.round(m.y), k = idx(x, y), M = DF_MOB[m.kind];
+  if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) return;
+  const ob = G.bombAt[k]; if (ob) { ob.timer = Math.min(ob.timer, 0); return; }
+  G.bombs.push({ x, y, owner: F.owner, range: M.r, timer: 0, mdx: 0, mdy: 0, prog: 0, passers: new Set(), dfDmg: M.dmg, dfMob: 1 });
+  F.owner.active++; rebuildBombAt();
+}
+// une explosion de bombe sur pattes atteint le cristal
+function dfCrystalHit(b) {
+  const F = G.df; if (!F || F.hp <= 0 || F.won) return;
+  F.hp = Math.max(0, F.hp - (b.dfDmg || 1)); F.hit = 0.45; F.leaks++;
+  const x = (F.cx + 0.5) * T, y = (F.cy + 0.2) * T;
+  for (let j = 0; j < 14; j++) { const a = Math.random() * TAU, sp = 80 + Math.random() * 170; addP({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.6, max: 0.6, size: 2.8, color: j % 2 ? '#bff4ff' : '#6ad0ff' }); }
+  Sfx.boom('crystal', 0.6, 1); if (!reduceMotion) G.shake = Math.max(G.shake, 5);
+  if (F.hp <= 0) { F.lostAt = F.w; G.rageMsg = ['Le cristal se brise !', '']; G.rageFlash = 2; dfShatter(F); }
+}
+function dfShatter(F) {
+  const x = (F.cx + 0.5) * T, y = (F.cy) * T;
+  for (let j = 0; j < 40; j++) { const a = Math.random() * TAU, sp = 120 + Math.random() * 300; addP({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 1.1, max: 1.1, size: 3.6, color: j % 3 ? '#9ee8ff' : '#ffffff' }); }
+  if (!reduceMotion) G.shake = 16; Sfx.boom('mega', 0.9);
+}
+function dfTick(dt) {
+  const F = G.df, me = G.players[0];
+  F.hit = Math.max(0, F.hit - dt);
+  for (const g of F.gates.values()) g.hot = Math.max(0, g.hot - dt * 0.4);
+  if (F.hp <= 0 || F.won) { F.endT += dt; return; }
+  // toi : soufflé, le cristal perd 2 PV et tu reviens à côté de lui
+  if (!me.alive) {
+    if (!F.dead) { F.dead = true; F.deaths++; F.hp = Math.max(0, F.hp - DF_DEATH); F.hit = 0.45; if (F.hp <= 0) { F.lostAt = F.w; dfShatter(F); return; } G.rageMsg = ['Soufflé !', `Le cristal perd ${DF_DEATH} PV · tu reviens dans ${DF_BACK} s`]; G.rageFlash = 1.6; }
+    F.deadT += dt;
+    if (F.deadT >= DF_BACK) { const [sx, sy] = G.camp.spawns[0]; Object.assign(me, { x: sx, y: sy, face: 'up', alive: true, deathT: 0, moving: false, shield: 2 }); F.dead = false; F.deadT = 0; }
+  }
+  // vagues : préparation (les portes de la prochaine vague rougeoient), puis les bombes sortent des portes
+  if (F.state === 'prep') {
+    if (!F.ann) { F.ann = true; dfAnnounce(F); }
+    F.prepT -= dt;
+    for (const g of DF_WAVES[F.w + 1].gates) F.gates.get(g).hot = Math.max(F.gates.get(g).hot, 0.6 + 0.4 * Math.sin(G.t * 10));
+    if (F.prepT <= 0) dfWaveStart(F);
+  } else {
+    F.waveT += dt;
+    while (F.queue.length && F.queue[0].t <= F.waveT) dfSpawn(F, F.queue.shift());
+    if (!F.queue.length && !F.mobs.length) {
+      if (F.w >= DF_WAVES.length - 1) { F.won = true; G.rageMsg = ['Le fort tient bon !', 'Six vagues repoussées']; G.rageFlash = 2.2; return; }
+      // un bonus tombe près du cristal
+      const it = DF_BONUS[F.w], cells = [];
+      for (let y = F.cy - 3; y <= F.cy + 2; y++) for (let x = F.cx - 3; x <= F.cx + 3; x++) { const k = idx(x, y), d = Math.abs(x - F.cx) + Math.abs(y - F.cy); if (d >= 2 && d <= 3 && G.grid[k] === EMPTY && !G.bombAt[k] && G.items[k] < 0) cells.push(k); }
+      if (it !== undefined && cells.length) { const k = cells[(Math.random() * cells.length) | 0]; G.items[k] = it; G.itemAge[k] = 0; fx('land', k % COLS, (k / COLS) | 0); njText({ x: k % COLS, y: (k / COLS) | 0 }, 'Bonus !', '#ffd166', 15); }
+      F.state = 'prep'; F.prepT = DF_PREP[F.w + 1]; F.ann = false;
+    }
+  }
+  // chemins : vers le cristal, et vers toi (le Traqueur)
+  F.fieldT -= dt;
+  if (F.fieldT <= 0) {
+    F.fieldT = 0.1;
+    const around = NB.map(([dx, dy]) => F.ck + dx + dy * COLS);
+    F.distC = dfField(around, false);   // le Pétard et le Baril vont tout droit : une bombe sur leur chemin les arrête
+    F.distCB = dfField(around, true);   // la Fusée contourne les bombes
+    F.distP = me.alive ? dfField([idx(Math.round(me.x), Math.round(me.y))], true) : null;   // le Traqueur te cherche
+  }
+  for (let i = F.mobs.length - 1; i >= 0; i--) {
+    const m = F.mobs[i], M = DF_MOB[m.kind];
+    m.ph += dt * M.v * 5; m.inv = Math.max(0, m.inv - dt); m.hitT = Math.max(0, m.hitT - dt);
+    const cx = Math.round(m.x), cy = Math.round(m.y), ck = idx(cx, cy), inside = cx > 0 && cy > 0 && cx < COLS - 1 && cy < ROWS - 1;
+    // une flamme : elle saute (le Baril encaisse la première)
+    if (inside && G.flameT[ck] > 0 && m.inv <= 0) {
+      if (m.hp > 1) { m.hp--; m.inv = 0.7; m.hitT = 0.35; njText({ x: cx, y: cy }, 'Crac !', '#ffd166', 14); continue; }
+      if (G.flameOwner[ck] !== BOSS_ID) F.kills++;
+      dfBoom(F, m, i); continue;
+    }
+    if (m.arm >= 0) { m.arm += dt; if (m.arm >= M.arm) dfBoom(F, m, i); continue; }
+    // vers la case suivante
+    const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy), sp = M.v * dt;
+    if (d > sp) { m.x += dx / d * sp; m.y += dy / d * sp; continue; }
+    m.x = m.tx; m.y = m.ty;
+    const k = idx(m.x, m.y), hunt = m.kind === 'traqueur' && F.distP && me.alive && F.distP[k] < 32767;
+    const Dm = hunt ? F.distP : m.kind === 'fusee' && F.distCB[k] < 32767 ? F.distCB : F.distC;
+    if (hunt && Math.abs(me.x - m.x) + Math.abs(me.y - m.y) <= 1.15) { m.arm = 0; Sfx.play('tink'); continue; }   // le Traqueur s'allume à côté de toi
+    if (!hunt && F.distC[k] === 0) { m.arm = 0; Sfx.play('tink'); continue; }   // à côté du cristal : elle s'allume
+    // une case qui la rapproche du but ; s'il y a le choix, chacune a sa manie : d'abord en long (h) ou d'abord en large (v).
+    // Ses chemins sont donc des L, faciles à lire. Une bombe sur la case choisie : elle attend en piétinant
+    const best = dfNext(m, k, Dm);
+    if (best && !G.bombAt[best[2]]) { m.tx = best[0]; m.ty = best[1]; m.face = [best[0] - m.x, best[1] - m.y]; m.wait = 0; }
+    else { m.wait += dt; if (best) m.face = [best[0] - m.x, best[1] - m.y]; }
+  }
+}
+function dfNext(m, k, Dm) {
+  let best = null, bs = 9;
+  for (const [ex, ey] of NB) {
+    const nk = k + ex + ey * COLS; if (Dm[nk] >= Dm[k]) continue;
+    const sc = (ex !== 0) === (m.pref === 'h') ? 0 : 1; if (sc < bs) { bs = sc; best = [k % COLS + ex, ((k / COLS) | 0) + ey, nk]; }
+  }
+  return best;
+}
+// pour le test (et la cohérence) : les bombes sur pattes qui s'allument sont des bombes « possibles »
+function dfDanger(S, E) {
+  const F = G.df; if (!F) return;
+  for (const m of F.mobs) {
+    const x = Math.round(m.x), y = Math.round(m.y), M = DF_MOB[m.kind], mk = idx(x, y);
+    if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) continue;
+    // allumée, ou sur une case qu'une explosion va toucher : elle sautera (réaction en chaîne)
+    const t = m.arm >= 0 ? Math.max(0, M.arm - m.arm) : S[mk] !== Infinity && m.hp <= 1 ? S[mk] + CHAIN_DELAY : Infinity;
+    if (t === Infinity) continue;
+    for (const k of blast(x, y, M.r, new Map())) { if (t < S[k]) S[k] = t; if (t + FLAME_DUR > E[k]) E[k] = t + FLAME_DUR; }
+  }
+}
+// les portes : une arche sombre dans le mur, qui rougeoie avant et pendant la vague
+function drawDfGround(c, t) {
+  const F = G.df;
+  for (const g of F.gates.values()) {
+    const x = g.x * T, y = g.y * T, h = g.hot;
+    c.save();
+    c.fillStyle = '#1a120c'; rr(c, x + 6, y + 4, T - 12, T - 6, 12); c.fill();
+    if (h > 0) { const gr = c.createRadialGradient(x + T / 2, y + T / 2, 2, x + T / 2, y + T / 2, T * 0.7); gr.addColorStop(0, `rgba(255,90,40,${(0.55 * h).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,60,20,0)'); c.fillStyle = gr; c.fillRect(x - 6, y - 6, T + 12, T + 12); }
+    c.strokeStyle = '#6b4a2b'; c.lineWidth = 3; for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(x + 6 + j * (T - 12) / 4, y + 8); c.lineTo(x + 6 + j * (T - 12) / 4, y + 14); c.stroke(); }   // la herse relevée
+    c.restore();
+  }
+}
+// une bombe sur pattes : corps rond, deux pattes qui trottinent, mèche allumée, yeux dans le sens de la marche
+function drawDfMob(c, m, t) {
+  const M = DF_MOB[m.kind], x = (m.x + 0.5) * T, y = (m.y + 0.5) * T, step = Math.sin(m.ph * 2), arm = m.arm >= 0 ? m.arm / M.arm : 0;
+  const R = m.kind === 'baril' ? 14 : m.kind === 'fusee' ? 10 : 11.5, sc = 1 + arm * 0.25;
+  c.save(); c.translate(x, y + 2);
+  c.fillStyle = 'rgba(15,25,10,.3)'; ell(c, 0, 14, R * 0.9, 4); c.fill();
+  c.strokeStyle = '#2a1a10'; c.lineWidth = 3; c.lineCap = 'round';
+  for (const s of [-1, 1]) { const lift = m.arm >= 0 ? 0 : Math.max(0, step * s) * 4; c.beginPath(); c.moveTo(s * R * 0.4, R * 0.5); c.lineTo(s * R * 0.5, 12 - lift); c.stroke(); c.fillStyle = '#2a1a10'; ell(c, s * R * 0.5 + 2 * s, 12.5 - lift, 3.5, 2); c.fill(); }
+  c.translate(0, -2 - Math.abs(step) * 1.5); c.scale(sc, sc);
+  const ball = (c0, c1, c2) => { const g = c.createRadialGradient(-R * 0.36, -R * 0.43, R * 0.14, 0, 0, R * 1.14); g.addColorStop(0, c0); g.addColorStop(0.5, c1); g.addColorStop(1, c2); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); };
+  if (m.kind === 'baril') {   // un petit tonneau cerclé
+    const g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, '#5a3818'); g.addColorStop(0.5, '#a06a34'); g.addColorStop(1, '#5a3818');
+    c.fillStyle = g; rr(c, -R, -R, R * 2, R * 2, R * 0.6); c.fill();
+    c.fillStyle = '#3a3a40'; c.fillRect(-R, -R * 0.55, R * 2, 3); c.fillRect(-R, R * 0.45, R * 2, 3);
+    if (m.hp < 2) { c.strokeStyle = '#1a0c04'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-R * 0.3, -R); c.lineTo(-R * 0.05, -R * 0.2); c.lineTo(-R * 0.35, R * 0.4); c.stroke(); }
+  } else if (m.kind === 'fusee') {   // rouge, avec deux ailerons
+    c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(-R * 1.25, R * 0.1); c.lineTo(-R * 0.5, -R * 0.5); c.lineTo(-R * 0.5, R * 0.5); c.fill(); c.beginPath(); c.moveTo(R * 1.25, R * 0.1); c.lineTo(R * 0.5, -R * 0.5); c.lineTo(R * 0.5, R * 0.5); c.fill();
+    ball('#ff9a8a', '#d62a1c', '#4a0804');
+  } else if (m.kind === 'traqueur') ball('#d7a6ff', '#6a2aa8', '#1c0634');
+  else ball('#9a9a9a', '#333333', '#080808');
+  // yeux
+  const [fx0, fy0] = m.face || [0, 1], ex = clamp(fx0, -1, 1) * 2.5, ey = clamp(fy0, -1, 1) * 1.5 - 1;
+  for (const s of [-1, 1]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(s * R * 0.36 + ex, ey, 3.3, 0, TAU); c.fill(); c.fillStyle = m.kind === 'traqueur' ? '#ff3030' : '#111'; c.beginPath(); c.arc(s * R * 0.36 + ex * 1.2, ey + 0.3, 1.7, 0, TAU); c.fill(); }
+  if (m.kind === 'traqueur') { c.strokeStyle = '#1c0634'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-R * 0.62 + ex, ey - 4.5); c.lineTo(-R * 0.15 + ex, ey - 2.5); c.moveTo(R * 0.62 + ex, ey - 4.5); c.lineTo(R * 0.15 + ex, ey - 2.5); c.stroke(); }
+  // mèche
+  c.strokeStyle = '#6b4a2b'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -R); c.quadraticCurveTo(2, -R - 5, 5, -R - 7); c.stroke(); drawSpark(c, 5, -R - 7);
+  if (m.hitT > 0 || (arm > 0 && Math.sin(t * 34) > 0)) { c.fillStyle = arm > 0 ? 'rgba(255,255,255,.55)' : 'rgba(255,220,120,.6)'; c.beginPath(); c.arc(0, 0, R + 1, 0, TAU); c.fill(); }
+  c.restore();
+}
+// le cristal : un grand prisme bleu sur un socle de pierre ; il clignote en rouge quand il est touché, se fêle sous 5 PV
+function drawDfCrystal(c, t) {
+  const F = G.df, x = (F.cx + 0.5) * T, base = (F.cy + 0.86) * T;
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, x, base, T * 0.46, T * 0.14); c.fill();
+  c.fillStyle = '#7d7a72'; rr(c, x - T * 0.42, base - 14, T * 0.84, 14, 4); c.fill(); c.fillStyle = '#9d9a90'; rr(c, x - T * 0.42, base - 14, T * 0.84, 5, 3); c.fill();
+  if (F.hp > 0) {
+    const h = T * 1.25, w = T * 0.34, top = base - 14 - h, glow = 0.35 + 0.15 * Math.sin(t * 3);
+    const gl = c.createRadialGradient(x, top + h * 0.55, 4, x, top + h * 0.55, T * 1.1); gl.addColorStop(0, `rgba(110,210,255,${glow.toFixed(3)})`); gl.addColorStop(1, 'rgba(110,210,255,0)'); c.fillStyle = gl; c.fillRect(x - T * 1.1, top - T * 0.3, T * 2.2, h + T * 0.6);
+    const shape = () => { c.beginPath(); c.moveTo(x, top); c.lineTo(x + w, top + h * 0.28); c.lineTo(x + w * 0.8, base - 14); c.lineTo(x - w * 0.8, base - 14); c.lineTo(x - w, top + h * 0.28); c.closePath(); };
+    const g = c.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, '#2a7fb8'); g.addColorStop(0.45, '#9ee8ff'); g.addColorStop(1, '#1d5f92');
+    c.fillStyle = g; shape(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x, top); c.lineTo(x - w * 0.35, top + h * 0.3); c.lineTo(x - w * 0.25, base - 18); c.lineTo(x - w * 0.05, base - 18); c.lineTo(x, top + 6); c.fill();
+    if (F.hp <= DF_HP / 2) { c.strokeStyle = 'rgba(20,40,60,.8)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + w * 0.5, top + h * 0.3); c.lineTo(x + w * 0.1, top + h * 0.5); c.lineTo(x + w * 0.4, top + h * 0.7); if (F.hp <= DF_HP / 4) { c.moveTo(x - w * 0.6, top + h * 0.45); c.lineTo(x - w * 0.2, top + h * 0.62); c.lineTo(x - w * 0.5, top + h * 0.85); } c.stroke(); }
+    if (F.hit > 0) { c.globalAlpha = F.hit / 0.45 * 0.7; c.fillStyle = '#ff3a2a'; shape(); c.fill(); c.globalAlpha = 1; }
+    c.lineWidth = 2; c.strokeStyle = 'rgba(20,60,100,.7)'; shape(); c.stroke();
+  }
+  c.restore();
+}
+function drawDfTop(c, t) {
+  const F = G.df;
+  drawDfCrystal(c, t);
+  for (const m of [...F.mobs].sort((a, b) => a.y - b.y)) drawDfMob(c, m, t);
+}
+function drawDfBar(c, t) {
+  const F = G.df, w = Math.min(300, W * 0.42), x = 24, y = 12;   // en haut à gauche : la porte nord, au milieu, reste visible
+  c.save();
+  if (G.players.some(o => o.alive && o.y < 2.2 && (o.x + 0.5) * T < x + w + T)) c.globalAlpha = 0.3;
+  c.fillStyle = 'rgba(10,14,20,.74)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#e6f6ff';
+  const left = F.state === 'prep' && F.w < DF_WAVES.length - 1 ? `Vague ${F.w + 2} dans ${Math.max(1, Math.ceil(F.prepT))} s` : `Vague ${F.w + 1} sur 6 · encore ${F.queue.length + F.mobs.length}`;
+  c.fillText(F.won ? 'Le fort tient bon !' : left, x, y + 1);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(230,246,255,.8)'; c.fillText(`Cristal ${F.hp} PV`, x + w, y + 1); c.textAlign = 'left';
+  const gw = (w - (DF_HP - 1) * 3) / DF_HP;
+  for (let i = 0; i < DF_HP; i++) { c.fillStyle = i < F.hp ? (F.hit > 0 ? '#ff8a7a' : '#6ad0ff') : '#1c2a36'; rr(c, x + i * (gw + 3), y + 19, gw, 11, 5); c.fill(); }
+  c.restore();
+}
 // À sa mort, un artificier lâche tous ses bonus : ils sont lancés depuis sa case vers des cases libres à 4 cases au plus.
 const BR_KILL_PTS = 40, BR_GOAL = 1000;
 // points gagnés : on retient aussi le meilleur score atteint pendant la partie (classement de fin)
@@ -5142,7 +5396,8 @@ function computeDanger(extra) {
     for (const [k, f] of G.pb.falling) { S[k] = Math.min(S[k], f); E[k] = Infinity; }   // pont : la dalle va tomber
     for (let k = 0; k < N; k++) if (G.pb.hp[k] === 1 && !G.pb.falling.has(k)) { S[k] = Math.min(S[k], PB_FALL); E[k] = Infinity; }   // plus qu'une vie : y entrer la fait tomber
   }
-  if (G.cn) cnDanger(S, E);   // campagne 2, défi 7 : boulets et feu au sol
+  if (G.cn) cnDanger(S, E);
+  if (G.df) dfDanger(S, E);   // défi 8 : bombes sur pattes allumées   // campagne 2, défi 7 : boulets et feu au sol
   // cases annoncées par un sort du boss
   for (const w of G.warn || []) { const r = Math.max(0, w.dur - w.t); for (const k of w.cells) { S[k] = Math.min(S[k], r); E[k] = Math.max(E[k], r + FLAME_DUR); } }
   for (const f of G.falling) { S[f.k] = Math.min(S[f.k], f.t); E[f.k] = Infinity; }
@@ -5807,7 +6062,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('defense')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -5882,6 +6137,11 @@ function update(dt) {
     if (!me.alive && G.camp.retryWave && G.time > 0) { T4.deadT = (T4.deadT || 0) + dt; if (T4.deadT > 0.7) tgtRetry(); }   // défi 8 : soufflé = on recommence la vague, même si ses cibles sont tombées
     else if (!left) { T4.endT += dt; if (T4.endT > 0.9) tgtEnd(true); }
     else if (!me.alive || G.time <= 0 || dry) { T4.why = !me.alive ? 'dead' : G.time <= 0 ? 'time' : 'ammo'; G.endTimer = G.endTimer || 1.2; G.endTimer -= dt; if (G.endTimer <= 0) tgtEnd(false); }
+  } else if (G.phase === 'play' && G.df) {
+    // campagne 2, défi 8 : gagné quand la 6e vague est repoussée ; perdu quand le cristal se brise
+    dfTick(dt);
+    if (G.df.won && G.df.endT > 1.6) bossEnd(true);
+    else if (G.df.hp <= 0 && G.df.endT > 1.8) bossEnd(false);
   } else if (G.phase === 'play' && G.esc) {
     // campagne 2, défi 5 : gagné quand Papy arrive au refuge ; perdu si Papy ou toi êtes soufflés, ou si le temps est écoulé
     const E = G.esc, me = G.players[0];
@@ -7232,7 +7492,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.defense)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -8103,6 +8363,7 @@ function render() {
   if (G.esc) drawEscGround(c, t);
   if (G.duo) drawDuoGround(c, t);
   if (G.cn) drawCnGround(c, t);
+  if (G.df) drawDfGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) { drawNjGround(c, t); drawArGround(c, t); }
   if (G.cu) drawCuGround(c, t);
@@ -8125,9 +8386,9 @@ function render() {
     for (let x = vx0; x <= vx1; x++) {
       const k = idx(x, y), g = G.grid[k];
       let s = null;
-      if (g === WALL) { if (!(G.dk && G.dk.cells.has(k)) && !(G.pb && G.pb.holes.has(k))) s = sprites.wall[(x * 7 + y * 3) % 3]; }
+      if (g === WALL) { if (!(G.dk && G.dk.cells.has(k)) && !(G.pb && G.pb.holes.has(k)) && !(G.df && G.df.gateK.has(k))) s = sprites.wall[(x * 7 + y * 3) % 3]; }
       else if (g === PILLAR) s = sprites.pillar[(x + y * 5) % 3];
-      else if (g === STONE) s = sprites.stone[0];
+      else if (g === STONE) { if (!(G.df && k === G.df.ck)) s = sprites.stone[0]; }   // défi 8 : le cristal est dessiné à part
       else if (g === CRATE) { if ((G.mode === 'br' && k === G.chestK) || G.burn[k] > 0 || G.grow[k] > 0) defer.push(k); else s = sprites.crate[(x * 3 + y * 5) % 3]; }
       else if (G.items[k] >= 0) defer.push(k);
       if (s) c.drawImage(s.c, Math.round((x * T + s.ox) * K) + camTX, Math.round(by + s.oy * K));
@@ -8200,6 +8461,7 @@ function render() {
   if (G.nj) { drawNjTop(c, t); drawArTop(c, t); }
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
+  if (G.df) drawDfTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -8232,7 +8494,8 @@ function render() {
   // bandeaux
   if (G.phase === 'intro') {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('defense')) drawBanner(c, 'La défense du fort', 'Protège le cristal : les bombes sur pattes arrivent par les portes', '#e6f6ff', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papy !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
@@ -8251,10 +8514,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.defense)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc && { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why];
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté avec son fort' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.df && `Le cristal s'est brisé à la vague ${G.df.w + 1}`;
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.df ? 'Le fort tient bon' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -8278,6 +8541,7 @@ function render() {
   if (G.esc && inGame()) drawEscBar(c, t);
   if (G.duo && inGame()) drawDuoBar(c, t);
   if (G.cn && inGame()) drawCnBar(c, t);
+  if (G.df && inGame()) drawDfBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -8302,6 +8566,18 @@ function drawPortrait(cv, pal, skin, v = 0) {
   if (skin === TARGET8_SKIN) {   // défi 8 : cible dorée et badge ×4
     c.fillStyle = '#2c1c0c'; c.fillRect(0, 0, 52, 52); drawTarget(c, 24, 25, 16, { gold: true });
     c.fillStyle = 'rgba(20,14,6,.88)'; rr(c, 28, 31, 21, 15, 6); c.fill(); c.fillStyle = '#ffd36e'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×4', 38.5, 39);
+    c.restore(); return;
+  }
+  if (skin === DEF_SKIN) {   // la défense du fort : le cristal, et une bombe sur pattes qui arrive
+    const g2 = c.createRadialGradient(26, 24, 3, 26, 26, 32); g2.addColorStop(0, '#1d4a66'); g2.addColorStop(1, '#070d14'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
+    c.fillStyle = '#7d7a72'; c.fillRect(20, 40, 22, 6);
+    const g3 = c.createLinearGradient(22, 0, 40, 0); g3.addColorStop(0, '#2a7fb8'); g3.addColorStop(0.45, '#9ee8ff'); g3.addColorStop(1, '#1d5f92');
+    c.fillStyle = g3; c.beginPath(); c.moveTo(31, 6); c.lineTo(40, 15); c.lineTo(38, 40); c.lineTo(24, 40); c.lineTo(22, 15); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(31, 6); c.lineTo(28, 16); c.lineTo(29, 38); c.lineTo(31, 38); c.fill();
+    c.strokeStyle = '#2a1a10'; c.lineWidth = 2; c.beginPath(); c.moveTo(9, 40); c.lineTo(8, 46); c.moveTo(15, 40); c.lineTo(16, 46); c.stroke();
+    const g4 = c.createRadialGradient(10, 33, 1, 12, 36, 9); g4.addColorStop(0, '#9a9a9a'); g4.addColorStop(1, '#080808'); c.fillStyle = g4; c.beginPath(); c.arc(12, 36, 7.5, 0, TAU); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(11, 35, 2, 0, TAU); c.arc(16, 35, 2, 0, TAU); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(11.8, 35.3, 1, 0, TAU); c.arc(16.8, 35.3, 1, 0, TAU); c.fill();
+    c.strokeStyle = '#6b4a2b'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(12, 28.5); c.quadraticCurveTo(13, 25, 15, 24); c.stroke(); drawSpark(c, 15, 24);
     c.restore(); return;
   }
   if (skin === BRIDGE_SKIN) {   // le pont suspendu : planches, cordes, une planche qui manque
@@ -8460,6 +8736,7 @@ function updateHud() {
     return;
   }
   if (G.train) { setTxt(timeEl, '∞', 'time'); setTxt(roundEl, 'Entraînement', 'round'); return; }
+  if (G.df) { setTxt(timeEl, `${clamp(G.df.w + 1, 1, 6)}/6`, 'time'); setTxt(roundEl, 'Vague', 'round'); return; }
   const tl = Math.ceil(G.time), m = Math.floor(tl / 60), s = tl % 60;
   setTxt(timeEl, `${m}:${String(s).padStart(2, '0')}`, 'time');
   setTxt(roundEl, G.sudden ? 'Mort subite' : G.pointsMode ? `Manche ${G.round}/${POINT_ROUNDS}` : `Manche ${G.round}`, 'round');
@@ -10153,7 +10430,7 @@ function startCamp(i) {
   if (!campReady(i)) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.defense ? '#6ad0ff' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.defense ? `${DF_WAVES.length} vagues · cristal ${DF_HP} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>${campCh(i) ? `Campagne 2 · défi ${campNum(i)}` : `Défi ${i + 1}`} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -10215,6 +10492,13 @@ function startCampMatch(i) {
     newRound();
     if (!c.tunnel) Object.assign(me, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });   // avec le tunnel, on ramasse les bonus
     setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.defense) {
+    // campagne 2, défi 8 : seul pour défendre le cristal, 2 bombes de portée 2 au départ
+    setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+    newRound(); me.maxBombs = 2; me.range = 2; setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -10447,6 +10731,7 @@ function showEndCamp() {
   if (won) statMax('cp', c.i + 1);
   // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
   const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
+    : c.defense ? (won ? `Le cristal a tenu : six vagues repoussées, ${G.df ? G.df.hp : '?'} PV sur ${DF_HP} !` : `Le cristal s'est brisé pendant la vague ${G.df ? G.df.lostAt + 1 : '?'} sur 6.`)
     : c.survive ? (won ? `Tu as tenu ${c.survive} secondes !` : `Tenu ${Math.max(0, Math.round(c.survive - G.campT))} s sur ${c.survive}.`)
     : c.boss ? (won ? `${c.npc} est vaincu !` : G.time <= 0 ? `Temps écoulé : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.` : `${G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : c.tomb ? 'Tu as été soufflé et personne n\'a pu te relever' : 'Tu as été soufflé'} : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.`)
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
