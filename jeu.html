@@ -1542,7 +1542,7 @@ function allySafe(p, owner) {
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
 const Q_SKIN = 91;     // icône d'un défi pas encore créé (campagne 2)
-const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88, CANNON_SKIN = 87;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
+const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
 const DEMON_SKIN = 94, TARGET8_SKIN = 93;   // TARGET8_SKIN : icône du défi 8 (cible dorée ×4)   // défi 10 : Brasimir, le Chevalier des braises (planche du joueur)
 const NPC_SKIN = 99, BOSS_SKIN = 98, BOSS_ID = 9, CLOWN_SKIN = 97, MIME_SKIN = 96, TARGET_SKIN = 95;   // TARGET_SKIN : icône du défi 4 (cible)
    // Clown et Mime (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
@@ -1611,19 +1611,19 @@ const CAMP = [
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : elle s'ouvre quand la campagne 1 est finie ; défis à créer un par un ----------
   { name: 'Ton reflet', desc: 'Trois reflets de toi sortent du miroir : ils ont tes pouvoirs et copient tous tes gestes, chacun dans son miroir (gauche-droite, haut-bas, ou les deux). Tu poses une bombe, ils en posent une. Mais l\'arène, elle, n\'est pas symétrique : sers-toi des caisses et des blocs de pierre pour les coincer. Une fois brisés, ils se reforment une dernière fois… et savent esquiver.',
     foe: MIRROR_SKIN, dname: 'Tes reflets', mirror: true, wins: 1, inset: 2, crates: 0.55, stones: 4, time: 180, spawns: { 0: [3, 3, 'right'], 1: [11, 3, 'left'], 2: [3, 9, 'right'], 3: [11, 9, 'left'] } },   // toute petite arène : 9 × 7
-  { name: 'Le Cow-boy', desc: 'Le Cow-boy est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
-    foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
+  { name: 'Les jeunes mariés', desc: 'Le Marié et la Mariée ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
+    foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
+    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } },
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
     foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, vsBots: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
   { name: 'Le pont suspendu', desc: 'Un vieux pont de dalles au-dessus du vide, sans une caisse pour se cacher. Chaque pas use les dalles, chaque explosion aussi, et une dalle trop usée s\'embrase et tombe : ne t\'arrête pas trop longtemps, et ne cours pas dans les trous. Le dernier sur le pont gagne la manche.',
     foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 9, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
   { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
     foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
-  { name: 'Les jeunes mariés', desc: 'Le Marié et la Mariée ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
-    foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
-    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } },
-  { name: 'Les canons du fort', desc: 'Tu t\'es aventuré dans la cour d\'un vieux fort, et ses canons se sont réveillés. Les boulets roulent d\'un mur à l\'autre, de plus en plus nombreux et de plus en plus vite. Tiens 75 secondes.',
-    foe: CANNON_SKIN, dname: 'Les canons du fort', cannons: true, noCrates: true, wins: 1, time: 75, spawns: { 0: [7, 6, 'down'] } },
+  { name: 'Le Cow-boy', desc: 'Le Cow-boy est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
+    foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
+  { name: 'Le retour de Kaboum', desc: 'Kaboum est de retour, et il s\'est installé dans un vieux fort. Il court sur les remparts, allume les canons en passant à côté et te lance ses nouvelles bombes : des bombes brûlantes dont le feu reste au sol, des bombes qui éclatent en petites bombes… et pire encore. Tiens une minute et demie !',
+    foe: NPC_SKIN, npc: 'Kaboum', survive: 90, rageAt: 30, fort: true, noCrates: true, inset: 0, wins: 1, spawns: { 0: [7, 6, 'down'] } },
   { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
@@ -1915,8 +1915,8 @@ const Music = {
     const cur = this.slots[this.ci];
     if (!this.on()) { for (const sl of this.slots) if (!sl.el.paused) sl.el.pause(); this.paused = true; return; }
     if (this.paused) { this.paused = false; if (cur.name && !cur.el.ended) this.start(cur); }
-    const raging = (G.boss && G.boss.rage) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.cn && G.cn.stage >= 1) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
-    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb || G.camp.cannons) ? (raging ? 'rage' : 'boss') : 'classic')
+    const raging = (G.boss && G.boss.rage) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
+    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb) ? (raging ? 'rage' : 'boss') : 'classic')
       : (!document.getElementById('camp').hidden || !document.getElementById('vs').hidden) ? 'camp' : 'home';
     const ph = G.phase, newGame = (this.prevPh === 'matchEnd' || this.prevPh === 'brEnd') && ph !== this.prevPh && !REPLAY.on
       || (scene === 'classic' && G.round < this.prevRound);
@@ -2309,7 +2309,7 @@ function newRound() {
   G.pb = campFlag('bridge') ? pbInit() : null;
   G.esc = campFlag('escort') ? escInit(G.camp) : null;
   G.duo = campFlag('duo') ? duoInit() : null;
-  G.cn = campFlag('cannons') ? cnInit(G.camp) : null;
+  G.cn = campFlag('fort') ? cnInit(G.camp) : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -2588,7 +2588,7 @@ function placeBomb(p) {
   fx('drop', cx, cy);
   return true;
 }
-function igniteCell(k, bits, who) { if (G.dkHitSet) G.dkHitSet.add(k); G.flameBits[k] |= bits; G.flameT[k] = FLAME_DUR; G.flameOwner[k] = who; if (G.bossHit) G.bossHit.add(k); if (G.burnTag && G.dk) G.dk.burn.set(k, G.burnTag); }   // burnTag : bombe de soufre (défi 10)
+function igniteCell(k, bits, who) { if (G.dkHitSet) G.dkHitSet.add(k); G.flameBits[k] |= bits; G.flameT[k] = FLAME_DUR; G.flameOwner[k] = who; if (G.bossHit) G.bossHit.add(k); if (G.burnTag) { const m = G.dk ? G.dk.burn : G.cn ? G.cn.fire : null; if (m) m.set(k, G.burnTag); } }   // burnTag : bombe de soufre (Brasimir), bombe brûlante (Kaboum, campagne 2) (défi 10)
 function explode(b) {
   const i = G.bombs.indexOf(b); if (i < 0) return;
   G.bombs.splice(i, 1);
@@ -2620,6 +2620,7 @@ function explode(b) {
   }
   if (hurt) { const hit = [...G.bossHit].some(k => bossAt(k % COLS, (k / COLS) | 0)); G.bossHit = null; if (hit) bossDamage(b.kickHit ? 2 : 1, b.kickBy !== undefined && b.kickBy !== null ? G.players[b.kickBy] || b.owner : b.owner); }
   G.burnTag = 0;
+  if (b.kb === 'cluster' && G.cn) kbCluster(b, cx, cy);   // campagne 2, défi 7 : elle éclate en petites bombes
   if (G.dkHitSet) { const hs = G.dkHitSet; G.dkHitSet = null; if ([...hs].some(k => dkBodyAt(k % COLS, (k / COLS) | 0))) dkHit(null, 'blast'); }
   rebuildBombAt();
   fx('boom', cx, cy, who);
@@ -4417,11 +4418,39 @@ function drawEscBar(c, t) {
    Leurs sorts ne touchent ni à tes bombes ni aux caisses : ils ne brûlent que les joueurs ---------- */
 const DUO_HP = 2, DUO_SHOT_V = 10, DUO_VALSE_CD = 7, DUO_FURY_K = 0.72;
 const DUO_NAMES = { bouquet: 'Lancer de bouquet', riz: 'Pluie de riz', champ: 'Champagne !', fusee: 'Feu d\'artifice' };
-const DUO_DUR = { bouquet: 0.75, riz: 0.9, champ: 0.4, fusee: 0.8 };
+const DUO_DUR = { bouquet: 0.75, riz: 0.9, champ: 0.4, fusee: 0.8, smash: 0.45 };
+const duoCastName = (p, k) => k === 'smash' ? (p.duoRole === 'groom' ? 'Coup d\'épaule' : 'Coup de talon') : DUO_NAMES[k];
+// enfermé derrière des caisses (il ne peut pas te rejoindre) : il va casser au corps à corps la caisse la plus proche de toi.
+// Renvoie { path, stand, crate } (path vide : il est déjà à côté), ou null si tu es atteignable
+function duoBreakTarget(p, D) {
+  const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), sk = idx(sx, sy), px = Math.round(me.x), py = Math.round(me.y), pk = idx(px, py);
+  const prev = new Int32Array(N).fill(-2), dist = new Uint8Array(N); prev[sk] = -1;
+  const q = [sk];
+  for (let qi = 0; qi < q.length; qi++) for (const [dx, dy] of NB) {
+    const k = q[qi], nk = k + dx + dy * COLS;
+    if (nk === pk && prev[nk] === -2) return null;   // tu es de son côté
+    if (prev[nk] !== -2 || !passableAI(nk, -1)) continue;
+    prev[nk] = k; dist[nk] = dist[k] + 1; q.push(nk);
+  }
+  if (q.includes(pk)) return null;
+  let best = null, bs = 1e9;
+  for (const k of q) {
+    if (k !== sk && D.S[k] !== Infinity) continue;   // pas sur une case qui va sauter
+    const x = k % COLS, y = (k / COLS) | 0;
+    for (const [dx, dy] of NB) {
+      const ck = idx(x + dx, y + dy); if (G.grid[ck] !== CRATE || G.burn[ck] > 0) continue;
+      const sc = Math.abs(x + dx - px) + Math.abs(y + dy - py) + dist[k] * 0.35 + Math.random() * 0.3;
+      if (sc < bs) { bs = sc; best = { stand: k, crate: ck }; }
+    }
+  }
+  if (!best) return null;
+  best.path = best.stand === sk ? [] : pathTo(prev, best.stand);
+  return best;
+}
 const duoName = p => p.duoRole === 'groom' ? 'le Marié' : 'la Mariée';
 function duoInit() {
   const list = G.players.filter(o => o.duo);
-  list.forEach((p, j) => Object.assign(p, { god: true, spMul: 0.95, duoHp: DUO_HP, duoInv: 0, duoHit: 0, duoCast: null, duoCd: 3 + j * 1.6, duoShotCd: 2.5 + j * 0.8 }));
+  list.forEach((p, j) => Object.assign(p, { god: true, spMul: 0.95, duoHp: DUO_HP, duoInv: 0, duoHit: 0, duoCast: null, duoBreak: null, duoCd: 3 + j * 1.6, duoShotCd: 2.5 + j * 0.8 }));
   return { list, hz: new Map(), lobs: [], valseCd: 5, fury: false, intro: false };
 }
 function duoHaz(k, warn, t) { const D = G.duo, o = D.hz.get(k); if (o && o.warn <= 0 && o.t > t) return; D.hz.set(k, { warn, t }); }
@@ -4437,6 +4466,11 @@ function duoChoose(p) {
 function duoFire(p) {
   const c = p.duoCast, D = G.duo; p.duoCast = null;
   const sx = Math.round(p.x), sy = Math.round(p.y), K = D.fury ? DUO_FURY_K : 1;
+  if (c.k === 'smash') {   // la caisse vole en éclats (et lâche son bonus, comme soufflée)
+    const k = idx(c.tx, c.ty);
+    if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', c.tx, c.ty); Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 2.5); njText(p, 'Pousse-toi !', '#ffd1e8', 14); }
+    p.duoBreak = null; return;
+  }
   if (c.k === 'champ') {
     const l = Math.hypot(c.dx, c.dy);
     G.shur.push({ x: sx, y: sy, dx: c.dx / l, dy: c.dy / l, by: p.id, a: Math.atan2(c.dy, c.dx), kind: 'cork', v: DUO_SHOT_V, noBomb: true });
@@ -4501,7 +4535,9 @@ function duoTick(p, dt) {
   if (me.alive && off < 0.14) {
     const K = D.fury ? DUO_FURY_K : 1;
     let c = null;
-    if (p.duoRole === 'groom' && p.duoShotCd <= 0) { const ln = njLine(sx, sy, Math.round(me.x), Math.round(me.y)); if (ln) c = { k: 'champ', dx: ln[0], dy: ln[1] }; }
+    const br = p.duoBreak;   // à côté de la caisse à casser : coup au corps à corps
+    if (br && br.stand === idx(sx, sy) && G.grid[br.crate] === CRATE && G.burn[br.crate] <= 0) c = { k: 'smash', tx: br.crate % COLS, ty: (br.crate / COLS) | 0 };
+    if (!c && p.duoRole === 'groom' && p.duoShotCd <= 0) { const ln = njLine(sx, sy, Math.round(me.x), Math.round(me.y)); if (ln) c = { k: 'champ', dx: ln[0], dy: ln[1] }; }
     if (!c && p.duoCd <= 0) { c = duoChoose(p); if (!c) p.duoCd = 0.4; }
     if (c) {
       p.x = sx; p.y = sy; p.ai.path = []; c.t = 0; c.dur = DUO_DUR[c.k] * K; p.duoCast = c;
@@ -4509,7 +4545,13 @@ function duoTick(p, dt) {
       Sfx.play(c.k === 'champ' ? 'tink' : 'njcast'); return;
     }
   }
-  p.ai.cd -= dt; if (p.ai.cd <= 0) { njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
+  p.ai.cd -= dt;
+  if (p.ai.cd <= 0) {
+    p.ai.cd = 0.2 + Math.random() * 0.1;
+    const Dg = computeDanger(null), sk = idx(sx, sy);
+    p.duoBreak = me.alive && Dg.S[sk] === Infinity ? duoBreakTarget(p, Dg) : null;
+    if (p.duoBreak) setPath(p, p.duoBreak.path, sx, sy); else njThink(p, 3, 5);
+  }
   aiFollow(p, dt);
 }
 function drawDuoGround(c, t) {
@@ -4545,7 +4587,7 @@ function drawDuoTop(c, t) {
     const q = Math.min(1, cs.t / cs.dur), x = (p.x + 0.5) * T, y = (p.y + 0.5) * T - 4, R = T * 0.62;
     c.save(); c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 16); c.fillStyle = '#ff8ac0'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.globalAlpha = 1;
     c.lineWidth = 4; c.strokeStyle = '#ffd1e8'; c.beginPath(); c.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke();
-    if (cs.k !== 'champ') { c.font = '800 14px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = 'rgba(25,15,8,.85)'; c.strokeText(DUO_NAMES[cs.k], x, y - R - 12); c.fillStyle = '#ffe0ee'; c.fillText(DUO_NAMES[cs.k], x, y - R - 12); }
+    if (cs.k !== 'champ') { const nm = duoCastName(p, cs.k); c.font = '800 14px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = 'rgba(25,15,8,.85)'; c.strokeText(nm, x, y - R - 12); c.fillStyle = '#ffe0ee'; c.fillText(nm, x, y - R - 12); }
     c.restore();
   }
 }
@@ -4564,71 +4606,130 @@ function drawDuoBar(c, t) {
   });
   c.restore();
 }
-/* ---------- Campagne 2, défi 7 : les canons du fort (survie, dans l'esprit du défi 2 de la campagne 1).
-   Des canons sur les quatre murs tirent des boulets qui roulent d'un mur à l'autre le long des rangées et colonnes libres ;
-   le couloir visé est annoncé en rouge. De plus en plus de tirs, de plus en plus vite : tenir 90 s ---------- */
-const CN_STAGES = [   // [à partir de (s), intervalle (s), couloirs par tir (1 + chance d'en avoir un de plus), vitesse (cases/s), alerte (s)]
-  [0, 1.5, 1, 0, 6, 0.9], [25, 1.25, 1, 0.35, 7, 0.8], [50, 1.05, 1, 0.6, 7.5, 0.75],
-];
+/* ---------- Campagne 2, défi 7 : le retour de Kaboum (survie, suite du défi 2 de la campagne 1).
+   Kaboum court sur les remparts d'un vieux fort. Il allume les canons des murs en passant à côté (rangées et colonnes libres) :
+   le couloir s'annonce en rouge, puis un boulet roule jusqu'au mur d'en face. Il lance aussi de nouvelles bombes : brûlante
+   (son feu reste au sol), à fragmentation (elle éclate en petites bombes), et dès 30 s la méga-bombe. Tenir 90 s ---------- */
+const CN_STAGE_AT = [0, 30, 60];   // paliers (secondes écoulées) ; le 3e est la rage de Kaboum (rageAt)
+const CN_LIGHT = [[0.7, 0.3, 0.1], [0.8, 0.38, 0.14], [0.85, 0.42, 0.16]];   // chance d'allumer un canon en passant : couloir où tu es / à 2 cases au plus / plus loin
+const CN_GAP = [0.45, 0.35, 0.25], CN_COOL = 3;   // écart mini entre deux canons allumés ; un canon allumé attend 3 s
+const CN_V = [6, 7, 7.5], CN_WARN = [1.0, 0.9, 0.8];   // vitesse des boulets (cases/s), alerte (s)
+const KB_THROW = [1.05, 0.9, 0.68], KB_CAP = [8, 10, 12], KB_NEAR = [0.35, 0.42, 0.5];   // intervalle entre deux lancers, bombes en jeu au plus, part visant tes environs
+const KB_MIX = [{ classic: 0.45, fire: 0.3, cluster: 0.25 }, { classic: 0.3, fire: 0.27, cluster: 0.27, mega: 0.16 }, { classic: 0.25, fire: 0.28, cluster: 0.28, mega: 0.19 }];
+const KB_RANGE = { classic: 2, fire: 2, cluster: 1, mega: 4, mini: 1 }, KB_FIRE_T = 3, KB_MINIS = 4;
+const KB_FUSE = { classic: [2.6, 1.8], fire: [2.6, 1.9], cluster: [2.4, 1.8], mega: [3.2, 2.6] };
+const KB_NAMES = { fire: 'Bombe brûlante', cluster: 'Bombe à fragmentation', mega: 'Méga-bombe' };
 function cnInit(c) {
-  return { t: 0, nextT: 2, shots: [], balls: [], stage: 0, dur: c.time };
+  return { shots: [], balls: [], fire: new Map(), cool: new Map(), gap: 0, stage: 0, seen: new Set() };
 }
-const cnStage = C => CN_STAGES.reduce((a, s, i) => (C.t >= s[0] ? i : a), 0);
-// couloirs libres : rangées et colonnes impaires (sans piliers)
-function cnLanes(me) {
-  const out = [], x = Math.round(me.x), y = Math.round(me.y);
-  if (y % 2 === 1) out.push(['row', y]);
-  if (x % 2 === 1) out.push(['col', x]);
-  return out;
+const cnElapsed = () => (G.camp && G.camp.survive ? G.camp.survive - G.time : 0);
+const cnStage = () => { const e = cnElapsed(); return CN_STAGE_AT.reduce((a, s, i) => (e >= s ? i : a), 0); };
+// Kaboum passe sur un canon : il l'allume peut-être (plus souvent si le couloir passe par toi ou tout près)
+function cnPass(p, lane, i, dir) {
+  const C = G.cn, key = lane + i + '/' + dir; if (!C || (C.cool.get(key) || 0) > 0 || C.gap > 0) return;
+  C.cool.set(key, 1.2);   // un seul essai par passage
+  const me = G.players[0], st = C.stage, d = me && me.alive ? Math.abs((lane === 'row' ? me.y : me.x) - i) : 99;
+  const ch = CN_LIGHT[st][d < 0.75 ? 0 : d <= 2.5 ? 1 : 2];
+  if (Math.random() >= ch) return;
+  C.cool.set(key, CN_COOL); C.gap = CN_GAP[st];
+  C.shots.push({ lane, i, dir, warn: CN_WARN[st], dur: CN_WARN[st], v: CN_V[st] });
+  const S = p.st; S.arm = 1; S.pause = Math.max(S.pause, 0.15); S.look = lane === 'row' ? [dir, 0] : [0, dir];
+  const [wx, wy] = cnMouth(lane, i, dir);
+  for (let j = 0; j < 8; j++) { const a = Math.random() * TAU, sp = 60 + Math.random() * 120; addP({ kind: 'spark', x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.4, max: 0.4, size: 2.4, color: j % 2 ? '#ffd166' : '#ff7a2f' }); }
+  if (nearView(p.x, p.y)) Sfx.play('tink');
 }
-function cnFire(C) {
-  const me = G.players[0], S = CN_STAGES[C.stage], used = new Set();
-  const n = S[2] + (Math.random() < S[3] ? 1 : 0);
-  const mine = shuffled(cnLanes(me));
-  for (let j = 0; j < n; j++) {
-    let lane = mine[j];
-    if (!lane) {   // un couloir pas loin de toi
-      const row = Math.random() < 0.5, base = row ? Math.round(me.y) : Math.round(me.x), max = row ? ROWS - 2 : COLS - 2;
-      let v = base + (Math.random() < 0.5 ? -1 : 1) * (2 + ((Math.random() * 2) | 0) * 2); if (v % 2 === 0) v += 1;
-      v = clamp(v, 1, max % 2 ? max : max - 1); lane = [row ? 'row' : 'col', v];
+// bouche du canon, à l'écran
+function cnMouth(lane, i, dir) {
+  const row = lane === 'row';
+  return row ? [(dir > 0 ? 0.6 : COLS - 0.6) * T, (i + 0.5) * T] : [(i + 0.5) * T, (dir > 0 ? 0.6 : ROWS - 0.6) * T];
+}
+// appelé à chaque image depuis npcTick : le canon de la case du mur où se trouve Kaboum
+function cnKaboum(p, dt) {
+  const C = G.cn; if (!C) return;
+  const x = Math.round(p.x), y = Math.round(p.y);
+  if ((y === 0 || y === ROWS - 1) && x % 2 === 1 && x <= COLS - 2) cnPass(p, 'col', x, y === 0 ? 1 : -1);
+  else if ((x === 0 || x === COLS - 1) && y % 2 === 1 && y <= ROWS - 2) cnPass(p, 'row', y, x === 0 ? 1 : -1);
+}
+// le type de la prochaine bombe de Kaboum (une seule méga-bombe à la fois)
+function kbPick(st) {
+  const mix = { ...KB_MIX[st] };
+  if (mix.mega && (G.bombs.some(b => b.kb === 'mega') || G.lobs.some(l => l.kb === 'mega'))) delete mix.mega;
+  let r = Math.random() * Object.values(mix).reduce((a, v) => a + v, 0);
+  for (const [k, v] of Object.entries(mix)) { r -= v; if (r <= 0) return k; }
+  return 'classic';
+}
+// une bombe de Kaboum (lancer en cloche), selon son type
+function kbLob(p, k, kind, rage) {
+  const f = KB_FUSE[kind][rage ? 1 : 0];
+  G.lobs.push({ k, sx: p.x, sy: p.y, t: 0, dur: (rage ? 0.65 : 1.0) * (kind === 'mega' ? 1.15 : 1), fuse: f, range: KB_RANGE[kind], owner: p, kb: kind === 'classic' ? 0 : kind, burn: kind === 'fire' ? KB_FIRE_T : 0 });
+  const C = G.cn;
+  if (C && KB_NAMES[kind] && !C.seen.has(kind)) { C.seen.add(kind); njText({ x: k % COLS, y: (k / COLS) | 0 }, KB_NAMES[kind] + ' !', kind === 'mega' ? '#ff6a4a' : '#ffd166', 15); }
+}
+// la bombe à fragmentation saute : 4 petites bombes partent vers les cases libres autour (une par quart)
+function kbCluster(b, cx, cy) {
+  const used = new Set();
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const cands = [];
+    for (let dy = 0; dy <= 3; dy++) for (let dx = 0; dx <= 3; dx++) {
+      const d = dx + dy; if (d < 2 || d > 3) continue;
+      const x = cx + dx * sx, y = cy + dy * sy; if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) continue;
+      const k = idx(x, y); if (G.grid[k] !== EMPTY || G.bombAt[k] || used.has(k) || G.lobs.some(l => l.k === k)) continue;
+      cands.push(k);
     }
-    const key = lane.join(); if (used.has(key)) continue; used.add(key);
-    C.shots.push({ lane: lane[0], i: lane[1], dir: Math.random() < 0.5 ? 1 : -1, warn: S[5], dur: S[5], v: S[4] });
+    if (!cands.length) continue;
+    const k = cands[(Math.random() * cands.length) | 0]; used.add(k);
+    G.lobs.push({ k, sx: cx, sy: cy, t: 0, dur: 0.45, fuse: 0.85, range: 1, owner: b.owner, kb: 'mini' });
   }
-  Sfx.play('tink');
 }
 function cnTick(dt) {
   const C = G.cn, me = G.players[0];
-  C.t += dt;
-  const st = cnStage(C);
+  const st = cnStage();
   if (st !== C.stage) {
     C.stage = st;
-    G.rageMsg = st === 1 ? ['Feu à volonté !', 'Les canons tirent plus vite… parfois deux à la fois'] : ['Dernière salve !', 'Tiens encore 25 secondes'];
-    G.rageFlash = 2; Sfx.play('njcast');
+    if (st === 1) { G.rageMsg = ['La méga-bombe !', 'Kaboum sort ses plus grosses bombes : elles soufflent loin']; G.rageFlash = 2; Sfx.play('njcast'); }
   }
-  if (me.alive) { C.nextT -= dt; if (C.nextT <= 0) { C.nextT = CN_STAGES[C.stage][1] * (0.85 + Math.random() * 0.3); cnFire(C); } }
+  C.gap = Math.max(0, C.gap - dt);
+  for (const [k, v] of C.cool) { if (v - dt <= 0) C.cool.delete(k); else C.cool.set(k, v - dt); }
+  // feu des bombes brûlantes : il souffle qui s'y tient
+  for (const [k, v] of C.fire) { if (v - dt <= 0) C.fire.delete(k); else C.fire.set(k, v - dt); }
+  const npc = G.players.find(o => o.npc), by = npc ? npc.id : -1;
+  if (me.alive && !(me.shield > 0) && C.fire.has(idx(Math.round(me.x), Math.round(me.y)))) kill(me, by);
   // tirs annoncés : à la fin de l'alerte, le boulet part du mur
   for (let i = C.shots.length - 1; i >= 0; i--) {
     const s = C.shots[i]; s.warn -= dt; if (s.warn > 0) continue;
     C.shots.splice(i, 1);
     const row = s.lane === 'row', start = s.dir > 0 ? 0 : (row ? COLS - 1 : ROWS - 1);
-    C.balls.push({ row, i: s.i, pos: start, dir: s.dir, v: s.v, a: 0 });
+    C.balls.push({ row, i: s.i, pos: start, dir: s.dir, v: s.v });
     Sfx.boom('classic', 0.35, 0.8); if (!reduceMotion) G.shake = Math.max(G.shake, 2);
     const wx = row ? start : s.i, wy = row ? s.i : start;
     for (let j = 0; j < 6; j++) addP({ kind: 'smoke', x: (wx + 0.5) * T, y: (wy + 0.5) * T, vx: (Math.random() - 0.5) * 60 + (row ? s.dir * 60 : 0), vy: (Math.random() - 0.5) * 60 + (row ? 0 : s.dir * 60), life: 0.5, max: 0.5, size: 8, color: '90,90,90' });
   }
   // boulets
   for (let i = C.balls.length - 1; i >= 0; i--) {
-    const b = C.balls[i]; b.pos += b.dir * b.v * dt; b.a += b.dir * b.v * dt * 3;
+    const b = C.balls[i]; b.pos += b.dir * b.v * dt;
     const x = b.row ? b.pos : b.i, y = b.row ? b.i : b.pos, end = b.row ? COLS - 1 : ROWS - 1;
     if (b.pos < 0.5 && b.dir < 0 || b.pos > end - 0.5 && b.dir > 0) { C.balls.splice(i, 1); continue; }
-    const k = idx(Math.round(x), Math.round(y));
-    const bomb = G.bombAt[k];
+    const bomb = G.bombAt[idx(Math.round(x), Math.round(y))];
     if (bomb && Math.abs(Math.round(x) - x) < 0.3 && Math.abs(Math.round(y) - y) < 0.3) { bomb.timer = Math.min(bomb.timer, 0); C.balls.splice(i, 1); continue; }   // il fait sauter la bombe qu'il percute
-    for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - x) < 0.6 && Math.abs(p.y - y) < 0.6) kill(p, -1);
+    for (const p of G.players) if (p.alive && !p.npc && !(p.shield > 0) && Math.abs(p.x - x) < 0.6 && Math.abs(p.y - y) < 0.6) kill(p, by);
   }
 }
-// canons sur les murs, couloirs annoncés, boulets
+// pour les ordis (et le test) : le couloir d'un boulet est dangereux entre son arrivée et son passage
+function cnDanger(S, E) {
+  const C = G.cn; if (!C) return;
+  for (const [k, v] of C.fire) { S[k] = 0; if (v > E[k]) E[k] = v; }
+  const lane = (row, i, pos, dir, v, w) => {
+    const end = row ? COLS - 2 : ROWS - 2;
+    for (let j = 1; j <= end; j++) {
+      const d = (j - pos) * dir; if (d < -0.7) continue;
+      const k = row ? idx(j, i) : idx(i, j), a = w + Math.max(0, d - 0.7) / v, e = w + (d + 0.7) / v;
+      if (a < S[k]) S[k] = a; if (e > E[k]) E[k] = e;
+    }
+  };
+  for (const s of C.shots) lane(s.lane === 'row', s.i, s.dir > 0 ? 0 : (s.lane === 'row' ? COLS - 1 : ROWS - 1), s.dir, s.v, s.warn);
+  for (const b of C.balls) lane(b.row, b.i, b.pos, b.dir, b.v, 0);
+}
+// au sol : couloirs annoncés, feu des bombes brûlantes, croix de la méga-bombe
 function drawCnGround(c, t) {
   const C = G.cn;
   c.save();
@@ -4637,6 +4738,25 @@ function drawCnGround(c, t) {
     c.fillStyle = `rgba(255,40,25,${a.toFixed(3)})`;
     if (s.lane === 'row') c.fillRect(T, s.i * T + 8, (COLS - 2) * T, T - 16); else c.fillRect(s.i * T + 8, T, T - 16, (ROWS - 2) * T);
   }
+  for (const b of G.bombs) {
+    if (b.kb !== 'mega') continue;
+    const [cx, cy] = bombCell(b), a = (0.2 + 0.12 * Math.sin(t * 10)) * (b.timer < 1 ? 1.6 : 1);
+    c.fillStyle = `rgba(255,60,40,${a.toFixed(3)})`;
+    for (const [dx, dy] of NB) for (let s = 1; s <= b.range; s++) { const x = cx + dx * s, y = cy + dy * s, g = G.grid[idx(x, y)]; if (g === WALL || g === PILLAR || g === STONE) break; c.fillRect(x * T + 5, y * T + 5, T - 10, T - 10); }
+  }
+  for (const [k, left] of C.fire) {
+    const bx = (k % COLS) * T, by = ((k / COLS) | 0) * T, f = Math.min(1, left / 0.5), fl = 0.6 + 0.25 * Math.sin(t * 11 + k);
+    c.globalAlpha = f;
+    c.fillStyle = 'rgba(45,14,6,.75)'; c.fillRect(bx + 2, by + 2, T - 4, T - 4);
+    const eg = c.createRadialGradient(bx + T / 2, by + T / 2, 2, bx + T / 2, by + T / 2, T * 0.62); eg.addColorStop(0, `rgba(255,170,50,${fl.toFixed(3)})`); eg.addColorStop(1, 'rgba(210,50,10,0)');
+    c.fillStyle = eg; c.fillRect(bx - 4, by - 4, T + 8, T + 8);
+    for (let j = 0; j < 3; j++) {   // trois langues de feu qui dansent
+      const fx0 = bx + T * (0.25 + j * 0.25), fy0 = by + T * 0.8, hh = T * (0.38 + 0.16 * Math.sin(t * (13 + j * 3) + k * 1.7 + j));
+      c.fillStyle = j === 1 ? 'rgba(255,214,110,.92)' : 'rgba(255,120,40,.88)';
+      c.beginPath(); c.moveTo(fx0, fy0 - hh); c.quadraticCurveTo(fx0 + 9, fy0 - hh * 0.3, fx0, fy0); c.quadraticCurveTo(fx0 - 9, fy0 - hh * 0.3, fx0, fy0 - hh); c.fill();
+    }
+  }
+  c.globalAlpha = 1;
   c.restore();
 }
 function drawCannon(c, x, y, ang, fire) {
@@ -4645,19 +4765,20 @@ function drawCannon(c, x, y, ang, fire) {
   rr(c, -4, -7, 20, 14, 4); c.fill(); c.stroke();
   c.fillStyle = '#3c3c42'; c.beginPath(); c.arc(-4, 0, 9, 0, TAU); c.fill(); c.stroke();
   c.fillStyle = '#0c0c0e'; c.beginPath(); c.arc(16, 0, 4, 0, TAU); c.fill();
-  if (fire) { c.fillStyle = `rgba(255,120,40,${fire.toFixed(3)})`; c.beginPath(); c.arc(20, 0, 7 * fire, 0, TAU); c.fill(); }
+  if (fire) { c.fillStyle = `rgba(255,120,40,${fire.toFixed(3)})`; c.beginPath(); c.arc(20, 0, 7 * fire, 0, TAU); c.fill(); drawSpark(c, -10, -6); }
   c.restore();
 }
 function drawCnTop(c, t) {
   const C = G.cn;
   const hot = new Map(); for (const s of C.shots) hot.set(`${s.lane}${s.i}${s.dir}`, 1 - s.warn / s.dur);
+  const fl = key => hot.has(key) ? Math.sin(t * 30) * 0.5 + 0.5 : 0;
   for (let y = 1; y < ROWS - 1; y += 2) {
-    drawCannon(c, 0.6 * T, (y + 0.5) * T, 0, hot.get(`row${y}1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
-    drawCannon(c, (COLS - 0.6) * T, (y + 0.5) * T, Math.PI, hot.get(`row${y}-1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
+    drawCannon(c, 0.6 * T, (y + 0.5) * T, 0, fl(`row${y}1`));
+    drawCannon(c, (COLS - 0.6) * T, (y + 0.5) * T, Math.PI, fl(`row${y}-1`));
   }
   for (let x = 1; x < COLS - 1; x += 2) {
-    drawCannon(c, (x + 0.5) * T, 0.6 * T, Math.PI / 2, hot.get(`col${x}1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
-    drawCannon(c, (x + 0.5) * T, (ROWS - 0.6) * T, -Math.PI / 2, hot.get(`col${x}-1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
+    drawCannon(c, (x + 0.5) * T, 0.6 * T, Math.PI / 2, fl(`col${x}1`));
+    drawCannon(c, (x + 0.5) * T, (ROWS - 0.6) * T, -Math.PI / 2, fl(`col${x}-1`));
   }
   for (const b of C.balls) {
     const x = ((b.row ? b.pos : b.i) + 0.5) * T, y = ((b.row ? b.i : b.pos) + 0.5) * T;
@@ -4666,14 +4787,47 @@ function drawCnTop(c, t) {
     c.fillStyle = g; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fill();
   }
 }
+// les bombes de Kaboum : brûlante (rouge orangé, flammèches), à fragmentation (verte, 4 petites bombes collées), méga (grosse, bande rouge), petite
+function drawKbBomb(c, x, y, b, t) {
+  const K = b.kb, left = Math.max(0, b.timer ?? 2), full = b.fuse0 || 2.6, u = 1 - Math.min(1, left / full);
+  const R = K === 'mega' ? 20 : K === 'mini' ? 8.5 : 14, pulse = 1 + Math.sin(t * (7 + u * 22)) * (0.035 + u * 0.07);
+  c.save(); c.translate(x, y + 3);
+  c.fillStyle = 'rgba(15,25,10,.3)'; ell(c, 0, R * 0.86, R * 0.86, R * 0.29); c.fill();
+  if (K === 'fire' || K === 'mega') {
+    const g = c.createRadialGradient(0, -2, 2, 0, -2, R * 1.9); g.addColorStop(0, K === 'fire' ? 'rgba(255,170,40,.5)' : `rgba(255,50,30,${(0.3 + 0.2 * Math.sin(t * 9)).toFixed(3)})`); g.addColorStop(1, 'rgba(255,80,20,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, -2, R * 1.9, 0, TAU); c.fill();
+  }
+  c.scale(pulse, 2 - pulse);
+  const ball = (r, c0, c1, c2) => { const g = c.createRadialGradient(-r * 0.36, -r * 0.43, r * 0.14, 0, 0, r * 1.14); g.addColorStop(0, c0); g.addColorStop(0.5, c1); g.addColorStop(1, c2); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); };
+  if (K === 'cluster') for (let j = 0; j < 4; j++) {
+    const a = Math.PI / 4 + j * Math.PI / 2; c.save(); c.translate(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86 + 1); ball(R * 0.4, '#8a8f80', '#3a3d34', '#0e100c'); c.restore();
+  }
+  if (K === 'fire') ball(R, '#ffd08a', '#e2481c', '#5a1004');
+  else if (K === 'cluster') ball(R, '#d4e08e', '#5d6b2a', '#1c2208');
+  else if (K === 'mega') ball(R, '#8f8a98', '#2e2836', '#08060a');
+  else ball(R, '#9a9a9a', '#333333', '#080808');
+  if (K === 'mega') { c.strokeStyle = '#d8281c'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, R * 0.07, R * 0.96, R * 0.33, 0, 0.06 * Math.PI, 0.94 * Math.PI); c.stroke(); }
+  if (K === 'fire') {   // flammèches sur le dessus
+    for (let j = 0; j < 3; j++) { const fx0 = (j - 1) * R * 0.45, hh = R * (0.32 + 0.14 * Math.sin(t * 14 + j * 2)); c.fillStyle = j === 1 ? 'rgba(255,220,120,.9)' : 'rgba(255,140,40,.85)'; c.beginPath(); c.moveTo(fx0, -R * 0.62 - hh); c.quadraticCurveTo(fx0 + 4, -R * 0.62, fx0, -R * 0.5); c.quadraticCurveTo(fx0 - 4, -R * 0.62, fx0, -R * 0.62 - hh); c.fill(); }
+  }
+  c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(-R * 0.36, -R * 0.43, R * 0.29, R * 0.18, -0.5, 0, TAU); c.fill();
+  const s = R / 14, fl = 0.35 + 0.65 * (1 - u), ex = (4 + 5 * fl) * s, ey = (-17 - 8 * fl) * s;
+  c.fillStyle = '#b8733a'; rr(c, -4.5 * s, -17 * s, 9 * s, 5 * s, 1.5); c.fill();
+  c.strokeStyle = '#6b4a2b'; c.lineWidth = Math.max(1.4, 2.4 * s); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, -17 * s); c.quadraticCurveTo(1 * s, (-17 - 6 * fl) * s, ex, ey); c.stroke();
+  drawSpark(c, ex, ey);
+  if (u > 0.72 && Math.sin(t * 32) > 0) { c.fillStyle = 'rgba(255,70,40,.35)'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); }
+  c.restore();
+}
 function drawCnBar(c, t) {
-  const C = G.cn, w = Math.min(320, W - 180), x = (W - w) / 2, y = 12, q = clamp(C.t / C.dur, 0, 1);
+  const C = G.cn, dur = G.camp.survive, w = Math.min(320, W - 180), x = (W - w) / 2, y = 12, q = clamp(cnElapsed() / dur, 0, 1);
   c.save();
-  if (G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
+  // pâle quand toi ou Kaboum passez dessous
+  if (G.players.some(o => o.alive && (o.npc ? o.y < 0.5 : o.y < 2.2) && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.25;
   c.fillStyle = 'rgba(14,12,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#f3e5c0';
-  c.fillText(['Les canons du fort', 'Feu à volonté !', 'Dernière salve !'][C.stage], x, y + 1);
-  c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`encore ${Math.max(0, Math.ceil(C.dur - C.t))} s`, x + w, y + 1); c.textAlign = 'left';
+  c.fillText(['Le retour de Kaboum', 'La méga-bombe !', 'Kaboum enrage !'][C.stage], x, y + 1);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`encore ${Math.max(0, Math.ceil(G.time))} s`, x + w, y + 1); c.textAlign = 'left';
   c.fillStyle = '#2a2416'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
   c.fillStyle = C.stage === 2 ? '#ff6a4a' : C.stage === 1 ? '#ffb347' : '#ffd36e'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
   c.restore();
@@ -4988,6 +5142,7 @@ function computeDanger(extra) {
     for (const [k, f] of G.pb.falling) { S[k] = Math.min(S[k], f); E[k] = Infinity; }   // pont : la dalle va tomber
     for (let k = 0; k < N; k++) if (G.pb.hp[k] === 1 && !G.pb.falling.has(k)) { S[k] = Math.min(S[k], PB_FALL); E[k] = Infinity; }   // plus qu'une vie : y entrer la fait tomber
   }
+  if (G.cn) cnDanger(S, E);   // campagne 2, défi 7 : boulets et feu au sol
   // cases annoncées par un sort du boss
   for (const w of G.warn || []) { const r = Math.max(0, w.dur - w.t); for (const k of w.cells) { S[k] = Math.min(S[k], r); E[k] = Math.max(E[k], r + FLAME_DUR); } }
   for (const f of G.falling) { S[f.k] = Math.min(S[f.k], f.t); E[f.k] = Infinity; }
@@ -5652,7 +5807,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('cannons')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -5682,6 +5837,7 @@ function update(dt) {
   if (G.duo && G.phase === 'play') duoWorldTick(dt);
   if (G.rf && G.phase === 'play') rfWaveTick(dt);
   if (G.pb && G.phase === 'play') pbTick(dt);
+  if (G.cn && G.phase === 'play') cnTick(dt);
   updateBombs(dt);
   if (G.shur && G.shur.length && G.phase === 'play') njShurTick(dt);
   updateThrown(dt);
@@ -5726,12 +5882,6 @@ function update(dt) {
     if (!me.alive && G.camp.retryWave && G.time > 0) { T4.deadT = (T4.deadT || 0) + dt; if (T4.deadT > 0.7) tgtRetry(); }   // défi 8 : soufflé = on recommence la vague, même si ses cibles sont tombées
     else if (!left) { T4.endT += dt; if (T4.endT > 0.9) tgtEnd(true); }
     else if (!me.alive || G.time <= 0 || dry) { T4.why = !me.alive ? 'dead' : G.time <= 0 ? 'time' : 'ammo'; G.endTimer = G.endTimer || 1.2; G.endTimer -= dt; if (G.endTimer <= 0) tgtEnd(false); }
-  } else if (G.phase === 'play' && G.cn) {
-    // campagne 2, défi 7 : gagné si tu tiens jusqu'au bout ; perdu si un boulet (ou une bombe) te souffle
-    cnTick(dt);
-    const me = G.players[0];
-    if (!me.alive) { G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
-    else if (G.cn.t >= G.cn.dur) bossEnd(true);
   } else if (G.phase === 'play' && G.esc) {
     // campagne 2, défi 5 : gagné quand Papy arrive au refuge ; perdu si Papy ou toi êtes soufflés, ou si le temps est écoulé
     const E = G.esc, me = G.players[0];
@@ -7082,7 +7232,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.cannons)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -7386,6 +7536,7 @@ function drawBombBody(c, kind, R, t, col) {
 function drawBomb(c, x, y, b, t) {
   if (b && b.dyna) { drawDyna(c, x, y, b, t); return; }
   if (b && b.kunai) { drawKunai(c, x, y, b, t); return; }
+  if (b && b.kb) { drawKbBomb(c, x, y, b, t); return; }   // bombes spéciales de Kaboum (campagne 2, défi 7)
   if (b && b.owner && b.owner.demon && sheetReady(DK_BOMB)) { drawDkBomb(c, x, y, b, t); return; }
   const o = b && b.owner, bs = o ? csOf(o)[0] : 1;
   if (o && o.skin && bs === 0) { const ch = CHARS[o.skin], im = ch && charImg[ch.key]; if (im) { drawCharBomb(c, x, y, b, t, im, CHAR_RECTS[ch.key].bomb[0]); return; } }
@@ -8042,13 +8193,13 @@ function render() {
     c.fillStyle = `rgba(15,25,10,${(0.32 - Math.min(0.2, h * 0.12)).toFixed(3)})`; ell(c, gx, gy + 15, 11 - Math.min(5, h * 3), 3.8 - Math.min(1.5, h)); c.fill();
     c.save(); c.translate(gx, gy - h * T); c.rotate((f.dx || f.dy) * f.t * 9); drawBomb(c, 0, 0, f.b, t); c.restore();
   }
+  if (G.cn) drawCnTop(c, t);   // canons et boulets, sous les bombes en vol et sous Kaboum
   if (G.lobs && G.lobs.length) drawLobs(c, t);
   if (G.camp && G.camp.npc && !G.camp.boss) drawNpcs(c, t);
   if (G.boss) drawBoss(c, t);
   if (G.nj) { drawNjTop(c, t); drawArTop(c, t); }
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
-  if (G.cn) drawCnTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -8081,9 +8232,9 @@ function render() {
   // bandeaux
   if (G.phase === 'intro') {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') >= 60 ? campFlag('survive') / 60 + ' minute' : campFlag('survive') + ' s'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
-    else if (tt > 0.55 && campFlag('cannons')) drawBanner(c, 'Les canons du fort', `Tiens ${G.camp.time} secondes`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papy !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque dalle a 3 vies : un pas, une explosion ou trop d\'attente en enlève une', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('climb')) drawBanner(c, 'Grimpe jusqu\'à l\'antre !', 'La marée de braises monte : fais sauter les caisses et ne traîne pas', '#f3e5c0', (1.7 - tt) * 6);
@@ -8100,10 +8251,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.cannons)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
     const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc && { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why];
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Tu as tenu sous les boulets' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté avec son fort' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -8151,13 +8302,6 @@ function drawPortrait(cv, pal, skin, v = 0) {
   if (skin === TARGET8_SKIN) {   // défi 8 : cible dorée et badge ×4
     c.fillStyle = '#2c1c0c'; c.fillRect(0, 0, 52, 52); drawTarget(c, 24, 25, 16, { gold: true });
     c.fillStyle = 'rgba(20,14,6,.88)'; rr(c, 28, 31, 21, 15, 6); c.fill(); c.fillStyle = '#ffd36e'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×4', 38.5, 39);
-    c.restore(); return;
-  }
-  if (skin === CANNON_SKIN) {   // les canons du fort : un canon et un boulet
-    const g2 = c.createRadialGradient(26, 22, 3, 26, 26, 30); g2.addColorStop(0, '#6a5a44'); g2.addColorStop(1, '#1c160e'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
-    c.fillStyle = '#7a4e26'; c.beginPath(); c.arc(18, 36, 7, 0, TAU); c.fill(); c.fillStyle = '#3a2210'; c.beginPath(); c.arc(18, 36, 2.5, 0, TAU); c.fill();
-    c.save(); c.translate(20, 30); c.rotate(-0.45); c.fillStyle = '#2a2a2e'; rr(c, -6, -6, 26, 12, 4); c.fill(); c.fillStyle = '#0c0c0e'; c.beginPath(); c.arc(20, 0, 4, 0, TAU); c.fill(); c.restore();
-    const g3 = c.createRadialGradient(38, 16, 1, 40, 18, 7); g3.addColorStop(0, '#9aa0aa'); g3.addColorStop(1, '#16181c'); c.fillStyle = g3; c.beginPath(); c.arc(40, 18, 6, 0, TAU); c.fill();
     c.restore(); return;
   }
   if (skin === BRIDGE_SKIN) {   // le pont suspendu : planches, cordes, une planche qui manque
@@ -8901,13 +9045,14 @@ function npcReset(p) {
 const npcRage = () => { const c = G.camp; return c && G.time <= c.rageAt ? 1 : 0; };
 function npcTick(p, dt) {
   const S = p.st || (npcReset(p), p.st), rage = npcRage();
-  if (rage && !S.raged) { S.raged = true; G.rageFlash = 2.2; G.rageMsg = ['Kaboum enrage !', 'Ses bombes volent et explosent plus vite']; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 8); }
+  if (rage && !S.raged) { S.raged = true; G.rageFlash = 2.2; G.rageMsg = ['Kaboum enrage !', G.cn ? 'Il court plus vite, lance plus vite et allume tous les canons' : 'Ses bombes volent et explosent plus vite']; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 8); }
   // fin du chrono : il gonfle, devient écarlate, puis explose tout seul (ses bombes au sol s'éteignent)
   if (G.time <= 0) {
     if (!S.blow) {
       S.blow = 1e-4;
       for (const b of G.bombs) for (let i = 0; i < 5; i++) addP({ kind: 'smoke', x: (b.x + 0.5) * T + (Math.random() - 0.5) * 20, y: (b.y + 0.5) * T, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.6, max: 0.6, size: 6, color: '200,200,200' });
       G.bombs.length = 0; G.lobs.length = 0; p.active = 0; rebuildBombAt();
+      if (G.cn) { G.cn.shots.length = 0; G.cn.balls.length = 0; G.cn.fire.clear(); }   // défi 7 : les canons se taisent, le feu s'éteint
       Sfx.play('sudden');
     }
     S.blow += dt;
@@ -8922,6 +9067,7 @@ function npcTick(p, dt) {
   }
   const ox = p.x, oy = p.y;
   [p.x, p.y] = ringPos(S.u); p.rx = p.x; p.ry = p.y;
+  if (G.cn) cnKaboum(p, dt);   // défi 7 : il allume les canons devant lesquels il passe
   const mx = p.x - ox, my = p.y - oy;
   S.moving = Math.abs(mx) + Math.abs(my) > 1e-4;
   if (S.moving) { S.look4 = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up'); S.phase = (S.phase || 0) + dt * 7; }
@@ -8930,26 +9076,28 @@ function npcTick(p, dt) {
   S.throwT -= dt;
   if (S.throwT <= 0) {
     npcThrow(p, rage);
-    if (rage && Math.random() < 0.35) npcThrow(p, rage);   // enragé : parfois deux d'un coup
-    S.throwT = (rage ? 0.55 : 1.0) * (0.7 + Math.random() * 0.6); S.pause = 0.18; S.arm = 1;
+    if (rage && Math.random() < (G.cn ? 0.3 : 0.35)) npcThrow(p, rage);   // enragé : parfois deux d'un coup
+    S.throwT = (G.cn ? KB_THROW[G.cn.stage] : rage ? 0.55 : 1.0) * (0.7 + Math.random() * 0.6); S.pause = 0.18; S.arm = 1;
   }
 }
 function npcThrow(p, rage) {
-  if (G.bombs.length + G.lobs.length >= (rage ? 12 : 8)) return;
+  const st = G.cn ? G.cn.stage : 0;
+  if (G.bombs.length + G.lobs.length >= (G.cn ? KB_CAP[st] : rage ? 12 : 8)) return;
   const me = G.players[0], free = [];
   for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
     const k = idx(x, y);
-    if (G.grid[k] === EMPTY && !G.bombAt[k] && !G.lobs.some(l => l.k === k)) free.push(k);
+    if (G.grid[k] === EMPTY && !G.bombAt[k] && !G.lobs.some(l => l.k === k) && !(G.cn && G.cn.fire.has(k))) free.push(k);
   }
   if (!free.length) return;
   let pool = free;
   // une bonne partie des bombes vise les environs du joueur, le reste tombe n'importe où
-  if (me && me.alive && Math.random() < (rage ? 0.5 : 0.35)) {
+  if (me && me.alive && Math.random() < (G.cn ? KB_NEAR[st] : rage ? 0.5 : 0.35)) {
     const near = free.filter(k => Math.abs(k % COLS - me.x) + Math.abs(((k / COLS) | 0) - me.y) <= 2.5);
     if (near.length) pool = near;
   }
   const k = pool[(Math.random() * pool.length) | 0];
-  G.lobs.push({ k, sx: p.x, sy: p.y, t: 0, dur: rage ? 0.65 : 1.0, fuse: rage ? 1.7 : 2.6, owner: p });
+  if (G.cn) kbLob(p, k, kbPick(st), rage);   // défi 7 : bombe classique, brûlante, à fragmentation ou méga
+  else G.lobs.push({ k, sx: p.x, sy: p.y, t: 0, dur: rage ? 0.65 : 1.0, fuse: rage ? 1.7 : 2.6, owner: p });
   p.st.look = [k % COLS - p.x, ((k / COLS) | 0) - p.y];
   if (nearView(p.x, p.y)) Sfx.play('throw');
 }
@@ -8962,7 +9110,7 @@ function updateLobs(dt) {
     const x = l.k % COLS, y = (l.k / COLS) | 0;
     const own = l.owner || npc;
     if (!own || G.grid[l.k] !== EMPTY || G.bombAt[l.k]) { fx('land', x, y); continue; }
-    const b = { x, y, owner: own, range: l.range || 2, timer: l.fuse, mdx: 0, mdy: 0, prog: 0, passers: new Set(), burn: l.burn || 0 };
+    const b = { x, y, owner: own, range: l.range || 2, timer: l.fuse, mdx: 0, mdy: 0, prog: 0, passers: new Set(), burn: l.burn || 0, kb: l.kb || 0, fuse0: l.fuse };
     for (const o of G.players) if (o.alive && !o.npc && Math.abs(o.x - x) < 0.98 && Math.abs(o.y - y) < 0.98) b.passers.add(o.id);
     G.bombs.push(b); own.active = (own.active | 0) + 1; rebuildBombAt();
     fx('land', x, y);
@@ -9040,7 +9188,7 @@ function drawLobs(c, t) {
     const q = Math.min(1, l.t / l.dur), tx = l.k % COLS, ty = (l.k / COLS) | 0;
     const gx = (l.sx + (tx - l.sx) * q + 0.5) * T, gy = (l.sy + (ty - l.sy) * q + 0.5) * T, h = Math.sin(Math.PI * q) * T * 2.4;
     c.fillStyle = `rgba(120,20,10,${(0.12 + 0.3 * q).toFixed(3)})`; ell(c, (tx + 0.5) * T, (ty + 0.5) * T + 12, 6 + 10 * q, 2.5 + 4 * q); c.fill();
-    c.save(); c.translate(gx, gy - h); c.rotate(q * 9); drawBomb(c, 0, 0, { owner: l.owner, timer: l.fuse, range: 2 }, t); c.restore();
+    c.save(); c.translate(gx, gy - h); c.rotate(q * 9); drawBomb(c, 0, 0, { owner: l.owner, timer: l.fuse, range: 2, kb: l.kb || 0, fuse0: l.fuse }, t); c.restore();
   }
 }
 function drawNpcs(c, t) {
@@ -10005,7 +10153,7 @@ function startCamp(i) {
   if (!campReady(i)) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.cannons ? '#c9b48a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.cannons ? `Survivre ${c.time} s` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>${campCh(i) ? `Campagne 2 · défi ${campNum(i)}` : `Défi ${i + 1}`} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -10067,13 +10215,6 @@ function startCampMatch(i) {
     newRound();
     if (!c.tunnel) Object.assign(me, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });   // avec le tunnel, on ramasse les bonus
     setupHud();
-    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
-    blurActive(); return;
-  }
-  if (c.cannons) {
-    // campagne 2, défi 7 : seul dans la cour du fort
-    setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-    newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -10314,7 +10455,6 @@ function showEndCamp() {
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Tes reflets ont volé en éclats !' : `Il restait ${G.rf ? rfList().filter(o => o.alive).length || 3 : '?'} reflet(s)${G.rf && G.rf.wave === 2 ? ', reformés' : ''}.`)
-    : c.cannons ? (won ? `Tu as tenu ${c.time} secondes sous les boulets !` : `Tenu ${G.cn ? Math.floor(G.cn.t) : 0} s sur ${c.time}.`)
     : c.duo ? (won ? 'Les jeunes mariés sont partis en voyage de noces !' : `Il restait ${G.duo ? G.duo.list.filter(o => o.alive).map(duoName).join(' et ') || 'personne' : '?'}.`)
     : c.duelist === 'arcane' ? (won ? 'L\'Arcaniste est à court de magie !' : `L'Arcaniste avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
