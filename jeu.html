@@ -1616,7 +1616,7 @@ const CAMP = [
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
     foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, vsBots: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
   { name: 'Le pont suspendu', desc: 'Un vieux pont de dalles au-dessus du vide, sans une caisse pour se cacher. Chaque pas use les dalles, chaque explosion aussi, et une dalle trop usée s\'embrase et tombe : ne t\'arrête pas trop longtemps, et ne cours pas dans les trous. Le dernier sur le pont gagne la manche.',
-    foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 6, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
+    foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 9, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
   { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
     foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
   { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
@@ -4553,7 +4553,10 @@ function computeDanger(extra) {
     const e = bl[i].t + FLAME_DUR; if (e > E[k]) E[k] = e;
   }
   for (let k = 0; k < N; k++) if (G.flameT[k] > 0) { S[k] = 0; if (G.flameT[k] > E[k]) E[k] = G.flameT[k]; }
-  if (G.pb) for (const [k, f] of G.pb.falling) { S[k] = Math.min(S[k], f); E[k] = Infinity; }   // pont : la planche va tomber
+  if (G.pb) {
+    for (const [k, f] of G.pb.falling) { S[k] = Math.min(S[k], f); E[k] = Infinity; }   // pont : la dalle va tomber
+    for (let k = 0; k < N; k++) if (G.pb.hp[k] === 1 && !G.pb.falling.has(k)) { S[k] = Math.min(S[k], PB_FALL); E[k] = Infinity; }   // plus qu'une vie : y entrer la fait tomber
+  }
   // cases annoncées par un sort du boss
   for (const w of G.warn || []) { const r = Math.max(0, w.dur - w.t); for (const k of w.cells) { S[k] = Math.min(S[k], r); E[k] = Math.max(E[k], r + FLAME_DUR); } }
   for (const f of G.falling) { S[f.k] = Math.min(S[f.k], f.t); E[f.k] = Infinity; }
