@@ -1619,8 +1619,9 @@ const CAMP = [
     foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 9, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
   { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
     foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
-  { name: 'L\'Arcaniste', desc: 'L\'Arcaniste connaît tous les sorts qui tuent : boules de feu, éclairs de givre qui te ralentissent, murs de flammes, runes piégées, orbes tourbillonnants, pluie de météores… Sa magie ne touche ni à tes bombes ni aux caisses, mais elle te brûle au moindre contact, et il se téléporte loin de tes explosions.',
-    foe: CHARS.findIndex(ch => ch.key === 'arcaniste'), lv: 6, ninja: true, duelist: 'arcane', wins: 1, crates: 0.35, time: 240 }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  { name: 'Les jeunes mariés', desc: 'Le Marié et la Mariée ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
+    foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
+    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
 const CAMP_N = 10;
@@ -1631,7 +1632,7 @@ const skinName = k => (SHEET_SKINS[k] && SHEET_SKINS[k].name) || (CHARS[k] && CH
 const foeName = c => c.dname || (c.targets ? 'les cibles' : c.npc || (c.foes ? c.foes.map(skinName).join(' et ') : skinName(c.foe)));
 const campFlag = k => G.mode === 'match' && G.camp ? G.camp[k] : undefined;
 // défis en équipes : 2 contre 2 (team) et Gloop qui se divise (split, tous les Gloop dans l'équipe 1)
-const sideMode = () => !!(G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort));
+const sideMode = () => !!(G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort || G.camp.duo));
 const GLOOP_SIZE = [1.32, 1, 0.72], GLOOP_SPEED = [0.82, 1.05, 1.35];
 const campInset = () => (G.mode === 'match' && G.camp && G.camp.inset) | 0;
 function spawnOf(i) {
@@ -2093,7 +2094,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2304,6 +2305,7 @@ function newRound() {
   G.cu = campFlag('curse') ? cuInit() : null;
   G.pb = campFlag('bridge') ? pbInit() : null;
   G.esc = campFlag('escort') ? escInit(G.camp) : null;
+  G.duo = campFlag('duo') ? duoInit() : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -2726,6 +2728,7 @@ function land(k) {
 function kill(p, by) {
   if (p.ninja && G.nj && p.alive && p.god) { if (by >= 0 && by !== p.id) njFlame(p, by); return; }
   if (p.mirror && G.rf && p.alive && p.god) { rfFlame(p, by); return; }
+  if (p.duo && G.duo && p.alive && p.god) { if (by !== p.id) duoHurt(p, by); return; }   // campagne 2, défi 6 : les mariés (2 PV chacun)
   if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Papy (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
   if (!p.alive || p.shield > 0 || p.god) return;
   if (p.clone) { cloneGone(p); return; }   // défi 7 : le clone d'ombre s'évanouit au premier coup
@@ -4403,6 +4406,160 @@ function drawEscBar(c, t) {
   c.fillStyle = '#9fdc6a'; c.strokeStyle = '#14240c'; c.lineWidth = 2;
   c.beginPath(); c.moveTo(16, 0); c.lineTo(-8, -11); c.lineTo(-3, 0); c.lineTo(-8, 11); c.closePath(); c.fill(); c.stroke(); c.restore();
 }
+/* ---------- Campagne 2, défi 6 : les jeunes mariés. Un duel contre un couple (2 PV chacun, il faut battre les deux).
+   Le Marié : bouchon de champagne (tir en ligne), feu d'artifice (une ligne de feu vers toi).
+   La Mariée : lancer de bouquet (il retombe sur toi et éclate en croix), pluie de riz.
+   Ensemble : la valse (ils échangent leurs places pour esquiver). Seul, le survivant devient furieux.
+   Leurs sorts ne touchent ni à tes bombes ni aux caisses : ils ne brûlent que les joueurs ---------- */
+const DUO_HP = 2, DUO_SHOT_V = 10, DUO_VALSE_CD = 7, DUO_FURY_K = 0.72;
+const DUO_NAMES = { bouquet: 'Lancer de bouquet', riz: 'Pluie de riz', champ: 'Champagne !', fusee: 'Feu d\'artifice' };
+const DUO_DUR = { bouquet: 0.75, riz: 0.9, champ: 0.4, fusee: 0.8 };
+const duoName = p => p.duoRole === 'groom' ? 'le Marié' : 'la Mariée';
+function duoInit() {
+  const list = G.players.filter(o => o.duo);
+  list.forEach((p, j) => Object.assign(p, { god: true, spMul: 0.95, duoHp: DUO_HP, duoInv: 0, duoHit: 0, duoCast: null, duoCd: 3 + j * 1.6, duoShotCd: 2.5 + j * 0.8 }));
+  return { list, hz: new Map(), lobs: [], valseCd: 5, fury: false, intro: false };
+}
+function duoHaz(k, warn, t) { const D = G.duo, o = D.hz.get(k); if (o && o.warn <= 0 && o.t > t) return; D.hz.set(k, { warn, t }); }
+function duoCross(x, y, r, warn, t) {
+  duoHaz(idx(x, y), warn, t);
+  for (const [dx, dy] of NB) for (let s = 1; s <= r; s++) { const xx = x + dx * s, yy = y + dy * s; if (xx < 1 || yy < 1 || xx > COLS - 2 || yy > ROWS - 2 || !arFreeCell(idx(xx, yy))) break; duoHaz(idx(xx, yy), warn, t); }
+}
+function duoChoose(p) {
+  const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), ln = njLine(sx, sy, px, py);
+  if (p.duoRole === 'groom') return ln && Math.random() < 0.6 ? { k: 'fusee', dx: ln[0], dy: ln[1] } : ln ? { k: 'champ', dx: ln[0], dy: ln[1] } : null;
+  return Math.random() < 0.55 ? { k: 'bouquet', tx: px, ty: py } : { k: 'riz', tx: px, ty: py };
+}
+function duoFire(p) {
+  const c = p.duoCast, D = G.duo; p.duoCast = null;
+  const sx = Math.round(p.x), sy = Math.round(p.y), K = D.fury ? DUO_FURY_K : 1;
+  if (c.k === 'champ') {
+    const l = Math.hypot(c.dx, c.dy);
+    G.shur.push({ x: sx, y: sy, dx: c.dx / l, dy: c.dy / l, by: p.id, a: Math.atan2(c.dy, c.dx), kind: 'cork', v: DUO_SHOT_V, noBomb: true });
+    Sfx.play('kick'); p.duoShotCd = (2.2 + Math.random() * 0.6) * K; return;
+  }
+  p.duoCd = (3.4 + Math.random() * 1.2) * K;
+  if (c.k === 'fusee') {   // une ligne de feu de lui vers toi, jusqu'au premier pilier
+    for (let s = 1; s <= 9; s++) { const x = sx + c.dx * s, y = sy + c.dy * s; if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2 || !arFreeCell(idx(x, y))) break; duoHaz(idx(x, y), 0.55 + s * 0.05, 0.7); }
+    Sfx.play('throw'); return;
+  }
+  if (c.k === 'bouquet') { D.lobs.push({ x0: p.x, y0: p.y, x1: c.tx, y1: c.ty, t: 0, dur: 0.9 }); Sfx.play('throw'); return; }
+  if (c.k === 'riz') {
+    const cells = [[c.tx, c.ty]];
+    for (let j = 0; j < 5; j++) { const x = c.tx + ((Math.random() * 5) | 0) - 2, y = c.ty + ((Math.random() * 5) | 0) - 2; if (x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && arFreeCell(idx(x, y))) cells.push([x, y]); }
+    cells.forEach(([x, y], j) => duoHaz(idx(x, y), 1.0 + j * 0.1, 0.5)); Sfx.play('njcast');
+  }
+}
+// une explosion touche l'un des deux : 1 PV, puis 1,2 s d'invulnérabilité ; le survivant devient furieux
+function duoHurt(p, by) {
+  const D = G.duo; if (!D || p.duoInv > 0 || G.phase !== 'play') return;
+  p.duoHp--; p.duoInv = 1.2; p.duoHit = 0.35; p.duoCast = null;
+  const x = (p.x + 0.5) * T, y = (p.y + 0.5) * T;
+  for (let j = 0; j < 16; j++) { const a = Math.random() * TAU, sp = 90 + Math.random() * 160; addP({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, max: 0.45, size: 2.6, color: j % 2 ? '#ffd1e8' : '#ffffff' }); }
+  if (!reduceMotion) G.shake = Math.max(G.shake, 4);
+  if (p.duoHp > 0) { njText(p, `Touché ! ${p.duoHp} PV`, '#ffd166', 18); return; }
+  p.god = false; kill(p, by);
+  const mate = D.list.find(o => o !== p && o.alive);
+  if (mate) {
+    D.fury = true; mate.spMul = 1.1;
+    G.rageMsg = [mate.duoRole === 'groom' ? 'Le Marié est furieux !' : 'La Mariée est furieuse !', 'Plus vite, plus fort : il en reste un']; G.rageFlash = 2;
+    njText(mate, 'Mon amour !', '#ffb0c8', 18);
+  }
+}
+// à chaque image : la magie au sol, les bouquets en vol, la valse
+function duoWorldTick(dt) {
+  const D = G.duo; if (!D) return;
+  if (!D.intro) { D.intro = true; G.rageMsg = ['Les jeunes mariés', 'Souffle-les tous les deux avec tes explosions']; G.rageFlash = 2.6; }
+  for (const [k, o] of D.hz) {
+    if (o.warn > 0) { o.warn -= dt; continue; }
+    o.t -= dt; if (o.t <= 0) { D.hz.delete(k); continue; }
+    for (const pl of G.players) if (pl.alive && pl.team === 0 && idx(Math.round(pl.x), Math.round(pl.y)) === k) kill(pl, D.list[0] ? D.list[0].id : -1);
+  }
+  for (let i = D.lobs.length - 1; i >= 0; i--) { const l = D.lobs[i]; l.t += dt; if (l.t >= l.dur) { D.lobs.splice(i, 1); duoCross(l.x1, l.y1, 2, 0, 0.6); Sfx.boom('crystal', 0.4, earVol(l.x1, l.y1)); } }
+  D.valseCd -= dt;
+}
+function duoTick(p, dt) {
+  const D = G.duo, me = G.players[0];
+  p.duoInv = Math.max(0, p.duoInv - dt); p.duoHit = Math.max(0, p.duoHit - dt);
+  if (p.duoCast) { p.moving = false; p.duoCast.t += dt; if (p.duoCast.t >= p.duoCast.dur) duoFire(p); return; }
+  p.duoCd -= dt; p.duoShotCd -= dt;
+  const sx = Math.round(p.x), sy = Math.round(p.y), off = Math.abs(p.x - sx) + Math.abs(p.y - sy);
+  // la valse : menacé, il échange sa place avec l'autre (s'il est à l'abri)
+  const mate = D.list.find(o => o !== p && o.alive);
+  if (mate && D.valseCd <= 0 && off < 0.2) {
+    const Dg = computeDanger(null), mk = idx(Math.round(mate.x), Math.round(mate.y));
+    if (Dg.S[idx(sx, sy)] < 1.0 && Dg.S[mk] === Infinity) {
+      const ax = p.x, ay = p.y; njPuff(p.x, p.y, 8); njPuff(mate.x, mate.y, 8);
+      p.x = Math.round(mate.x); p.y = Math.round(mate.y); mate.x = Math.round(ax); mate.y = Math.round(ay); p.ai.path = []; mate.ai.path = [];
+      D.valseCd = DUO_VALSE_CD; njText(p, 'Valse !', '#ffd1e8', 16); Sfx.play('poof'); return;
+    }
+  }
+  if (me.alive && off < 0.14) {
+    const K = D.fury ? DUO_FURY_K : 1;
+    let c = null;
+    if (p.duoRole === 'groom' && p.duoShotCd <= 0) { const ln = njLine(sx, sy, Math.round(me.x), Math.round(me.y)); if (ln) c = { k: 'champ', dx: ln[0], dy: ln[1] }; }
+    if (!c && p.duoCd <= 0) { c = duoChoose(p); if (!c) p.duoCd = 0.4; }
+    if (c) {
+      p.x = sx; p.y = sy; p.ai.path = []; c.t = 0; c.dur = DUO_DUR[c.k] * K; p.duoCast = c;
+      const tx = c.dx !== undefined ? c.dx : c.tx - p.x, ty = c.dy !== undefined ? c.dy : c.ty - p.y; if (tx || ty) p.face = faceOf(tx, ty);
+      Sfx.play(c.k === 'champ' ? 'tink' : 'njcast'); return;
+    }
+  }
+  p.ai.cd -= dt; if (p.ai.cd <= 0) { njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
+  aiFollow(p, dt);
+}
+function drawDuoGround(c, t) {
+  const D = G.duo; if (!D) return;
+  c.save();
+  for (const [k, o] of D.hz) {
+    const x = (k % COLS) * T, y = ((k / COLS) | 0) * T;
+    if (o.warn > 0) { c.fillStyle = `rgba(255,110,170,${(0.32 + 0.14 * Math.sin(t * 18)).toFixed(3)})`; c.fillRect(x + 3, y + 3, T - 6, T - 6); c.strokeStyle = 'rgba(255,220,235,.95)'; c.setLineDash([5, 4]); c.lineWidth = 2; c.strokeRect(x + 4, y + 4, T - 8, T - 8); c.setLineDash([]); }
+    else { const g = c.createRadialGradient(x + T / 2, y + T / 2, 2, x + T / 2, y + T / 2, T * 0.6); g.addColorStop(0, 'rgba(255,250,220,.95)'); g.addColorStop(0.5, 'rgba(255,120,180,.85)'); g.addColorStop(1, 'rgba(200,40,120,0)'); c.fillStyle = g; c.fillRect(x - 4, y - 4, T + 8, T + 8); }
+  }
+  // cible du bouquet, et ligne du bouchon / du feu d'artifice en préparation
+  for (const l of D.lobs) { const x = (l.x1 + 0.5) * T, y = (l.y1 + 0.5) * T, q = l.t / l.dur; c.strokeStyle = `rgba(255,120,180,${(0.5 + 0.4 * q).toFixed(3)})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, T * (0.5 - 0.15 * q), 0, TAU); c.stroke(); }
+  for (const p of D.list) {
+    const cs = p.alive && p.duoCast; if (!cs || cs.dx === undefined) continue;
+    const r = njRay(Math.round(p.x), Math.round(p.y), cs.dx, cs.dy); if (!r.length) continue;
+    const e = r[r.length - 1], q = Math.min(1, cs.t / cs.dur);
+    c.strokeStyle = `rgba(255,40,25,${(0.2 + 0.45 * q).toFixed(3)})`; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo((p.x + 0.5) * T, (p.y + 0.5) * T); c.lineTo((e[0] + 0.5) * T, (e[1] + 0.5) * T); c.stroke();
+  }
+  c.restore();
+}
+function drawDuoTop(c, t) {
+  const D = G.duo; if (!D) return;
+  for (const s of G.shur) if (s.kind === 'cork') { const x = (s.x + 0.5) * T, y = (s.y + 0.5) * T - 10; c.save(); c.translate(x, y); c.rotate(s.a); c.fillStyle = '#c9a26a'; rr(c, -6, -4, 12, 8, 3); c.fill(); c.fillStyle = 'rgba(255,255,220,.5)'; c.fillRect(-16, -2, 10, 4); c.restore(); }
+  for (const l of D.lobs) {
+    const q = l.t / l.dur, x = (l.x0 + (l.x1 - l.x0) * q + 0.5) * T, y = (l.y0 + (l.y1 - l.y0) * q + 0.5) * T - Math.sin(q * Math.PI) * T * 1.6;
+    c.save(); c.translate(x, y); c.rotate(q * 8);
+    for (let j = 0; j < 5; j++) { const a = j * TAU / 5; c.fillStyle = j % 2 ? '#ffb0c8' : '#fff0f5'; c.beginPath(); c.arc(Math.cos(a) * 5, Math.sin(a) * 5, 4.5, 0, TAU); c.fill(); }
+    c.fillStyle = '#5a9a3a'; c.fillRect(-1.5, 4, 3, 9); c.restore();
+  }
+  for (const p of D.list) {
+    const cs = p.alive && p.duoCast; if (!cs) continue;
+    const q = Math.min(1, cs.t / cs.dur), x = (p.x + 0.5) * T, y = (p.y + 0.5) * T - 4, R = T * 0.62;
+    c.save(); c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 16); c.fillStyle = '#ff8ac0'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.globalAlpha = 1;
+    c.lineWidth = 4; c.strokeStyle = '#ffd1e8'; c.beginPath(); c.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke();
+    if (cs.k !== 'champ') { c.font = '800 14px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = 'rgba(25,15,8,.85)'; c.strokeText(DUO_NAMES[cs.k], x, y - R - 12); c.fillStyle = '#ffe0ee'; c.fillText(DUO_NAMES[cs.k], x, y - R - 12); }
+    c.restore();
+  }
+}
+function drawDuoBar(c, t) {
+  const D = G.duo, w = Math.min(340, W - 160), x = (W - w) / 2, y = 12;
+  c.save();
+  if (G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
+  c.fillStyle = 'rgba(14,10,12,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top';
+  const half = (w - 12) / 2;
+  D.list.forEach((p, j) => {
+    const bx = x + j * (half + 12);
+    c.fillStyle = p.alive ? '#ffe0ee' : 'rgba(255,224,238,.4)'; c.textAlign = 'left'; c.fillText(p.duoRole === 'groom' ? 'Le Marié' : 'La Mariée', bx, y + 1);
+    const gw = (half - 4) / DUO_HP;
+    for (let i = 0; i < DUO_HP; i++) { c.fillStyle = i < p.duoHp && p.alive ? (p.duoHit > 0 ? '#ffffff' : '#ff8ac0') : '#33202a'; rr(c, bx + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
+  });
+  c.restore();
+}
 // À sa mort, un artificier lâche tous ses bonus : ils sont lancés depuis sa case vers des cases libres à 4 cases au plus.
 const BR_KILL_PTS = 40, BR_GOAL = 1000;
 // points gagnés : on retient aussi le meilleur score atteint pendant la partie (classement de fin)
@@ -5398,12 +5555,13 @@ function update(dt) {
       }
     }
     if (NET.role === 'host') applyGuestInput();
-    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.escort) { if (G.esc) escTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
+    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.escort) { if (G.esc) escTick(p, dt); continue; } if (p.duo) { if (G.duo) duoTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
   } else {
     for (const p of G.players) p.moving = false;
   }
   if (G.boss && G.phase === 'play') bossTick(G.boss, dt);
   if (G.cu) cuTick(dt);
+  if (G.duo && G.phase === 'play') duoWorldTick(dt);
   if (G.rf && G.phase === 'play') rfWaveTick(dt);
   if (G.pb && G.phase === 'play') pbTick(dt);
   updateBombs(dt);
@@ -5431,7 +5589,7 @@ function update(dt) {
       if (G.mode === 'br' && p.deathT >= BR_RESPAWN) brSpawn(p);
     }
   }
-  if (G.phase === 'play' && (campFlag('team') || campFlag('split') || campFlag('ninja') || campFlag('mirror'))) {
+  if (G.phase === 'play' && (campFlag('team') || campFlag('split') || campFlag('ninja') || campFlag('mirror') || campFlag('duo'))) {
     teamTick(dt);
     // 2 contre 2 : la manche s'arrête quand il ne reste qu'une équipe (ou personne),
     // et quand le joueur est soufflé sans pouvoir être relevé (sa tombe a disparu ou il n'a plus de coéquipier) : il ne reste que des ordis
@@ -7668,6 +7826,7 @@ function render() {
 
   if (G.pb) drawPbGround(c, t, vx0, vx1, vy0, vy1);
   if (G.esc) drawEscGround(c, t);
+  if (G.duo) drawDuoGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) { drawNjGround(c, t); drawArGround(c, t); }
   if (G.cu) drawCuGround(c, t);
@@ -7763,6 +7922,7 @@ function render() {
   if (G.boss) drawBoss(c, t);
   if (G.nj) { drawNjTop(c, t); drawArTop(c, t); }
   if (G.cu) drawCuTop(c, t);
+  if (G.duo) drawDuoTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -7838,6 +7998,7 @@ function render() {
   if (G.dk && inGame()) drawDkBar(c, t);
   if (G.asc && inGame()) ascDrawBar(c, t);
   if (G.esc && inGame()) drawEscBar(c, t);
+  if (G.duo && inGame()) drawDuoBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -7989,6 +8150,7 @@ function drawHudFrames() {
 function updateHud() {
   drawHudFrames();
   if (G.nj && !cards[1].hidden) setTxt(cards[1].querySelector('.ptag'), `${G.nj.hp} PV`, 'nj');
+  if (G.duo) for (let j = 1; j <= 2; j++) { const o = G.players[j]; if (o && o.duo && cards[j] && !cards[j].hidden) setTxt(cards[j].querySelector('.ptag'), `${Math.max(0, o.duoHp)} PV`, 'nj'); }
   if (G.esc && !cards[1].hidden) setTxt(cards[1].querySelector('.ptag'), `${G.esc.hp} PV`, 'nj');
   if (G.rf && !cards[1].hidden) setTxt(cards[1].querySelector('.ptag'), `Reflets ×${rfList().filter(o => o.alive).length}`, 'nj');
   if (G.camp && G.camp.split && G.mode === 'match' && !cards[1].hidden) { const n = G.players.filter(o => o.team === 1 && o.alive).length; setTxt(cards[1].querySelector('.ptag'), n > 1 ? `Ordi ×${n}` : 'Ordi', 'gl'); }
@@ -9719,6 +9881,10 @@ function startCamp(i) {
     drawDuo(cvs[0], [me.pal, me.skin], [palFor(2), mate[0]]); drawDuo(cvs[1], [palFor(1), c.foes[0]], [palFor(3), c.foes[1]]);
     bs[0].textContent = `${settings.name || CHARS[me.skin].name} et ${mate[1]}`; bs[1].textContent = foeName(c);
     vsEl.querySelector('.vs-side.l span').textContent = 'Ton équipe'; vsEl.querySelector('.vs-side.r span').textContent = `Ordis ${AI_LV_NAME[c.lv]}`;
+  } else if (c.duo) {
+    drawPortrait(cvs[0], me.pal, me.skin); drawDuo(cvs[1], [palFor(1), c.foes[0]], [palFor(2), c.foes[1]]);
+    bs[0].textContent = settings.name || CHARS[me.skin].name; bs[1].textContent = 'Les jeunes mariés';
+    vsEl.querySelector('.vs-side.r span').textContent = `2 boss · ${DUO_HP} PV chacun`;
   } else { drawPortrait(cvs[0], me.pal, me.skin); drawPortrait(cvs[1], foe.pal, foe.skin); bs[0].textContent = settings.name || CHARS[me.skin].name; bs[1].textContent = c.targets ? c.stand || 'Le stand de tir' : foeName(c); }
   vsEl.querySelector('.vs-top').append(c.name);
   campEl.hidden = true; vsEl.hidden = false; Sfx.play('pickup');
@@ -9766,6 +9932,15 @@ function startCampMatch(i) {
     newRound();
     if (!c.tunnel) Object.assign(me, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });   // avec le tunnel, on ramasse les bonus
     setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.duo) {
+    // campagne 2, défi 6 : toi contre le Marié et la Mariée (équipe 1)
+    const groom = makePlayer(1, AI_LV[c.lv], 'Le Marié'), bride = makePlayer(2, AI_LV[c.lv], 'La Mariée');
+    Object.assign(groom, { skin: c.foes[0], team: 1, duo: true, duoRole: 'groom' }); Object.assign(bride, { skin: c.foes[1], team: 1, duo: true, duoRole: 'bride' }); me.team = 0;
+    setPlayers([me, groom, bride]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+    newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -9997,6 +10172,7 @@ function showEndCamp() {
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Tes reflets ont volé en éclats !' : `Il restait ${G.rf ? rfList().filter(o => o.alive).length || 3 : '?'} reflet(s)${G.rf && G.rf.wave === 2 ? ', reformés' : ''}.`)
+    : c.duo ? (won ? 'Les jeunes mariés sont partis en voyage de noces !' : `Il restait ${G.duo ? G.duo.list.filter(o => o.alive).map(duoName).join(' et ') || 'personne' : '?'}.`)
     : c.duelist === 'arcane' ? (won ? 'L\'Arcaniste est à court de magie !' : `L'Arcaniste avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.ninja ? (won ? 'Le Ninja est vaincu !' : `Le Ninja avait encore ${G.nj ? G.nj.hp : '?'} PV sur 3.`)
