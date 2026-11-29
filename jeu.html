@@ -422,6 +422,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-height:640px){.charpick.mini button span{display:none}.charpick.mini canvas{width:38px;height:40px}}
 .end-elo{margin:0 0 18px;font-weight:800;font-size:17px;color:var(--gold);min-height:1.2em}
 .ranksbox{max-width:680px;width:min(680px,100%)}
+/* contre-la-montre */
+#run-clock{font:800 13px/1 var(--font-body);color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,214,110,.4)}
+.run-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%;margin:10px 0 2px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,214,110,.35);background:linear-gradient(135deg,rgba(255,214,110,.13),rgba(0,0,0,.25));text-align:left}
+.run-box[hidden]{display:none}
+.run-box .rb-txt{flex:1 1 250px;display:flex;flex-direction:column;gap:3px}
+.run-box .rb-txt b{font-size:15px;color:var(--gold)}
+.run-box .rb-txt span{font-size:13px;opacity:.85}
+.run-box.lock .rb-txt{opacity:.65}
+.run-box button{padding:7px 14px;font-size:14px}
+.ranks-tabs{flex-wrap:wrap}
+.runbox{max-width:620px;width:min(620px,100%)}
+.runbox h2{font-size:clamp(30px,6vw,46px)}
+.runbox .re-time{font-family:var(--font-display);font-size:clamp(40px,9vw,60px);line-height:1;color:var(--gold);margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.re-splits td:nth-child(2){text-align:left;font-family:inherit;font-size:inherit;color:inherit}
+.re-splits td:first-child{color:var(--muted)}
+.re-splits td.dn{color:#7fe08a}.re-splits td.up{color:#ff9d8f}
+.re-splits th:nth-child(2){text-align:left}
+.vs-top .vs-run{display:block;margin-top:8px;font-family:var(--font-body);font-weight:800;font-size:15px;letter-spacing:.04em;color:#fff1a8}
 #ranks-body tr:not(.gap){cursor:pointer}
 #ranks-body tr:not(.gap):hover td,#ranks-body tr:not(.gap):focus td{background:rgba(255,214,110,.08)}
 #ranks-body tr:focus{outline:2px solid var(--gold);outline-offset:-2px}
@@ -746,6 +764,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       </div>
     </div>
     <div id="clock">
+      <div id="run-clock" hidden></div>
       <div id="round-label">Manche 1</div>
       <div id="time">2:00</div>
       <div class="icon-btns">
@@ -976,15 +995,17 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 </div>
 <div id="ranks" class="overlay" hidden>
   <div class="box ranksbox">
-    <p class="kicker">En ligne</p>
-    <h2>Classement Elo</h2>
+    <p class="kicker" id="ranks-kick">En ligne</p>
+    <h2 id="ranks-title">Classement Elo</h2>
+    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button></div>
     <p class="rule" id="ranks-status" role="status"></p>
     <table class="ranktable">
-      <thead><tr><th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Elo</th><th scope="col">Parties</th><th scope="col">Victoires</th><th scope="col"><span class="sr">Ami</span></th></tr></thead>
+      <thead><tr id="ranks-head"><th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Elo</th><th scope="col">Parties</th><th scope="col">Victoires</th><th scope="col"><span class="sr">Ami</span></th></tr></thead>
       <tbody id="ranks-body"></tbody>
     </table>
     <p class="rule small">Clique sur un joueur pour voir son profil.</p>
-    <p class="rule small">Chaque partie en ligne entre joueurs (lobby ou partie publique) compte, que tu la gagnes ou non. Tout le monde part de 1000. À 3 ou 4, chaque paire de joueurs compte comme un duel, selon le classement final ; les ordis ne comptent pas. Le résultat n'est retenu que si les joueurs envoient le même.</p>
+    <p class="rule small" id="ranks-run-rule" hidden></p>
+    <p class="rule small" id="ranks-elo-rule">Chaque partie en ligne entre joueurs (lobby ou partie publique) compte, que tu la gagnes ou non. Tout le monde part de 1000. À 3 ou 4, chaque paire de joueurs compte comme un duel, selon le classement final ; les ordis ne comptent pas. Le résultat n'est retenu que si les joueurs envoient le même.</p>
     <div class="row" style="margin-top:14px"><button class="ghost" type="button" id="ranks-me">Mon profil</button><button class="cta" type="button" id="ranks-close">Retour <kbd>Échap</kbd></button></div>
   </div>
 </div>
@@ -1105,6 +1126,11 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <ul class="cc-mates" id="camp-mates"></ul>
       <p class="cc-note" id="camp-coop-note" role="status"></p>
     </div>
+    <div class="run-box" id="run-box" hidden>
+      <div class="rb-txt"><b>⏱ Contre-la-montre</b><span id="run-info"></span></div>
+      <button class="ghost" id="run-go" type="button">Lancer le chrono</button>
+      <button class="ghost" id="run-board" type="button">Classement</button>
+    </div>
     <div class="row">
       <button class="cta" id="camp-go" type="button">Lancer le défi <kbd>Entrée</kbd></button>
       <button class="ghost" id="camp-back" type="button">Retour <kbd>Échap</kbd></button>
@@ -1113,6 +1139,20 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   </div>
 </div>
 <div id="vs" hidden aria-live="polite"></div>
+<div id="run-end" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="re-title">
+  <div class="box runbox">
+    <p class="kicker">Contre-la-montre</p>
+    <h2 id="re-title">Campagne bouclée !</h2>
+    <p class="re-time" id="re-time"></p>
+    <p class="rule" id="re-note"></p>
+    <p class="rule" id="re-rank" role="status"></p>
+    <table class="ranktable re-splits">
+      <thead><tr><th scope="col">N°</th><th scope="col">Défi</th><th scope="col">Temps</th><th scope="col">Chrono</th><th scope="col">Record</th></tr></thead>
+      <tbody id="re-body"></tbody>
+    </table>
+    <div class="row" style="margin-top:14px"><button class="cta" type="button" id="re-again">Relancer le chrono</button><button class="ghost" type="button" id="re-board">Classement</button><button class="ghost" type="button" id="re-back">Retour <kbd>Échap</kbd></button></div>
+  </div>
+</div>
 <div class="tip-box" id="tip-box" role="dialog" aria-modal="true" aria-labelledby="tip-title" hidden>
   <p class="kicker">Astuce</p>
   <h3 id="tip-title">Arrête tes bombes</h3>
@@ -9848,7 +9888,7 @@ function startMatch() {
   blurActive(); saveSettings();
 }
 function toMenu(keepNet) {
-  trainHide();
+  trainHide(); RUN.on = false;
   if (!keepNet) leaveOnline(); G.camp = null; G.tg = null; $('#btn-tip').hidden = true; tipEl.hidden = true; $('#end-fr').hidden = true; $('#end-group').hidden = true; $('#end-camp').hidden = true;
   onlineEl.hidden = true; $('#again').hidden = false; $('#end-note').textContent = '';
   G.mode = 'demo'; G.paused = false; $('#br-ui').hidden = true;
@@ -11000,7 +11040,7 @@ function renderCamp() {
     path.appendChild(b);
   });
   campJust = -1;
-  renderCampCard();
+  renderCampCard(); renderRunBox();
 }
 // choisir un défi (clic, flèches, manette) : la rangée de médaillons n'est pas reconstruite, le focus reste en place
 function campPick(i, focus) {
@@ -11053,8 +11093,8 @@ function drawDuo(cv, a, b) {
   c.drawImage(t2, cv.width * 0.36, cv.height * 0.3, cv.width * 0.62, cv.height * 0.62);
   c.drawImage(t1, cv.width * 0.02, cv.height * 0.08, cv.width * 0.62, cv.height * 0.62);
 }
-function startCamp(i) {
-  if (!campReady(i)) return;
+function startCamp(i, note) {
+  if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
     + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
@@ -11074,9 +11114,10 @@ function startCamp(i) {
     vsEl.querySelector('.vs-side.r span').textContent = `2 boss · ${DUO_HP} PV chacun`;
   } else { drawPortrait(cvs[0], me.pal, me.skin); drawPortrait(cvs[1], foe.pal, foe.skin); bs[0].textContent = settings.name || CHARS[me.skin].name; bs[1].textContent = c.targets ? c.stand || 'Le stand de tir' : foeName(c); }
   vsEl.querySelector('.vs-top').append(c.name);
+  if (note) { const n = document.createElement('small'); n.className = 'vs-run'; n.textContent = note; vsEl.querySelector('.vs-top').appendChild(n); }
   campEl.hidden = true; vsEl.hidden = false; Sfx.play('pickup');
   clearTimeout(vsT); vsNext = () => { vsNext = null; vsEl.hidden = true; startCampMatch(i); };
-  vsT = setTimeout(() => vsNext && vsNext(), 2400);
+  vsT = setTimeout(() => vsNext && vsNext(), RUN.on ? 1800 : 2400);
 }
 function vsSkip() { clearTimeout(vsT); if (vsNext) vsNext(); }
 vsEl.addEventListener('click', vsSkip);
@@ -11363,6 +11404,7 @@ $('#unl-close').addEventListener('click', closeUnlock);
 function showEndCamp() {
   const c = G.camp, won = G.lastWinner === 0, first = won && c.i >= campDone();
   if (won) statMax('cp', c.i + 1);
+  if (RUN.on) { runDefiEnd(won, c); return; }   // contre-la-montre : on enchaîne (défi suivant, ou le même s'il est raté)
   // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
   const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
     : c.survive ? (won ? `Tu as tenu ${c.survive} secondes !` : `Tenu ${Math.max(0, Math.round(c.survive - G.campT))} s sur ${c.survive}.`)
@@ -11405,6 +11447,91 @@ function showEndCamp() {
   endEl.hidden = false;
   try { (first ? ec : $('#again')).focus({ preventScroll: true }); } catch (e) {}
 }
+/* ---------- Contre-la-montre : les 10 défis d'une campagne d'une traite, chrono en main ----------
+   Ouvert quand la campagne est finie. Le chrono tourne pendant les défis (pas pendant les écrans VS ni la pause) ;
+   un défi raté se recommence aussitôt, chrono lancé. Meilleur temps : settings.sr[n° de campagne] = { ms, sp (10 temps), f (ratés) },
+   et classement par campagne sur Supabase (game.speedruns, mc_speed_put / mc_speed_board). */
+const CAMP_COUNT = 3;   // campagnes prévues (onglets du classement)
+const RUN = { on: false, ch: 0, t: 0, d0: 0, splits: [], fails: 0 };
+const runEndEl = $('#run-end');
+const fmtRun = (s, sign) => { const d = Math.round(Math.abs(s) * 10), m = Math.floor(d / 600), r = d % 600; return (sign ? (s < 0 ? '−' : '+') : '') + `${m}:${String(Math.floor(r / 10)).padStart(2, '0')}.${r % 10}`; };
+const campFull = ch => CAMP.slice(ch * CAMP_N, ch * CAMP_N + CAMP_N).filter(c => c && c.name).length === CAMP_N;
+const runOpen = ch => campFull(ch) && (campDone() >= (ch + 1) * CAMP_N || !!settings.admin);
+const runBest = ch => { const r = settings.sr && settings.sr[ch + 1]; return r && r.ms > 0 && Array.isArray(r.sp) ? r : null; };
+function renderRunBox() {
+  const ch = campShown, box = $('#run-box'), open = runOpen(ch), b = runBest(ch);
+  box.hidden = !!NET.role || !campFull(ch);
+  box.classList.toggle('lock', !open);
+  $('#run-info').textContent = !open ? `Finis les ${CAMP_N} défis de la campagne ${ch + 1} pour l'ouvrir : ensuite, enchaîne-les d'une traite, chrono en main.`
+    : `Les ${CAMP_N} défis de la campagne ${ch + 1} d'une traite, sans t'arrêter. ` + (b ? `Ton record : ${fmtRun(b.ms / 1000)}` : 'Pas encore de temps.');
+  $('#run-go').disabled = !open;
+}
+function runStart(ch) {
+  if (!runOpen(ch) || NET.role) return;
+  Object.assign(RUN, { on: true, ch, t: 0, d0: 0, splits: [], fails: 0, adm: !!settings.admin });
+  startCamp(ch * CAMP_N, `Contre-la-montre · ${CAMP_N} défis d'une traite · c'est parti !`);
+}
+function runTick(dt) {
+  if (RUN.on && G.camp && G.mode === 'match' && !G.paused && G.phase !== 'matchEnd' && vsEl.hidden) RUN.t += dt;
+}
+function runHud() {
+  const el = $('#run-clock'), show = RUN.on && !!G.camp;
+  if (el.hidden === show) el.hidden = !show;
+  if (show) setTxt(el, `⏱ ${fmtRun(RUN.t)} · défi ${Math.min(CAMP_N, RUN.splits.length + 1)}/${CAMP_N}`, 'run');
+}
+function runDefiEnd(won, c) {
+  endEl.hidden = true; pauseEl.hidden = true;
+  let note;
+  if (won) { const sp = RUN.t - RUN.d0; RUN.splits.push(sp); RUN.d0 = RUN.t; note = `✔ Défi ${campNum(c.i)} en ${fmtRun(sp)} · chrono ${fmtRun(RUN.t)}`; }
+  else { RUN.fails++; note = `✘ Raté ! On recommence · chrono ${fmtRun(RUN.t)}`; }
+  setTimeout(() => {
+    if (!RUN.on || !(G.camp && G.camp.i === c.i && G.phase === 'matchEnd')) return;
+    if (won && RUN.splits.length >= CAMP_N) { runFinish(); return; }
+    startCamp(won ? c.i + 1 : c.i, note);
+  }, 1100);
+}
+function runFinish() {
+  const ch = RUN.ch, ms = RUN.splits.map(v => Math.max(1, Math.round(v * 1000))), total = ms.reduce((a, b) => a + b, 0), prev = runBest(ch), adm = RUN.adm || !!settings.admin;
+  const better = !prev || total < prev.ms, fails = RUN.fails;
+  if (better && !adm) { settings.sr = settings.sr || {}; settings.sr[ch + 1] = { ms: total, sp: ms, f: fails }; saveSettings(); }
+  toMenu(); menuEl.hidden = true; RUN.ch = ch;
+  $('#re-title').textContent = `Campagne ${ch + 1} bouclée !`;
+  $('#re-time').textContent = fmtRun(total / 1000);
+  $('#re-note').textContent = (adm ? 'Mode admin : ce temps n\'est ni gardé ni classé. ' : '')
+    + (!prev ? 'Ton premier temps sur cette campagne !' : better ? `Nouveau record ! ${fmtRun((total - prev.ms) / 1000, true)} sur l'ancien (${fmtRun(prev.ms / 1000)}).` : `Ton record reste ${fmtRun(prev.ms / 1000)} (${fmtRun((total - prev.ms) / 1000, true)}).`)
+    + (fails ? ` · ${fails} défi${fails > 1 ? 's' : ''} raté${fails > 1 ? 's' : ''} en route` : ' · aucun défi raté');
+  const body = $('#re-body'); body.innerHTML = ''; let cum = 0;
+  ms.forEach((v, j) => {
+    cum += v; const i = ch * CAMP_N + j, tr = document.createElement('tr'), ref = prev && prev.sp[j];
+    const cells = [campNum(i), CAMP[i].name, fmtRun(v / 1000), fmtRun(cum / 1000), ref ? fmtRun((v - ref) / 1000, true) : '–'];
+    cells.forEach((t, k) => { const td = document.createElement('td'); td.textContent = t; if (k === 4 && ref) td.className = v < ref ? 'dn' : v > ref ? 'up' : ''; tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+  runEndEl.hidden = false; Sfx.play('win');
+  try { $('#re-again').focus({ preventScroll: true }); } catch (e) {}
+  const st = $('#re-rank');
+  if (adm) { st.textContent = ''; return; }
+  st.textContent = 'Classement : envoi du temps…';
+  runSubmit(ch, total, ms, fails).then(r => {
+    if (runEndEl.hidden) return;
+    st.textContent = `Classement de la campagne ${ch + 1} : ${ordinal(r.rank)} sur ${r.total}` + (r.better ? '' : ` · ton meilleur temps reste ${fmtRun(r.ms / 1000)}`);
+  }).catch(() => { if (!runEndEl.hidden) st.textContent = "Le classement n'est pas joignable : ton temps est gardé sur cet appareil et partira plus tard."; });
+}
+// envoi d'un temps au classement ; le meilleur temps du serveur (venu d'un autre appareil) devient aussi le record local
+async function runSubmit(ch, total, ms, fails) {
+  const a = settings.account && settings.account.id ? settings.account : await ensureAccount();
+  const r = await rpc('mc_speed_put', { p_id: a.id, p_secret: a.secret, p_camp: ch + 1, p_ms: total, p_splits: ms, p_fails: fails | 0 });
+  if (!r || r.error) throw new Error((r && r.error) || 'speed');
+  const b = runBest(ch);
+  if (r.ms && Array.isArray(r.splits) && (!b || r.ms < b.ms)) { settings.sr = settings.sr || {}; settings.sr[ch + 1] = { ms: r.ms, sp: r.splits, f: 0 }; saveSettings(); }
+  return r;
+}
+function closeRunEnd() { runEndEl.hidden = true; openCamp(); campPick(RUN.ch * CAMP_N + clamp(campDone() - RUN.ch * CAMP_N, 0, CAMP_N - 1)); try { $('#run-go').focus({ preventScroll: true }); } catch (e) {} }
+$('#run-go').addEventListener('click', () => runStart(campShown));
+$('#run-board').addEventListener('click', () => openRanks(campShown, 'camp'));
+$('#re-again').addEventListener('click', () => { runEndEl.hidden = true; runStart(RUN.ch); });
+$('#re-board').addEventListener('click', () => { runEndEl.hidden = true; openCamp(); campPick(RUN.ch * CAMP_N); openRanks(RUN.ch, 'camp'); });
+$('#re-back').addEventListener('click', closeRunEnd);
 $('#btn-camp').addEventListener('click', () => openCamp());
 $('#camp-back').addEventListener('click', closeCamp);
 // onglets « Campagne 1 / 2 » : on montre le prochain défi de cette campagne (ou son premier)
@@ -11589,7 +11716,7 @@ function logout() {
   if (!logoutArmed) { logoutArmed = true; b.textContent = 'Confirmer la déconnexion'; setTimeout(() => { logoutArmed = false; b.textContent = 'Se déconnecter'; }, 4000); $('#acc-msg').textContent = "Ta progression reste sur ton compte ; cet appareil repartira de zéro jusqu'à ta prochaine connexion."; $('#acc-msg').className = 'rule secret-msg'; return; }
   logoutArmed = false; b.textContent = 'Se déconnecter';
   if (JSON.stringify(progOf()) !== ACC.last) saveProg(true);
-  settings.account = null; settings.xp = {}; settings.unl = {}; settings.codes = []; settings.auraSel = {}; settings.skin = 0; settings.rv = 0;
+  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.codes = []; settings.auraSel = {}; settings.skin = 0; settings.rv = 0;
   ACC.last = ''; ACC.at = 0; ACC.err = ''; ELO.me = null; saveSettings();
   syncCharPicker(); renderEloBadge(); refreshMe();
   setAccMode('log'); renderAccount();
@@ -11667,31 +11794,79 @@ function renderEloBadge() {
     ELO.rk = rk;
   }
 }
-// Écran du classement
-async function openRanks() {
-  menuEl.hidden = true; ranksEl.hidden = false;
+// Écran du classement : onglets Elo et contre-la-montre de chaque campagne
+let ranksTab = 'elo', ranksFrom = 'menu', ranksTok = 0;
+const ELO_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Elo</th><th scope="col">Parties</th><th scope="col">Victoires</th><th scope="col"><span class="sr">Ami</span></th>';
+const RUN_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps</th><th scope="col">Ratés</th><th scope="col">Le</th><th scope="col"><span class="sr">Ami</span></th>';
+function openRanks(tab, from) {
+  ranksTab = Number.isInteger(tab) ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
+  ranksFrom = from || 'menu';
+  menuEl.hidden = true; campEl.hidden = true; ranksEl.hidden = false;
   try { $('#ranks-close').focus({ preventScroll: true }); } catch (e) {}
-  const st = $('#ranks-status'), body = $('#ranks-body');
+  loadRanks();
+}
+function loadRanks() {
+  const tok = ++ranksTok, st = $('#ranks-status'), body = $('#ranks-body'), run = ranksTab !== 'elo';
+  $('#ranks-tabs').querySelectorAll('button').forEach(t => t.setAttribute('aria-selected', String(t.dataset.rk === String(ranksTab))));
+  $('#ranks-kick').textContent = run ? 'Classement du contre-la-montre' : 'En ligne';
+  $('#ranks-title').textContent = run ? `Campagne ${ranksTab + 1}` : 'Classement Elo';
+  $('#ranks-head').innerHTML = run ? RUN_HEAD : ELO_HEAD;
+  $('#ranks-elo-rule').hidden = run; $('#ranks-run-rule').hidden = !run;
+  if (run) $('#ranks-run-rule').textContent = `Les ${CAMP_N} défis de la campagne ${ranksTab + 1} d'une traite, une fois la campagne finie (bouton « Contre-la-montre » de l'écran de la campagne). Le chrono tourne pendant les défis, pas pendant les écrans entre deux ; un défi raté se recommence aussitôt. Seul ton meilleur temps compte.`;
   st.textContent = 'Chargement…'; body.innerHTML = '';
+  return run ? loadRunBoard(ranksTab, st, body, tok) : loadEloBoard(st, body, tok);
+}
+// une ligne du classement : portrait de son perso favori dans le cadre de son rang, clic = son profil
+function rankRow(body, p, me, cells) {
+  const tr = document.createElement('tr'); if (me) tr.className = 'me';
+  for (const v of cells) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+  const rk = rankOf(p.elo || 1000);
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 88; cv.className = 'rk-ico'; cv.setAttribute('aria-hidden', 'true');
+    const sk = p.fav ? charIdx(p.fav) : 0; profPortrait(cv, sk, charLocked(sk), 0.62);
+    const c2 = cv.getContext('2d'), k = 44 * 0.62 / 26; c2.save(); c2.translate(44, 44); c2.scale(k, k); drawRankFrame(c2, 26, rk, 0); c2.restore();
+    const nm = tr.children[1]; nm.textContent = ''; const w = document.createElement('span'), t = document.createElement('span'); w.className = 'rk-who'; t.textContent = p.name; w.append(cv, t); nm.appendChild(w);
+    tr.children[2].style.whiteSpace = 'nowrap'; }
+  tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.title = `Voir le profil de ${p.name}`;
+  const go = () => openProfile(p.id === myAid() ? null : p.id, 'ranks');
+  const tf = document.createElement('td'); tf.className = 'fr'; if (p.id !== myAid()) tf.appendChild(friendBtn(p.id, true)); tr.appendChild(tf);
+  tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  body.appendChild(tr);
+  return tr;
+}
+async function loadRunBoard(ch, st, body, tok) {
+  if (!campFull(ch)) { st.textContent = `La campagne ${ch + 1} arrive bientôt, et son contre-la-montre avec elle.`; return; }
+  try {
+    if (!settings.account) await ensureAccount().catch(() => {});
+    let d = await rpc('mc_speed_board', { p_camp: ch + 1, p_id: myAid() || null });
+    // un record de cet appareil pas encore classé (classement injoignable à ce moment-là) part maintenant
+    const b = runBest(ch);
+    if (d && !d.error && b && myAid() && !settings.admin && b.sp.length === CAMP_N && (!d.me || b.ms < d.me.ms)) {
+      try { await runSubmit(ch, b.ms, b.sp, b.f); d = await rpc('mc_speed_board', { p_camp: ch + 1, p_id: myAid() }); } catch (e) {}
+    }
+    if (tok !== ranksTok) return;
+    if (!d || d.error) throw new Error('board');
+    const day = at => { try { return new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+    const row = (p, me) => rankRow(body, p, me, [p.rank ? ordinal(p.rank) : '–', p.name, fmtRun(p.ms / 1000), p.fails | 0, day(p.at)]);
+    d.top.forEach((p, n) => row({ ...p, rank: n + 1 }, p.id === myAid()));
+    if (d.me && !d.top.some(p => p.id === d.me.id)) {
+      const gap = document.createElement('tr'); gap.className = 'gap'; gap.innerHTML = '<td colspan="6">⋯</td>'; body.appendChild(gap);
+      row(d.me, true);
+    }
+    const how = d.me ? '' : runOpen(ch) ? ' Lance le contre-la-montre depuis l\'écran de la campagne pour y entrer.' : ` Finis la campagne ${ch + 1} pour tenter ta chance.`;
+    st.textContent = d.total ? `${d.total} joueur${d.total > 1 ? 's' : ''} chronométré${d.total > 1 ? 's' : ''}.${how}` : `Personne n'a encore de temps sur la campagne ${ch + 1}.${how}`;
+  } catch (e) {
+    if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
+  }
+}
+async function loadEloBoard(st, body, tok) {
   try {
     if (!settings.account) await ensureAccount().catch(() => {});
     const d = await api('GET', 'leaderboard' + (myAid() ? '?id=' + myAid() : ''));
+    if (tok !== ranksTok) return;
     if (d.me) { ELO.me = d.me; renderEloBadge(); }
     const row = (p, me) => {
-      const tr = document.createElement('tr'); if (me) tr.className = 'me';
-      for (const v of [p.rank ? ordinal(p.rank) : '–', p.name, p.elo, p.games, p.wins]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+      const tr = rankRow(body, p, me, [p.rank ? ordinal(p.rank) : '–', p.name, p.elo, p.games, p.wins]);
       const rk = rankOf(p.elo), sp = document.createElement('span'); sp.className = 'rk-name rk-' + RANK_TIERS[rk.tier].key; sp.textContent = ' · ' + rk.label; tr.children[2].appendChild(sp);
-      // icône : son perso le plus monté (« ? » si tu ne l'as pas encore débloqué), dans le cadre de son rang
-      { const cv = document.createElement('canvas'); cv.width = cv.height = 88; cv.className = 'rk-ico'; cv.setAttribute('aria-hidden', 'true');
-        const sk = p.fav ? charIdx(p.fav) : 0; profPortrait(cv, sk, charLocked(sk), 0.62);
-        const c2 = cv.getContext('2d'), k = 44 * 0.62 / 26; c2.save(); c2.translate(44, 44); c2.scale(k, k); drawRankFrame(c2, 26, rk, 0); c2.restore();
-        const nm = tr.children[1]; nm.textContent = ''; const w = document.createElement('span'), t = document.createElement('span'); w.className = 'rk-who'; t.textContent = p.name; w.append(cv, t); nm.appendChild(w);
-        tr.children[2].style.whiteSpace = 'nowrap'; }
-      tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.title = `Voir le profil de ${p.name}`;
-      const go = () => openProfile(p.id === myAid() ? null : p.id, 'ranks');
-      const tf = document.createElement('td'); tf.className = 'fr'; if (p.id !== myAid()) tf.appendChild(friendBtn(p.id, true)); tr.appendChild(tf);
-      tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      body.appendChild(tr);
     };
     d.top.forEach(p => row(p, p.id === myAid()));
     if (d.me && !d.top.some(p => p.id === d.me.id)) {
@@ -11701,10 +11876,15 @@ async function openRanks() {
     st.textContent = d.total ? `${d.total} joueur${d.total > 1 ? 's' : ''} classé${d.total > 1 ? 's' : ''}.` + (d.me && !d.me.games ? ' Joue une partie en ligne pour entrer au classement.' : '')
       : "Personne n'est encore classé. Joue une partie en ligne contre quelqu'un pour ouvrir le classement.";
   } catch (e) {
-    st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
+    if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
   }
 }
-function closeRanks() { ranksEl.hidden = true; menuEl.hidden = false; try { $('#btn-ranks').focus({ preventScroll: true }); } catch (e) {} }
+function closeRanks() {
+  ranksEl.hidden = true;
+  if (ranksFrom === 'camp') { campEl.hidden = false; renderCamp(); try { $('#run-board').focus({ preventScroll: true }); } catch (e) {} return; }
+  menuEl.hidden = false; try { $('#btn-ranks').focus({ preventScroll: true }); } catch (e) {}
+}
+$('#ranks-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => { ranksTab = t.dataset.rk === 'elo' ? 'elo' : +t.dataset.rk; loadRanks(); }));
 /* ---------- Profil public : publié par chaque joueur (sans texte libre), visible depuis le classement ---------- */
 var pubT = 0;   // var : saveSettings peut l'appeler très tôt
 function pubOf() {
@@ -12346,6 +12526,7 @@ window.addEventListener('keydown', e => {
   if (!keysEl.hidden) { if (code === 'Escape') closeKeys(); return; }
   if (!tipEl.hidden) { if (code === 'Escape' || code === 'Enter' || code === 'Space') { e.preventDefault(); closeTip(); } return; }
   if (!unlockEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeUnlock(); } return; }
+  if (!runEndEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeRunEnd(); } return; }
   if (!rewardEl.hidden) {
     if (code === 'Escape') { e.preventDefault(); closeReward(); }
     else if ((code === 'Enter' || code === 'NumpadEnter') && document.activeElement === document.body) { e.preventDefault(); closeReward(); openScrolls(); }
@@ -13916,7 +14097,7 @@ function loop(now) {
     pollPads(); replayTick(dt); updateCamera(dt); render(); updateHud(); netTick(); if (G.mode === 'br') brHudTick(now);
     Music.tick(); requestAnimationFrame(loop); return;
   }
-  pollPads(); update(dt); recTick(dt); xpTick(dt); updateCamera(dt); render(); updateHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now);
+  pollPads(); update(dt); runTick(dt); recTick(dt); xpTick(dt); updateCamera(dt); render(); updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now);
   syncBg(); Music.tick(); requestAnimationFrame(loop);
 }
 // Onglet caché pendant une partie en ligne : le navigateur arrête requestAnimationFrame (et ralentit les minuteries).
@@ -13958,7 +14139,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf };
+window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd };
 boot({});
 })();
 </script>
