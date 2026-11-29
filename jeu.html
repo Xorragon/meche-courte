@@ -1542,7 +1542,7 @@ function allySafe(p, owner) {
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
 const Q_SKIN = 91;     // icône d'un défi pas encore créé (campagne 2)
-const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88, DUOB_SKIN = 87, MID_SKIN = 86;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
+const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88, DUOB_SKIN = 87, TOWER_SKIN = 86;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
 const DEMON_SKIN = 94, TARGET8_SKIN = 93;   // TARGET8_SKIN : icône du défi 8 (cible dorée ×4)   // défi 10 : Brasimir, le Chevalier des braises (planche du joueur)
 const NPC_SKIN = 99, BOSS_SKIN = 98, BOSS_ID = 9, CLOWN_SKIN = 97, MIME_SKIN = 96, TARGET_SKIN = 95;   // TARGET_SKIN : icône du défi 4 (cible)
    // Clown et Mime (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
@@ -1627,8 +1627,9 @@ const CAMP = [
   { name: 'Le colosse et la sorcière', desc: 'Sur la route de Cadranor, deux gardiens t\'attendent : Brisefer, un colosse en armure qui fonce droit devant lui et fait trembler le sol, et Nimbra, une sorcière des orages qui fait tomber la foudre et veille sur lui. Avec tes trois alliés, abats-les tous les deux.',
     foe: DUOB_SKIN, npc: 'Brisefer et Nimbra', dname: 'Brisefer et Nimbra', boss: true, duoBoss: true, hp: 26, hp2: 14, cols: 23, rows: 17, crates: 0.5, spawnRoom: 2, allies: 3, allyLv: 3, wins: 1, time: 600, tomb: 4, allyDmg: 0.3,
     clear: [[5, 6, 9, 10], [13, 6, 17, 10]] },   // Brisefer en (7, 8), Nimbra en (15, 8)
-  { name: 'Minuit moins le quart', desc: 'Cadranor a figé le temps sur toute la ville, et à minuit il sera trop tard pour l\'arrêter. Traverse les rues jusqu\'à sa tour : chaque horloge que tu casses repousse minuit de quelques secondes. Et gare aux bombes figées dans le temps…',
-    foe: MID_SKIN, dname: 'Minuit', midnight: true, wins: 1, cols: 43, rows: 13, crates: 0.4, time: 25, clear: [[1, 1, 4, 11], [39, 1, 41, 11]], spawns: { 0: [1, 6, 'right'] } },   // 41 colonnes jouables ; la tour au bout, à droite { foe: Q_SKIN },
+  { name: 'La tour de l\'horloge', desc: 'Te voilà au pied de la tour de Cadranor. Pour atteindre son cadran, tout en haut, il faut traverser ses rayons, ses aiguilles de feu, ses pistons et ses grilles brûlantes, et faire sauter les interrupteurs qui ouvrent le passage. Et vite : Cadranor n\'aime pas qu\'on le fasse attendre.',
+    foe: TOWER_SKIN, dname: 'La tour de l\'horloge', tower: true, wins: 1, rows: 46, noCrates: true, time: 90, spawns: { 0: [7, 44, 'up'] } },   // carte dessinée à la main : TW_MAP
+  { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
 const CAMP_N = 10;
@@ -1919,8 +1920,8 @@ const Music = {
     const cur = this.slots[this.ci];
     if (!this.on()) { for (const sl of this.slots) if (!sl.el.paused) sl.el.pause(); this.paused = true; return; }
     if (this.paused) { this.paused = false; if (cur.name && !cur.el.ended) this.start(cur); }
-    const raging = (G.boss && G.bosses.some(B => B.alive && B.rage)) || (G.mm && (G.mm.fast || G.time < 10)) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
-    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb || G.camp.midnight) ? (raging ? 'rage' : 'boss') : 'classic')
+    const raging = (G.boss && G.bosses.some(B => B.alive && B.rage)) || (G.tw && G.time < 30) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
+    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb || G.camp.tower) ? (raging ? 'rage' : 'boss') : 'classic')
       : (!document.getElementById('camp').hidden || !document.getElementById('vs').hidden) ? 'camp' : 'home';
     const ph = G.phase, newGame = (this.prevPh === 'matchEnd' || this.prevPh === 'brEnd') && ph !== this.prevPh && !REPLAY.on
       || (scene === 'classic' && G.round < this.prevRound);
@@ -2101,7 +2102,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.mm = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2314,7 +2315,7 @@ function newRound() {
   G.esc = campFlag('escort') ? escInit(G.camp) : null;
   G.duo = campFlag('duo') ? duoInit() : null;
   G.cn = campFlag('fort') ? cnInit(G.camp) : null;
-  G.mm = campFlag('midnight') ? mmInit(G.camp) : null;
+  G.tw = campFlag('tower') ? twInit(G.camp) : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -2329,7 +2330,6 @@ function solidAt(x, y) {
   if (G.tg && G.tg.zone && !inRect(G.tg.zone, x, y)) return true;   // défi 8 : le joueur reste dans son quart de carte
   if (G.tg && G.tg.nest && inRect(G.tg.nest, x, y)) return true;
   if (G.asc && G.asc.kegs.has(y * COLS + x)) return true;   // défi 9 : les barils de poudre
-  if (G.mm && G.mm.clocks.has(y * COLS + x)) return true;   // campagne 2, défi 9 : les horloges
   if (G.dk && y >= 1 && y <= DK_Y1) return true;   // défi 10 : la zone du boss est interdite   // … sans entrer dans la zone de l'ordi (ses bombes poussées, elles, y entrent)
   return G.grid[y * COLS + x] !== EMPTY;
 }
@@ -2350,7 +2350,7 @@ function bombBlocked(x, y, self, ignorePlayers) {
   if (G.dk && y >= 1 && y <= DK_Y1) return true;   // sinon elle s'arrête au bord de sa zone
   const k = idx(x, y);
   if (G.grid[k] !== EMPTY) return true;
-  if (ascKeg(k) || mmClockAt(k)) return true;
+  if (ascKeg(k)) return true;
   if (G.tg && ((tgtAt(x, y) && !tgtAt(x, y).ai) || kegAt(x, y))) return true;   // l'ordi du défi 8 ne bloque pas les bombes : elles passent sous lui
   if (G.tg && G.tg.zone && !inRect(G.tg.zone, x, y)) return true;   // les bombes poussées restent dans le quart de carte
   const o = G.bombAt[k]; if (o && o !== self) return true;
@@ -2464,7 +2464,7 @@ function doThrow(bx, by, dx, dy, p) {
 // temps écoulé quand la bombe atteint la case (étape) s
 const throwTime = s => s <= THROW_DIST ? s * THROW_STEP : THROW_DIST * THROW_STEP + (s - THROW_DIST) * BOUNCE_STEP;
 function landFree(k) {
-  if (G.grid[k] !== EMPTY || G.bombAt[k] || G.items[k] >= 0 || mmClockAt(k)) return false;
+  if (G.grid[k] !== EMPTY || G.bombAt[k] || G.items[k] >= 0) return false;
   if (G.dk && G.dk.cells.has(k)) return false;   // défi 10 : rien ne retombe dans la zone du boss
   for (const f of G.falling) if (f.k === k) return false;
   for (const f of G.flying) if (f.k === k) return false;
@@ -2611,17 +2611,17 @@ function explode(b) {
     let prev = k0;
     for (let s = 1; s <= b.range; s++) {
       const x = cx + dx * s, y = cy + dy * s, k = idx(x, y), g = G.grid[k];
+      if (g === STONE && G.tw && G.tw.sw.has(k)) twSwitch(k);   // campagne 2, défi 9 : la bombe saute à côté d'un interrupteur
       if (g === WALL || g === PILLAR || g === STONE) break;
       if (G.tg) {   // défi 4 : l'explosion touche la cible (ou allume le baril) et s'arrête dessus
         const tg = tgtAt(x, y), kg = !tg && kegAt(x, y);
         if (tg || kg) { igniteCell(prev, bit, who); igniteCell(k, OPP[bit], who); if (tg) tgtStrike(tg, -dx, -dy); else kegIgnite(kg); break; }
       }
       if (ascKeg(k)) { igniteCell(prev, bit, who); igniteCell(k, OPP[bit], who); ascKegLit(k); break; }   // défi 9 : la flamme allume le baril et s'arrête dessus
-      if (mmClockAt(k)) { igniteCell(prev, bit, who); igniteCell(k, OPP[bit], who); mmClockHit(k); break; }   // campagne 2, défi 9 : la flamme casse l'horloge
       igniteCell(prev, bit, who); igniteCell(k, OPP[bit], who);
       if (g === CRATE) { if (G.mode === 'br' && k === G.chestK) chestHit(k, who); else if (G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', x, y); } break; }
       if (G.items[k] >= 0 && !isOrb(G.items[k])) { fx('poof', x, y, G.items[k]); G.items[k] = -1; break; }
-      const ob = G.bombAt[k]; if (ob) { ob.frozen = false; ob.timer = Math.min(ob.timer, CHAIN_DELAY); break; }
+      const ob = G.bombAt[k]; if (ob) { ob.timer = Math.min(ob.timer, CHAIN_DELAY); break; }
       prev = k;
     }
   }
@@ -2634,7 +2634,7 @@ function explode(b) {
 }
 function updateBombs(dt) {
   for (const b of G.bombs) {
-    if (!b.frozen) b.timer -= dt;   // défi 9 : une bombe figée dans le temps attend
+    b.timer -= dt;
     const [cx, cy] = bombCell(b);
     for (const id of b.passers) {
       const p = G.players[id];
@@ -2756,7 +2756,7 @@ function kill(p, by) {
   // 2 contre 2 : une petite tombe reste quelques secondes ; un coéquipier qui marche dessus le relève (il garde ses bonus)
   if (campFlag('split') && p.gen !== undefined && p.gen < 2 && G.phase === 'play') gloopSplit(p);
   if (campFlag('tomb') && G.phase === 'play') G.tombs.push({ p, x: Math.round(p.x), y: Math.round(p.y), t: G.camp.tomb, max: G.camp.tomb, kick: p.kick });   // bonus éjectés quand même ; seule la poussée est rendue à la résurrection
-  if (!(G.tg && campFlag('retryWave')) && !p.mirror) scatterLoot(p);   // un reflet n'a pas de bonus à lui (il copie les tiens)   // défi 8 : on recommence la vague avec ses pouvoirs, sans bonus éparpillés
+  if (!(G.tg && campFlag('retryWave')) && !p.mirror && !G.tw) scatterLoot(p);   // un reflet n'a pas de bonus à lui (il copie les tiens)   // défi 8 : on recommence la vague avec ses pouvoirs, sans bonus éparpillés
 }
 // Défi 6 : un Gloop soufflé se divise en deux Gloop plus petits et plus rapides, sur des cases libres tout près
 function gloopSetGen(o, gen) { o.gen = gen; o.size = GLOOP_SIZE[gen]; o.spMul = GLOOP_SPEED[gen]; }
@@ -5186,127 +5186,203 @@ function drawDuoBossBar(c, t) {
     c.beginPath(); c.moveTo(16, 0); c.lineTo(-8, -11); c.lineTo(-3, 0); c.lineTo(-8, 11); c.closePath(); c.fill(); c.stroke(); c.restore();
   }
 }
-/* ---------- Campagne 2, défi 9 : minuit moins le quart. Cadranor a figé le temps sur la ville ; il faut traverser une longue
-   carte jusqu'à sa tour avant minuit. Le chrono part de 25 s : chaque horloge cassée (une flamme suffit) repousse minuit de 10 s,
-   il faut donc en casser la plupart. Des bombes figées dans le temps barrent les rues : elles repartent quand tu passes à côté,
-   ou quand tu casses une horloge voisine (le temps revient dans le quartier). Sur le dernier quart, Cadranor accélère le temps ---------- */
-const MM_BONUS = 10, MM_CLOCKS = 14, MM_WAKE = 1.6, MM_WAKE_R = 2, MM_FAST_AT = 0.75, MM_FAST = 1.5, MM_LOOSE = 12;
-function mmInit(c) {
-  const owner = { id: BOSS_ID, npc: true, name: 'Cadranor', skin: MID_SKIN, cs: [0, 0, 0, 0, 0, 0, 0], pal: { ...palFor(3), coat: '#2a3a5a', ui: '#ffd166' }, active: 0, alive: true };
-  const clocks = new Map(), x0 = 5, x1 = COLS - 5, near = (x, y, r) => [...clocks.values()].some(o => Math.max(Math.abs(o.x - x), Math.abs(o.y - y)) <= r);
-  // une horloge par tranche de colonnes, sur une case qui n'est ni un pilier ni un mur (une caisse y est enlevée)
-  for (let i = 0; i < MM_CLOCKS; i++) {
-    const xa = x0 + Math.floor(i * (x1 - x0) / MM_CLOCKS), xb = x0 + Math.floor((i + 1) * (x1 - x0) / MM_CLOCKS) - 1, cands = [];
-    for (let x = xa; x <= Math.max(xa, xb); x++) for (let y = 1; y < ROWS - 1; y++) { const g = G.grid[idx(x, y)]; if ((g === EMPTY || g === CRATE) && !near(x, y, 2)) cands.push([x, y]); }
-    if (!cands.length) continue;
-    const [x, y] = cands[(Math.random() * cands.length) | 0], k = idx(x, y);
-    G.grid[k] = EMPTY; G.hidden[k] = -1; clocks.set(k, { x, y, ph: Math.random() * 6 });
+/* ---------- Campagne 2, défi 9 : la tour de l'horloge. Un parcours d'adresse dessiné à la main, sans piliers : monter la tour
+   de Cadranor jusqu'à son cadran, le plus vite possible, à travers 4 salles (rayons qui se déplacent, aiguilles de feu qui tournent,
+   pistons, grilles de feu). Chaque salle est fermée par une grille qu'ouvre un interrupteur (la dernière : deux) : il faut faire
+   exploser une bombe juste à côté, et ils sont entourés de pièges. Soufflé, tu repars du début de la salle ; 1 min 30 en tout ---------- */
+const TW_MAP = [   // x = 1 à 13, y = 1 (en haut) à 44 ; # mur, . sol, X sortie, chiffre : grille, lettre : interrupteur, o : axe d'aiguille, g : grille de feu
+  '#####XXX#####', '#####444#####', '#d.........e#', '#.ggg...ggg.#', '#.ggg...ggg.#', '#.....o.....#', '#ggg.ggg.ggg#', '#ggg.ggg.ggg#', '#...........#', '#####...#####',
+  '#####333#####', '#.....#.....#', '#.###.c.###.#', '#.###...###.#', '#.###.o.###.#', '#.#########.#', '#.#########.#', '#.#########.#', '#.#########.#', '#...........#', '#####...#####',
+  '#####222#####', '#...........#', '#...........#', '#...........#', '#........o..#', '#.....b.....#', '#..o........#', '#...........#', '#...........#', '#...........#', '#...........#',
+  '#####111#####', '#...........#', '#...........#', '#...........#', '#...........#', '#..........a#', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#',
+];
+const TW_GATES = { 1: ['a'], 2: ['b'], 3: ['c'], 4: ['d', 'e'] };
+const TW_CHECK = [[7, 44], [7, 32], [7, 21], [7, 10]];   // départ de chaque salle (de bas en haut) ; on y repart après une chute
+const TW_GATE_Y = [33, 22, 11, 2];
+const TW_LASERS = [   // v : rayon vertical des rangées a0 à a1, qui va et vient de la colonne b0 à b1 ; hs : barre horizontale de longueur len sur la rangée y, dont le milieu va et vient de b0 à b1
+  // (pas de rayon qui barre toute la largeur : on ne pourrait jamais le franchir)
+  { ax: 'v', a0: 41, a1: 43, b0: 2, b1: 12, per: 3.0, ph: 0 },
+  { ax: 'v', a0: 41, a1: 43, b0: 2, b1: 12, per: 3.0, ph: 1.5 },
+  { ax: 'hs', y: 39, len: 4, b0: 3.5, b1: 10.5, per: 2.0, ph: 0 },
+  { ax: 'hs', y: 37, len: 4, b0: 3.5, b1: 10.5, per: 2.6, ph: 0.9 },
+  { ax: 'v', a0: 37, a1: 39, b0: 6, b1: 12, per: 2.4, ph: 0.3 },
+  { ax: 'v', a0: 34, a1: 35, b0: 2, b1: 12, per: 3.2, ph: 0 },
+  { ax: 'hs', y: 24, len: 5, b0: 3.5, b1: 10.5, per: 2.4, ph: 0.4 },
+  { ax: 'v', a0: 20, a1: 20, b0: 2, b1: 12, per: 2.6, ph: 0.9 },
+];
+const TW_HANDS = [   // aiguilles de feu : axe, longueur (cases), vitesse (radians/s)
+  { x: 4, y: 28, len: 3, w: 1.7, a0: 0 },
+  { x: 10, y: 26, len: 3, w: -1.4, a0: 2 },
+  { x: 7, y: 15, len: 1.45, w: 3.2, a0: 0 },
+  { x: 7, y: 6, len: 3, w: 1.5, a0: 1 },
+];
+const TW_PISTONS = [   // la case du mur d'où il sort, sa direction, sa période ; il frappe la case voisine
+  { x: 1, y: 14, dx: 1, dy: 0, per: 1.6, ph: 0 }, { x: 1, y: 16, dx: 1, dy: 0, per: 1.6, ph: 0.55 }, { x: 1, y: 18, dx: 1, dy: 0, per: 1.6, ph: 1.1 },
+  { x: 13, y: 15, dx: -1, dy: 0, per: 1.6, ph: 0.3 }, { x: 13, y: 17, dx: -1, dy: 0, per: 1.6, ph: 0.85 }, { x: 13, y: 19, dx: -1, dy: 0, per: 1.6, ph: 1.4 },
+  { x: 5, y: 13, dx: 1, dy: 0, per: 1.4, ph: 0 }, { x: 9, y: 13, dx: -1, dy: 0, per: 1.4, ph: 0.7 },
+  { x: 3, y: 2, dx: 0, dy: 1, per: 1.5, ph: 0 }, { x: 1, y: 4, dx: 1, dy: 0, per: 1.5, ph: 0.75 },
+  { x: 11, y: 2, dx: 0, dy: 1, per: 1.5, ph: 0.4 }, { x: 13, y: 4, dx: -1, dy: 0, per: 1.5, ph: 1.15 },
+];
+const TW_P_EXT = 0.45, TW_P_WARN = 0.35, TW_GRATE = [2.6, 0.9, 0.5], TW_BACK = 1.2, TW_DEATH_HIT = 0.4;
+function twInit(c) {
+  const sw = new Map(), gates = new Map(), pivots = new Set(), grates = new Map(), special = new Set();
+  TW_MAP.forEach((row, j) => [...row].forEach((ch, i) => {
+    const x = i + 1, y = j + 1, k = idx(x, y);
+    G.hidden[k] = -1; G.items[k] = -1;
+    if (ch === '#') G.grid[k] = WALL;
+    else if (ch === '.' || ch === 'X') G.grid[k] = EMPTY;
+    else if (ch === 'g') { G.grid[k] = EMPTY; grates.set(k, y <= 5 ? 0 : 1); }
+    else if (ch === 'o') { G.grid[k] = STONE; pivots.add(k); special.add(k); }
+    else if (/[1-4]/.test(ch)) { G.grid[k] = STONE; special.add(k); if (!gates.has(+ch)) gates.set(+ch, { cells: [], open: false, t: 0 }); gates.get(+ch).cells.push(k); }
+    else if (/[a-e]/.test(ch)) { G.grid[k] = STONE; special.add(k); sw.set(k, { id: ch, x, y, on: false, t: 0 }); }
+  }));
+  G.groundDirty = true;
+  return { sw, gates, pivots, grates, special, t: 0, cp: 0, deaths: 0, dead: false, deadT: 0, won: false, endT: 0, best: ROWS - 2, why: '' };
+}
+// position de chaque piège à l'instant t
+const twLaserPos = (L, t) => L.b0 + (L.b1 - L.b0) * (0.5 - 0.5 * Math.cos((t + L.ph) * TAU / L.per));
+const twHandAng = (H, t) => H.a0 + H.w * t;
+function twPiston(P, t) {   // 0 rentré, 1 en alerte, 2 sorti
+  const u = ((t + P.ph) % P.per + P.per) % P.per;
+  return u >= P.per - TW_P_EXT ? 2 : u >= P.per - TW_P_EXT - TW_P_WARN ? 1 : 0;
+}
+function twGrate(g, t) {   // 0 éteinte, 1 en alerte, 2 en feu
+  const [per, on, warn] = TW_GRATE, u = ((t - g * per / 2) % per + per) % per;
+  return u < on ? 2 : u >= per - warn ? 1 : 0;
+}
+// la bombe saute juste à côté de l'interrupteur
+function twSwitch(k) {
+  const W = G.tw, s = W.sw.get(k); if (!s || s.on) return;
+  s.on = true; s.t = 0; Sfx.play('pickup');
+  for (let j = 0; j < 12; j++) { const a = Math.random() * TAU, sp = 50 + Math.random() * 120; addP({ kind: 'spark', x: (s.x + 0.5) * T, y: (s.y + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5, max: 0.5, size: 2.6, color: j % 2 ? '#8dffa0' : '#ffffff' }); }
+  for (const [g, ids] of Object.entries(TW_GATES)) {
+    if (!ids.includes(s.id)) continue;
+    const gate = W.gates.get(+g), n = ids.filter(id => [...W.sw.values()].some(o => o.id === id && o.on)).length;
+    if (n < ids.length) { G.rageMsg = [`Interrupteur ${n} sur ${ids.length}`, 'Il reste celui de l\'autre côté']; G.rageFlash = 1.6; continue; }
+    gate.open = true; for (const ck of gate.cells) G.grid[ck] = EMPTY;
+    G.rageMsg = [+g === 4 ? 'La dernière grille s\'ouvre !' : 'Grille ouverte !', +g === 4 ? 'Le cadran de Cadranor est juste au-dessus' : 'Monte vite à la salle suivante']; G.rageFlash = 1.6;
+    Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 3);
   }
-  // bombes figées : deux près de chaque horloge, et d'autres dans les rues
-  const put = (x, y) => {
-    const k = idx(x, y); if (x < 6 || x > COLS - 4 || G.grid[k] !== EMPTY || clocks.has(k) || G.bombAt[k]) return false;
-    G.bombs.push({ x, y, owner, range: 2, timer: 99, frozen: true, mdx: 0, mdy: 0, prog: 0, passers: new Set() }); G.bombAt[k] = G.bombs[G.bombs.length - 1]; return true;
-  };
-  for (const o of clocks.values()) {
-    let n = 0;
-    for (let tries = 0; tries < 30 && n < 2; tries++) { const x = o.x + ((Math.random() * 5) | 0) - 2, y = o.y + ((Math.random() * 5) | 0) - 2; if (Math.max(Math.abs(x - o.x), Math.abs(y - o.y)) >= 1 && put(x, y)) n++; }
+}
+function twTick(dt) {
+  const W = G.tw, me = G.players[0];
+  W.t += dt;
+  for (const s of W.sw.values()) s.t += dt;
+  for (const g of W.gates.values()) if (g.open) g.t = Math.min(1, g.t + dt * 2.5);
+  if (W.won) { W.endT += dt; return; }
+  if (!me.alive) {   // soufflé : retour au début de la salle
+    if (!W.dead) { W.dead = true; W.deaths++; }
+    W.deadT += dt;
+    if (W.deadT >= TW_BACK) { const [x, y] = TW_CHECK[W.cp]; Object.assign(me, { x, y, face: 'up', alive: true, deathT: 0, moving: false, shield: 1.2 }); W.dead = false; W.deadT = 0; }
+    return;
   }
-  for (let n = 0, tries = 0; n < MM_LOOSE && tries < 400; tries++) { const x = 6 + ((Math.random() * (COLS - 10)) | 0), y = 1 + ((Math.random() * (ROWS - 2)) | 0); if (!near(x, y, 2) && put(x, y)) n++; }
-  rebuildBombAt();
-  return { clocks, total: clocks.size, broke: 0, owner, fast: false, won: false, endT: 0, why: '', best: 1, tickT: 0, gears: [] };
+  // salle atteinte (grille franchie)
+  const sy = Math.round(me.y); W.best = Math.min(W.best, me.y);
+  while (W.cp < 3 && sy < TW_GATE_Y[W.cp]) W.cp++;
+  if (me.y <= 1.45) { W.won = true; G.rageMsg = ['Le cadran de Cadranor !', `Arrivé en ${fmtTime(G.camp.time - G.time)}`]; G.rageFlash = 2; Sfx.play('pickup'); return; }
+  if (me.shield > 0) return;
+  if (twLethal(me.x, me.y, W.t)) kill(me, BOSS_ID);
 }
-const mmClockAt = k => !!(G.mm && G.mm.clocks.has(k));
-const mmBroke = () => { const n = G.mm ? G.mm.broke : 0; return `${n} horloge${n > 1 ? 's' : ''} cassée${n > 1 ? 's' : ''}`; };
-function mmWake(b, fuse) {
-  if (!b.frozen) return;
-  b.frozen = false; b.timer = fuse; b.woke = true;
-  const x = (b.x + 0.5) * T, y = (b.y + 0.5) * T;
-  for (let j = 0; j < 8; j++) { const a = Math.random() * TAU, sp = 40 + Math.random() * 90; addP({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, life: 0.5, max: 0.5, size: 2.2, color: j % 2 ? '#bfe8ff' : '#ffffff' }); }
-  if (nearView(b.x, b.y)) Sfx.play('tink');
+// un piège touche-t-il la position (x, y) à l'instant t ?
+function twLethal(x, y, t) {
+  for (const L of TW_LASERS) {
+    const p = twLaserPos(L, t);
+    if (L.ax === 'hs' ? Math.abs(y - L.y) < TW_DEATH_HIT && Math.abs(x - p) < L.len / 2 - 0.1 : L.ax === 'h' ? Math.abs(y - p) < TW_DEATH_HIT && x > L.a0 - 0.45 && x < L.a1 + 0.45 : Math.abs(x - p) < TW_DEATH_HIT && y > L.a0 - 0.45 && y < L.a1 + 0.45) return true;
+  }
+  for (const H of TW_HANDS) {
+    const a = twHandAng(H, t), ex = Math.cos(a), ey = Math.sin(a), rx = x - H.x, ry = y - H.y, u = clamp(rx * ex + ry * ey, 0, H.len);
+    if (Math.hypot(rx - ex * u, ry - ey * u) < 0.42 && Math.hypot(rx, ry) > 0.45) return true;
+  }
+  for (const P of TW_PISTONS) if (twPiston(P, t) === 2 && Math.abs(x - (P.x + P.dx)) < 0.62 && Math.abs(y - (P.y + P.dy)) < 0.62) return true;
+  const gk = idx(Math.round(x), Math.round(y));
+  return !!(G.tw && G.tw.grates.has(gk) && twGrate(G.tw.grates.get(gk), t) === 2);
 }
-// une flamme casse l'horloge : minuit recule, et le temps revient dans le quartier (les bombes figées autour repartent)
-function mmClockHit(k) {
-  const M = G.mm, o = M.clocks.get(k); if (!o) return;
-  M.clocks.delete(k); M.broke++; G.time += MM_BONUS;
-  const x = (o.x + 0.5) * T, y = (o.y + 0.5) * T;
-  addP({ kind: 'text', x, y: y - 46, vx: 0, vy: -40, life: 1.2, max: 1.2, size: 22, color: '#ffd166', text: `+${MM_BONUS} s` });
-  for (let j = 0; j < 16; j++) addP({ kind: 'chip', x, y: y - 10, vx: (Math.random() - 0.5) * 300, vy: -100 - Math.random() * 200, g: 700, life: 0.9, max: 0.9, size: 3 + Math.random() * 4, rot: Math.random() * 6, color: j % 3 ? '#d9a63a' : '#f3e5c0' });
-  Sfx.play('pickup'); Sfx.boom('crystal', 0.5, earVol(o.x, o.y));
-  for (const b of G.bombs) if (b.frozen && Math.max(Math.abs(b.x - o.x), Math.abs(b.y - o.y)) <= MM_WAKE_R) mmWake(b, MM_WAKE + Math.random() * 0.3);
-}
-function mmTick(dt) {
-  const M = G.mm, me = G.players[0];
-  if (M.won) return;
-  for (const o of M.clocks.values()) o.ph += dt;
-  if (!me.alive) return;
-  M.best = Math.max(M.best, me.x);
-  // dernier quart : Cadranor accélère le temps
-  if (!M.fast && me.x >= (COLS - 2) * MM_FAST_AT) { M.fast = true; G.rageMsg = ['Cadranor accélère le temps !', 'Minuit approche une fois et demie plus vite']; G.rageFlash = 2.2; fx('snd', 'sudden'); }
-  if (M.fast) G.time = Math.max(0, G.time - dt * (MM_FAST - 1));
-  // passer à côté d'une bombe figée la réveille
-  for (const b of G.bombs) if (b.frozen && Math.abs(b.x - me.x) <= 1.25 && Math.abs(b.y - me.y) <= 1.25) mmWake(b, MM_WAKE);
-  // tic-tac sous 10 s
-  if (G.time < 10) { M.tickT -= dt; if (M.tickT <= 0) { M.tickT = G.time < 5 ? 0.5 : 1; Sfx.play('tink'); } }
-  if (me.x >= COLS - 2.4) { M.won = true; G.rageMsg = ['La tour de Cadranor !', 'Tu es arrivé avant minuit']; G.rageFlash = 2; Sfx.play('pickup'); }
-}
-// la ville figée : un voile bleu de nuit ; la tour au bout, à droite
-function drawMmGround(c, t) {
-  c.save(); c.fillStyle = 'rgba(40,70,140,.13)'; c.fillRect(0, 0, COLS * T, ROWS * T); c.restore();
-}
-// une horloge sur pied, arrêtée sur minuit moins le quart ; elle brille d'or
-function drawMmClock(c, o, t) {
-  const x = (o.x + 0.5) * T, base = (o.y + 0.5) * T + 18, R = 15, cy = base - 40;
+const fmtTime = s => { s = Math.max(0, Math.round(s)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; };
+// au sol : parquet sombre de la tour, grilles de feu (alerte orange, puis flammes)
+function drawTwGround(c, t) {
+  const W = G.tw;
   c.save();
-  c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, x, base, 13, 4); c.fill();
-  c.fillStyle = '#5a3818'; rr(c, x - 9, base - 28, 18, 28, 3); c.fill(); c.fillStyle = '#7a4e26'; c.fillRect(x - 6, base - 24, 12, 18);
-  c.strokeStyle = '#d9a63a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, base - 24); c.lineTo(x, base - 10); c.stroke(); c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(x, base - 10, 3, 0, TAU); c.fill();   // balancier arrêté
-  const gl = 0.35 + 0.2 * Math.sin(o.ph * 3); const g = c.createRadialGradient(x, cy, 4, x, cy, R * 2.2); g.addColorStop(0, `rgba(255,210,100,${gl.toFixed(3)})`); g.addColorStop(1, 'rgba(255,210,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, cy, R * 2.2, 0, TAU); c.fill();
-  c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(x, cy, R + 3, 0, TAU); c.fill();
-  c.fillStyle = '#fbf3dc'; c.beginPath(); c.arc(x, cy, R, 0, TAU); c.fill();
-  c.fillStyle = '#3a2a18'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.fillRect(x + Math.cos(a) * (R - 3) - 1, cy + Math.sin(a) * (R - 3) - 1, 2, 2); }
-  c.strokeStyle = '#1a120c'; c.lineCap = 'round';
-  c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, cy); c.lineTo(x + Math.cos(-Math.PI / 2 - TAU / 48) * 8, cy + Math.sin(-Math.PI / 2 - TAU / 48) * 8); c.stroke();   // petite aiguille : presque 12
-  c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, cy); c.lineTo(x - 12, cy); c.stroke();   // grande aiguille : sur le 9
+  c.fillStyle = 'rgba(58,46,36,.66)'; c.fillRect(0, 0, COLS * T, ROWS * T);   // dalles de pierre sombre de la tour
+  c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1;
+  for (let y = 1; y < ROWS - 1; y++) { c.beginPath(); c.moveTo(T, y * T); c.lineTo((COLS - 1) * T, y * T); c.stroke(); for (let x = 1 + (y % 2); x < COLS - 1; x += 2) { c.beginPath(); c.moveTo(x * T, y * T); c.lineTo(x * T, (y + 1) * T); c.stroke(); } }
+  for (const [k, g] of W.grates) {
+    const bx = (k % COLS) * T, by = ((k / COLS) | 0) * T, st = twGrate(g, W.t);
+    c.fillStyle = '#2a2622'; c.fillRect(bx + 3, by + 3, T - 6, T - 6);
+    c.strokeStyle = '#5a524a'; c.lineWidth = 2; for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(bx + 4, by + j * T / 4); c.lineTo(bx + T - 4, by + j * T / 4); c.stroke(); }
+    if (st === 1) { c.fillStyle = `rgba(255,140,40,${(0.25 + 0.2 * Math.sin(t * 30)).toFixed(3)})`; c.fillRect(bx + 3, by + 3, T - 6, T - 6); }
+    if (st === 2) {
+      const eg = c.createRadialGradient(bx + T / 2, by + T / 2, 2, bx + T / 2, by + T / 2, T * 0.62); eg.addColorStop(0, 'rgba(255,190,70,.85)'); eg.addColorStop(1, 'rgba(220,60,10,0)'); c.fillStyle = eg; c.fillRect(bx - 4, by - 4, T + 8, T + 8);
+      for (let j = 0; j < 3; j++) { const fx0 = bx + T * (0.25 + j * 0.25), fy0 = by + T * 0.85, hh = T * (0.45 + 0.18 * Math.sin(t * (13 + j * 3) + k + j)); c.fillStyle = j === 1 ? 'rgba(255,220,120,.95)' : 'rgba(255,120,40,.9)'; c.beginPath(); c.moveTo(fx0, fy0 - hh); c.quadraticCurveTo(fx0 + 9, fy0 - hh * 0.3, fx0, fy0); c.quadraticCurveTo(fx0 - 9, fy0 - hh * 0.3, fx0, fy0 - hh); c.fill(); }
+    }
+  }
+  // la sortie : le cadran de Cadranor
+  c.fillStyle = 'rgba(255,210,100,.18)'; c.fillRect(6 * T, T, 3 * T, T);
   c.restore();
 }
-// une bombe figée : bleu glacé, mèche éteinte, petit cadran
-function drawFrozenBomb(c, x, y, b, t) {
-  c.save(); c.translate(x, y + 3);
-  c.fillStyle = 'rgba(15,25,10,.3)'; ell(c, 0, 12, 12, 4); c.fill();
-  const g = c.createRadialGradient(-5, -6, 2, 0, 0, 16); g.addColorStop(0, '#e6f6ff'); g.addColorStop(0.5, '#6f8fb8'); g.addColorStop(1, '#1c2a44');
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill();
-  c.strokeStyle = 'rgba(220,240,255,.8)'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.stroke();
-  c.fillStyle = '#b8733a'; rr(c, -4.5, -17, 9, 5, 1.5); c.fill();
-  c.strokeStyle = '#8a9ab0'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -17); c.quadraticCurveTo(1, -23, 7, -25); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(0, 1, 6, 0, TAU); c.fill();
-  c.strokeStyle = '#1c2a44'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 1); c.lineTo(0, -3); c.moveTo(0, 1); c.lineTo(-4, 1); c.stroke();
+// au-dessus : grilles (herses), interrupteurs, axes et aiguilles, pistons, rayons
+function drawTwTop(c, t) {
+  const W = G.tw;
+  c.save();
+  for (const [g, gate] of W.gates) for (const k of gate.cells) {
+    const bx = (k % COLS) * T, by = ((k / COLS) | 0) * T, up = gate.t * T;
+    if (gate.t >= 1) continue;
+    c.save(); c.beginPath(); c.rect(bx, by - 6, T, T + 6); c.clip();   // la herse remonte dans le mur
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(bx, by + T - 6, T, 6);
+    c.strokeStyle = '#3a3f47'; c.lineWidth = 4; c.lineCap = 'butt';
+    for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(bx + j * T / 4, by - 4 - up); c.lineTo(bx + j * T / 4, by + T - 2 - up); c.stroke(); }
+    c.lineWidth = 3; c.beginPath(); c.moveTo(bx + 2, by + T * 0.35 - up); c.lineTo(bx + T - 2, by + T * 0.35 - up); c.moveTo(bx + 2, by + T * 0.75 - up); c.lineTo(bx + T - 2, by + T * 0.75 - up); c.stroke();
+    c.restore();
+  }
+  for (const s of W.sw.values()) {   // boîtier en laiton, levier, voyant rouge (vert une fois activé)
+    const x = (s.x + 0.5) * T, y = (s.y + 0.5) * T;
+    c.fillStyle = '#7a5a2a'; rr(c, x - 18, y - 16, 36, 34, 6); c.fill(); c.fillStyle = '#b8893e'; rr(c, x - 15, y - 13, 30, 28, 5); c.fill();
+    c.strokeStyle = '#3a2a18'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x + (s.on ? 10 : -10), y - 10); c.stroke();
+    const lamp = s.on ? '#5dff7a' : (Math.sin(t * 6) > 0 ? '#ff3a2a' : '#a01810');
+    c.save(); c.shadowColor = lamp; c.shadowBlur = 12; c.fillStyle = lamp; c.beginPath(); c.arc(x, y - 20, 5, 0, TAU); c.fill(); c.restore();
+  }
+  for (const P of TW_PISTONS) {   // tête d'acier qui sort du mur (rayée de rouge en alerte)
+    const st = twPiston(P, W.t), u = ((W.t + P.ph) % P.per + P.per) % P.per, out = st === 2 ? Math.min(1, (u - (P.per - TW_P_EXT)) / 0.08) : st === 1 ? 0.12 * Math.abs(Math.sin(t * 40)) : 0;
+    const cx0 = (P.x + 0.5) * T, cy0 = (P.y + 0.5) * T, d = (0.5 + 0.85 * out) * T + 6, bx = cx0 + P.dx * d, by = cy0 + P.dy * d, hw = P.dx ? 7 : 21, hh = P.dx ? 21 : 7;
+    if (out > 0.05) { c.strokeStyle = '#5a616c'; c.lineWidth = 9; c.lineCap = 'butt'; c.beginPath(); c.moveTo(cx0 + P.dx * T * 0.45, cy0 + P.dy * T * 0.45); c.lineTo(bx, by); c.stroke(); }
+    const g = c.createLinearGradient(bx - hw, by - hh, bx + hw, by + hh); g.addColorStop(0, '#c9d0d8'); g.addColorStop(1, '#4a515c');
+    c.fillStyle = g; rr(c, bx - hw, by - hh, hw * 2, hh * 2, 3); c.fill();
+    if (st >= 1) { c.fillStyle = 'rgba(255,50,30,.8)'; for (let j = -1; j <= 1; j++) { if (P.dx) c.fillRect(bx - hw + 1, by + j * 12 - 2, hw * 2 - 2, 4); else c.fillRect(bx + j * 12 - 2, by - hh + 1, 4, hh * 2 - 2); } }
+  }
+  for (const H of TW_HANDS) {   // engrenage en laiton, aiguille de feu
+    const x = (H.x + 0.5) * T, y = (H.y + 0.5) * T, a = twHandAng(H, W.t), L = H.len * T;
+    c.save(); c.translate(x, y);
+    c.fillStyle = '#8a6a32'; c.beginPath(); for (let j = 0; j < 16; j++) { const r = j % 2 ? 20 : 24, aa = j * TAU / 16 + W.t * 0.5; c.lineTo(Math.cos(aa) * r, Math.sin(aa) * r); } c.closePath(); c.fill();
+    c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(0, 0, 13, 0, TAU); c.fill();
+    c.rotate(a);
+    c.save(); c.shadowColor = '#ff6a1a'; c.shadowBlur = 16;
+    const g = c.createLinearGradient(0, 0, L, 0); g.addColorStop(0, '#ffd166'); g.addColorStop(1, '#ff4a1a');
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, -6); c.lineTo(L - 10, -5); c.lineTo(L + 4, 0); c.lineTo(L - 10, 5); c.lineTo(0, 6); c.closePath(); c.fill();
+    c.restore();
+    for (let j = 0; j < 3; j++) { const u = (j + 0.5) / 3 * L; c.fillStyle = 'rgba(255,240,200,.7)'; c.beginPath(); c.arc(u, Math.sin(t * 20 + j) * 1.5, 2, 0, TAU); c.fill(); }
+    c.fillStyle = '#3a2a18'; c.beginPath(); c.arc(0, 0, 5, 0, TAU); c.fill();
+    c.restore();
+  }
+  for (const L of TW_LASERS) {   // émetteurs aux deux bouts, rayon rouge qui vibre
+    const p = (twLaserPos(L, W.t) + 0.5) * T, hs = L.ax === 'hs', a0 = hs ? p - L.len / 2 * T + 6 : L.a0 * T, a1 = hs ? p + L.len / 2 * T - 6 : (L.a1 + 1) * T, h = L.ax !== 'v', yy = hs ? (L.y + 0.5) * T : p;
+    const x0 = h ? a0 : p, y0 = h ? yy : a0, x1 = h ? a1 : p, y1 = h ? yy : a1;
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = 'rgba(255,40,40,.28)'; c.lineWidth = 12 + 3 * Math.sin(t * 25); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.strokeStyle = '#ff4a3a'; c.lineWidth = 4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.strokeStyle = '#ffe0dc'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.fillStyle = '#4a515c'; for (const [ex, ey] of [[x0, y0], [x1, y1]]) { rr(c, ex - 7, ey - 7, 14, 14, 3); c.fill(); }
+    c.restore();
+  }
   c.restore();
 }
-function drawMmTop(c, t) {
-  const M = G.mm;
-  for (const o of M.clocks.values()) drawMmClock(c, o, t);
-  // la tour : une grande porte dans le mur de droite, sous un cadran
-  const x = (COLS - 1) * T, my = ((ROWS / 2) | 0) * T;
+function drawTwBar(c, t) {
+  const S = G.tw, w = Math.min(320, W - 160), x = (W - w) / 2, y = 12, q = clamp((ROWS - 2 - S.best) / (ROWS - 3.5), 0, 1);
   c.save();
-  const g = c.createLinearGradient(x, 0, x + T, 0); g.addColorStop(0, '#3a3530'); g.addColorStop(1, '#1e1a16');
-  c.fillStyle = g; c.fillRect(x - 6, 0, T + 6, ROWS * T);
-  c.fillStyle = '#120c08'; rr(c, x - 2, my - T * 1.2, T - 4, T * 2.4, 18); c.fill();
-  c.strokeStyle = '#d9a63a'; c.lineWidth = 3; rr(c, x - 2, my - T * 1.2, T - 4, T * 2.4, 18); c.stroke();
-  const cx = x + T / 2 - 2, cy = my - T * 2.2, R = T * 0.42;
-  c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(cx, cy, R + 4, 0, TAU); c.fill(); c.fillStyle = '#fbf3dc'; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
-  c.strokeStyle = '#1a120c'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - R * 0.75); c.moveTo(cx, cy); c.lineTo(cx - R * 0.55, cy); c.stroke();
-  const pulse = 0.5 + 0.5 * Math.sin(t * 4); c.fillStyle = `rgba(255,210,100,${(0.15 + 0.15 * pulse).toFixed(3)})`; rr(c, x - 2, my - T * 1.2, T - 4, T * 2.4, 18); c.fill();
-  c.restore();
-}
-function drawMmBar(c, t) {
-  const M = G.mm, w = Math.min(340, W - 160), x = (W - w) / 2, y = 12, q = clamp((M.best - 1) / (COLS - 3.4), 0, 1);
-  c.save();
-  if (G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - G.cam.x - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
-  c.fillStyle = 'rgba(10,14,24,.74)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
+  if (G.players.some(o => o.alive && Math.abs((o.y + 0.5) * T - G.cam.y - 30) < 60 && Math.abs((o.x + 0.5) * T - G.cam.x - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
+  c.fillStyle = 'rgba(20,14,8,.74)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#ffe9b0';
-  c.fillText(`Horloges : ${M.broke} / ${M.total}`, x, y + 1);
-  c.textAlign = 'right'; c.fillStyle = G.time < 10 || M.fast ? '#ff8a6a' : 'rgba(255,233,176,.85)'; c.fillText(`minuit dans ${Math.max(0, Math.ceil(G.time))} s${M.fast ? ' · le temps file !' : ''}`, x + w, y + 1); c.textAlign = 'left';
-  c.fillStyle = '#1c2436'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
+  c.fillText(S.won ? 'Le cadran de Cadranor !' : `Salle ${S.cp + 1} sur 4`, x, y + 1);
+  c.textAlign = 'right'; c.fillStyle = G.time < 20 ? '#ff8a6a' : 'rgba(255,233,176,.85)'; c.fillText(`${S.deaths ? `${S.deaths} chute${S.deaths > 1 ? 's' : ''} · ` : ''}${fmtTime(G.time)}`, x + w, y + 1); c.textAlign = 'left';
+  c.fillStyle = '#2a2016'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
   c.fillStyle = '#d9a63a'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
   c.restore();
 }
@@ -6285,7 +6361,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('midnight')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -6360,12 +6436,11 @@ function update(dt) {
     if (!me.alive && G.camp.retryWave && G.time > 0) { T4.deadT = (T4.deadT || 0) + dt; if (T4.deadT > 0.7) tgtRetry(); }   // défi 8 : soufflé = on recommence la vague, même si ses cibles sont tombées
     else if (!left) { T4.endT += dt; if (T4.endT > 0.9) tgtEnd(true); }
     else if (!me.alive || G.time <= 0 || dry) { T4.why = !me.alive ? 'dead' : G.time <= 0 ? 'time' : 'ammo'; G.endTimer = G.endTimer || 1.2; G.endTimer -= dt; if (G.endTimer <= 0) tgtEnd(false); }
-  } else if (G.phase === 'play' && G.mm) {
-    // campagne 2, défi 9 : gagné à la porte de la tour ; perdu si minuit sonne ou si tu es soufflé
-    mmTick(dt);
-    const M = G.mm, me = G.players[0];
-    if (M.won) { M.endT += dt; if (M.endT > 1.2) bossEnd(true); }
-    else if (!me.alive || G.time <= 0) { if (!M.why) M.why = me.alive ? 'time' : 'dead'; G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
+  } else if (G.phase === 'play' && G.tw) {
+    // campagne 2, défi 9 : gagné au cadran ; perdu quand le temps est écoulé (une chute renvoie au début de la salle)
+    twTick(dt);
+    if (G.tw.won) { if (G.tw.endT > 1.2) bossEnd(true); }
+    else if (G.time <= 0) { G.tw.why = 'time'; G.endTimer = G.endTimer || 0.8; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.esc) {
     // campagne 2, défi 5 : gagné quand Papy arrive au refuge ; perdu si Papy ou toi êtes soufflés, ou si le temps est écoulé
     const E = G.esc, me = G.players[0];
@@ -7716,7 +7791,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.midnight)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -8020,8 +8095,7 @@ function drawBombBody(c, kind, R, t, col) {
 function drawBomb(c, x, y, b, t) {
   if (b && b.dyna) { drawDyna(c, x, y, b, t); return; }
   if (b && b.kunai) { drawKunai(c, x, y, b, t); return; }
-  if (b && b.kb) { drawKbBomb(c, x, y, b, t); return; }
-  if (b && b.frozen) { drawFrozenBomb(c, x, y, b, t); return; }   // campagne 2, défi 9   // bombes spéciales de Kaboum (campagne 2, défi 7)
+  if (b && b.kb) { drawKbBomb(c, x, y, b, t); return; }   // bombes spéciales de Kaboum (campagne 2, défi 7)
   if (b && b.owner && b.owner.demon && sheetReady(DK_BOMB)) { drawDkBomb(c, x, y, b, t); return; }
   const o = b && b.owner, bs = o ? csOf(o)[0] : 1;
   if (o && o.skin && bs === 0) { const ch = CHARS[o.skin], im = ch && charImg[ch.key]; if (im) { drawCharBomb(c, x, y, b, t, im, CHAR_RECTS[ch.key].bomb[0]); return; } }
@@ -8588,7 +8662,7 @@ function render() {
   if (G.esc) drawEscGround(c, t);
   if (G.duo) drawDuoGround(c, t);
   if (G.cn) drawCnGround(c, t);
-  if (G.mm) drawMmGround(c, t);
+  if (G.tw) drawTwGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) { drawNjGround(c, t); drawArGround(c, t); }
   if (G.cu) drawCuGround(c, t);
@@ -8613,7 +8687,7 @@ function render() {
       let s = null;
       if (g === WALL) { if (!(G.dk && G.dk.cells.has(k)) && !(G.pb && G.pb.holes.has(k))) s = sprites.wall[(x * 7 + y * 3) % 3]; }
       else if (g === PILLAR) s = sprites.pillar[(x + y * 5) % 3];
-      else if (g === STONE) s = sprites.stone[0];
+      else if (g === STONE) { if (!(G.tw && G.tw.special.has(k))) s = sprites.stone[0]; }   // défi 9 : grilles, interrupteurs, axes dessinés à part
       else if (g === CRATE) { if ((G.mode === 'br' && k === G.chestK) || G.burn[k] > 0 || G.grow[k] > 0) defer.push(k); else s = sprites.crate[(x * 3 + y * 5) % 3]; }
       else if (G.items[k] >= 0) defer.push(k);
       if (s) c.drawImage(s.c, Math.round((x * T + s.ox) * K) + camTX, Math.round(by + s.oy * K));
@@ -8686,7 +8760,7 @@ function render() {
   if (G.nj) { drawNjTop(c, t); drawArTop(c, t); }
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
-  if (G.mm) drawMmTop(c, t);
+  if (G.tw) drawTwTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -8719,7 +8793,7 @@ function render() {
   // bandeaux
   if (G.phase === 'intro') {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('midnight')) drawBanner(c, 'Minuit moins le quart', 'Casse les horloges pour repousser minuit, et file jusqu\'à la tour', '#ffe9b0', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('tower')) drawBanner(c, 'La tour de l\'horloge', 'Fais sauter les interrupteurs et grimpe jusqu\'au cadran, vite !', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
@@ -8739,10 +8813,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.midnight)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.mm && { time: 'Minuit a sonné', dead: 'Tu as été soufflé' }[G.mm.why];
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.mm ? 'Tu as atteint la tour de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw && 'Le temps est écoulé';
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -8766,7 +8840,7 @@ function render() {
   if (G.esc && inGame()) drawEscBar(c, t);
   if (G.duo && inGame()) drawDuoBar(c, t);
   if (G.cn && inGame()) drawCnBar(c, t);
-  if (G.mm && inGame()) drawMmBar(c, t);
+  if (G.tw && inGame()) drawTwBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -8793,12 +8867,13 @@ function drawPortrait(cv, pal, skin, v = 0) {
     c.fillStyle = 'rgba(20,14,6,.88)'; rr(c, 28, 31, 21, 15, 6); c.fill(); c.fillStyle = '#ffd36e'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×4', 38.5, 39);
     c.restore(); return;
   }
-  if (skin === MID_SKIN) {   // minuit moins le quart : un cadran figé, givré
-    const g2 = c.createRadialGradient(26, 26, 4, 26, 26, 34); g2.addColorStop(0, '#2a3a6a'); g2.addColorStop(1, '#0a0e1c'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
-    c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(26, 26, 19, 0, TAU); c.fill(); c.fillStyle = '#fbf3dc'; c.beginPath(); c.arc(26, 26, 16, 0, TAU); c.fill();
-    c.fillStyle = '#3a2a18'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.fillRect(26 + Math.cos(a) * 13 - 1, 26 + Math.sin(a) * 13 - 1, 2, 2); }
-    c.strokeStyle = '#1a120c'; c.lineCap = 'round'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(26, 26); c.lineTo(25, 17); c.stroke(); c.lineWidth = 1.8; c.beginPath(); c.moveTo(26, 26); c.lineTo(13, 26); c.stroke();
-    c.fillStyle = 'rgba(200,235,255,.55)'; c.beginPath(); c.moveTo(8, 10); c.lineTo(16, 14); c.lineTo(10, 18); c.closePath(); c.fill(); c.beginPath(); c.moveTo(44, 40); c.lineTo(38, 36); c.lineTo(42, 32); c.closePath(); c.fill();
+  if (skin === TOWER_SKIN) {   // la tour de l'horloge : une tour sombre, son cadran, un rayon rouge
+    const g2 = c.createLinearGradient(0, 0, 0, 52); g2.addColorStop(0, '#1a1430'); g2.addColorStop(1, '#3a2414'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
+    c.fillStyle = '#4a4038'; c.fillRect(16, 10, 20, 42); c.fillStyle = '#5a5048'; c.beginPath(); c.moveTo(13, 12); c.lineTo(26, 0); c.lineTo(39, 12); c.closePath(); c.fill();
+    c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(26, 20, 8, 0, TAU); c.fill(); c.fillStyle = '#fbf3dc'; c.beginPath(); c.arc(26, 20, 6.5, 0, TAU); c.fill();
+    c.strokeStyle = '#1a120c'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(26, 20); c.lineTo(26, 15); c.moveTo(26, 20); c.lineTo(30, 20); c.stroke();
+    c.fillStyle = '#120c08'; rr(c, 21, 38, 10, 14, 4); c.fill();
+    c.strokeStyle = '#ff4a3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(2, 33); c.lineTo(50, 29); c.stroke(); c.strokeStyle = 'rgba(255,60,40,.35)'; c.lineWidth = 6; c.beginPath(); c.moveTo(2, 33); c.lineTo(50, 29); c.stroke();
     c.restore(); return;
   }
   if (skin === DUOB_SKIN) {   // le colosse et la sorcière : le heaume de Brisefer, le chapeau de Nimbra
@@ -10659,7 +10734,7 @@ function startCamp(i) {
   if (!campReady(i)) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.midnight ? '#ffd166' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.midnight ? `${MM_CLOCKS} horloges · minuit dans ${c.time} s` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `4 salles · ${fmtTime(c.time)}` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>${campCh(i) ? `Campagne 2 · défi ${campNum(i)}` : `Défi ${i + 1}`} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -10724,10 +10799,10 @@ function startCampMatch(i) {
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
-  if (c.midnight) {
-    // campagne 2, défi 9 : seul dans la ville figée
+  if (c.tower) {
+    // campagne 2, défi 9 : seul dans la tour, 1 bombe de portée 1, un peu plus rapide
     setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-    newRound(); setupHud();
+    newRound(); me.maxBombs = 1; me.range = 1; me.speedLv = 2; setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -10961,7 +11036,7 @@ function showEndCamp() {
   // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
   const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
     : c.survive ? (won ? `Tu as tenu ${c.survive} secondes !` : `Tenu ${Math.max(0, Math.round(c.survive - G.campT))} s sur ${c.survive}.`)
-    : c.midnight ? (won ? `Tu as atteint la tour de Cadranor avec ${Math.ceil(G.time)} s d'avance, ${mmBroke()} sur ${G.mm ? G.mm.total : MM_CLOCKS} !` : `${G.mm && G.mm.why === 'dead' ? 'Tu as été soufflé' : 'Minuit a sonné'} à ${G.mm ? Math.round(clamp((G.mm.best - 1) / (COLS - 3.4), 0, 1) * 100) : 0} % du chemin (${mmBroke()}).`)
+    : c.tower ? (won ? `Tu as atteint le cadran de Cadranor en ${fmtTime(c.time - G.time)}${G.tw && G.tw.deaths ? `, avec ${G.tw.deaths} chute${G.tw.deaths > 1 ? 's' : ''}` : ' sans une seule chute'} !` : `Le temps est écoulé dans la salle ${G.tw ? G.tw.cp + 1 : '?'} sur 4.`)
     : c.duoBoss ? (won ? `${c.npc} sont vaincus !` : `${G.time <= 0 ? 'Temps écoulé' : G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : 'Tu as été soufflé et personne n\'a pu te relever'} : il restait ${(G.bosses || []).filter(B => B.alive).map(B => `${B.name} (${B.hp} PV)`).join(' et ') || 'personne'}.`)
     : c.boss ? (won ? `${c.npc} est vaincu !` : G.time <= 0 ? `Temps écoulé : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.` : `${G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : c.tomb ? 'Tu as été soufflé et personne n\'a pu te relever' : 'Tu as été soufflé'} : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.`)
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
@@ -13552,7 +13627,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg };
+window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf };
 boot({});
 })();
 </script>
