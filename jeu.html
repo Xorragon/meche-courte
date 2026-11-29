@@ -1391,7 +1391,7 @@ const CHARS = [
   { key: 'bombot', name: 'Bombot', soon: true },
   { key: 'pilote', name: 'Pilote', shop: 1 },
   { key: 'commando', name: 'Commando', shop: 2 },
-  { key: 'cowboy', name: 'Cow-boy', shop: 1 },
+  { key: 'cowboy', name: 'Cow-boy', camp: 18, campBy: 'le Cow-boy' },   // débloqué au défi 8 de la campagne 2
   { key: 'mineur', name: 'Mineur', shop: 2 },
   { key: 'dryade', name: 'Dryade', soon: true },
   // 2e lot (2026-11-23). Attention : les indices 94 à 99 sont pris par les planches spéciales (DEMON_SKIN…), rester en dessous
@@ -1413,15 +1413,15 @@ const CHARS = [
   { key: 'sable', name: 'Sable', soon: true },
   { key: 'elfe', name: 'Elfe', shop: 3 },
   { key: 'mandarin', name: 'Mandarin', shop: 2 },
-  { key: 'marie', name: 'Marié', shop: 1 },
-  { key: 'mariee', name: 'Mariée', shop: 1 },
+  { key: 'marie', name: 'Marié', camp: 14, campBy: 'les jeunes mariés' },     // débloqués au défi 4 de la campagne 2
+  { key: 'mariee', name: 'Mariée', camp: 14, campBy: 'les jeunes mariés' },
   // 3e lot (2026-11-23)
   { key: 'bricolo', name: 'Bricolo', shop: 2 },
   { key: 'momie', name: 'Momie', shop: 2 },
   { key: 'fee', name: 'Fée', shop: 3 },
   { key: 'orc', name: 'Orc', shop: 2 },
   { key: 'ondine', name: 'Ondine', soon: true },
-  { key: 'papy', name: 'Papy', shop: 1 },
+  { key: 'papy', name: 'Papy', camp: 12, campHow: 'en réussissant l\'escorte' },   // débloqué au défi 2 de la campagne 2
   { key: 'cocorico', name: 'Cocorico', shop: 4 },
   { key: 'peintre', name: 'Peintre', shop: 1 },
   { key: 'phenix', name: 'Phénix', soon: true },
@@ -1730,7 +1730,7 @@ if (!settings.unl || typeof settings.unl !== 'object') settings.unl = {};
 const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop)); };
 if (!settings.cvar || typeof settings.cvar !== 'object') settings.cvar = {};
 const varOf = i => { const ch = CHARS[i], L = ch && hasVars(ch.key) && CHAR_VARS[ch.key]; if (!L) return 0; const v = settings.cvar[ch.key] | 0; return v > 0 && v < L.length ? v : 0; };
-const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.soon ? 'Bientôt' : ch.camp ? (ch.camp > 10 ? `Campagne 2 · défi ${ch.camp - 10}` : `Défi ${ch.camp}`) : `${ch.elo} Elo`;
+const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.soon ? 'Bientôt' : ch.camp ? (ch.camp > 10 ? `Campagne ${campCh(ch.camp - 1) + 1} · défi ${campNum(ch.camp - 1)}` : `Défi ${ch.camp}`) : `${ch.elo} Elo`;
 const charLocked = i => !settings.admin && charLockedReal(i);
 if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = 0;
 
@@ -9448,7 +9448,7 @@ function buildCharPicker() {
       if (root === collEl) { collPin = i; if (charLocked(i)) { collShow(i); return; } if (hasVars(CHARS[i].key) && settings.skin !== i) { settings.skin = i; saveSettings(); syncCharPicker(); collShow(i); return; } settings.skin = i; saveSettings(); syncCharPicker(); closeColl(); if (NET.role === 'host' && !NET.started) refreshHostLobby(); return; }
       const hint = root.querySelector('.pick-hint');
       if (charLocked(i)) {
-        if (hint) { hint.textContent = ch.shop ? `${ch.name} s'achète ${shopPrice(ch)} pièces dans la boutique` + (shopWeek().includes(i) ? ' : il y est cette semaine !' : ', quand il est dans la rotation de la semaine.') : ch.code ? `${ch.name} se débloque avec un code secret (bouton « Code secret » de l'accueil).` : ch.soon ? `${ch.name} arrive bientôt : sa façon de le débloquer n'est pas encore là.` : ch.camp ? `${ch.name} se débloque en battant ${ch.campBy || 'le défi ' + ch.camp} (défi ${ch.camp} de la campagne).` : `${ch.name} se débloque à ${ch.elo} Elo` + (ELO.me ? ` (tu es à ${ELO.me.elo}).` : ' : joue des parties classées en ligne.'); clearTimeout(hint._t); hint._t = setTimeout(() => { hint.textContent = ''; }, 4000); }
+        if (hint) { hint.textContent = ch.shop ? `${ch.name} s'achète ${shopPrice(ch)} pièces dans la boutique` + (shopWeek().includes(i) ? ' : il y est cette semaine !' : ', quand il est dans la rotation de la semaine.') : ch.code ? `${ch.name} se débloque avec un code secret (bouton « Code secret » de l'accueil).` : ch.soon ? `${ch.name} arrive bientôt : sa façon de le débloquer n'est pas encore là.` : ch.camp ? `${ch.name} se débloque ${ch.campHow || 'en battant ' + (ch.campBy || 'le défi ' + campNum(ch.camp - 1))} (${campLbl(ch.camp - 1).replace(/^D/, 'd')}).` : `${ch.name} se débloque à ${ch.elo} Elo` + (ELO.me ? ` (tu es à ${ELO.me.elo}).` : ' : joue des parties classées en ligne.'); clearTimeout(hint._t); hint._t = setTimeout(() => { hint.textContent = ''; }, 4000); }
         return;
       }
       if (hint) hint.textContent = '';
@@ -9503,7 +9503,7 @@ function collShow(i) {
   const info = $('#coll-info'), xp = $('#coll-xp');
   const cvb = $('#coll-var'), hasV = !lk && hasVars(ch.key); cvb.hidden = !hasV; if (hasV) varButtons(cvb, i, false); else cvb.innerHTML = '';
   if (lk) {
-    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? `À débloquer : <b>défi ${ch.camp}</b> de la campagne` : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
+    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? `À débloquer : <b>défi ${campNum(ch.camp - 1)}</b> de la campagne ${campCh(ch.camp - 1) + 1}` : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
     xp.innerHTML = '';
   } else {
     const m = xpBoostOf(i).m;
@@ -11277,8 +11277,8 @@ function guestCampEnd(d) {
   $('#net-wait-text').textContent = "En attente du prochain défi de ton ami…";
 }
 // Persos débloqués en réussissant un défi (CHARS[].camp = numéro du défi) : fenêtre avec leur image
-function campUnlock(i) {
-  const fresh = CHARS.filter(ch => ch.camp === i + 1 && !settings.unl[ch.key]);
+function campUnlock(i, all) {   // all : tous les persos des défis déjà réussis jusqu'à i (rattrapage au chargement)
+  const fresh = CHARS.filter(ch => (all ? ch.camp && ch.camp <= i + 1 : ch.camp === i + 1) && !settings.unl[ch.key]);
   if (!fresh.length) return;
   for (const ch of fresh) settings.unl[ch.key] = true;
   saveSettings();   // saveSettings → progChanged : les persos débloqués sont aussi gardés sur le compte
@@ -11297,7 +11297,7 @@ function showUnlock(list, kick) {
     btns.insertBefore(b, $('#unl-close'));
   }
   $('#unl-title').textContent = list.length > 1 ? 'Nouveaux persos débloqués !' : 'Nouveau perso débloqué !';
-  $('#unl-text').textContent = list.length > 1 ? `${list.map(artName).join(' et ').replace(/^l/, 'L')} rejoignent tes artificiers. Choisis-les dans le sélecteur de persos.` : `${artName(list[0]).replace(/^l/, 'L')} rejoint tes artificiers.`;
+  $('#unl-text').textContent = list.length > 1 ? `${list.map(artName).join(', ').replace(/, ([^,]*)$/, ' et $1').replace(/^l/, 'L')} rejoignent tes artificiers. Choisis-les dans le sélecteur de persos.` : `${artName(list[0]).replace(/^l/, 'L')} rejoint tes artificiers.`;
   unlockEl.hidden = false; Sfx.init(); Sfx.play('win');
   try { btns.querySelector('.unl-pick').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -13948,7 +13948,7 @@ function boot(data) {
   }
   resize(); toMenu();
   refreshMe(); renderAccount(); renderAdminPill(); pullProg();
-  setTimeout(() => { for (let k = 0; k < campDone(); k++) if (!unlockEl.hidden || !CHARS.some(ch => ch.camp === k + 1 && !settings.unl[ch.key])) continue; else if (!inGame()) campUnlock(k); }, 1800);
+  setTimeout(() => { if (campDone() && unlockEl.hidden && !inGame()) campUnlock(campDone() - 1, true); }, 1800);
   const q = new URLSearchParams(location.search), pc = (q.get('partie') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (pc.length === 4) openJoin(pc);
   if (document.fonts && document.fonts.load) {
