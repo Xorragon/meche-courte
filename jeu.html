@@ -1542,7 +1542,7 @@ function allySafe(p, owner) {
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
 const Q_SKIN = 91;     // icône d'un défi pas encore créé (campagne 2)
-const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
+const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88, CANNON_SKIN = 87;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
 const DEMON_SKIN = 94, TARGET8_SKIN = 93;   // TARGET8_SKIN : icône du défi 8 (cible dorée ×4)   // défi 10 : Brasimir, le Chevalier des braises (planche du joueur)
 const NPC_SKIN = 99, BOSS_SKIN = 98, BOSS_ID = 9, CLOWN_SKIN = 97, MIME_SKIN = 96, TARGET_SKIN = 95;   // TARGET_SKIN : icône du défi 4 (cible)
    // Clown et Mime (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
@@ -1621,7 +1621,10 @@ const CAMP = [
     foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
   { name: 'Les jeunes mariés', desc: 'Le Marié et la Mariée ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
     foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
-    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } },
+  { name: 'Les canons du fort', desc: 'Tu t\'es aventuré dans la cour d\'un vieux fort, et ses canons se sont réveillés. Les boulets roulent d\'un mur à l\'autre, de plus en plus nombreux et de plus en plus vite. Tiens 75 secondes.',
+    foe: CANNON_SKIN, dname: 'Les canons du fort', cannons: true, noCrates: true, wins: 1, time: 75, spawns: { 0: [7, 6, 'down'] } },
+  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
 const CAMP_N = 10;
@@ -1912,8 +1915,8 @@ const Music = {
     const cur = this.slots[this.ci];
     if (!this.on()) { for (const sl of this.slots) if (!sl.el.paused) sl.el.pause(); this.paused = true; return; }
     if (this.paused) { this.paused = false; if (cur.name && !cur.el.ended) this.start(cur); }
-    const raging = (G.boss && G.boss.rage) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
-    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb) ? (raging ? 'rage' : 'boss') : 'classic')
+    const raging = (G.boss && G.boss.rage) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.cn && G.cn.stage >= 1) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
+    const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb || G.camp.cannons) ? (raging ? 'rage' : 'boss') : 'classic')
       : (!document.getElementById('camp').hidden || !document.getElementById('vs').hidden) ? 'camp' : 'home';
     const ph = G.phase, newGame = (this.prevPh === 'matchEnd' || this.prevPh === 'brEnd') && ph !== this.prevPh && !REPLAY.on
       || (scene === 'classic' && G.round < this.prevRound);
@@ -2094,7 +2097,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2306,6 +2309,7 @@ function newRound() {
   G.pb = campFlag('bridge') ? pbInit() : null;
   G.esc = campFlag('escort') ? escInit(G.camp) : null;
   G.duo = campFlag('duo') ? duoInit() : null;
+  G.cn = campFlag('cannons') ? cnInit(G.camp) : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -4560,6 +4564,120 @@ function drawDuoBar(c, t) {
   });
   c.restore();
 }
+/* ---------- Campagne 2, défi 7 : les canons du fort (survie, dans l'esprit du défi 2 de la campagne 1).
+   Des canons sur les quatre murs tirent des boulets qui roulent d'un mur à l'autre le long des rangées et colonnes libres ;
+   le couloir visé est annoncé en rouge. De plus en plus de tirs, de plus en plus vite : tenir 90 s ---------- */
+const CN_STAGES = [   // [à partir de (s), intervalle (s), couloirs par tir (1 + chance d'en avoir un de plus), vitesse (cases/s), alerte (s)]
+  [0, 1.5, 1, 0, 6, 0.9], [25, 1.25, 1, 0.35, 7, 0.8], [50, 1.05, 1, 0.6, 7.5, 0.75],
+];
+function cnInit(c) {
+  return { t: 0, nextT: 2, shots: [], balls: [], stage: 0, dur: c.time };
+}
+const cnStage = C => CN_STAGES.reduce((a, s, i) => (C.t >= s[0] ? i : a), 0);
+// couloirs libres : rangées et colonnes impaires (sans piliers)
+function cnLanes(me) {
+  const out = [], x = Math.round(me.x), y = Math.round(me.y);
+  if (y % 2 === 1) out.push(['row', y]);
+  if (x % 2 === 1) out.push(['col', x]);
+  return out;
+}
+function cnFire(C) {
+  const me = G.players[0], S = CN_STAGES[C.stage], used = new Set();
+  const n = S[2] + (Math.random() < S[3] ? 1 : 0);
+  const mine = shuffled(cnLanes(me));
+  for (let j = 0; j < n; j++) {
+    let lane = mine[j];
+    if (!lane) {   // un couloir pas loin de toi
+      const row = Math.random() < 0.5, base = row ? Math.round(me.y) : Math.round(me.x), max = row ? ROWS - 2 : COLS - 2;
+      let v = base + (Math.random() < 0.5 ? -1 : 1) * (2 + ((Math.random() * 2) | 0) * 2); if (v % 2 === 0) v += 1;
+      v = clamp(v, 1, max % 2 ? max : max - 1); lane = [row ? 'row' : 'col', v];
+    }
+    const key = lane.join(); if (used.has(key)) continue; used.add(key);
+    C.shots.push({ lane: lane[0], i: lane[1], dir: Math.random() < 0.5 ? 1 : -1, warn: S[5], dur: S[5], v: S[4] });
+  }
+  Sfx.play('tink');
+}
+function cnTick(dt) {
+  const C = G.cn, me = G.players[0];
+  C.t += dt;
+  const st = cnStage(C);
+  if (st !== C.stage) {
+    C.stage = st;
+    G.rageMsg = st === 1 ? ['Feu à volonté !', 'Les canons tirent plus vite… parfois deux à la fois'] : ['Dernière salve !', 'Tiens encore 25 secondes'];
+    G.rageFlash = 2; Sfx.play('njcast');
+  }
+  if (me.alive) { C.nextT -= dt; if (C.nextT <= 0) { C.nextT = CN_STAGES[C.stage][1] * (0.85 + Math.random() * 0.3); cnFire(C); } }
+  // tirs annoncés : à la fin de l'alerte, le boulet part du mur
+  for (let i = C.shots.length - 1; i >= 0; i--) {
+    const s = C.shots[i]; s.warn -= dt; if (s.warn > 0) continue;
+    C.shots.splice(i, 1);
+    const row = s.lane === 'row', start = s.dir > 0 ? 0 : (row ? COLS - 1 : ROWS - 1);
+    C.balls.push({ row, i: s.i, pos: start, dir: s.dir, v: s.v, a: 0 });
+    Sfx.boom('classic', 0.35, 0.8); if (!reduceMotion) G.shake = Math.max(G.shake, 2);
+    const wx = row ? start : s.i, wy = row ? s.i : start;
+    for (let j = 0; j < 6; j++) addP({ kind: 'smoke', x: (wx + 0.5) * T, y: (wy + 0.5) * T, vx: (Math.random() - 0.5) * 60 + (row ? s.dir * 60 : 0), vy: (Math.random() - 0.5) * 60 + (row ? 0 : s.dir * 60), life: 0.5, max: 0.5, size: 8, color: '90,90,90' });
+  }
+  // boulets
+  for (let i = C.balls.length - 1; i >= 0; i--) {
+    const b = C.balls[i]; b.pos += b.dir * b.v * dt; b.a += b.dir * b.v * dt * 3;
+    const x = b.row ? b.pos : b.i, y = b.row ? b.i : b.pos, end = b.row ? COLS - 1 : ROWS - 1;
+    if (b.pos < 0.5 && b.dir < 0 || b.pos > end - 0.5 && b.dir > 0) { C.balls.splice(i, 1); continue; }
+    const k = idx(Math.round(x), Math.round(y));
+    const bomb = G.bombAt[k];
+    if (bomb && Math.abs(Math.round(x) - x) < 0.3 && Math.abs(Math.round(y) - y) < 0.3) { bomb.timer = Math.min(bomb.timer, 0); C.balls.splice(i, 1); continue; }   // il fait sauter la bombe qu'il percute
+    for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - x) < 0.6 && Math.abs(p.y - y) < 0.6) kill(p, -1);
+  }
+}
+// canons sur les murs, couloirs annoncés, boulets
+function drawCnGround(c, t) {
+  const C = G.cn;
+  c.save();
+  for (const s of C.shots) {
+    const q = 1 - s.warn / s.dur, a = (0.2 + 0.35 * q) * (0.75 + 0.25 * Math.sin(t * 24));
+    c.fillStyle = `rgba(255,40,25,${a.toFixed(3)})`;
+    if (s.lane === 'row') c.fillRect(T, s.i * T + 8, (COLS - 2) * T, T - 16); else c.fillRect(s.i * T + 8, T, T - 16, (ROWS - 2) * T);
+  }
+  c.restore();
+}
+function drawCannon(c, x, y, ang, fire) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = '#2a2a2e'; c.strokeStyle = '#0c0c0e'; c.lineWidth = 1.5;
+  rr(c, -4, -7, 20, 14, 4); c.fill(); c.stroke();
+  c.fillStyle = '#3c3c42'; c.beginPath(); c.arc(-4, 0, 9, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#0c0c0e'; c.beginPath(); c.arc(16, 0, 4, 0, TAU); c.fill();
+  if (fire) { c.fillStyle = `rgba(255,120,40,${fire.toFixed(3)})`; c.beginPath(); c.arc(20, 0, 7 * fire, 0, TAU); c.fill(); }
+  c.restore();
+}
+function drawCnTop(c, t) {
+  const C = G.cn;
+  const hot = new Map(); for (const s of C.shots) hot.set(`${s.lane}${s.i}${s.dir}`, 1 - s.warn / s.dur);
+  for (let y = 1; y < ROWS - 1; y += 2) {
+    drawCannon(c, 0.6 * T, (y + 0.5) * T, 0, hot.get(`row${y}1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
+    drawCannon(c, (COLS - 0.6) * T, (y + 0.5) * T, Math.PI, hot.get(`row${y}-1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
+  }
+  for (let x = 1; x < COLS - 1; x += 2) {
+    drawCannon(c, (x + 0.5) * T, 0.6 * T, Math.PI / 2, hot.get(`col${x}1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
+    drawCannon(c, (x + 0.5) * T, (ROWS - 0.6) * T, -Math.PI / 2, hot.get(`col${x}-1`) ? Math.sin(t * 30) * 0.5 + 0.5 : 0);
+  }
+  for (const b of C.balls) {
+    const x = ((b.row ? b.pos : b.i) + 0.5) * T, y = ((b.row ? b.i : b.pos) + 0.5) * T;
+    c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, x, y + 12, 13, 5); c.fill();
+    const g = c.createRadialGradient(x - 5, y - 6, 2, x, y, 15); g.addColorStop(0, '#8a8f99'); g.addColorStop(1, '#16181c');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fill();
+  }
+}
+function drawCnBar(c, t) {
+  const C = G.cn, w = Math.min(320, W - 180), x = (W - w) / 2, y = 12, q = clamp(C.t / C.dur, 0, 1);
+  c.save();
+  if (G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
+  c.fillStyle = 'rgba(14,12,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#f3e5c0';
+  c.fillText(['Les canons du fort', 'Feu à volonté !', 'Dernière salve !'][C.stage], x, y + 1);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`encore ${Math.max(0, Math.ceil(C.dur - C.t))} s`, x + w, y + 1); c.textAlign = 'left';
+  c.fillStyle = '#2a2416'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
+  c.fillStyle = C.stage === 2 ? '#ff6a4a' : C.stage === 1 ? '#ffb347' : '#ffd36e'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
+  c.restore();
+}
 // À sa mort, un artificier lâche tous ses bonus : ils sont lancés depuis sa case vers des cases libres à 4 cases au plus.
 const BR_KILL_PTS = 40, BR_GOAL = 1000;
 // points gagnés : on retient aussi le meilleur score atteint pendant la partie (classement de fin)
@@ -5534,7 +5652,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('cannons')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -5608,6 +5726,12 @@ function update(dt) {
     if (!me.alive && G.camp.retryWave && G.time > 0) { T4.deadT = (T4.deadT || 0) + dt; if (T4.deadT > 0.7) tgtRetry(); }   // défi 8 : soufflé = on recommence la vague, même si ses cibles sont tombées
     else if (!left) { T4.endT += dt; if (T4.endT > 0.9) tgtEnd(true); }
     else if (!me.alive || G.time <= 0 || dry) { T4.why = !me.alive ? 'dead' : G.time <= 0 ? 'time' : 'ammo'; G.endTimer = G.endTimer || 1.2; G.endTimer -= dt; if (G.endTimer <= 0) tgtEnd(false); }
+  } else if (G.phase === 'play' && G.cn) {
+    // campagne 2, défi 7 : gagné si tu tiens jusqu'au bout ; perdu si un boulet (ou une bombe) te souffle
+    cnTick(dt);
+    const me = G.players[0];
+    if (!me.alive) { G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
+    else if (G.cn.t >= G.cn.dur) bossEnd(true);
   } else if (G.phase === 'play' && G.esc) {
     // campagne 2, défi 5 : gagné quand Papy arrive au refuge ; perdu si Papy ou toi êtes soufflés, ou si le temps est écoulé
     const E = G.esc, me = G.players[0];
@@ -6958,7 +7082,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.cannons)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -7827,6 +7951,7 @@ function render() {
   if (G.pb) drawPbGround(c, t, vx0, vx1, vy0, vy1);
   if (G.esc) drawEscGround(c, t);
   if (G.duo) drawDuoGround(c, t);
+  if (G.cn) drawCnGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) { drawNjGround(c, t); drawArGround(c, t); }
   if (G.cu) drawCuGround(c, t);
@@ -7923,6 +8048,7 @@ function render() {
   if (G.nj) { drawNjTop(c, t); drawArTop(c, t); }
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
+  if (G.cn) drawCnTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -7957,6 +8083,7 @@ function render() {
     const tt = G.phaseT;
     if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') >= 60 ? campFlag('survive') / 60 + ' minute' : campFlag('survive') + ' s'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('cannons')) drawBanner(c, 'Les canons du fort', `Tiens ${G.camp.time} secondes`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papy !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque dalle a 3 vies : un pas, une explosion ou trop d\'attente en enlève une', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('climb')) drawBanner(c, 'Grimpe jusqu\'à l\'antre !', 'La marée de braises monte : fais sauter les caisses et ne traîne pas', '#f3e5c0', (1.7 - tt) * 6);
@@ -7973,10 +8100,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.cannons)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
     const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc && { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why];
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Tu as tenu sous les boulets' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -7999,6 +8126,7 @@ function render() {
   if (G.asc && inGame()) ascDrawBar(c, t);
   if (G.esc && inGame()) drawEscBar(c, t);
   if (G.duo && inGame()) drawDuoBar(c, t);
+  if (G.cn && inGame()) drawCnBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -8023,6 +8151,13 @@ function drawPortrait(cv, pal, skin, v = 0) {
   if (skin === TARGET8_SKIN) {   // défi 8 : cible dorée et badge ×4
     c.fillStyle = '#2c1c0c'; c.fillRect(0, 0, 52, 52); drawTarget(c, 24, 25, 16, { gold: true });
     c.fillStyle = 'rgba(20,14,6,.88)'; rr(c, 28, 31, 21, 15, 6); c.fill(); c.fillStyle = '#ffd36e'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×4', 38.5, 39);
+    c.restore(); return;
+  }
+  if (skin === CANNON_SKIN) {   // les canons du fort : un canon et un boulet
+    const g2 = c.createRadialGradient(26, 22, 3, 26, 26, 30); g2.addColorStop(0, '#6a5a44'); g2.addColorStop(1, '#1c160e'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
+    c.fillStyle = '#7a4e26'; c.beginPath(); c.arc(18, 36, 7, 0, TAU); c.fill(); c.fillStyle = '#3a2210'; c.beginPath(); c.arc(18, 36, 2.5, 0, TAU); c.fill();
+    c.save(); c.translate(20, 30); c.rotate(-0.45); c.fillStyle = '#2a2a2e'; rr(c, -6, -6, 26, 12, 4); c.fill(); c.fillStyle = '#0c0c0e'; c.beginPath(); c.arc(20, 0, 4, 0, TAU); c.fill(); c.restore();
+    const g3 = c.createRadialGradient(38, 16, 1, 40, 18, 7); g3.addColorStop(0, '#9aa0aa'); g3.addColorStop(1, '#16181c'); c.fillStyle = g3; c.beginPath(); c.arc(40, 18, 6, 0, TAU); c.fill();
     c.restore(); return;
   }
   if (skin === BRIDGE_SKIN) {   // le pont suspendu : planches, cordes, une planche qui manque
@@ -9870,7 +10005,7 @@ function startCamp(i) {
   if (!campReady(i)) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.cannons ? '#c9b48a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.cannons ? `Survivre ${c.time} s` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>${campCh(i) ? `Campagne 2 · défi ${campNum(i)}` : `Défi ${i + 1}`} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -9932,6 +10067,13 @@ function startCampMatch(i) {
     newRound();
     if (!c.tunnel) Object.assign(me, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });   // avec le tunnel, on ramasse les bonus
     setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.cannons) {
+    // campagne 2, défi 7 : seul dans la cour du fort
+    setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+    newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -10172,6 +10314,7 @@ function showEndCamp() {
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Tes reflets ont volé en éclats !' : `Il restait ${G.rf ? rfList().filter(o => o.alive).length || 3 : '?'} reflet(s)${G.rf && G.rf.wave === 2 ? ', reformés' : ''}.`)
+    : c.cannons ? (won ? `Tu as tenu ${c.time} secondes sous les boulets !` : `Tenu ${G.cn ? Math.floor(G.cn.t) : 0} s sur ${c.time}.`)
     : c.duo ? (won ? 'Les jeunes mariés sont partis en voyage de noces !' : `Il restait ${G.duo ? G.duo.list.filter(o => o.alive).map(duoName).join(' et ') || 'personne' : '?'}.`)
     : c.duelist === 'arcane' ? (won ? 'L\'Arcaniste est à court de magie !' : `L'Arcaniste avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
