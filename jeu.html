@@ -5189,7 +5189,8 @@ function drawDuoBossBar(c, t) {
 /* ---------- Campagne 2, défi 9 : la tour de l'horloge. Un parcours d'adresse dessiné à la main, sans piliers : monter la tour
    de Cadranor jusqu'à son cadran, le plus vite possible, à travers 5 salles (rayons qui se déplacent, aiguilles de feu qui tournent,
    pistons, grilles de feu), et les pièges font sauter les bombes qu'ils touchent. Chaque salle est fermée par une grille qu'ouvre un interrupteur (les deux dernières : deux) : il faut faire
-   exploser une bombe juste à côté, et ils sont entourés de pièges. Soufflé, tu repars du début de la salle ; 1 min 30 en tout ---------- */
+   exploser une bombe juste à côté, et ils sont entourés de pièges. Soufflé, tu repars du début de la salle, une seule fois :
+   la deuxième chute, c'est raté ; 1 min 30 en tout ---------- */
 const TW_MAP = [   // x = 1 à 13, y = 1 (en haut) à 55 ; # mur, . sol, X sortie, chiffre : grille, lettre : interrupteur, o : axe d'aiguille, g / G : grille de feu (deux temps)
   '#####XXX#####', '#####555#####', '#...........#', '#.GG.....GG.#', '#.GG.....GG.#', '##.........##', '##.........##', '#f....o....h#', '##.........##', '##.........##', '#.gg.....gg.#',
   '#.gg.....gg.#', '#####444#####', '#d.........e#', '#.ggg...ggg.#', '#.ggg...ggg.#', '#.....o.....#', '#GGG.GGG.GGG#', '#GGG.GGG.GGG#', '#...........#', '#####...#####', '#####333#####',
@@ -5229,7 +5230,7 @@ const TW_PISTONS = [   // la case du mur d'où il sort, sa direction, sa périod
   { x: 3, y: 13, dx: 0, dy: 1, per: 1.5, ph: 0 }, { x: 1, y: 15, dx: 1, dy: 0, per: 1.5, ph: 0.75 },
   { x: 11, y: 13, dx: 0, dy: 1, per: 1.5, ph: 0.4 }, { x: 13, y: 15, dx: -1, dy: 0, per: 1.5, ph: 1.15 },
 ];
-const TW_P_EXT = 0.45, TW_P_WARN = 0.35, TW_GRATE = [2.6, 0.9, 0.5], TW_BACK = 1.2, TW_DEATH_HIT = 0.4;
+const TW_P_EXT = 0.45, TW_P_WARN = 0.35, TW_GRATE = [2.6, 0.9, 0.5], TW_BACK = 1.2, TW_DEATH_HIT = 0.4, TW_REVIVES = 1;   // une seule seconde chance (demande du joueur)
 function twInit(c) {
   const sw = new Map(), gates = new Map(), pivots = new Set(), grates = new Map(), special = new Set();
   TW_MAP.forEach((row, j) => [...row].forEach((ch, i) => {
@@ -5278,7 +5279,12 @@ function twTick(dt) {
   for (const g of W.gates.values()) if (g.open) g.t = Math.min(1, g.t + dt * 2.5);
   if (W.won) { W.endT += dt; return; }
   if (!me.alive) {   // soufflé : retour au début de la salle
-    if (!W.dead) { W.dead = true; W.deaths++; }
+    if (!W.dead) {
+      W.dead = true; W.deaths++;
+      if (W.deaths > TW_REVIVES) { W.why = 'dead'; return; }   // deuxième chute : c'est raté
+      G.rageMsg = ['Plus de seconde chance !', 'Encore une chute et c\'est raté']; G.rageFlash = 1.8;
+    }
+    if (W.why === 'dead') return;
     W.deadT += dt;
     if (W.deadT >= TW_BACK) { const [x, y] = TW_CHECK[W.cp]; Object.assign(me, { x, y, face: 'up', alive: true, deathT: 0, moving: false, shield: 1.2 }); W.dead = false; W.deadT = 0; }
     return;
@@ -5388,7 +5394,7 @@ function drawTwBar(c, t) {
   c.fillStyle = 'rgba(20,14,8,.74)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#ffe9b0';
   c.fillText(S.won ? 'Le cadran de Cadranor !' : `Salle ${S.cp + 1} sur ${TW_GATE_Y.length}`, x, y + 1);
-  c.textAlign = 'right'; c.fillStyle = G.time < 20 ? '#ff8a6a' : 'rgba(255,233,176,.85)'; c.fillText(`${S.deaths ? `${S.deaths} chute${S.deaths > 1 ? 's' : ''} · ` : ''}${fmtTime(G.time)}`, x + w, y + 1); c.textAlign = 'left';
+  c.textAlign = 'right'; c.fillStyle = G.time < 20 ? '#ff8a6a' : 'rgba(255,233,176,.85)'; const lives = Math.max(0, TW_REVIVES + 1 - S.deaths); c.fillText(`${lives > 1 ? `${lives} vies` : 'dernière vie'} · ${fmtTime(G.time)}`, x + w, y + 1); c.textAlign = 'left';
   c.fillStyle = '#2a2016'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
   c.fillStyle = '#d9a63a'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
   c.restore();
@@ -6447,7 +6453,7 @@ function update(dt) {
     // campagne 2, défi 9 : gagné au cadran ; perdu quand le temps est écoulé (une chute renvoie au début de la salle)
     twTick(dt);
     if (G.tw.won) { if (G.tw.endT > 1.2) bossEnd(true); }
-    else if (G.time <= 0) { G.tw.why = 'time'; G.endTimer = G.endTimer || 0.8; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
+    else if (G.time <= 0 || G.tw.why === 'dead') { if (!G.tw.why) G.tw.why = 'time'; G.endTimer = G.endTimer || (G.tw.why === 'dead' ? 1.2 : 0.8); G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.esc) {
     // campagne 2, défi 5 : gagné quand Papy arrive au refuge ; perdu si Papy ou toi êtes soufflés, ou si le temps est écoulé
     const E = G.esc, me = G.players[0];
@@ -8822,7 +8828,7 @@ function render() {
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw && 'Le temps est écoulé';
+    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw && (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé');
     drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
@@ -11043,7 +11049,7 @@ function showEndCamp() {
   // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
   const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
     : c.survive ? (won ? `Tu as tenu ${c.survive} secondes !` : `Tenu ${Math.max(0, Math.round(c.survive - G.campT))} s sur ${c.survive}.`)
-    : c.tower ? (won ? `Tu as atteint le cadran de Cadranor en ${fmtTime(c.time - G.time)}${G.tw && G.tw.deaths ? `, avec ${G.tw.deaths} chute${G.tw.deaths > 1 ? 's' : ''}` : ' sans une seule chute'} !` : `Le temps est écoulé dans la salle ${G.tw ? G.tw.cp + 1 : '?'} sur ${TW_GATE_Y.length}.`)
+    : c.tower ? (won ? `Tu as atteint le cadran de Cadranor en ${fmtTime(c.time - G.time)}${G.tw && G.tw.deaths ? ', avec une chute' : ' sans une seule chute'} !` : `${G.tw && G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé'} dans la salle ${G.tw ? G.tw.cp + 1 : '?'} sur ${TW_GATE_Y.length}.`)
     : c.duoBoss ? (won ? `${c.npc} sont vaincus !` : `${G.time <= 0 ? 'Temps écoulé' : G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : 'Tu as été soufflé et personne n\'a pu te relever'} : il restait ${(G.bosses || []).filter(B => B.alive).map(B => `${B.name} (${B.hp} PV)`).join(' et ') || 'personne'}.`)
     : c.boss ? (won ? `${c.npc} est vaincu !` : G.time <= 0 ? `Temps écoulé : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.` : `${G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : c.tomb ? 'Tu as été soufflé et personne n\'a pu te relever' : 'Tu as été soufflé'} : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.`)
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
