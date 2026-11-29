@@ -1542,7 +1542,7 @@ function allySafe(p, owner) {
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
 const Q_SKIN = 91;     // icône d'un défi pas encore créé (campagne 2)
-const MIRROR_SKIN = 90;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
+const MIRROR_SKIN = 90, CURSE_SKIN = 89;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
 const DEMON_SKIN = 94, TARGET8_SKIN = 93;   // TARGET8_SKIN : icône du défi 8 (cible dorée ×4)   // défi 10 : Brasimir, le Chevalier des braises (planche du joueur)
 const NPC_SKIN = 99, BOSS_SKIN = 98, BOSS_ID = 9, CLOWN_SKIN = 97, MIME_SKIN = 96, TARGET_SKIN = 95;   // TARGET_SKIN : icône du défi 4 (cible)
    // Clown et Mime (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
@@ -1611,7 +1611,11 @@ const CAMP = [
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : elle s'ouvre quand la campagne 1 est finie ; défis à créer un par un ----------
   { name: 'Ton reflet', desc: 'Ton propre reflet sort du miroir : il a tes pouvoirs et copie tous tes gestes en miroir. Tu vas à droite, il va à gauche ; tu poses une bombe, il en pose une. Mais l\'arène, elle, n\'est pas symétrique : sers-toi des caisses et des blocs de pierre pour le coincer. À chaque coup, le miroir tourne… et il apprend à esquiver.',
     foe: MIRROR_SKIN, dname: 'Ton reflet', mirror: true, wins: 1, crates: 0.6, time: 240, spawns: { 0: [1, 1, 'right'], 1: [13, 1, 'left'] } },
-  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  { name: 'Le Cow-boy', desc: 'Le Cow-boy est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
+    foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
+  { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
+    foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
+  { foe: Q_SKIN }, { foe: Q_SKIN },
   { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
@@ -2085,7 +2089,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2291,8 +2295,9 @@ function newRound() {
   G.tg = campFlag('targets') ? tgtInit(G.camp) : null;
   { const tb = document.getElementById('btn-tip'); if (tb) tb.hidden = !G.tg; }
   for (const p of G.players) { resetPlayer(p); if (p.npc) npcReset(p); }
-  G.shur = []; G.nj = campFlag('ninja') && G.players[1] ? njInit(G.players[1]) : null;
+  G.shur = []; G.cbFly = []; G.nj = campFlag('ninja') && G.players[1] ? njInit(G.players[1], campFlag('duelist') || 'ninja') : null;
   G.rf = campFlag('mirror') && G.players[1] ? rfInit(G.players[1], G.camp) : null;
+  G.cu = campFlag('curse') ? cuInit() : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -3298,10 +3303,130 @@ const NJ_NAMES = { perm: 'Permutation', jump: 'Saut de l\'ombre', kunai: 'Kunai 
 const NJ_DUR = { perm: 1.1, jump: 1.0, kunai: 1.1, clone: 1.2, shur: 0.45 };
 const NJ_DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const faceOf = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-function njInit(p) {
-  Object.assign(p, { ninja: true, god: true, spMul: 1.08, njCast: null });
-  return { p, hp: NJ_HP, phase: 0, cd: 7, shurCd: 5, salto: null, intro: false, parryT: 0, hitT: 0 };
+function njInit(p, kind = 'ninja') {
+  Object.assign(p, { ninja: true, god: true, spMul: kind === 'cowboy' ? 1.05 : 1.08, njCast: null });
+  const hp = kind === 'cowboy' ? CB_HP : NJ_HP;
+  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 5 : 7, shurCd: kind === 'cowboy' ? 3.5 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
 }
+/* ---------- Campagne 2, défi 2 : le Cow-boy (même moteur que le Ninja, G.nj.kind = 'cowboy') : coups de revolver en ligne
+   (ils soufflent et font sauter les bombes), lasso qui te tire vers lui (suivi d'un tir rapide), dynamite, roulade d'esquive ;
+   4 PV ; double tir après le 1er coup, barrage de dynamite après le 2e, roulades plus fréquentes après le 3e ; fusillade après chaque coup ---------- */
+const CB_HP = 4, CB_BULLET_V = 11, CB_CD = [3.0, 2.6, 2.2, 1.9], CB_CAST_K = [1, 0.93, 0.86, 0.8], CB_SHOT_CD = [1.9, 1.65, 1.4, 1.2];
+const CB_ROLL_CD = [5, 4.3, 3.6, 2.8], CB_DYNA_T = 1.5, CB_LASSO_MAX = 7;
+const CB_NAMES = { shot: 'Coup de feu', lasso: 'Lasso', dyna: 'Dynamite', barrage: 'Barrage de dynamite', rain: 'Fusillade' };
+const CB_DUR = { shot: 0.42, lasso: 0.8, dyna: 0.75, barrage: 1.0 };
+const njKind = () => (G.nj && G.nj.kind) || 'ninja';
+const njName = () => njKind() === 'cowboy' ? 'Le Cow-boy' : 'Le Ninja';
+function cbChoose(p) {
+  const nj = G.nj, me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), opts = [];
+  const ln = njLine(sx, sy, px, py), d0 = Math.abs(sx - px) + Math.abs(sy - py);
+  if (ln && d0 >= 3 && d0 <= CB_LASSO_MAX) opts.push([1.6, { k: 'lasso', dx: ln[0], dy: ln[1] }]);
+  { const c = njFreeNear(px, py, 1); if (c) opts.push([1.3, { k: 'dyna', tx: c[0], ty: c[1] }]); }
+  if (nj.phase >= 2) opts.push([1.2, { k: 'barrage', tx: px, ty: py }]);
+  if (!opts.length) return null;
+  let r = Math.random() * opts.reduce((a, o) => a + o[0], 0);
+  for (const o of opts) { r -= o[0]; if (r <= 0) return o[1]; }
+  return opts[opts.length - 1][1];
+}
+function cbShoot(p, dx, dy, wait = 0) {
+  const l = Math.hypot(dx, dy);
+  G.shur.push({ x: Math.round(p.x), y: Math.round(p.y), dx: dx / l, dy: dy / l, by: p.id, a: Math.atan2(dy, dx), kind: 'bullet', v: CB_BULLET_V, wait });
+}
+function cbDyna(p, tx, ty, timer) {
+  if (G.grid[idx(tx, ty)] !== EMPTY || G.bombAt[idx(tx, ty)]) { const f = njFreeNear(tx, ty, 1); if (!f) return; [tx, ty] = f; }
+  const b = { x: tx, y: ty, owner: p, range: 2, timer, t0: timer, mdx: 0, mdy: 0, prog: 0, passers: new Set(), kunai: true, dyna: true };
+  for (const o of G.players) if (o.alive && Math.abs(o.x - tx) < 0.98 && Math.abs(o.y - ty) < 0.98) b.passers.add(o.id);
+  G.bombs.push(b); p.active = (p.active | 0) + 1; rebuildBombAt();
+  // le bâton vole jusqu'à sa case
+  G.cbFly = G.cbFly || []; G.cbFly.push({ x0: p.x, y0: p.y, x1: tx, y1: ty, t: 0, dur: 0.32 });
+}
+// tir rapide, lasso, dynamite, barrage, fusillade
+function cbFire(p, c) {
+  const nj = G.nj, sx = Math.round(p.x), sy = Math.round(p.y), me = G.players[0];
+  if (c.k === 'shot') {
+    cbShoot(p, c.dx, c.dy); if (nj.phase >= 1) cbShoot(p, c.dx, c.dy, 0.16);   // double tir
+    Sfx.play('shur'); Sfx.play('kick');
+    nj.shurCd = CB_SHOT_CD[nj.phase] * (0.85 + Math.random() * 0.35); nj.cd = Math.max(nj.cd, 0.6); return;
+  }
+  nj.cd = CB_CD[nj.phase] * (0.85 + Math.random() * 0.3);
+  if (c.k === 'rain') { for (const [dx, dy] of NJ_DIR8) cbShoot(p, dx, dy); Sfx.play('shur'); Sfx.play('throw'); nj.cd = 1.6; nj.shurCd = 1.4; return; }
+  if (c.k === 'lasso') {
+    const ln = me.alive && njLine(sx, sy, Math.round(me.x), Math.round(me.y));
+    const n = Math.abs(Math.round(me.x) - sx) + Math.abs(Math.round(me.y) - sy);
+    if (!ln || ln[0] !== c.dx || ln[1] !== c.dy || n > CB_LASSO_MAX + 1) { njText(p, 'Raté…', '#e8d3a8', 15); return; }
+    // il te tire jusqu'à 2 cases de lui (moins si une bombe barre le chemin)
+    let stop = n;
+    for (let s = n - 1; s >= 2; s--) { const k = idx(sx + c.dx * s, sy + c.dy * s); if (G.grid[k] !== EMPTY || G.bombAt[k]) break; stop = s; }
+    nj.pull = { x0: me.x, y0: me.y, x1: sx + c.dx * stop, y1: sy + c.dy * stop, t: 0, dur: 0.28 };
+    njText(me, 'Attrapé !', '#ffb36b', 17); Sfx.play('throw');
+    nj.lassoShot = { dx: c.dx, dy: c.dy };   // puis un tir rapide
+    return;
+  }
+  if (c.k === 'dyna') { cbDyna(p, c.tx, c.ty, CB_DYNA_T); Sfx.play('throw'); return; }
+  if (c.k === 'barrage') {
+    const used = new Set(), cells = [[c.tx, c.ty]];
+    for (let j = 0; j < 2; j++) { const f = njFreeNear(c.tx, c.ty, 2); if (f && !used.has(f + '')) { used.add(f + ''); cells.push(f); } }
+    cells.forEach(([x, y], j) => cbDyna(p, x, y, CB_DYNA_T + j * 0.25));
+    Sfx.play('throw'); njText(p, 'Barrage !', '#ffb36b', 16);
+  }
+}
+// à chaque image : le joueur attrapé au lasso glisse vers lui ; roulade quand une explosion arrive
+function cbTick(p, dt) {
+  const nj = G.nj, me = G.players[0];
+  if (G.cbFly) for (let i = G.cbFly.length - 1; i >= 0; i--) { const f = G.cbFly[i]; f.t += dt; if (f.t >= f.dur) G.cbFly.splice(i, 1); }
+  if (nj.pull) {
+    const P = nj.pull; P.t += dt; const q = Math.min(1, P.t / P.dur);
+    if (me.alive) { me.x = P.x0 + (P.x1 - P.x0) * q; me.y = P.y0 + (P.y1 - P.y0) * q; me.moving = false; }
+    if (q >= 1) {
+      nj.pull = null;
+      if (me.alive && p.alive && !nj.salto && nj.lassoShot) { const s = nj.lassoShot; njStartCast(p, { k: 'shot', dx: s.dx, dy: s.dy }, 0.5); }
+      nj.lassoShot = null;
+    }
+    return true;
+  }
+  nj.rollCd -= dt; nj.rollT -= dt;
+  if (nj.rollCd <= 0 && nj.rollT <= 0 && !p.njCast && !nj.salto) {
+    nj.rollT = 0.1;
+    const sx = Math.round(p.x), sy = Math.round(p.y), D = computeDanger(null);
+    if (D.S[idx(sx, sy)] < 1.1) {
+      // roulade : 2 cases en ligne droite, vers une case à l'abri
+      let best = null, bs = -1e9;
+      for (const [dx, dy] of shuffled(NB)) {
+        const k1 = idx(sx + dx, sy + dy), k2 = idx(sx + 2 * dx, sy + 2 * dy);
+        if (G.grid[k1] !== EMPTY || G.bombAt[k1] || G.grid[k2] !== EMPTY || G.bombAt[k2]) continue;
+        const sc = Math.min(D.S[k2], 9) - (G.flameT[k1] > 0 ? 9 : 0); if (sc > bs) { bs = sc; best = [sx + 2 * dx, sy + 2 * dy]; }
+      }
+      if (best && bs > 1.2) {
+        p.x = sx; p.y = sy; p.ai.path = [];
+        nj.salto = { x0: sx, y0: sy, x1: best[0], y1: best[1], t: 0, dur: 0.3, rain: false, roll: true };
+        nj.rollCd = CB_ROLL_CD[nj.phase]; njPuff(sx, sy, 5); Sfx.play('throw'); njText(p, 'Roulade !', '#e8d3a8', 14);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function drawBullet(c, x, y, a) {
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.fillStyle = 'rgba(255,200,120,.35)'; c.fillRect(-16, -2, 14, 4);
+  c.fillStyle = '#e8c070'; c.strokeStyle = '#5a3a10'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-5, -3); c.lineTo(3, -3); c.quadraticCurveTo(8, 0, 3, 3); c.lineTo(-5, 3); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
+// le bâton de dynamite au sol, mèche qui brûle
+function drawDyna(c, x, y, b, t) {
+  const left = Math.max(0, b.timer);
+  c.save(); c.translate(x, y + 6);
+  c.fillStyle = 'rgba(15,25,10,.3)'; ell(c, 0, 8, 11, 3.5); c.fill();
+  c.rotate(-0.5);
+  c.fillStyle = '#c8281e'; c.strokeStyle = '#5a1008'; c.lineWidth = 1.5; rr(c, -5, -14, 10, 24, 3); c.fill(); c.stroke();
+  c.fillStyle = '#f3e5c0'; c.fillRect(-5, -4, 10, 4);
+  c.strokeStyle = '#3a2a18'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -14); c.quadraticCurveTo(4, -20, 2, -23); c.stroke();
+  drawSpark(c, 2, -24);
+  if (left < 0.5 && Math.sin(t * 32) > 0) { c.fillStyle = 'rgba(255,70,40,.4)'; c.beginPath(); c.arc(0, -2, 15, 0, TAU); c.fill(); }
+  c.restore();
+}
+
 // il prépare une technique (et n'est pas en plein saut) : c'est le seul moment où une bombe poussée le touche
 const njOpen = () => { const nj = G.nj; return !!(nj && nj.p.alive && nj.p.njCast && !nj.salto); };
 const njAt = (x, y) => { const nj = G.nj, p = nj && nj.p; return !!(p && p.alive && !nj.salto && Math.abs(p.x - x) < 0.9 && Math.abs(p.y - y) < 0.9); };
@@ -3417,23 +3542,26 @@ function njStartCast(p, c, dur) {
   c.t = 0; c.dur = dur; p.njCast = c;
   const tx = c.dx !== undefined ? c.dx : c.tx !== undefined ? c.tx - p.x : G.players[0].x - p.x, ty = c.dy !== undefined ? c.dy : c.ty !== undefined ? c.ty - p.y : G.players[0].y - p.y;
   if (tx || ty) p.face = faceOf(tx, ty);
-  Sfx.play(c.k === 'shur' ? 'tink' : 'njcast');
-  if (c.k !== 'shur') for (let j = 0; j < 8; j++) { const a = Math.random() * TAU; addP({ kind: 'spark', x: (p.x + 0.5) * T + Math.cos(a) * 20, y: (p.y + 0.5) * T + Math.sin(a) * 20, vx: -Math.cos(a) * 40, vy: -Math.sin(a) * 40 - 20, life: 0.5, max: 0.5, size: 2.6, color: j % 2 ? '#c9a6ff' : '#7a4dff' }); }
+  Sfx.play(c.k === 'shur' || c.k === 'shot' ? 'tink' : 'njcast');
+  if (c.k !== 'shur' && c.k !== 'shot') for (let j = 0; j < 8; j++) { const a = Math.random() * TAU; addP({ kind: 'spark', x: (p.x + 0.5) * T + Math.cos(a) * 20, y: (p.y + 0.5) * T + Math.sin(a) * 20, vx: -Math.cos(a) * 40, vy: -Math.sin(a) * 40 - 20, life: 0.5, max: 0.5, size: 2.6, color: j % 2 ? '#c9a6ff' : '#7a4dff' }); }
 }
 function njTick(p, dt) {
   if (p.clone) { cloneTick(p, dt); return; }
   const nj = G.nj; if (!nj || nj.p !== p) return;
+  if (!nj.intro && nj.kind === 'cowboy') { nj.intro = true; G.rageMsg = ['Le Cow-boy', 'Souffle-le avec tes explosions : gare à son lasso, à ses balles et à sa dynamite']; G.rageFlash = 2.6; }
   if (!nj.intro) { nj.intro = true; G.rageMsg = ['Le Ninja', 'Souffle-le, ou pousse-lui une bombe dessus quand il prépare une technique']; G.rageFlash = 2.6; }
   nj.parryT = Math.max(0, nj.parryT - dt); nj.hitT = Math.max(0, nj.hitT - dt); nj.invT = Math.max(0, (nj.invT || 0) - dt);
+  if (nj.kind === 'cowboy' && cbTick(p, dt)) return;
   if (nj.salto) { njSaltoTick(p, dt); return; }
   if (p.njCast) { p.moving = false; p.njCast.t += dt; if (p.njCast.t >= p.njCast.dur) njFire(p); return; }
   nj.cd -= dt; nj.shurCd -= dt;
   const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), off = Math.abs(p.x - sx) + Math.abs(p.y - sy);
   if (me.alive && off < 0.14 && !njPressed(p)) {
-    let c = nj.cd <= 0 ? njChoose(p) : null;
+    const cb = nj.kind === 'cowboy', DUR = cb ? CB_DUR : NJ_DUR, K = (cb ? CB_CAST_K : NJ_CAST_K)[nj.phase];
+    let c = nj.cd <= 0 ? (cb ? cbChoose(p) : njChoose(p)) : null;
     if (nj.cd <= 0 && !c) nj.cd = 0.35;
-    if (c) { njStartCast(p, c, NJ_DUR[c.k] * NJ_CAST_K[nj.phase]); return; }
-    if (nj.shurCd <= 0) { const d = njAim(p); if (d) { njStartCast(p, { k: 'shur', dx: d[0], dy: d[1] }, NJ_DUR.shur * NJ_CAST_K[nj.phase]); return; } }
+    if (c) { njStartCast(p, c, DUR[c.k] * K); return; }
+    if (nj.shurCd <= 0) { const d = njAim(p); if (d) { njStartCast(p, { k: cb ? 'shot' : 'shur', dx: d[0], dy: d[1] }, DUR[cb ? 'shot' : 'shur'] * K); return; } }
   }
   p.ai.cd -= dt; if (p.ai.cd <= 0) { njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
   aiFollow(p, dt);
@@ -3444,6 +3572,7 @@ function njThrow(p, dx, dy) {
 }
 function njFire(p) {
   const nj = G.nj, c = p.njCast; p.njCast = null;
+  if (nj.kind === 'cowboy') { cbFire(p, c); return; }
   const sx = Math.round(p.x), sy = Math.round(p.y);
   if (c.k === 'shur') { njThrow(p, c.dx, c.dy); Sfx.play('shur'); nj.shurCd = [2.1, 1.8, 1.5][nj.phase] * (0.85 + Math.random() * 0.35); nj.cd = Math.max(nj.cd, 0.7); return; }
   nj.cd = NJ_CD[nj.phase] * (0.85 + Math.random() * 0.3);
@@ -3520,9 +3649,9 @@ function njDamage(by) {
     return;
   }
   njText(p, `Touché ! ${nj.hp} PV`, '#ffd166', 20);
-  nj.phase = NJ_HP - nj.hp;
+  nj.phase = nj.max - nj.hp;
   // pas de bandeau au milieu de l'arène : la pluie de shurikens qui suit doit rester bien visible
-  addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 20, vx: 0, vy: -22, life: 1.6, max: 1.6, size: 15, color: '#e6d6ff', text: nj.phase === 1 ? 'Il sort ses kunais !' : 'Il appelle son clone !' });
+  addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 20, vx: 0, vy: -22, life: 1.6, max: 1.6, size: 15, color: '#e6d6ff', text: nj.kind === 'cowboy' ? ['', 'Il dégaine ses deux revolvers !', 'Il sort toute sa dynamite !', 'Il roule de plus en plus vite !'][nj.phase] : nj.phase === 1 ? 'Il sort ses kunais !' : 'Il appelle son clone !' });
   // salto vers une case libre, à distance du joueur, puis la pluie de shurikens
   const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), D = computeDanger(null);
   let best = [sx, sy], bs = -1e9;
@@ -3552,9 +3681,9 @@ function cloneGone(o) {
 }
 // shurikens : ils filent en ligne droite, s'arrêtent sur les blocs, font sauter les bombes et soufflent le joueur
 function njShurTick(dt) {
-  const st = NJ_SHUR_V * dt;
   for (let i = G.shur.length - 1; i >= 0; i--) {
-    const s = G.shur[i]; s.x += s.dx * st; s.y += s.dy * st; s.a += dt * 22;
+    const s = G.shur[i]; if (s.wait > 0) { s.wait -= dt; continue; }
+    const st = (s.v || NJ_SHUR_V) * dt; s.x += s.dx * st; s.y += s.dy * st; if (s.kind !== 'bullet') s.a += dt * 22;
     const cx = Math.round(s.x), cy = Math.round(s.y);
     let gone = cx < 0 || cy < 0 || cx >= COLS || cy >= ROWS || G.grid[idx(cx, cy)] !== EMPTY;
     if (!gone) for (const b of G.bombs) {
@@ -3577,7 +3706,7 @@ function drawNjGround(c, t) {
   c.save();
   for (const b of G.bombs) {
     if (!b.kunai) continue;
-    const [bx, by] = bombCell(b), q = 1 - Math.max(0, b.timer) / 2, a = (0.3 + 0.38 * q) * (0.7 + 0.3 * Math.sin(t * 20));
+    const [bx, by] = bombCell(b), q = 1 - Math.max(0, b.timer) / (b.t0 || 2), a = (0.3 + 0.38 * q) * (0.7 + 0.3 * Math.sin(t * 20));
     c.fillStyle = `rgba(255,30,15,${a.toFixed(3)})`; c.strokeStyle = `rgba(255,90,60,${Math.min(1, a * 2).toFixed(3)})`; c.lineWidth = 2;
     for (const [x, y] of njBlast(bx, by, b.range)) { c.fillRect(x * T + 3, y * T + 3, T - 6, T - 6); c.strokeRect(x * T + 4, y * T + 4, T - 8, T - 8); }
   }
@@ -3585,7 +3714,11 @@ function drawNjGround(c, t) {
   for (const p of G.players) {
     const cs = p.alive && p.njCast; if (!cs) continue;
     const q = Math.min(1, cs.t / cs.dur), x = (p.x + 0.5) * T, y = (p.y + 0.5) * T, sx = Math.round(p.x), sy = Math.round(p.y);
-    if (cs.k === 'shur' || cs.k === 'rain') {
+    if (cs.k === 'lasso') {
+      const me = G.players[0], ex = (me.x + 0.5) * T, ey = (me.y + 0.5) * T;
+      c.setLineDash([7, 6]); c.lineDashOffset = -t * 50; c.strokeStyle = `rgba(201,162,106,${(0.45 + 0.4 * q).toFixed(3)})`; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + cs.dx * Math.abs((me.x - p.x) + (me.y - p.y)) * T, y + cs.dy * Math.abs((me.x - p.x) + (me.y - p.y)) * T); c.stroke(); c.setLineDash([]);
+    } else if (cs.k === 'shur' || cs.k === 'shot' || cs.k === 'rain') {
       const dirs = cs.k === 'rain' ? NJ_DIR8 : [[cs.dx, cs.dy]], a = (cs.k === 'rain' ? 0.3 + 0.5 * q : 0.2 + 0.45 * q) * (0.75 + 0.25 * Math.sin(t * 26));
       c.strokeStyle = `rgba(255,40,25,${a.toFixed(3)})`; c.lineWidth = cs.k === 'rain' ? 7 : 5; c.lineCap = 'round';
       for (const [dx, dy] of dirs) {
@@ -3617,7 +3750,10 @@ function drawShur(c, x, y, a) {
 }
 // en hauteur : les shurikens, et le cercle violet de la technique en préparation (la fenêtre pour le frapper)
 function drawNjTop(c, t) {
-  for (const s of G.shur) drawShur(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a);
+  for (const s of G.shur) { if (s.wait > 0) continue; if (s.kind === 'bullet') drawBullet(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); else drawShur(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); }
+  if (G.cbFly) for (const f of G.cbFly) { const q = f.t / f.dur, x = (f.x0 + (f.x1 - f.x0) * q + 0.5) * T, y = (f.y0 + (f.y1 - f.y0) * q + 0.5) * T - Math.sin(q * Math.PI) * T * 1.1; c.save(); c.translate(x, y); c.rotate(q * 9); c.fillStyle = '#c8281e'; rr(c, -4, -10, 8, 20, 3); c.fill(); c.restore(); }
+  // lasso qui tournoie au-dessus de sa tête
+  { const pl = G.nj.p, cl = pl.alive && pl.njCast; if (cl && cl.k === 'lasso') { const x = (pl.x + 0.5) * T, y = (pl.y + 0.5) * T - 48; c.save(); c.strokeStyle = '#c9a26a'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 20, 7, Math.sin(t * 14) * 0.25, 0, TAU); c.stroke(); c.restore(); } }
   const p = G.nj.p, cs = p.alive && p.njCast;
   if (!cs || G.nj.salto) return;
   const q = Math.min(1, cs.t / cs.dur), x = (p.x + 0.5) * T, y = (p.y + 0.5) * T - 4, R = T * 0.62;
@@ -3625,9 +3761,9 @@ function drawNjTop(c, t) {
   c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 16); c.fillStyle = '#9b6bff'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.globalAlpha = 1;
   c.lineWidth = 4; c.strokeStyle = 'rgba(20,10,35,.55)'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
   c.strokeStyle = '#c9a6ff'; c.beginPath(); c.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke();
-  if (cs.k !== 'shur') {
+  if (cs.k !== 'shur' && cs.k !== 'shot') {
     c.font = '800 14px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineWidth = 4; c.strokeStyle = 'rgba(25,15,8,.85)'; c.strokeText(NJ_NAMES[cs.k], x, y - R - 12); c.fillStyle = '#e6d6ff'; c.fillText(NJ_NAMES[cs.k], x, y - R - 12);
+    c.lineWidth = 4; c.strokeStyle = 'rgba(25,15,8,.85)'; const nm = (G.nj.kind === 'cowboy' ? CB_NAMES : NJ_NAMES)[cs.k]; c.strokeText(nm, x, y - R - 12); c.fillStyle = '#e6d6ff'; c.fillText(nm, x, y - R - 12);
   }
   c.restore();
 }
@@ -3655,10 +3791,11 @@ function drawNjBar(c, t) {
   if (G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
   c.fillStyle = 'rgba(10,14,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#e6d6ff';
-  c.fillText('Le Ninja' + (cs && cs.k !== 'shur' ? ' · ' + NJ_NAMES[cs.k] : ''), x, y + 1);
-  c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${Math.max(0, nj.hp)} / ${NJ_HP} PV`, x + w, y + 1); c.textAlign = 'left';
-  const gw = (w - 8) / NJ_HP;
-  for (let i = 0; i < NJ_HP; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
+  const NM = nj.kind === 'cowboy' ? CB_NAMES : NJ_NAMES;
+  c.fillText(njName() + (cs && NM[cs.k] && cs.k !== 'shur' && cs.k !== 'shot' ? ' · ' + NM[cs.k] : ''), x, y + 1);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${Math.max(0, nj.hp)} / ${nj.max} PV`, x + w, y + 1); c.textAlign = 'left';
+  const gw = (w - 4 * (nj.max - 1)) / nj.max;
+  for (let i = 0; i < nj.max; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : nj.kind === 'cowboy' ? '#e0a050' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
   c.restore();
 }
 /* ---------- Campagne 2, défi 1 : Ton reflet. L'ombre de ton perso copie tes gestes en miroir (tu vas à droite, il va à gauche ;
@@ -3782,6 +3919,112 @@ function drawRfBar(c, t) {
   const gw = (w - 8) / RF_HP;
   for (let i = 0; i < RF_HP; i++) { c.fillStyle = i < R.hp ? (R.hitT > 0 ? '#ffffff' : '#b99cff') : '#241d33'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
   c.restore();
+}
+/* ---------- Campagne 2, défi 3 : la bombe maudite. À 4, chacun pour soi : une bombe maudite colle à un joueur (il court plus vite)
+   et saute au bout de 15 s (puis 13, 11…) avec une portée de 3. On s'en débarrasse en touchant un adversaire.
+   2 manches gagnantes ; soufflé, la manche va aux ordis ---------- */
+const CU_T = [15, 13, 11, 10, 9], CU_FIRST = 4, CU_NEXT = 2.5, CU_R = 3, CU_IMMUNE = 1.2, CU_SPEED = 1.2;
+function cuInit() {
+  for (const p of G.players) p.spMul = 1;
+  return { holder: null, t: 0, wait: CU_FIRST, n: 0, immune: new Map(), owner: { id: BOSS_ID, active: 9, pal: palFor(5) }, max: 15 };
+}
+function cuGive(C, p, from) {
+  if (C.holder) C.holder.spMul = 1;
+  C.holder = p; p.spMul = CU_SPEED; p.ai && (p.ai.path = [], p.cuT = 0);
+  if (from) { C.immune.set(from.id, CU_IMMUNE); njText(from, 'Refilée !', '#d9b8ff', 15); }
+  njText(p, from ? 'Maudit !' : 'La bombe maudite !', '#c98bff', 17); Sfx.play(from ? 'tink' : 'njcast');
+  const x = (p.x + 0.5) * T, y = (p.y + 0.5) * T - 30;
+  for (let j = 0; j < 12; j++) { const a = Math.random() * TAU, sp = 60 + Math.random() * 110; addP({ kind: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, max: 0.45, size: 2.4, color: j % 2 ? '#c98bff' : '#3a1a5a' }); }
+  if (p === G.players[0]) { G.rageMsg = ['La bombe maudite est sur toi !', 'Touche un adversaire pour la lui refiler']; G.rageFlash = 1.5; }
+}
+function cuTick(dt) {
+  const C = G.cu; if (!C || G.phase !== 'play') return;
+  for (const [id, t] of C.immune) { if (t - dt <= 0) C.immune.delete(id); else C.immune.set(id, t - dt); }
+  const alive = G.players.filter(p => p.alive);
+  if (!C.holder) {
+    if (alive.length < 2) return;
+    C.wait -= dt; if (C.wait > 0) return;
+    C.t = C.max = CU_T[Math.min(C.n, CU_T.length - 1)]; C.n++;
+    cuGive(C, alive[(Math.random() * alive.length) | 0], null);
+    return;
+  }
+  const h = C.holder;
+  if (!h.alive) { h.spMul = 1; C.holder = null; C.wait = CU_NEXT; return; }
+  C.t -= dt;
+  // la passer : toucher un adversaire (pas celui qui vient de te la donner)
+  for (const o of alive) {
+    if (o === h || C.immune.has(o.id)) continue;
+    if (Math.abs(o.x - h.x) < 0.8 && Math.abs(o.y - h.y) < 0.8) { cuGive(C, o, h); return; }
+  }
+  if (C.t > 0) return;
+  // elle saute : croix de portée 3 sur sa case, et le porteur est soufflé
+  const x = Math.round(h.x), y = Math.round(h.y), k = idx(x, y), cur = G.bombAt[k];
+  if (cur) { cur.range = Math.max(cur.range, CU_R); cur.timer = 0; }
+  else { const b = { x, y, owner: C.owner, range: CU_R, timer: 0, mdx: 0, mdy: 0, prog: 0, passers: new Set() }; C.owner.active++; G.bombs.push(b); rebuildBombAt(); explode(b); }
+  if (h.alive && !(h.shield > 0)) kill(h, BOSS_ID);
+  h.spMul = 1; C.holder = null; C.wait = CU_NEXT;
+  if (!reduceMotion) G.shake = Math.max(G.shake, 7);
+}
+// ordis : le porteur court vers l'adversaire le plus proche ; les autres fuient le porteur quand il approche
+function cuAI(p, dt) {
+  const C = G.cu; if (!C || !C.holder || G.phase !== 'play') return false;
+  const h = C.holder, mine = h === p;
+  if (!mine && Math.abs(p.x - h.x) + Math.abs(p.y - h.y) > 4.5) return false;
+  p.cuT = (p.cuT || 0) - dt;
+  if (p.cuT <= 0) {
+    p.cuT = 0.2;
+    const sx = Math.round(p.x), sy = Math.round(p.y), sk = idx(sx, sy), D = computeDanger(null);
+    if (D.S[sk] !== Infinity) { p.ai.path = []; return false; }   // une explosion arrive : il se met d'abord à l'abri
+    const prev = new Int32Array(N).fill(-2), dist = new Uint8Array(N); prev[sk] = -1;
+    const q = [sk]; let best = -1, bs = -1e9;
+    const tg = mine ? G.players.filter(o => o.alive && o !== p && !C.immune.has(o.id)) : null;
+    const goals = mine ? new Set(tg.map(o => idx(Math.round(o.x), Math.round(o.y)))) : null;
+    for (let qi = 0; qi < q.length; qi++) {
+      const k = q[qi], x = k % COLS, y = (k / COLS) | 0;
+      if (mine) {
+        if (goals.has(k)) { best = k; break; }
+        // personne d'atteignable : la case la plus proche d'un adversaire (puis il casse les caisses comme un ordi normal)
+        const d = Math.min(...tg.map(o => Math.abs(o.x - x) + Math.abs(o.y - y))), sc = -d * 2 - dist[k] * 0.1;
+        if (sc > bs) { bs = sc; best = k; }
+      }
+      else {
+        const d = Math.abs(x - h.x) + Math.abs(y - h.y), lined = (Math.round(h.x) === x || Math.round(h.y) === y) && C.t < 2.5;
+        const sc = d * 1.2 - dist[k] * 0.3 - (lined ? 2.5 : 0) + Math.random() * 0.3;
+        if (sc > bs) { bs = sc; best = k; }
+      }
+      if (dist[k] >= (mine ? 20 : 7)) continue;
+      for (const [dx, dy] of p.ai.nb) {
+        const nk = idx(x + dx, y + dy);
+        if (prev[nk] !== -2 || !passableAI(nk, -1) || D.S[nk] !== Infinity) continue;
+        prev[nk] = k; dist[nk] = dist[k] + 1; q.push(nk);
+      }
+    }
+    if (best < 0 || best === sk) { p.ai.path = []; if (mine) return false; }
+    else setPath(p, pathTo(prev, best), sx, sy);
+  }
+  if (!p.ai.path.length) return false;
+  aiFollow(p, dt);
+  return true;
+}
+function drawCuGround(c, t) {
+  const C = G.cu, h = C && C.holder; if (!h || !h.alive) return;
+  const x = (h.x + 0.5) * T, y = (h.y + 0.5) * T + 14, q = 1 - C.t / C.max;
+  c.save(); c.fillStyle = `rgba(150,60,230,${(0.28 + 0.18 * Math.sin(t * (6 + q * 18))).toFixed(3)})`; ell(c, x, y, 22, 8); c.fill(); c.restore();
+}
+function drawCuTop(c, t) {
+  const C = G.cu, h = C && C.holder; if (!h || !h.alive) return;
+  const q = 1 - C.t / C.max, x = (h.x + 0.5) * T, y = (h.y + 0.5) * T - 62 + Math.sin(t * 5) * 3, s = 1 + (C.t < 3 ? 0.12 * Math.abs(Math.sin(t * (8 + q * 14))) : 0);
+  c.save(); c.translate(x, y); c.scale(s, s);
+  const g = c.createRadialGradient(-5, -5, 2, 0, 0, 16); g.addColorStop(0, '#9a5ad8'); g.addColorStop(1, '#2a0d42');
+  c.fillStyle = g; c.strokeStyle = '#12051e'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 15, 0, TAU); c.fill(); c.stroke();
+  // un œil maudit
+  c.fillStyle = '#f3e5ff'; ell(c, 0, 1, 7, 4.5); c.fill(); c.fillStyle = C.t < 3 ? '#ff3b2f' : '#7a2ad0'; c.beginPath(); c.arc(0, 1, 2.6, 0, TAU); c.fill();
+  c.strokeStyle = '#3a2a18'; c.lineWidth = 2; c.beginPath(); c.moveTo(6, -12); c.quadraticCurveTo(12, -18, 9, -22); c.stroke(); drawSpark(c, 9, -23);
+  c.restore();
+  const n = Math.max(0, C.t);
+  c.save(); c.font = '900 17px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 4; c.strokeStyle = 'rgba(20,8,30,.9)'; const txt = n < 3 ? n.toFixed(1) : String(Math.ceil(n));
+  c.strokeText(txt, x, y - 30); c.fillStyle = n < 3 ? '#ff6a5a' : '#f0dcff'; c.fillText(txt, x, y - 30); c.restore();
 }
 // À sa mort, un artificier lâche tous ses bonus : ils sont lancés depuis sa case vers des cases libres à 4 cases au plus.
 const BR_KILL_PTS = 40, BR_GOAL = 1000;
@@ -4773,11 +5016,12 @@ function update(dt) {
       }
     }
     if (NET.role === 'host') applyGuestInput();
-    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.ai) updateAI(p, dt); else if (!p.remote) updateHuman(p, dt); }
+    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
   } else {
     for (const p of G.players) p.moving = false;
   }
   if (G.boss && G.phase === 'play') bossTick(G.boss, dt);
+  if (G.cu) cuTick(dt);
   updateBombs(dt);
   if (G.shur && G.shur.length && G.phase === 'play') njShurTick(dt);
   updateThrown(dt);
@@ -6160,7 +6404,8 @@ function endRound() {
     return;
   }
   let w = -1;
-  if (alive.length === 1) { w = alive[0].id; G.scores[w]++; }
+  if (G.camp && G.camp.curse) { w = G.players[0].alive ? (alive.length === 1 ? 0 : -1) : 1; if (w >= 0) G.scores[w]++; }   // bombe maudite : soufflé, la manche va aux ordis (score 1)
+  else if (alive.length === 1) { w = alive[0].id; G.scores[w]++; }
   G.lastWinner = w; G.phase = 'roundEnd'; G.phaseT = 2.8;
   const done = G.mode === 'match' && w >= 0 && G.scores[w] >= G.winsNeeded;
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
@@ -6468,6 +6713,7 @@ function drawBombBody(c, kind, R, t, col) {
   }
 }
 function drawBomb(c, x, y, b, t) {
+  if (b && b.dyna) { drawDyna(c, x, y, b, t); return; }
   if (b && b.kunai) { drawKunai(c, x, y, b, t); return; }
   if (b && b.owner && b.owner.demon && sheetReady(DK_BOMB)) { drawDkBomb(c, x, y, b, t); return; }
   const o = b && b.owner, bs = o ? csOf(o)[0] : 1;
@@ -7033,6 +7279,7 @@ function render() {
 
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) drawNjGround(c, t);
+  if (G.cu) drawCuGround(c, t);
   if (G.rf) drawRfGround(c, t);
   if (G.tombs && G.tombs.length) drawTombs(c, t);
   if (G.tg) drawRange(c, t);
@@ -7123,6 +7370,7 @@ function render() {
   if (G.camp && G.camp.npc && !G.camp.boss) drawNpcs(c, t);
   if (G.boss) drawBoss(c, t);
   if (G.nj) drawNjTop(c, t);
+  if (G.cu) drawCuTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -7161,6 +7409,11 @@ function render() {
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55) drawBanner(c, G.pointsMode ? `Manche ${G.round} sur ${POINT_ROUNDS}` : `Manche ${G.round}`, G.mode === 'demo' ? 'Démonstration' : G.pointsMode && G.round === POINT_ROUNDS ? 'Dernière manche !' : 'Prêts ?', '#f3e5c0', (1.7 - tt) * 6);
     else drawBanner(c, "C'est parti !", '', '#ffcf5a', tt * 5);
+  } else if (G.phase === 'roundEnd' && G.camp && G.camp.curse) {
+    const a = Math.min(1, (2.8 - G.phaseT) * 4), sc = `Toi ${G.scores[0]} – ${G.scores[1]} les ordis · ${G.camp.wins} manches gagnantes`;
+    if (G.lastWinner === 0) drawBanner(c, 'Tu gagnes la manche !', sc, '#ffd36e', a);
+    else if (G.lastWinner === 1) drawBanner(c, 'Les ordis gagnent la manche', sc, '#f3e5c0', a);
+    else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.camp && G.camp.team) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), sc = `Ton équipe ${G.scores[0]} – ${G.scores[1]} ${foeName(G.camp)}`;
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
@@ -7214,6 +7467,15 @@ function drawPortrait(cv, pal, skin, v = 0) {
   if (skin === TARGET8_SKIN) {   // défi 8 : cible dorée et badge ×4
     c.fillStyle = '#2c1c0c'; c.fillRect(0, 0, 52, 52); drawTarget(c, 24, 25, 16, { gold: true });
     c.fillStyle = 'rgba(20,14,6,.88)'; rr(c, 28, 31, 21, 15, 6); c.fill(); c.fillStyle = '#ffd36e'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×4', 38.5, 39);
+    c.restore(); return;
+  }
+  if (skin === CURSE_SKIN) {   // la bombe maudite
+    const g2 = c.createRadialGradient(26, 24, 3, 26, 26, 30); g2.addColorStop(0, '#4a2470'); g2.addColorStop(1, '#120620'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
+    const g3 = c.createRadialGradient(22, 25, 2, 26, 29, 15); g3.addColorStop(0, '#9a5ad8'); g3.addColorStop(1, '#2a0d42');
+    c.fillStyle = g3; c.beginPath(); c.arc(26, 30, 14, 0, TAU); c.fill();
+    c.fillStyle = '#f3e5ff'; c.beginPath(); c.ellipse(26, 31, 7, 4.5, 0, 0, TAU); c.fill(); c.fillStyle = '#ff3b2f'; c.beginPath(); c.arc(26, 31, 2.6, 0, TAU); c.fill();
+    c.strokeStyle = '#c9a26a'; c.lineWidth = 2; c.beginPath(); c.moveTo(32, 18); c.quadraticCurveTo(38, 12, 35, 8); c.stroke();
+    c.fillStyle = '#ffcf5a'; c.beginPath(); c.arc(35, 7, 2.6, 0, TAU); c.fill();
     c.restore(); return;
   }
   if (skin === MIRROR_SKIN) {   // ton reflet : ton perso, assombri et teinté de violet, avec un cadre de miroir
@@ -9006,7 +9268,9 @@ function renderCampCard() {
       : c.survive ? `Tiens ${c.survive} secondes sans te faire souffler · ${foeName(c)} enrage à ${c.rageAt} s · arène sans caisses`
       : c.climb ? `Grimpe tout en haut de la falaise (${c.rows - 2} rangées) avant que la marée de braises te rattrape · fais sauter les caisses, et les barils de poudre (portée ${ASC_KEG_R}) · des murs de pierre barrent le chemin : un passage à gauche, un à droite · dans la moitié haute, des braises tombent du ciel (cases rouges) · tes bombes peuvent te souffler · une seule tentative`
       : c.demon ? `D'abord un tunnel où tu ramasses tous les bonus, puis ${c.dname}, qui arpente le haut de l'arène (zone interdite) · ${c.hp} PV : tes explosions qui le touchent lui en retirent 1, une bombe poussée contre lui 2, et dans son cœur ouvert 5 (il s'arrête alors au-dessus de la colonne rose) · ses sorts couvrent toute l'arène, et ses brûlures restent un moment · ${Math.round(c.time / 60 * 10) / 10} min`
+      : c.curse ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} · une bombe maudite colle à un joueur et saute au bout de ${CU_T[0]} s (puis ${CU_T[1]}, ${CU_T[2]}…), portée ${CU_R} · touche un adversaire pour la lui refiler · celui qui l'a court plus vite · si tu es soufflé, la manche va aux ordis · ${c.wins} manches gagnantes`
       : c.mirror ? `Duel contre ton reflet (${RF_HP} PV) · il a tes pouvoirs et copie tes gestes en miroir (déplacements, bombes, arrêts) · toute explosion le touche, même la sienne · à chaque coup, le miroir tourne (gauche-droite, puis haut-bas, puis les deux) et il esquive de mieux en mieux · des caisses et des blocs de pierre d'un seul côté · tes bombes et les siennes te soufflent · une seule manche, ${c.time / 60} min puis mort subite`
+      : c.duelist === 'cowboy' ? `Duel contre le Cow-boy (${CB_HP} PV) · tes explosions le touchent (sauf pendant ses roulades), et une bombe poussée sur lui pendant qu'il prépare un tour aussi · ses balles te soufflent et font sauter les bombes qu'elles touchent · son lasso te tire vers lui : sors vite de sa ligne · sa dynamite saute en ${CB_DYNA_T} s · après chaque coup, une fusillade et un nouveau tour · arène normale · une seule manche, ${c.time / 60} min puis mort subite`
       : c.ninja ? `Duel contre le ${foeName(c)} (3 PV) · tes explosions le touchent, et une bombe poussée sur lui pendant qu'il prépare une technique (cercle violet) aussi · ses shurikens te soufflent et font sauter les bombes qu'ils touchent · arène normale · une seule manche`
       : c.split ? `Contre ${foeName(c)} (ordi ${AI_LV_NAME[c.lv]}), plus gros et plus lent · soufflé, il se divise en 2 plus petits et plus rapides, puis encore une fois : 7 Gloop à souffler · arène normale · une seule manche`
       : c.targets ? `${tgtCount(c)} cibles en ${c.targets.length} vagues · ${c.maxB ? `jusqu'à ${c.maxB} bombes à la fois · toutes les cibles d'une vague tombent ensemble ou pas du tout · ` : ''}pousse, arrête et enchaîne tes bombes · ${c.ammo} bombes · ${Math.floor(c.time / 60)} min${c.time % 60 ? ' ' + (c.time % 60) + ' s' : ''} · attention, tes bombes (et les barils) peuvent te souffler${c.retryWave ? ' : tu recommences alors la vague' : ''}`
@@ -9048,7 +9312,7 @@ function startCamp(i) {
   if (!campReady(i)) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? `${RF_HP} PV · en miroir` : c.ninja ? 'Boss · 3 PV' : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? `${RF_HP} PV · en miroir` : c.curse ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>${campCh(i) ? `Campagne 2 · défi ${campNum(i)}` : `Défi ${i + 1}`} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -9106,6 +9370,14 @@ function startCampMatch(i) {
     newRound();
     if (!c.tunnel) Object.assign(me, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });   // avec le tunnel, on ramasse les bonus
     setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.curse) {
+    // campagne 2, défi 3 : toi contre 3 ordis, chacun pour soi
+    const list = [me]; for (let j = 1; j <= c.bots; j++) list.push(makePlayer(j, AI_LV[c.lv]));
+    setPlayers(list); G.pointsMode = false; G.round = 1; G.winsNeeded = c.wins;
+    newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -9316,8 +9588,10 @@ function showEndCamp() {
     : c.survive ? (won ? `Tu as tenu ${c.survive} secondes !` : `Tenu ${Math.max(0, Math.round(c.survive - G.campT))} s sur ${c.survive}.`)
     : c.boss ? (won ? `${c.npc} est vaincu !` : G.time <= 0 ? `Temps écoulé : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.` : `${G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : c.tomb ? 'Tu as été soufflé et personne n\'a pu te relever' : 'Tu as été soufflé'} : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.`)
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
-    : c.demon ? (won ? `${c.dname} est vaincu ! La campagne est terminée !` : G.time <= 0 ? `Temps écoulé : ${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.` : `${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.`)
+    : c.demon ? (won ? `${c.dname} est vaincu ! La campagne 1 est terminée : la campagne 2 t'attend !` : G.time <= 0 ? `Temps écoulé : ${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.` : `${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.`)
+    : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Ton reflet a volé en éclats !' : `Ton reflet avait encore ${G.rf ? G.rf.hp : '?'} PV sur ${RF_HP}.`)
+    : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.ninja ? (won ? 'Le Ninja est vaincu !' : `Le Ninja avait encore ${G.nj ? G.nj.hp : '?'} PV sur 3.`)
     : c.split ? (won ? 'Les 7 Gloop ont éclaté !' : `Il restait ${G.players.filter(o => o.team === 1 && o.alive).length} Gloop.`)
     : c.team ? `Ton équipe ${G.scores[0]} – ${G.scores[1]} ${foeName(c)}.`
