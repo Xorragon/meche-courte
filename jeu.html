@@ -1611,15 +1611,15 @@ const CAMP = [
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : elle s'ouvre quand la campagne 1 est finie ; défis à créer un par un ----------
   { name: 'Ton reflet', desc: 'Trois reflets de toi sortent du miroir : ils ont tes pouvoirs et copient tous tes gestes, chacun dans son miroir (gauche-droite, haut-bas, ou les deux). Tu poses une bombe, ils en posent une. Mais l\'arène, elle, n\'est pas symétrique : sers-toi des caisses et des blocs de pierre pour les coincer. Une fois brisés, ils se reforment une dernière fois… et savent esquiver.',
     foe: MIRROR_SKIN, dname: 'Tes reflets', mirror: true, wins: 1, inset: 2, crates: 0.55, stones: 4, time: 180, spawns: { 0: [3, 3, 'right'], 1: [11, 3, 'left'], 2: [3, 9, 'right'], 3: [11, 9, 'left'] } },   // toute petite arène : 9 × 7
-  { name: 'Les jeunes mariés', desc: 'Le Marié et la Mariée ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
-    foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
-    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } },
+  { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
+    foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
     foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, vsBots: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
   { name: 'Le pont suspendu', desc: 'Un vieux pont de dalles au-dessus du vide, sans une caisse pour se cacher. Chaque pas use les dalles, chaque explosion aussi, et une dalle trop usée s\'embrase et tombe : ne t\'arrête pas trop longtemps, et ne cours pas dans les trous. Le dernier sur le pont gagne la manche.',
     foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 9, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
-  { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
-    foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
+  { name: 'Les jeunes mariés', desc: 'Le Marié et la Mariée ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
+    foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
+    spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } },
   { name: 'Le Cow-boy', desc: 'Le Cow-boy est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
     foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
   { name: 'Le retour de Kaboum', desc: 'Kaboum est de retour, et il s\'est installé dans un vieux fort. Il court sur les remparts, allume les canons en passant à côté et te lance ses nouvelles bombes : des bombes brûlantes dont le feu reste au sol, des bombes qui éclatent en petites bombes… et pire encore. Tiens une minute et demie !',
@@ -4314,7 +4314,7 @@ function escInit(c) {
   // départ et refuge dégagés
   for (let y = 1; y < ROWS - 1; y++) for (const x of [1, 2, 3, COLS - 4, COLS - 3, COLS - 2]) { const k = idx(x, y); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
   Object.assign(papy, { god: true, spMul: ESC_SPEED, kick: false });
-  return { papy, hp: ESC_HP, invT: 0, hitT: 0, thinkT: 0, sayT: 4, amb: 0, won: false, endT: 0, why: '', best: papy.x };
+  return { papy, hp: ESC_HP, invT: 0, hitT: 0, thinkT: 0, sayT: 4, said: new Set(), amb: 0, won: false, endT: 0, why: '', best: papy.x };
 }
 function escSay(text, color = '#fff3c8') { const p = G.esc.papy; addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 50, vx: 0, vy: -18, life: 1.8, max: 1.8, size: 15, color, text }); }
 // une explosion des bandits le touche : 1 PV, puis 2 s d'invulnérabilité
@@ -4379,7 +4379,9 @@ function escTick(p, dt) {
       if (best !== sk) setPath(p, pathTo(prev, best), sx, sy);
       else {
         p.ai.path = [];
-        if (E.sayT <= 0) { E.sayT = 6; escSay(sx >= lim ? 'Attends-moi, petit !' : 'Ouvre-moi le chemin, mon grand !'); }
+        // il ne le demande qu'une fois par partie (chaque phrase), pour ne pas radoter (demande du joueur, 2026-11-29)
+        const ask = sx >= lim ? 'Attends-moi, petit !' : 'Ouvre-moi le chemin, mon grand !';
+        if (E.sayT <= 0 && !E.said.has(ask)) { E.sayT = 6; E.said.add(ask); escSay(ask); }
       }
     }
   }
