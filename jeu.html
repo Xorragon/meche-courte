@@ -1615,7 +1615,7 @@ const CAMP = [
     foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
     foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, vsBots: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
-  { name: 'Le pont suspendu', desc: 'Un vieux pont de dalles au-dessus du vide, sans une caisse pour se cacher. Chaque dalle que l\'on touche, du pied ou d\'une explosion, s\'embrase et tombe presque aussitôt : ne t\'arrête jamais, et ne cours pas dans les trous. Le dernier sur le pont gagne la manche.',
+  { name: 'Le pont suspendu', desc: 'Un vieux pont de dalles au-dessus du vide, sans une caisse pour se cacher. Chaque pas use les dalles, chaque explosion aussi, et une dalle trop usée s\'embrase et tombe : ne t\'arrête pas trop longtemps, et ne cours pas dans les trous. Le dernier sur le pont gagne la manche.',
     foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 6, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
   { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
     foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
@@ -4064,20 +4064,23 @@ function drawCuTop(c, t) {
   c.lineWidth = 4; c.strokeStyle = 'rgba(20,8,30,.9)'; const txt = n < 3 ? n.toFixed(1) : String(Math.ceil(n));
   c.strokeText(txt, x, y - 30); c.fillStyle = n < 3 ? '#ff6a5a' : '#f0dcff'; c.fillText(txt, x, y - 30); c.restore();
 }
-/* ---------- Campagne 2, défi 4 : le pont suspendu, façon Fall Guys. Une dalle touchée (un pas, ou une explosion)
-   change de couleur et tombe PB_FALL s plus tard, qu'on y reste ou non ; on peut courir dans les trous et tomber.
-   Pas de caisses, tout le monde a des pouvoirs de base. Chacun pour soi contre 2 ordis ---------- */
-const PB_FALL = 0.8;
+/* ---------- Campagne 2, défi 4 : le pont suspendu, façon Fall Guys. Chaque dalle a 3 vies : elle en perd une quand on y entre,
+   quand on y reste PB_STAY s, ou quand une explosion la touche ; à 0, elle vire au rouge et tombe PB_FALL s plus tard.
+   On peut courir dans les trous et tomber. Pas de caisses, tout le monde a des pouvoirs de base. Chacun pour soi contre 2 ordis ---------- */
+const PB_HP = 3, PB_FALL = 1.0, PB_STAY = 1.2;
 function pbInit() {
   // pas de caisses (donc pas de bonus à trouver) : tout le monde part avec les mêmes pouvoirs
   const bo = G.camp && G.camp.boosts;
   if (bo) for (const p of G.players) { p.maxBombs = bo.bombs; p.range = bo.range; p.speedLv = bo.speed; p.kick = true; }
-  return { falling: new Map(), holes: new Set() };
+  const hp = new Uint8Array(N); for (let k = 0; k < N; k++) if (G.grid[k] === EMPTY) hp[k] = PB_HP;
+  const last = new Map(), stay = new Map(); for (const p of G.players) { last.set(p.id, idx(Math.round(p.x), Math.round(p.y))); stay.set(p.id, 0); }
+  return { hp, falling: new Map(), holes: new Set(), last, stay, seen: new Uint8Array(N) };
 }
-// une dalle est touchée : elle tombera PB_FALL s plus tard
+// une dalle perd une vie ; à 0, elle tombera PB_FALL s plus tard
 function pbTouch(k) {
-  const B = G.pb; if (B.holes.has(k) || B.falling.has(k) || G.grid[k] !== EMPTY) return;
-  B.falling.set(k, PB_FALL);
+  const B = G.pb; if (B.holes.has(k) || B.falling.has(k) || G.grid[k] !== EMPTY || !B.hp[k]) return;
+  B.hp[k]--;
+  if (B.hp[k] <= 0) B.falling.set(k, PB_FALL);
 }
 function pbFall(k) {
   const B = G.pb, x = k % COLS, y = (k / COLS) | 0;
@@ -4089,10 +4092,12 @@ function pbTick(dt) {
   for (const p of G.players) {
     if (!p.alive) continue;
     const k = idx(Math.round(p.x), Math.round(p.y));
-    if (B.holes.has(k)) { if (!(p.shield > 0)) { njText(p, 'Dans le vide !', '#bcd2ff', 16); kill(p, -1); } }   // il a couru dans un trou
-    else pbTouch(k);
+    if (B.holes.has(k)) { if (!(p.shield > 0)) { njText(p, 'Dans le vide !', '#bcd2ff', 16); kill(p, -1); } continue; }   // il a couru dans un trou
+    // une vie en moins quand on y entre, puis toutes les PB_STAY s si on y reste
+    if (B.last.get(p.id) !== k) { B.last.set(p.id, k); B.stay.set(p.id, 0); pbTouch(k); }
+    else { const st = (B.stay.get(p.id) || 0) + dt; if (st >= PB_STAY) { B.stay.set(p.id, 0); pbTouch(k); } else B.stay.set(p.id, st); }
   }
-  for (let k = 0; k < N; k++) if (G.flameT[k] > 0) pbTouch(k);   // une explosion fait tomber les dalles qu'elle touche
+  for (let k = 0; k < N; k++) { if (G.flameT[k] > 0) { if (!B.seen[k]) { B.seen[k] = 1; pbTouch(k); } } else B.seen[k] = 0; }   // une explosion : une vie en moins
   for (const [k, t] of B.falling) { if (t - dt > 0) B.falling.set(k, t - dt); else { B.falling.delete(k); pbFall(k); } }
   // une bombe (ou une bombe qui glisse) au-dessus d'un trou tombe sans exploser
   for (let i = G.bombs.length - 1; i >= 0; i--) {
@@ -4117,6 +4122,14 @@ function drawPbGround(c, t, vx0, vx1, vy0, vy1) {
     c.save(); c.translate(px + T / 2 + sh, py + T / 2); c.scale(s, s); c.translate(-T / 2, -T / 2);
     c.fillStyle = '#7a4e26'; rr(c, 2, 2, T - 4, T - 4, 6); c.fill();
     c.fillStyle = '#946233'; for (let i = 0; i < 3; i++) c.fillRect(4, i * 14 + 5, T - 8, 11);
+    const hp = B.hp[k];
+    if (!q && hp < PB_HP) {
+      // vies perdues : teinte jaune puis orange, et des fissures
+      c.fillStyle = hp === 2 ? 'rgba(255,220,90,.28)' : 'rgba(255,140,40,.45)'; rr(c, 2, 2, T - 4, T - 4, 6); c.fill();
+      c.strokeStyle = 'rgba(30,15,5,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(10, 5); c.lineTo(18, 15); c.lineTo(14, 23); c.lineTo(22, 31);
+      if (hp <= 1) { c.moveTo(T - 9, 9); c.lineTo(T - 18, 21); c.lineTo(T - 12, 31); c.lineTo(T - 20, 42); }
+      c.stroke();
+    }
     if (q > 0) { c.fillStyle = q < 0.5 ? `rgba(255,190,60,${(0.35 + q * 0.6).toFixed(3)})` : `rgba(255,${Math.round(150 - q * 120)},40,${(0.55 + 0.3 * Math.sin(t * 30)).toFixed(3)})`; rr(c, 2, 2, T - 4, T - 4, 6); c.fill(); }
     c.restore();
   }
@@ -7626,7 +7639,7 @@ function render() {
     if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') >= 60 ? campFlag('survive') / 60 + ' minute' : campFlag('survive') + ' s'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papy !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
-    else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque dalle touchée tombe presque aussitôt : ne t\'arrête jamais !', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque dalle a 3 vies : un pas, une explosion ou trop d\'attente en enlève une', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('climb')) drawBanner(c, 'Grimpe jusqu\'à l\'antre !', 'La marée de braises monte : fais sauter les caisses et ne traîne pas', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55) drawBanner(c, G.pointsMode ? `Manche ${G.round} sur ${POINT_ROUNDS}` : `Manche ${G.round}`, G.mode === 'demo' ? 'Démonstration' : G.pointsMode && G.round === POINT_ROUNDS ? 'Dernière manche !' : 'Prêts ?', '#f3e5c0', (1.7 - tt) * 6);
@@ -9502,7 +9515,7 @@ function renderCampCard() {
       : c.climb ? `Grimpe tout en haut de la falaise (${c.rows - 2} rangées) avant que la marée de braises te rattrape · fais sauter les caisses, et les barils de poudre (portée ${ASC_KEG_R}) · des murs de pierre barrent le chemin : un passage à gauche, un à droite · dans la moitié haute, des braises tombent du ciel (cases rouges) · tes bombes peuvent te souffler · une seule tentative`
       : c.demon ? `D'abord un tunnel où tu ramasses tous les bonus, puis ${c.dname}, qui arpente le haut de l'arène (zone interdite) · ${c.hp} PV : tes explosions qui le touchent lui en retirent 1, une bombe poussée contre lui 2, et dans son cœur ouvert 5 (il s'arrête alors au-dessus de la colonne rose) · ses sorts couvrent toute l'arène, et ses brûlures restent un moment · ${Math.round(c.time / 60 * 10) / 10} min`
       : c.escort ? `Escorte Papy jusqu'à son refuge, au bout de la vallée (${c.cols - 4} colonnes) · il marche lentement, ne passe pas les caisses et ne s'éloigne pas à plus de ${ESC_LEAD} colonnes devant toi : ouvre-lui le chemin · ${ESC_AMBUSH.reduce((a, b) => a + b[1], 0)} bandits (ordis ${AI_LV_NAME[c.lv]}) en ${ESC_AMBUSH.length} embuscades · Papy a ${ESC_HP} cœurs, tes bombes ne le blessent pas · si Papy ou toi êtes soufflés, c'est raté · ${c.time / 60} min`
-      : c.bridge ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} sur un pont de dalles au-dessus du vide, comme dans Fall Guys · une dalle touchée (un pas, ou une explosion) vire au rouge et tombe ${PB_FALL} s plus tard, qu'on y reste ou non · qui court dans un trou tombe · pas de caisses : tout le monde part avec ${c.boosts.bombs} bombes, une portée de ${c.boosts.range}, de la vitesse et la poussée · si tu es soufflé ou que tu tombes, la manche va aux ordis · ${c.wins} manches gagnantes`
+      : c.bridge ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} sur un pont de dalles au-dessus du vide, comme dans Fall Guys · chaque dalle a ${PB_HP} vies : elle en perd une quand on y entre, quand on y reste ${PB_STAY} s, ou quand une explosion la touche ; à 0, elle vire au rouge et tombe ${PB_FALL} s plus tard · qui court dans un trou tombe · pas de caisses : tout le monde part avec ${c.boosts.bombs} bombes, une portée de ${c.boosts.range}, de la vitesse et la poussée · si tu es soufflé ou que tu tombes, la manche va aux ordis · ${c.wins} manches gagnantes`
       : c.curse ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} · une bombe maudite colle à un joueur et saute au bout de ${CU_T[0]} s (puis ${CU_T[1]}, ${CU_T[2]}…), portée ${CU_R} · touche un adversaire pour la lui refiler · celui qui l'a court plus vite · si tu es soufflé, la manche va aux ordis · ${c.wins} manches gagnantes`
       : c.mirror ? `Contre tes 3 reflets (1 PV chacun) · ils ont tes pouvoirs et copient tes gestes (déplacements, bombes, arrêts), le 1er en miroir gauche-droite, le 2e haut-bas, le 3e les deux · toute explosion les brise, même la leur · une fois les trois brisés, ils se reforment une fois là où il y a le plus de place, et esquivent · toute petite arène, avec des caisses et des blocs de pierre d'un seul côté · tes bombes et les siennes te soufflent · une seule manche, ${c.time / 60} min puis mort subite`
       : c.duelist === 'cowboy' ? `Duel contre le Cow-boy (${CB_HP} PV) · tes explosions le touchent (sauf pendant ses roulades), et une bombe poussée sur lui pendant qu'il prépare un tour aussi · ses balles te soufflent et font sauter les bombes qu'elles touchent · son lasso te tire vers lui : sors vite de sa ligne · sa dynamite saute en ${CB_DYNA_T} s · après chaque coup, une fusillade et un nouveau tour · arène normale · une seule manche, ${c.time / 60} min puis mort subite`
