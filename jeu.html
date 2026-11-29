@@ -1616,7 +1616,9 @@ const CAMP = [
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
     foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, vsBots: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
   { name: 'Le pont suspendu', desc: 'Un vieux pont de planches au-dessus du vide, sans une caisse pour se cacher. Chaque pas fait craquer les planches, chaque explosion aussi, et au troisième craquement la planche lâche. Fais tomber le pont sous les pieds de deux ordis rusés… sans tomber le premier.',
-    foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 6, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 }, { foe: Q_SKIN },
+    foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 6, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
+  { name: 'L\'escorte', desc: 'Papy veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papy a trois cœurs, et tes bombes ne le blessent pas.',
+    foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papy', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
   { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
 ];
 // deux campagnes de CAMP_N défis, à la suite dans CAMP (la stat cp les compte toutes, dans l'ordre)
@@ -1628,7 +1630,7 @@ const skinName = k => (SHEET_SKINS[k] && SHEET_SKINS[k].name) || (CHARS[k] && CH
 const foeName = c => c.dname || (c.targets ? 'les cibles' : c.npc || (c.foes ? c.foes.map(skinName).join(' et ') : skinName(c.foe)));
 const campFlag = k => G.mode === 'match' && G.camp ? G.camp[k] : undefined;
 // défis en équipes : 2 contre 2 (team) et Gloop qui se divise (split, tous les Gloop dans l'équipe 1)
-const sideMode = () => !!(G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror));
+const sideMode = () => !!(G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort));
 const GLOOP_SIZE = [1.32, 1, 0.72], GLOOP_SPEED = [0.82, 1.05, 1.35];
 const campInset = () => (G.mode === 'match' && G.camp && G.camp.inset) | 0;
 function spawnOf(i) {
@@ -2090,7 +2092,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2300,6 +2302,7 @@ function newRound() {
   G.rf = campFlag('mirror') ? rfInit(G.camp) : null;
   G.cu = campFlag('curse') ? cuInit() : null;
   G.pb = campFlag('bridge') ? pbInit() : null;
+  G.esc = campFlag('escort') ? escInit(G.camp) : null;
   G.itemX = null; G.dk = campFlag('demon') ? dkInit(G.camp) : null;
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   groundDirty = true;
@@ -2721,7 +2724,8 @@ function land(k) {
 }
 function kill(p, by) {
   if (p.ninja && G.nj && p.alive && p.god) { if (by >= 0 && by !== p.id) njFlame(p, by); return; }
-  if (p.mirror && G.rf && p.alive && p.god) { rfFlame(p, by); return; }   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
+  if (p.mirror && G.rf && p.alive && p.god) { rfFlame(p, by); return; }
+  if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Papy (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
   if (!p.alive || p.shield > 0 || p.god) return;
   if (p.clone) { cloneGone(p); return; }   // défi 7 : le clone d'ombre s'évanouit au premier coup
   if (by >= 0 && by !== p.id && G.players[by]) {
@@ -4128,6 +4132,118 @@ function drawPbGround(c, t, vx0, vx1, vy0, vy1) {
   }
   c.restore();
 }
+/* ---------- Campagne 2, défi 5 : l'escorte. Papy, lent, doit traverser une longue vallée jusqu'à son refuge (à droite).
+   Il suit le chemin que tu ouvres (il ne passe pas les caisses), ne s'éloigne pas à plus de 4 colonnes devant toi,
+   fuit les explosions, et a 3 PV. Des bandits (ordis) tendent des embuscades le long du chemin ---------- */
+const ESC_HP = 3, ESC_SPEED = 0.6, ESC_LEAD = 4, ESC_INV = 2;
+const ESC_AMBUSH = [[8, 2], [15, 2], [22, 2], [28, 3]];   // [colonne que Papy dépasse, nombre de bandits]
+const ESC_GANG = ['gobelin', 'orc', 'cramoisi', 'commando', 'parrain'];
+function escInit(c) {
+  const papy = G.players.find(o => o.escort);
+  // départ et refuge dégagés
+  for (let y = 1; y < ROWS - 1; y++) for (const x of [1, 2, 3, COLS - 4, COLS - 3, COLS - 2]) { const k = idx(x, y); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
+  Object.assign(papy, { god: true, spMul: ESC_SPEED, kick: false });
+  return { papy, hp: ESC_HP, invT: 0, hitT: 0, thinkT: 0, sayT: 4, amb: 0, won: false, endT: 0, why: '', best: papy.x };
+}
+function escSay(text, color = '#fff3c8') { const p = G.esc.papy; addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 50, vx: 0, vy: -18, life: 1.8, max: 1.8, size: 15, color, text }); }
+// une explosion des bandits le touche : 1 PV, puis 2 s d'invulnérabilité
+function escHurt(p, by) {
+  const E = G.esc; if (!E || E.invT > 0 || G.phase !== 'play') return;
+  E.hp--; E.invT = ESC_INV; E.hitT = 0.35;
+  if (!reduceMotion) G.shake = Math.max(G.shake, 4);
+  if (E.hp <= 0) { p.god = false; E.why = 'papy'; kill(p, by); return; }
+  escSay(['Aïe, mes reins !', 'Ouille, ma hanche !', 'Plus que 1 cœur, petit…'][ESC_HP - 1 - E.hp] || 'Aïe !', '#ffb0a0');
+}
+function escSpawnGang(n, col) {
+  const me = G.players[0], P = G.esc.papy, cands = [];
+  for (let x = col + 5; x <= Math.min(COLS - 3, col + 9); x++) for (let y = 1; y < ROWS - 1; y++) {
+    const k = idx(x, y); if (G.grid[k] !== EMPTY || G.bombAt[k]) continue;
+    if (Math.abs(x - me.x) + Math.abs(y - me.y) < 4 || Math.abs(x - P.x) + Math.abs(y - P.y) < 4) continue;
+    cands.push([x, y]);
+  }
+  const picked = [];
+  for (const c of shuffled(cands)) { if (picked.every(([a, b]) => Math.abs(a - c[0]) + Math.abs(b - c[1]) >= 3)) picked.push(c); if (picked.length >= n) break; }
+  for (const [x, y] of picked) {
+    const id = G.players.length, o = makePlayer(id, AI_LV[G.camp.lv], 'Bandit');
+    const sk = CHARS.findIndex(ch => ch.key === ESC_GANG[(Math.random() * ESC_GANG.length) | 0]);
+    Object.assign(o, { skin: sk >= 0 ? sk : 4, team: 1, x, y, face: 'left', kick: true, maxBombs: 2, range: 2, shield: 1 });
+    o.nick = CHARS[o.skin] ? CHARS[o.skin].name : 'Bandit';
+    o.ai.nb = shuffled(NB); o.ai.path = []; o.ai.cd = 0.4; o.ai.goal = -1; o.ai.stuck = 0;
+    G.players.push(o); G.scores.push(0); G.firsts.push(0);
+    njPuff(x, y, 12);
+  }
+  if (picked.length) { G.rageMsg = ['Embuscade !', `${picked.length} bandits sortent des fourrés : protège Papy`]; G.rageFlash = 1.6; Sfx.play('njcast'); }
+}
+function escTick(p, dt) {
+  const E = G.esc, me = G.players[0];
+  E.invT = Math.max(0, E.invT - dt); E.hitT = Math.max(0, E.hitT - dt); E.sayT -= dt;
+  if (E.won) { p.moving = false; return; }
+  E.best = Math.max(E.best, p.x);
+  // les embuscades
+  while (E.amb < ESC_AMBUSH.length && p.x >= ESC_AMBUSH[E.amb][0]) { escSpawnGang(ESC_AMBUSH[E.amb][1], ESC_AMBUSH[E.amb][0]); E.amb++; }
+  // arrivé au refuge
+  if (p.x >= COLS - 3) { E.won = true; p.moving = false; escSay('Merci, petit ! Une soupe t\'attend !', '#c8ffb0'); Sfx.play('pickup'); return; }
+  E.thinkT -= dt;
+  if (E.thinkT <= 0) {
+    E.thinkT = 0.22;
+    const sx = Math.round(p.x), sy = Math.round(p.y), sk = idx(sx, sy), step = 1 / speedOf(p), off = Math.abs(p.x - sx) + Math.abs(p.y - sy), D = computeDanger(null);
+    if (D.S[sk] !== Infinity) {
+      // une explosion arrive : il se met à l'abri
+      const esc = findEscape(sx, sy, off * step, step, 0.15, D, -1, true, p.ai.nb, new Set(), 10) || findEscape(sx, sy, off * step, step, 0, D, -1, false, p.ai.nb, new Set(), 10);
+      if (esc) setPath(p, esc, sx, sy);
+    } else {
+      // il avance vers la case atteignable la plus à droite, sans dépasser le joueur de plus de 4 colonnes
+      const lim = Math.round(me.x) + ESC_LEAD, prev = new Int32Array(N).fill(-2), dist = new Uint8Array(N); prev[sk] = -1;
+      const q = [sk]; let best = sk, bs = -1e9;
+      for (let qi = 0; qi < q.length; qi++) {
+        const k = q[qi], x = k % COLS, y = (k / COLS) | 0;
+        if (x <= lim) { const sc = x * 10 - dist[k] * 0.6 - Math.abs(y - ROWS / 2) * 0.2; if (sc > bs) { bs = sc; best = k; } }
+        if (dist[k] >= 30) continue;
+        for (const [dx, dy] of p.ai.nb) {
+          const nk = idx(x + dx, y + dy);
+          if (prev[nk] !== -2 || !passableAI(nk, -1) || D.S[nk] !== Infinity) continue;
+          prev[nk] = k; dist[nk] = dist[k] + 1; q.push(nk);
+        }
+      }
+      if (best !== sk) setPath(p, pathTo(prev, best), sx, sy);
+      else {
+        p.ai.path = [];
+        if (E.sayT <= 0) { E.sayT = 6; escSay(sx >= lim ? 'Attends-moi, petit !' : 'Ouvre-moi le chemin, mon grand !'); }
+      }
+    }
+  }
+  aiFollow(p, dt);
+}
+// le refuge de Papy, au bout de la vallée, et la zone d'arrivée
+function drawEscGround(c, t) {
+  const x0 = (COLS - 3) * T, y0 = T, h = (ROWS - 2) * T;
+  c.save(); c.fillStyle = `rgba(140,255,120,${(0.1 + 0.05 * Math.sin(t * 3)).toFixed(3)})`; c.fillRect(x0, y0, 2 * T, h);
+  const hx = (COLS - 1.5) * T, hy = (ROWS / 2) * T;
+  c.fillStyle = '#7a4e26'; c.fillRect(hx - 26, hy - 8, 52, 40);
+  c.fillStyle = '#b23a2a'; c.beginPath(); c.moveTo(hx - 34, hy - 6); c.lineTo(hx, hy - 34); c.lineTo(hx + 34, hy - 6); c.closePath(); c.fill();
+  c.fillStyle = '#3a2210'; c.fillRect(hx - 8, hy + 10, 16, 22);
+  c.fillStyle = `rgba(255,210,120,${(0.7 + 0.3 * Math.sin(t * 4)).toFixed(3)})`; c.fillRect(hx + 12, hy + 2, 9, 9);
+  c.restore();
+}
+function drawEscBar(c, t) {
+  const E = G.esc, p = E.papy, w = Math.min(320, W - 180), x = (W - w) / 2, y = 12, q = clamp((p.x - 1) / (COLS - 4), 0, 1);
+  c.save();
+  c.fillStyle = 'rgba(10,14,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#fff3c8';
+  c.fillText(`Papy · ${'♥'.repeat(Math.max(0, E.hp))}${'♡'.repeat(Math.max(0, ESC_HP - E.hp))}`, x, y + 1);
+  c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(E.won ? 'Au refuge !' : `refuge : ${Math.round(q * 100)} %`, x + w, y + 1); c.textAlign = 'left';
+  c.fillStyle = '#2a2416'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
+  c.fillStyle = E.hitT > 0 ? '#ffffff' : '#9fdc6a'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
+  c.restore();
+  // Papy hors de l'écran : une flèche vers lui
+  if (!p.alive) return;
+  const sx = (p.x + 0.5) * T - G.cam.x, sy = (p.y + 0.5) * T - G.cam.y;
+  if (sx > 0 && sx < W && sy > 0 && sy < H) return;
+  const cx = clamp(sx, 26, W - 26), cy = clamp(sy, 70, H - 26), ang = Math.atan2(sy - cy, sx - cx);
+  c.save(); c.translate(cx, cy); c.rotate(ang); c.globalAlpha = 0.8 + 0.2 * Math.sin(t * 6);
+  c.fillStyle = '#9fdc6a'; c.strokeStyle = '#14240c'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(16, 0); c.lineTo(-8, -11); c.lineTo(-3, 0); c.lineTo(-8, 11); c.closePath(); c.fill(); c.stroke(); c.restore();
+}
 // À sa mort, un artificier lâche tous ses bonus : ils sont lancés depuis sa case vers des cases libres à 4 cases au plus.
 const BR_KILL_PTS = 40, BR_GOAL = 1000;
 // points gagnés : on retient aussi le meilleur score atteint pendant la partie (classement de fin)
@@ -5098,7 +5214,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -5119,7 +5235,7 @@ function update(dt) {
       }
     }
     if (NET.role === 'host') applyGuestInput();
-    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
+    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.escort) { if (G.esc) escTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
   } else {
     for (const p of G.players) p.moving = false;
   }
@@ -5171,6 +5287,11 @@ function update(dt) {
     if (!me.alive && G.camp.retryWave && G.time > 0) { T4.deadT = (T4.deadT || 0) + dt; if (T4.deadT > 0.7) tgtRetry(); }   // défi 8 : soufflé = on recommence la vague, même si ses cibles sont tombées
     else if (!left) { T4.endT += dt; if (T4.endT > 0.9) tgtEnd(true); }
     else if (!me.alive || G.time <= 0 || dry) { T4.why = !me.alive ? 'dead' : G.time <= 0 ? 'time' : 'ammo'; G.endTimer = G.endTimer || 1.2; G.endTimer -= dt; if (G.endTimer <= 0) tgtEnd(false); }
+  } else if (G.phase === 'play' && G.esc) {
+    // campagne 2, défi 5 : gagné quand Papy arrive au refuge ; perdu si Papy ou toi êtes soufflés, ou si le temps est écoulé
+    const E = G.esc, me = G.players[0];
+    if (E.won) { E.endT += dt; if (E.endT > 1.4) bossEnd(true); }
+    else if (!me.alive || !E.papy.alive || G.time <= 0) { if (!E.why) E.why = !E.papy.alive ? 'papy' : !me.alive ? 'dead' : 'time'; G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.asc) {
     // défi 9 : gagné en haut de la falaise ; perdu si la marée te rattrape, si tu es soufflé ou si le temps est écoulé
     ascTick(dt);
@@ -6516,7 +6637,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -7383,6 +7504,7 @@ function render() {
   }
 
   if (G.pb) drawPbGround(c, t, vx0, vx1, vy0, vy1);
+  if (G.esc) drawEscGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) drawNjGround(c, t);
   if (G.cu) drawCuGround(c, t);
@@ -7449,7 +7571,8 @@ function render() {
       const zs = p.size && p.size !== 1; if (zs) { c.save(); c.translate(hx, hy + T * 0.42); c.scale(p.size, p.size); c.translate(-hx, -(hy + T * 0.42)); }
       if (p.clone) { c.save(); c.globalAlpha = 0.5 + 0.08 * Math.sin(t * 9); }
       o.cv = (p.cs && p.cs[7]) | 0;
-      if (p.mirror && G.rf) drawRfChar(c, hx, hy, p, face, t, o);
+      if (p.escort && G.esc && G.esc.invT > 0 && Math.sin(t * 22) > 0) { c.save(); c.globalAlpha = 0.45; drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }
+      else if (p.mirror && G.rf) drawRfChar(c, hx, hy, p, face, t, o);
       else if (p.alive && p.shield > 0 && Math.sin(t * 22) > 0) { c.save(); c.globalAlpha = 0.45; drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }
       else drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o);
       if (p.clone) c.restore();
@@ -7511,6 +7634,7 @@ function render() {
     const tt = G.phaseT;
     if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') >= 60 ? campFlag('survive') / 60 + ' minute' : campFlag('survive') + ' s'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papy !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque pas fait craquer les planches : ne reste pas sur une planche qui tremble', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('climb')) drawBanner(c, 'Grimpe jusqu\'à l\'antre !', 'La marée de braises monte : fais sauter les caisses et ne traîne pas', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
@@ -7526,10 +7650,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc && { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why];
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc && { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why];
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} est vaincu` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -7550,6 +7674,7 @@ function render() {
   if (G.rf && inGame()) drawRfBar(c, t);
   if (G.dk && inGame()) drawDkBar(c, t);
   if (G.asc && inGame()) ascDrawBar(c, t);
+  if (G.esc && inGame()) drawEscBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -7661,6 +7786,7 @@ function buildStatics() {
 const hudPlayer = i => G.mode === 'br' ? (i === 0 ? G.players[viewIdx()] : null)
   : G.train ? (i === 0 ? G.players[0] : null)
   : G.camp && G.camp.ninja && G.mode === 'match' ? (i < 2 ? G.players[i] : null)
+  : G.camp && G.camp.escort && G.mode === 'match' ? (i < 2 ? G.players[i] : null)
   : G.camp && G.camp.mirror && G.mode === 'match' ? (i === 0 ? G.players[0] : i === 1 ? G.players.find(o => o.mirror && o.alive) || G.players[1] : null)
   : G.camp && G.camp.demon && G.mode === 'match' ? (i === 0 ? G.players[0] : null)
   : G.camp && G.camp.split && G.mode === 'match' ? (i === 0 ? G.players[0] : i === 1 ? G.players.find(o => o.team === 1 && o.alive) || G.players[1] : null) : G.players[i];
@@ -7700,6 +7826,7 @@ function drawHudFrames() {
 function updateHud() {
   drawHudFrames();
   if (G.nj && !cards[1].hidden) setTxt(cards[1].querySelector('.ptag'), `${G.nj.hp} PV`, 'nj');
+  if (G.esc && !cards[1].hidden) setTxt(cards[1].querySelector('.ptag'), `${G.esc.hp} PV`, 'nj');
   if (G.rf && !cards[1].hidden) setTxt(cards[1].querySelector('.ptag'), `Reflets ×${rfList().filter(o => o.alive).length}`, 'nj');
   if (G.camp && G.camp.split && G.mode === 'match' && !cards[1].hidden) { const n = G.players.filter(o => o.team === 1 && o.alive).length; setTxt(cards[1].querySelector('.ptag'), n > 1 ? `Ordi ×${n}` : 'Ordi', 'gl'); }
   for (let i = 0; i < 4; i++) {
@@ -9383,6 +9510,7 @@ function renderCampCard() {
       : c.survive ? `Tiens ${c.survive} secondes sans te faire souffler · ${foeName(c)} enrage à ${c.rageAt} s · arène sans caisses`
       : c.climb ? `Grimpe tout en haut de la falaise (${c.rows - 2} rangées) avant que la marée de braises te rattrape · fais sauter les caisses, et les barils de poudre (portée ${ASC_KEG_R}) · des murs de pierre barrent le chemin : un passage à gauche, un à droite · dans la moitié haute, des braises tombent du ciel (cases rouges) · tes bombes peuvent te souffler · une seule tentative`
       : c.demon ? `D'abord un tunnel où tu ramasses tous les bonus, puis ${c.dname}, qui arpente le haut de l'arène (zone interdite) · ${c.hp} PV : tes explosions qui le touchent lui en retirent 1, une bombe poussée contre lui 2, et dans son cœur ouvert 5 (il s'arrête alors au-dessus de la colonne rose) · ses sorts couvrent toute l'arène, et ses brûlures restent un moment · ${Math.round(c.time / 60 * 10) / 10} min`
+      : c.escort ? `Escorte Papy jusqu'à son refuge, au bout de la vallée (${c.cols - 4} colonnes) · il marche lentement, ne passe pas les caisses et ne s'éloigne pas à plus de ${ESC_LEAD} colonnes devant toi : ouvre-lui le chemin · ${ESC_AMBUSH.reduce((a, b) => a + b[1], 0)} bandits (ordis ${AI_LV_NAME[c.lv]}) en ${ESC_AMBUSH.length} embuscades · Papy a ${ESC_HP} cœurs, tes bombes ne le blessent pas · si Papy ou toi êtes soufflés, c'est raté · ${c.time / 60} min`
       : c.bridge ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} sur un pont de planches au-dessus du vide · une planche craque quand on y entre ou qu'une explosion la touche ; au ${PB_HP}e craquement elle tremble, puis tombe ${PB_FALL} s plus tard avec ce qui est dessus · pas de caisses : tout le monde part avec ${c.boosts.bombs} bombes, une portée de ${c.boosts.range}, de la vitesse et la poussée · si tu es soufflé ou que tu tombes, la manche va aux ordis · ${c.wins} manches gagnantes`
       : c.curse ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} · une bombe maudite colle à un joueur et saute au bout de ${CU_T[0]} s (puis ${CU_T[1]}, ${CU_T[2]}…), portée ${CU_R} · touche un adversaire pour la lui refiler · celui qui l'a court plus vite · si tu es soufflé, la manche va aux ordis · ${c.wins} manches gagnantes`
       : c.mirror ? `Contre tes 3 reflets (1 PV chacun) · ils ont tes pouvoirs et copient tes gestes (déplacements, bombes, arrêts), le 1er en miroir gauche-droite, le 2e haut-bas, le 3e les deux · toute explosion les brise, même la leur · une fois les trois brisés, ils se reforment une fois là où il y a le plus de place, et esquivent · toute petite arène, avec des caisses et des blocs de pierre d'un seul côté · tes bombes et les siennes te soufflent · une seule manche, ${c.time / 60} min puis mort subite`
@@ -9428,7 +9556,7 @@ function startCamp(i) {
   if (!campReady(i)) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>${campCh(i) ? `Campagne 2 · défi ${campNum(i)}` : `Défi ${i + 1}`} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -9486,6 +9614,14 @@ function startCampMatch(i) {
     newRound();
     if (!c.tunnel) Object.assign(me, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });   // avec le tunnel, on ramasse les bonus
     setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.escort) {
+    // campagne 2, défi 5 : toi et Papy (équipe 0) ; les bandits arrivent pendant la manche
+    const papy = makePlayer(1, AI_LV[3], 'Papy'); Object.assign(papy, { skin: c.foe, team: 0, escort: true }); me.team = 0;
+    setPlayers([me, papy]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+    newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -9705,6 +9841,7 @@ function showEndCamp() {
     : c.boss ? (won ? `${c.npc} est vaincu !` : G.time <= 0 ? `Temps écoulé : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.` : `${G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : c.tomb ? 'Tu as été soufflé et personne n\'a pu te relever' : 'Tu as été soufflé'} : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.`)
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
     : c.demon ? (won ? `${c.dname} est vaincu ! La campagne 1 est terminée : la campagne 2 t'attend !` : G.time <= 0 ? `Temps écoulé : ${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.` : `${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.`)
+    : c.escort ? (won ? `Papy est arrivé à son refuge${G.esc ? ` avec ${G.esc.hp} cœur${G.esc.hp > 1 ? 's' : ''}` : ''} !` : `Papy a fait ${G.esc ? Math.round(clamp((G.esc.best - 1) / (COLS - 4), 0, 1) * 100) : 0} % du chemin · ${G.esc && G.esc.why === 'papy' ? 'il est tombé' : G.esc && G.esc.why === 'time' ? 'trop tard' : 'tu as été soufflé'}.`)
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Tes reflets ont volé en éclats !' : `Il restait ${G.rf ? rfList().filter(o => o.alive).length || 3 : '?'} reflet(s)${G.rf && G.rf.wave === 2 ? ', reformés' : ''}.`)
