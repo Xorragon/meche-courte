@@ -1610,7 +1610,7 @@ const CAMP = [
     foe: DEMON_SKIN, dname: 'Brasimir', demon: true, hp: 50, wins: 1, time: 330, noCrates: true, tunnel: true, rows: 25, spawns: { 0: [7, 23, 'up'] } },   // rangées 13 à 24 : le tunnel
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : elle s'ouvre quand la campagne 1 est finie ; défis à créer un par un ----------
   { name: 'Ton reflet', desc: 'Ton propre reflet sort du miroir : il a tes pouvoirs et copie tous tes gestes en miroir. Tu vas à droite, il va à gauche ; tu poses une bombe, il en pose une. Mais l\'arène, elle, n\'est pas symétrique : sers-toi des caisses et des blocs de pierre pour le coincer. À chaque coup, le miroir tourne… et il apprend à esquiver.',
-    foe: MIRROR_SKIN, dname: 'Ton reflet', mirror: true, wins: 1, crates: 0.6, time: 240, spawns: { 0: [1, 1, 'right'], 1: [13, 1, 'left'] } },
+    foe: MIRROR_SKIN, dname: 'Ton reflet', mirror: true, wins: 1, inset: 2, crates: 0.55, stones: 4, time: 180, spawns: { 0: [3, 3, 'right'], 1: [11, 3, 'left'] } },   // toute petite arène : 9 × 7
   { name: 'Le Cow-boy', desc: 'Le Cow-boy est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
     foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
@@ -3812,12 +3812,12 @@ const RF_MAP = {
 function rfInit(p, c) {
   Object.assign(p, { mirror: true, god: true });
   // blocs de pierre d'un seul côté (jamais leur reflet) : l'arène n'est pas symétrique
-  const g = G.grid, sp = [[1, 1], [COLS - 2, 1]], used = new Set();
+  const g = G.grid, sp = Object.values(c.spawns || {}).map(s => [s[0], s[1]]), used = new Set();
   const near = (x, y) => sp.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 3);
   let n = 0;
   for (let tries = 0; tries < 400 && n < (c.stones || RF_STONES); tries++) {
     const x = 1 + ((Math.random() * (COLS - 2)) | 0), y = 1 + ((Math.random() * (ROWS - 2)) | 0), k = idx(x, y);
-    if (g[k] === PILLAR || x === (COLS - 1) / 2 || y === (ROWS - 1) / 2 || near(x, y) || near(COLS - 1 - x, ROWS - 1 - y)) continue;
+    if ((g[k] !== EMPTY && g[k] !== CRATE) || x === (COLS - 1) / 2 || y === (ROWS - 1) / 2 || near(x, y) || near(COLS - 1 - x, ROWS - 1 - y)) continue;
     const mk = [idx(COLS - 1 - x, y), idx(x, ROWS - 1 - y), idx(COLS - 1 - x, ROWS - 1 - y)];
     if (mk.some(m => g[m] === STONE || used.has(m))) continue;
     g[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; used.add(k); n++;
@@ -3891,8 +3891,9 @@ function drawRfGround(c, t) {
   const R = G.rf, a = 0.16 + 0.08 * Math.sin(t * 2.2) + R.flash * 0.4;
   c.save(); c.strokeStyle = `rgba(200,180,255,${a.toFixed(3)})`; c.lineWidth = 4; c.setLineDash([10, 9]); c.lineDashOffset = -t * 18;
   c.beginPath();
-  if (R.axis.includes('x')) { c.moveTo(COLS / 2 * T, T); c.lineTo(COLS / 2 * T, (ROWS - 1) * T); }
-  if (R.axis.includes('y')) { c.moveTo(T, ROWS / 2 * T); c.lineTo((COLS - 1) * T, ROWS / 2 * T); }
+  const I = campInset();
+  if (R.axis.includes('x')) { c.moveTo(COLS / 2 * T, (1 + I) * T); c.lineTo(COLS / 2 * T, (ROWS - 1 - I) * T); }
+  if (R.axis.includes('y')) { c.moveTo((1 + I) * T, ROWS / 2 * T); c.lineTo((COLS - 1 - I) * T, ROWS / 2 * T); }
   c.stroke(); c.restore();
 }
 // le reflet : ton perso, assombri et teinté de violet, légèrement transparent
@@ -9269,7 +9270,7 @@ function renderCampCard() {
       : c.climb ? `Grimpe tout en haut de la falaise (${c.rows - 2} rangées) avant que la marée de braises te rattrape · fais sauter les caisses, et les barils de poudre (portée ${ASC_KEG_R}) · des murs de pierre barrent le chemin : un passage à gauche, un à droite · dans la moitié haute, des braises tombent du ciel (cases rouges) · tes bombes peuvent te souffler · une seule tentative`
       : c.demon ? `D'abord un tunnel où tu ramasses tous les bonus, puis ${c.dname}, qui arpente le haut de l'arène (zone interdite) · ${c.hp} PV : tes explosions qui le touchent lui en retirent 1, une bombe poussée contre lui 2, et dans son cœur ouvert 5 (il s'arrête alors au-dessus de la colonne rose) · ses sorts couvrent toute l'arène, et ses brûlures restent un moment · ${Math.round(c.time / 60 * 10) / 10} min`
       : c.curse ? `Chacun pour soi contre ${c.bots} ordis ${AI_LV_NAME[c.lv]} · une bombe maudite colle à un joueur et saute au bout de ${CU_T[0]} s (puis ${CU_T[1]}, ${CU_T[2]}…), portée ${CU_R} · touche un adversaire pour la lui refiler · celui qui l'a court plus vite · si tu es soufflé, la manche va aux ordis · ${c.wins} manches gagnantes`
-      : c.mirror ? `Duel contre ton reflet (${RF_HP} PV) · il a tes pouvoirs et copie tes gestes en miroir (déplacements, bombes, arrêts) · toute explosion le touche, même la sienne · à chaque coup, le miroir tourne (gauche-droite, puis haut-bas, puis les deux) et il esquive de mieux en mieux · des caisses et des blocs de pierre d'un seul côté · tes bombes et les siennes te soufflent · une seule manche, ${c.time / 60} min puis mort subite`
+      : c.mirror ? `Duel contre ton reflet (${RF_HP} PV) · il a tes pouvoirs et copie tes gestes en miroir (déplacements, bombes, arrêts) · toute explosion le touche, même la sienne · à chaque coup, le miroir tourne (gauche-droite, puis haut-bas, puis les deux) et il esquive de mieux en mieux · toute petite arène, avec des caisses et des blocs de pierre d'un seul côté · tes bombes et les siennes te soufflent · une seule manche, ${c.time / 60} min puis mort subite`
       : c.duelist === 'cowboy' ? `Duel contre le Cow-boy (${CB_HP} PV) · tes explosions le touchent (sauf pendant ses roulades), et une bombe poussée sur lui pendant qu'il prépare un tour aussi · ses balles te soufflent et font sauter les bombes qu'elles touchent · son lasso te tire vers lui : sors vite de sa ligne · sa dynamite saute en ${CB_DYNA_T} s · après chaque coup, une fusillade et un nouveau tour · arène normale · une seule manche, ${c.time / 60} min puis mort subite`
       : c.ninja ? `Duel contre le ${foeName(c)} (3 PV) · tes explosions le touchent, et une bombe poussée sur lui pendant qu'il prépare une technique (cercle violet) aussi · ses shurikens te soufflent et font sauter les bombes qu'ils touchent · arène normale · une seule manche`
       : c.split ? `Contre ${foeName(c)} (ordi ${AI_LV_NAME[c.lv]}), plus gros et plus lent · soufflé, il se divise en 2 plus petits et plus rapides, puis encore une fois : 7 Gloop à souffler · arène normale · une seule manche`
