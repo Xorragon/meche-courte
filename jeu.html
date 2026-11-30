@@ -5624,7 +5624,11 @@ function twTick(dt) {
     }
     if (W.why === 'dead') return;
     W.deadT += dt;
-    if (W.deadT >= TW_BACK) { const [x, y] = TW_CHECK[W.cp]; Object.assign(me, { x, y, face: 'up', alive: true, deathT: 0, moving: false, shield: 1.2 }); W.dead = false; W.deadT = 0; }
+    if (W.deadT >= TW_BACK) {
+      const [x, y] = TW_CHECK[W.cp]; Object.assign(me, { x, y, face: 'up', alive: true, deathT: 0, moving: false, shield: 1.2 }); W.dead = false; W.deadT = 0;
+      // salle 6 : en revenant, les interrupteurs déjà activés s'éteignent (si la grille n'est pas encore ouverte)
+      for (const [g, ids] of Object.entries(TW_GATES)) if (TW_REWIND[g] && !W.gates.get(+g).open) for (const sw of W.sw.values()) if (ids.includes(sw.id) && sw.on) { sw.on = false; sw.t = 0; }
+    }
     return;
   }
   // salle atteinte (grille franchie)
