@@ -2874,8 +2874,14 @@ function ascInit(c) {
     for (let x = 1; x < COLS - 1; x++) { const k = idx(x, y); g[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; }
     for (const xs of [[1, 3, 5], [9, 11, 13]]) {
       const x = xs[(Math.random() * 3) | 0], k = idx(x, y); g[k] = CRATE; G.hidden[k] = -1;
-      // abords du passage dégagés (2 rangées dessous et dessus, 3 colonnes de large) : seule la caisse du passage reste à casser
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (dy && xx >= 1 && xx <= COLS - 2 && yy >= 1 && yy <= ROWS - 2) clear(idx(xx, yy)); }
+      // dans la colonne du passage, jamais plus de 3 caisses de suite (la caisse du passage comprise) : 2 ou 3, oui ; 4, non
+      let run = 0;
+      for (let yy = Math.max(1, y - 6); yy <= Math.min(ROWS - 2, y + 6); yy++) {
+        const kk = idx(x, yy);
+        if (g[kk] !== CRATE) { run = 0; continue; }
+        if (++run <= 3) continue;
+        if (yy === y) { clear(idx(x, y - 1)); run = 1; } else { clear(kk); run = 0; }
+      }
     }
   }
   // barils de poudre, à la place de caisses (pas trop près les uns des autres)
