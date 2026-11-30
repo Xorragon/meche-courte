@@ -5829,7 +5829,7 @@ function cdTick(dt) {
   C.t += dt; C.hitT = Math.max(0, C.hitT - dt); C.bell = Math.max(0, C.bell - dt);
   for (let i = C.bolts.length - 1; i >= 0; i--) if ((C.bolts[i].t += dt) > 0.5) C.bolts.splice(i, 1);
   if (!C.alive) { C.deadT += dt; return; }
-  C.inv = Math.max(0, C.inv - dt); C.minuitCd = Math.max(0, C.minuitCd - dt);
+  C.inv = Math.max(0, C.inv - dt); C.minuitCd = Math.max(0, C.minuitCd - dt); C.birdCd = Math.max(0, (C.birdCd || 0) - dt);
   // les aiguilles tournent (la grande dans le sens des aiguilles d'une montre, la petite à l'envers)
   C.minA += CD_MIN[C.phase].w * dt; C.hourA += CD_HOUR.w[C.phase] * dt;
   if (C.hourJ) { const J = C.hourJ; J.t += dt; J.to += CD_HOUR.w[C.phase] * dt; const q = Math.min(1, J.t / 0.5); C.hourA = J.from + (J.to - J.from) * (1 - (1 - q) * (1 - q)); if (q >= 1) C.hourJ = null; }
@@ -5868,9 +5868,11 @@ function cdTick(dt) {
     C.castT = CD_CAST[C.phase] * (0.8 + Math.random() * 0.4);
   }
 }
+const CD_BIRD_CD = [20, 18, 15];   // coucous : un sort toutes les 20 / 18 / 15 s au plus (selon la phase)
 function cdPick(C, not) {
   const me = G.players[0], d = Math.max(Math.abs(me.x - C.cx), Math.abs(me.y - C.cy));
-  const opts = [['sonnerie', d <= 4 ? 3 : 1], ['coucou', 2.2], ['rouages', 2.2], ['heures', 2.4]];
+  const opts = [['sonnerie', d <= 4 ? 3 : 1], ['rouages', 2.2], ['heures', 2.4]];
+  if (C.birdCd <= 0 && !C.birds.length) opts.push(['coucou', 2.2]);   // les coucous : gros temps de recharge, et jamais tant qu'il en reste
   if (C.phase >= 1) opts.push(['ralenti', 1.6], ['rembobine', 1.2]);
   if (C.phase >= 2 && C.minuitCd <= 0) opts.push(['minuit', 2.5]);
   const list = opts.filter(o => o[0] !== not);
@@ -5892,6 +5894,7 @@ function cdSpell(C, kind, quiet) {
     Sfx.play('njcast');
   } else if (kind === 'coucou') {   // des coucous sortent du cadran et te foncent dessus
     const n = [2, 3, 4][P];
+    C.birdCd = CD_BIRD_CD[P];
     for (let j = 0; j < n; j++) { const a = -Math.PI / 2 + (j - (n - 1) / 2) * 0.7; C.birds.push({ x: cx + Math.cos(a) * 1.5, y: cy + Math.sin(a) * 1.5, a, v: [3.1, 3.5, 3.9][P], turn: 2.2, t: -j * 0.25, life: 5 }); }
     Sfx.play('tink');
   } else if (kind === 'rouages') {   // des rouages roulent le long des couloirs, ta rangée et ta colonne d'abord
