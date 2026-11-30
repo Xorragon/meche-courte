@@ -5522,7 +5522,7 @@ const TW_MAP = [   // x = 1 à 13, y = 1 (en haut) à 66 ; # mur, . sol, X sorti
   '#...........#', '#...........#', '#...........#', '#...........#', '#..........a#', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#',
 ];
 const TW_GATES = { 1: ['a'], 2: ['b'], 3: ['c'], 4: ['d', 'e'], 5: ['f', 'h'], 6: ['i', 'k', 'j'] };
-const TW_REWIND = { 6: 9 };   // salle 6 : un interrupteur se rembobine au bout de 9 s si la grille n'est pas encore ouverte
+const TW_REWIND = { 6: 14 };   // salle 6 : un interrupteur se rembobine au bout de 14 s si la grille n'est pas encore ouverte (9 s avant le 2026-11-30)
 const TW_CHECK = [[7, 66], [7, 54], [7, 43], [7, 32], [7, 23], [7, 12]];   // départ de chaque salle (de bas en haut) ; on y repart après une chute
 const TW_GATE_Y = [55, 44, 33, 24, 13, 2];
 const TW_LASERS = [   // v : rayon vertical des rangées a0 à a1, qui va et vient de la colonne b0 à b1 ; hs : barre horizontale de longueur len sur la rangée y, dont le milieu va et vient de b0 à b1
