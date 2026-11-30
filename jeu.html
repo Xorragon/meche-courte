@@ -433,6 +433,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .run-box button{padding:7px 14px;font-size:14px}
 .ranks-tabs{flex-wrap:wrap}
 .runbox{max-width:620px;width:min(620px,100%)}
+#ranks-stats[hidden],#ranks-main[hidden]{display:none}
+.rs-modes{margin:4px 0 8px;justify-content:center}
+.rs-pick{margin:4px 0;font-weight:800}
+.rs-pick select{font:inherit;font-weight:700;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,240,200,.3);background:rgba(0,0,0,.35);color:inherit;max-width:min(360px,80vw)}
+.rs-pick[hidden]{display:none}
+.rs-table td:nth-child(2){text-align:left;font-family:inherit;font-size:inherit;color:inherit;white-space:normal}
+.rs-table th:nth-child(2){text-align:left}
+.rs-table td:first-child{color:var(--muted)}
+.rs-table td.dn{color:#7fe08a}.rs-table td.up{color:#ff9d8f}.rs-table td.rec{color:var(--gold);font-weight:800}
+.rs-table tr.tot td{border-top:1px solid rgba(255,240,200,.25);font-weight:800}
 .runbox h2{font-size:clamp(30px,6vw,46px)}
 .runbox .re-time{font-family:var(--font-display);font-size:clamp(40px,9vw,60px);line-height:1;color:var(--gold);margin:8px 0 4px;font-variant-numeric:tabular-nums}
 .re-splits td:nth-child(2){text-align:left;font-family:inherit;font-size:inherit;color:inherit}
@@ -1002,14 +1012,23 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <h2 id="ranks-title">Classement Elo</h2>
     <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button></div>
     <p class="rule" id="ranks-status" role="status"></p>
+    <div id="ranks-main">
     <table class="ranktable">
       <thead><tr id="ranks-head"><th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Elo</th><th scope="col">Parties</th><th scope="col">Victoires</th><th scope="col"><span class="sr">Ami</span></th></tr></thead>
       <tbody id="ranks-body"></tbody>
     </table>
     <p class="rule small">Clique sur un joueur pour voir son profil.</p>
+    </div>
+    <div id="ranks-stats" hidden>
+      <div class="camp-tabs rs-modes" role="tablist" aria-label="Stats détaillées"><button type="button" role="tab" data-rs="who">Temps d'un joueur</button><button type="button" role="tab" data-rs="rec">Records de chaque défi</button></div>
+      <p class="rs-pick" id="rs-pick"><label for="rs-who">Joueur</label> <select id="rs-who"></select></p>
+      <p class="rule" id="rs-sum"></p>
+      <table class="ranktable rs-table"><thead><tr id="rs-head"></tr></thead><tbody id="rs-body"></tbody></table>
+      <p class="rule small" id="rs-note"></p>
+    </div>
     <p class="rule small" id="ranks-run-rule" hidden></p>
     <p class="rule small" id="ranks-elo-rule">Chaque partie en ligne entre joueurs (lobby ou partie publique) compte, que tu la gagnes ou non. Tout le monde part de 1000. À 3 ou 4, chaque paire de joueurs compte comme un duel, selon le classement final ; les ordis ne comptent pas. Le résultat n'est retenu que si les joueurs envoient le même.</p>
-    <div class="row" style="margin-top:14px"><button class="ghost" type="button" id="ranks-me">Mon profil</button><button class="cta" type="button" id="ranks-close">Retour <kbd>Échap</kbd></button></div>
+    <div class="row" style="margin-top:14px"><button class="ghost" type="button" id="ranks-stats-btn" hidden>📊 Stats détaillées</button><button class="ghost" type="button" id="ranks-me">Mon profil</button><button class="cta" type="button" id="ranks-close">Retour <kbd>Échap</kbd></button></div>
   </div>
 </div>
 
@@ -12124,6 +12143,7 @@ const RUN_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope=
 function openRanks(tab, from) {
   ranksTab = Number.isInteger(tab) ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
   ranksFrom = from || 'menu';
+  RB = null; rsShow(false);
   menuEl.hidden = true; campEl.hidden = true; ranksEl.hidden = false;
   try { $('#ranks-close').focus({ preventScroll: true }); } catch (e) {}
   loadRanks();
@@ -12137,6 +12157,7 @@ function loadRanks() {
   $('#ranks-elo-rule').hidden = run; $('#ranks-run-rule').hidden = !run;
   if (run) $('#ranks-run-rule').textContent = `Les ${CAMP_N} défis de la campagne ${ranksTab + 1} d'une traite, une fois la campagne finie (bouton « Contre-la-montre » de l'écran de la campagne). Le chrono tourne pendant les défis, pas pendant les écrans entre deux ; un défi raté se recommence aussitôt. Seul ton meilleur temps compte.`;
   st.textContent = 'Chargement…'; body.innerHTML = '';
+  if (!RB || RB.ch !== ranksTab) { RB = null; rsShow(false); } $('#ranks-stats-btn').hidden = !RB;
   return run ? loadRunBoard(ranksTab, st, body, tok) : loadEloBoard(st, body, tok);
 }
 // une ligne du classement : portrait de son perso favori dans le cadre de son rang, clic = son profil
@@ -12156,6 +12177,60 @@ function rankRow(body, p, me, cells) {
   body.appendChild(tr);
   return tr;
 }
+// ----- stats détaillées du contre-la-montre : temps de passage d'un joueur, ou record de chaque défi (toutes courses confondues) -----
+let RB = null, rsMode = 'who', rsWho = null, rsOpen = false;
+function rsShow(open) {
+  rsOpen = open && !!RB;
+  $('#ranks-main').hidden = rsOpen; $('#ranks-stats').hidden = !rsOpen;
+  $('#ranks-stats-btn').textContent = rsOpen ? '← Classement' : '📊 Stats détaillées';
+  if (rsOpen) rsRender();
+}
+function rsRender() {
+  const { ch, d } = RB, head = $('#rs-head'), body = $('#rs-body'), base = ch * CAMP_N;
+  $('#ranks-stats').querySelectorAll('.rs-modes button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rs === rsMode)));
+  const rec = j => d.records && d.records.find(r => r.i === j + 1);
+  const cell = (tr, t, cls) => { const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; tr.appendChild(td); return td; };
+  const diff = (v, ref) => ref ? fmtRun((v - ref) / 1000, true) : '–';
+  body.innerHTML = '';
+  if (rsMode === 'rec') {
+    $('#rs-pick').hidden = true;
+    head.innerHTML = '<th scope="col">N°</th><th scope="col">Défi</th><th scope="col">Record</th><th scope="col">Détenteur</th>';
+    for (let j = 0; j < CAMP_N; j++) {
+      const r = rec(j), tr = document.createElement('tr'); if (r && r.id === myAid()) tr.className = 'me';
+      cell(tr, j + 1); cell(tr, CAMP[base + j].name); cell(tr, r ? fmtRun(r.ms / 1000) : '–', 'rec'); cell(tr, r ? r.name : '–');
+      body.appendChild(tr);
+    }
+    const tr = document.createElement('tr'); tr.className = 'tot'; cell(tr, ''); cell(tr, 'Somme des records'); cell(tr, d.sob ? fmtRun(d.sob / 1000) : '–', 'rec'); cell(tr, ''); body.appendChild(tr);
+    $('#rs-sum').textContent = d.top.length ? `Record de la campagne : ${fmtRun(d.top[0].ms / 1000)} par ${d.top[0].name}.` : '';
+    $('#rs-note').textContent = 'Meilleur temps jamais fait sur chaque défi, toutes courses confondues (même une course qui n\'a pas battu le record du joueur). La somme des records, c\'est la course parfaite.';
+    return;
+  }
+  // temps d'un joueur
+  const list = d.top.slice(); if (d.me && !list.some(p => p.id === d.me.id)) list.push(d.me);
+  const sel = $('#rs-who'), pick = $('#rs-pick'); pick.hidden = false;
+  if (!list.some(p => p.id === rsWho)) rsWho = (d.me || list[0] || {}).id || null;
+  sel.innerHTML = '';
+  list.forEach((p, n) => { const o = document.createElement('option'); o.value = p.id; o.textContent = `${p.rank ? ordinal(p.rank) : ordinal(n + 1)} · ${p.name} · ${fmtRun(p.ms / 1000)}${p.id === myAid() ? ' (toi)' : ''}`; sel.appendChild(o); });
+  sel.value = rsWho || '';
+  const P = list.find(p => p.id === rsWho);
+  head.innerHTML = '<th scope="col">N°</th><th scope="col">Défi</th><th scope="col">Passage</th><th scope="col">Chrono</th><th scope="col">Son meilleur</th><th scope="col">Écart au record</th>';
+  if (!P || !Array.isArray(P.splits)) { $('#rs-sum').textContent = 'Personne n\'a encore de temps sur cette campagne.'; $('#rs-note').textContent = ''; return; }
+  let cum = 0;
+  for (let j = 0; j < CAMP_N; j++) {
+    const v = P.splits[j], b = P.bests ? P.bests[j] : v, r = rec(j), tr = document.createElement('tr');
+    cum += v; if (r && r.id === P.id && r.ms === b) tr.className = 'me';
+    cell(tr, j + 1); cell(tr, CAMP[base + j].name); cell(tr, fmtRun(v / 1000)); cell(tr, fmtRun(cum / 1000));
+    cell(tr, fmtRun(b / 1000), r && r.ms === b ? 'rec' : b < v ? 'dn' : '');
+    const td = cell(tr, r ? (r.ms === v ? 'record' : diff(v, r.ms)) : '–', r ? (v <= r.ms ? 'rec' : 'up') : '');
+    body.appendChild(tr);
+  }
+  const sob = P.bests ? P.bests.reduce((a, b) => a + b, 0) : 0;
+  $('#rs-sum').textContent = `${P.name} : ${fmtRun(P.ms / 1000)}${P.fails ? ` (${P.fails} raté${P.fails > 1 ? 's' : ''})` : ''}` + (P.tries ? ` · ${P.tries} course${P.tries > 1 ? 's' : ''} terminée${P.tries > 1 ? 's' : ''}` : '') + (sob && sob < P.ms ? ` · avec ses meilleurs passages : ${fmtRun(sob / 1000)}` : '');
+  $('#rs-note').textContent = 'Passage = temps du défi dans sa meilleure course. Son meilleur = son meilleur temps sur ce défi, toutes courses confondues (en doré : c\'est le record). Écart au record = passage comparé au record du défi.';
+}
+$('#ranks-stats-btn').addEventListener('click', () => rsShow(!rsOpen));
+$('#ranks-stats').querySelectorAll('.rs-modes button').forEach(b => b.addEventListener('click', () => { rsMode = b.dataset.rs; rsRender(); }));
+$('#rs-who').addEventListener('change', e => { rsWho = e.target.value; rsRender(); });
 async function loadRunBoard(ch, st, body, tok) {
   if (!campFull(ch)) { st.textContent = `La campagne ${ch + 1} arrive bientôt, et son contre-la-montre avec elle.`; return; }
   try {
@@ -12168,6 +12243,7 @@ async function loadRunBoard(ch, st, body, tok) {
     }
     if (tok !== ranksTok) return;
     if (!d || d.error) throw new Error('board');
+    RB = { ch, d }; $('#ranks-stats-btn').hidden = false; if (rsOpen) rsRender();
     const day = at => { try { return new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
     const row = (p, me) => rankRow(body, p, me, [p.rank ? ordinal(p.rank) : '–', p.name, fmtRun(p.ms / 1000), p.fails | 0, day(p.at)]);
     d.top.forEach((p, n) => row({ ...p, rank: n + 1 }, p.id === myAid()));
