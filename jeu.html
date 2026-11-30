@@ -1067,6 +1067,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <h2 id="pause-title">Pause</h2>
     <div class="row" style="margin-top:24px">
       <button class="cta" id="resume" type="button">Reprendre <kbd>Échap</kbd></button>
+      <button class="ghost" id="pause-retry" type="button" hidden>Recommencer le défi</button>
       <button class="ghost" id="quit" type="button">Quitter la partie</button>
       <button class="ghost" id="pause-group" type="button" hidden>Retour au groupe</button>
     </div>
@@ -1673,7 +1674,7 @@ const CAMP = [
   { name: 'La tour de l\'horloge', desc: 'Te voilà au pied de la tour de Cadranor. Pour atteindre son cadran, tout en haut, il faut traverser ses rayons, ses aiguilles de feu, ses pistons et ses grilles brûlantes, et faire sauter les interrupteurs qui ouvrent le passage. Et vite : Cadranor n\'aime pas qu\'on le fasse attendre.',
     foe: TOWER_SKIN, dname: 'La tour de l\'horloge', tower: true, wins: 1, rows: 68, noCrates: true, time: 105, spawns: { 0: [7, 66, 'up'] } },   // carte dessinée à la main : TW_MAP
   { name: 'Cadranor', desc: 'Au sommet de sa tour, Cadranor t\'attend : un colosse-horloge dont les aiguilles de feu balaient toute la salle et font sauter les bombes qu\'elles touchent. Il sonne les heures, lâche ses coucous, fait rouler ses rouages et remonte le temps. C\'est le dernier combat de la campagne 2.',
-    foe: CADRAN_SKIN, dname: 'Cadranor', clockBoss: true, hp: 60, wins: 1, cols: 17, rows: 15, crates: 0.3, time: 360, spawns: { 0: [8, 13, 'up'] } },   // Cadranor au centre (8, 7), sur 3 × 3 cases
+    foe: CADRAN_SKIN, dname: 'Cadranor', clockBoss: true, hp: 60, wins: 1, cols: 17, rows: 15, crates: 0.3, time: 360, spawns: { 0: [1, 13, 'up'] } },   // Cadranor au centre (8, 7), sur 3 × 3 cases
   // ---------- campagne 3 (CAMP[20] à CAMP[29]) : niveau extrême ; elle s'ouvre quand Cadranor est vaincu ----------
   { name: 'Le Faucheur', desc: 'Bienvenue dans la campagne extrême. Le Faucheur est venu te chercher : sa faux vole et revient comme un boomerang, il fauche tout ce qui l\'approche et passe d\'une ombre à l\'autre pour esquiver tes explosions. Six coups pour le renvoyer d\'où il vient… et à chaque coup, il devient plus terrible.',
     foe: CHARS.findIndex(ch => ch.key === 'faucheur'), lv: 8, ninja: true, duelist: 'reaper', wins: 1, crates: 0.35, time: 240 },
@@ -2796,6 +2797,7 @@ function kill(p, by) {
   if (p.mirror && G.rf && p.alive && p.god) { rfFlame(p, by); return; }
   if (p.duo && G.duo && p.alive && p.god) { if (by !== p.id) duoHurt(p, by); return; }   // campagne 2, défi 6 : les mariés (2 PV chacun)
   if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Papy (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
+  if (p.alive && cdSafe(p)) { G.cd.bubble = 0.45; return; }   // campagne 2, défi 10 : les coins sont des abris
   if (!p.alive || p.shield > 0 || p.god) return;
   if (p.clone) { cloneGone(p); return; }   // défi 7 : le clone d'ombre s'évanouit au premier coup
   if (by >= 0 && by !== p.id && G.players[by]) {
@@ -5724,13 +5726,18 @@ function cdInit(c) {
   const cx = (COLS / 2) | 0, cy = (ROWS / 2) | 0, body = new Set();
   for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) { const k = idx(x, y); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; body.add(k); }
   for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 2; x <= cx + 2; x++) { const k = idx(x, y); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
+  // les 4 coins sont des abris (rien ne peut t'y souffler) : jamais de caisse dessus ni juste à côté
+  const corners = new Set([idx(1, 1), idx(COLS - 2, 1), idx(1, ROWS - 2), idx(COLS - 2, ROWS - 2)]);
+  for (const k of corners) for (const d of [0, 1, -1, COLS, -COLS]) if (G.grid[k + d] === CRATE) { G.grid[k + d] = EMPTY; G.hidden[k + d] = -1; }
   const crates0 = [];
   for (let k = 0; k < N; k++) { if (G.grid[k] === CRATE) { crates0.push(k); G.hidden[k] = -1; } }   // pas de bonus dans les caisses
   const owner = { id: BOSS_ID, npc: true, name: 'Cadranor', skin: CADRAN_SKIN, cs: [0, 0, 0, 0, 0, 0, 0], pal: { ...palFor(3), coat: '#6a5530', ui: '#ffd166' }, active: 0, alive: true };
   G.groundDirty = true;
-  return { cx, cy, body, crates0, owner, hp: c.hp || CD_HP, max: c.hp || CD_HP, phase: 0, inv: 0, hitT: 0, castT: 3, cast: null, minA: -Math.PI / 2, hourA: Math.PI / 6, birds: [], gears: [], slow: [], bolts: [], bell: 0, alive: true, deadT: 0, nextHour: (c.hp || CD_HP) - 10, minuitCd: 0, t: 0, spell: '', spellT: -9 };
+  return { cx, cy, body, crates0, corners, bubble: 0, owner, hp: c.hp || CD_HP, max: c.hp || CD_HP, phase: 0, inv: 0, hitT: 0, castT: 3, cast: null, minA: -Math.PI / 2, hourA: Math.PI / 6, birds: [], gears: [], slow: [], bolts: [], bell: 0, alive: true, deadT: 0, nextHour: (c.hp || CD_HP) - 10, minuitCd: 0, t: 0, spell: '', spellT: -9 };
 }
 const cdBodyAt = k => !!(G.cd && G.cd.alive && G.cd.body.has(k));
+// dans un coin, le joueur est à l'abri de tout (sorts de Cadranor et ses propres bombes) : une bulle le montre
+const cdSafe = p => !!(G.cd && G.cd.alive && p === G.players[0] && G.cd.corners.has(idx(Math.round(p.x), Math.round(p.y))));
 // les aiguilles : [angle, longueur] de chacune
 function cdHands(C) {
   const out = [[C.minA, CD_MIN[C.phase].len]];
@@ -5776,6 +5783,7 @@ function cdShatter(C) {
 }
 function cdTick(dt) {
   const C = G.cd, me = G.players[0];
+  if (C.bubble > 0) C.bubble = Math.max(0, C.bubble - dt);
   C.t += dt; C.hitT = Math.max(0, C.hitT - dt); C.bell = Math.max(0, C.bell - dt);
   for (let i = C.bolts.length - 1; i >= 0; i--) if ((C.bolts[i].t += dt) > 0.5) C.bolts.splice(i, 1);
   if (!C.alive) { C.deadT += dt; return; }
@@ -5806,7 +5814,7 @@ function cdTick(dt) {
     if (me.alive && !(me.shield > 0) && Math.abs(me.x - x) < 0.62 && Math.abs(me.y - y) < 0.62) kill(me, BOSS_ID);
   }
   // ralenti
-  for (let i = C.slow.length - 1; i >= 0; i--) { const s = C.slow[i]; s.t += dt; if (s.t >= s.dur) { C.slow.splice(i, 1); if (me.alive && Math.hypot(me.x - s.x, me.y - s.y) < 1.6) { me.cdSlow = 2.6; njText(me, 'Ralenti !', '#9fd8ff', 16); } } }
+  for (let i = C.slow.length - 1; i >= 0; i--) { const s = C.slow[i]; s.t += dt; if (s.t >= s.dur) { C.slow.splice(i, 1); if (me.alive && !cdSafe(me) && Math.hypot(me.x - s.x, me.y - s.y) < 1.6) { me.cdSlow = 2.6; njText(me, 'Ralenti !', '#9fd8ff', 16); } } }
   if (me.cdSlow > 0) { me.cdSlow -= dt; me.spMul = me.cdSlow > 0 ? 0.55 : 1; }
   // sorts
   if (C.cast) { C.cast.t -= dt; if (C.cast.t <= 0) C.cast = null; }
@@ -5887,9 +5895,30 @@ function cdSpell(C, kind, quiet) {
   }
 }
 // ----- dessin (provisoire) -----
+// les coins-abris : un cercle bleu pâle au sol, avec un petit bouclier
+function drawCdGround(c, t) {
+  const C = G.cd; if (!C.alive) return;
+  c.save();
+  for (const k of C.corners) {
+    const x = (k % COLS + 0.5) * T, y = (((k / COLS) | 0) + 0.5) * T, a = 0.22 + 0.06 * Math.sin(t * 3);
+    c.fillStyle = `rgba(140,210,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, T * 0.44, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(200,235,255,.7)'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.arc(x, y, T * 0.44, 0, TAU); c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(225,245,255,.8)'; c.beginPath(); c.moveTo(x, y - 9); c.lineTo(x + 7, y - 6); c.quadraticCurveTo(x + 7, y + 4, x, y + 9); c.quadraticCurveTo(x - 7, y + 4, x - 7, y - 6); c.closePath(); c.fill();
+  }
+  c.restore();
+}
 function drawCdTop(c, t) {
   const C = G.cd, x = (C.cx + 0.5) * T, y = (C.cy + 0.5) * T, R = T * 1.45;
   c.save();
+  // bulle autour du joueur à l'abri dans un coin (elle s'illumine quand elle arrête un coup)
+  for (const p of G.players) if (p.alive && cdSafe(p)) {
+    const bx = (p.x + 0.5) * T, by = (p.y + 0.5) * T - 10, r = T * 0.62 + Math.sin(t * 4) * 1.5, hit = C.bubble > 0 ? C.bubble / 0.45 : 0;
+    const g = c.createRadialGradient(bx - r * 0.35, by - r * 0.4, r * 0.1, bx, by, r);
+    g.addColorStop(0, `rgba(255,255,255,${(0.32 + 0.3 * hit).toFixed(3)})`); g.addColorStop(0.55, `rgba(150,215,255,${(0.12 + 0.25 * hit).toFixed(3)})`); g.addColorStop(1, `rgba(110,190,255,${(0.32 + 0.4 * hit).toFixed(3)})`);
+    c.fillStyle = g; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill();
+    c.strokeStyle = `rgba(210,240,255,${(0.75 + 0.25 * hit).toFixed(3)})`; c.lineWidth = 2 + 2 * hit; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, by, r * 0.72, -2.5, -1.7); c.stroke();
+  }
   // cases dorées de minuit, cadran bleu du ralenti
   if (C.safe) for (const k of C.safe) { const bx = (k % COLS) * T, by = ((k / COLS) | 0) * T; c.fillStyle = `rgba(255,214,102,${(0.45 + 0.25 * Math.sin(t * 12)).toFixed(3)})`; c.fillRect(bx + 4, by + 4, T - 8, T - 8); c.strokeStyle = '#fff2b0'; c.lineWidth = 2; c.strokeRect(bx + 4, by + 4, T - 8, T - 8); }
   for (const s of C.slow) { const sx = (s.x + 0.5) * T, sy = (s.y + 0.5) * T, q = s.t / s.dur; c.strokeStyle = 'rgba(120,200,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(sx, sy, T * 1.55, 0, TAU); c.stroke(); c.fillStyle = `rgba(120,200,255,${(0.12 + 0.15 * q).toFixed(3)})`; c.beginPath(); c.moveTo(sx, sy); c.arc(sx, sy, T * 1.55, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.fill(); }
@@ -9251,6 +9280,7 @@ function render() {
   if (G.esc) drawEscGround(c, t);
   if (G.duo) drawDuoGround(c, t);
   if (G.cn) drawCnGround(c, t);
+  if (G.cd) drawCdGround(c, t);
   if (G.tw) drawTwGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
   if (G.nj) { drawNjGround(c, t); drawArGround(c, t); drawRpGround(c, t); }
@@ -9383,7 +9413,7 @@ function render() {
   // bandeaux
   if (G.phase === 'intro') {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', 'Tes explosions le blessent, une bombe poussée contre lui encore plus', '#ffe9b0', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', 'Les quatre coins sont des abris : rien ne peut t\'y souffler', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('tower')) drawBanner(c, 'La tour de l\'horloge', 'Fais sauter les interrupteurs et grimpe jusqu\'au cadran, vite !', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
@@ -10151,7 +10181,7 @@ function closeHelp() { helpEl.hidden = true; menuEl.hidden = false; try { $('#bt
 function pause() {
   if (!inGame() || G.phase === 'matchEnd' || G.paused || !endEl.hidden) return;
   if (NET.role) {
-    syncCamBtn();
+    syncCamBtn(); $('#pause-retry').hidden = true; $('#quit').textContent = 'Quitter la partie';
     $('#pause-kicker').textContent = 'Partie en ligne'; $('#pause-title').textContent = 'La partie continue';
     $('#pause-group').hidden = !inGroupHost();
     pauseEl.hidden = false; G.players[localIdx()].dirStack.length = 0;
@@ -10159,7 +10189,9 @@ function pause() {
     return;
   }
   syncCamBtn();
-  $('#pause-kicker').textContent = 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
+  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
+  $('#pause-retry').hidden = !G.camp;   // campagne : on peut recommencer le défi tout de suite
+  $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : 'Quitter la partie';
   G.paused = true; pauseEl.hidden = false;
   for (const p of G.players) { p.dirStack.length = 0; if (p.hold) p.hold.clear(); }
   try { $('#resume').focus({ preventScroll: true }); } catch (e) {}
@@ -12744,6 +12776,7 @@ $('#rp-quit').addEventListener('click', stopReplay);
 $('#rp-prog').addEventListener('click', e => { const R = REPLAY; if (!R.on || R.rec) return; const r = e.currentTarget.getBoundingClientRect(); replaySeek(R.t0 + clamp((e.clientX - r.left) / r.width, 0, 1) * (R.t1 - R.t0)); syncReplayBar(true); });
 $('#tomenu').addEventListener('click', toMenu);
 $('#resume').addEventListener('click', resume);
+$('#pause-retry').addEventListener('click', () => { if (!G.camp || NET.role) return; const i = G.camp.i; G.paused = false; pauseEl.hidden = true; blurActive(); startCampMatch(i); });
 $('#quit').addEventListener('click', toMenu);
 $('#btn-pause').addEventListener('click', () => { if (G.paused) resume(); else pause(); });
 muteBtn.addEventListener('click', toggleMute);
