@@ -3867,13 +3867,8 @@ function drawRpGround(c, t) {
       const x = (k % COLS) * T + T / 2, y = ((k / COLS) | 0) * T + T / 2, g = c.createRadialGradient(x, y, 2, x, y, T * 0.62);
       g.addColorStop(0, 'rgba(235,255,250,.95)'); g.addColorStop(0.5, 'rgba(70,230,200,.8)'); g.addColorStop(1, 'rgba(20,90,90,0)'); c.fillStyle = g; c.fillRect(x - T * 0.62, y - T * 0.62, T * 1.24, T * 1.24);
     }
-    for (const b of R.blades) if (b.t < 0) {
-      const a = 0.18 + 0.12 * Math.sin(t * 16);
-      c.fillStyle = `rgba(60,230,200,${a.toFixed(3)})`; c.strokeStyle = 'rgba(200,255,245,.8)'; c.lineWidth = 2; c.setLineDash([8, 6]); c.lineDashOffset = -t * 60 * b.dir;
-      if (b.row) { c.fillRect(T, b.i * T + 6, (COLS - 2) * T, T - 12); c.strokeRect(T, b.i * T + 6, (COLS - 2) * T, T - 12); }
-      else { c.fillRect(b.i * T + 6, T, T - 12, (ROWS - 2) * T); c.strokeRect(b.i * T + 6, T, T - 12, (ROWS - 2) * T); }
-      c.setLineDash([]);
-    }
+    // moisson : la faux géante arrive : chevrons cyan qui défilent dans son sens (annoncée, puis devant elle)
+    for (const b of R.blades) drawIncomingLane(c, b.row, b.i, b.dir, b.t < 0 ? b.pos : b.pos, t, b.t < 0 ? 0.85 : 0.55, '120,255,230');
   }
   const cs = p && p.alive && p.njCast;
   if (cs && cs.k === 'reap' && cs.cells) { const q = Math.min(1, cs.t / cs.dur); for (const k of cs.cells) warnCell(k, 0.22 + 0.4 * q); }
@@ -5065,11 +5060,9 @@ function cnDanger(S, E) {
 function drawCnGround(c, t) {
   const C = G.cn;
   c.save();
-  for (const s of C.shots) {
-    const q = 1 - s.warn / s.dur, a = (0.2 + 0.35 * q) * (0.75 + 0.25 * Math.sin(t * 24));
-    c.fillStyle = `rgba(255,40,25,${a.toFixed(3)})`;
-    if (s.lane === 'row') c.fillRect(T, s.i * T + 8, (COLS - 2) * T, T - 16); else c.fillRect(s.i * T + 8, T, T - 16, (ROWS - 2) * T);
-  }
+  // boulets : chevrons qui défilent depuis le canon (annoncés), puis devant le boulet tant qu'il roule
+  for (const s of C.shots) { const row = s.lane === 'row'; drawIncomingLane(c, row, s.i, s.dir, s.dir > 0 ? 0 : (row ? COLS - 1 : ROWS - 1), t, 0.45 + 0.55 * (1 - s.warn / s.dur)); }
+  for (const b of C.balls) drawIncomingLane(c, b.row, b.i, b.dir, b.pos, t, 0.6);
   for (const b of G.bombs) {
     if (b.kb !== 'mega') continue;
     const [cx, cy] = bombCell(b), a = (0.2 + 0.12 * Math.sin(t * 10)) * (b.timer < 1 ? 1.6 : 1);
@@ -5205,7 +5198,7 @@ function bossFrameTick(dt) {
 }
 const bossNearest = (B, team) => team.slice().sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
 function bossCrush(B) { for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - B.x) < 0.8 && Math.abs(p.y - B.y) < 0.8) kill(p, BOSS_ID); }
-function bossWarn(B, cells, dur, fire, delay, bolt) { if (cells.length) G.warn.push({ cells, t: -(delay || 0), dur, fire, by: B, bolt: !!bolt }); }
+function bossWarn(B, cells, dur, fire, delay, bolt, move) { if (cells.length) G.warn.push({ cells, t: -(delay || 0), dur, fire, by: B, bolt: !!bolt, move }); }
 // ----- Brisefer -----
 function bfTick(B, dt, team) {
   B.hitT = Math.max(0, B.hitT - dt);
@@ -5251,7 +5244,7 @@ function bfCast(B, team, force) {
     const cells = bossLine(bx, by, dx, dy, 16, true); if (!cells.length) { bfCast(B, team, 'seisme'); return; }
     B.dir = ax ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); B.face = dx || B.face;
     B.cast = R ? 0.7 : 0.9; B.pose = 'castF';
-    bossWarn(B, cells, B.cast, () => { if (B.alive) { B.chg = { dx, dy, n: cells.length, d: 0, again: R && !B.second }; B.cast = 0; } });
+    bossWarn(B, cells, B.cast, () => { if (B.alive) { B.chg = { dx, dy, n: cells.length, d: 0, again: R && !B.second }; B.cast = 0; } }, 0, false, [dx, dy]);
     njText(B, 'Charge !', '#ffb070', 16);
   } else if (kind === 'seisme') {
     // il abat son marteau : des anneaux de feu partent de lui
@@ -5905,7 +5898,7 @@ function cdSpell(C, kind, quiet) {
     lanes.slice(0, n).forEach(([row, i], j) => {
       const dir = Math.random() < 0.5 ? 1 : -1, cells = [];
       for (let s = 1; s < (row ? COLS : ROWS) - 1; s++) cells.push(row ? idx(s, i) : idx(i, s));
-      cdWarn(cells, 0.9, () => {}, j * 0.15);
+      G.warn.push({ cells, t: -(j * 0.15), dur: 0.9, fire: () => {}, hide: true });   // pour les dangers ; dessiné en chevrons (drawCdGround)
       C.gears.push({ row, i, dir, pos: dir > 0 ? 0 : (row ? COLS - 1 : ROWS - 1), v: [6.5, 7.2, 8][P], t: -(0.9 + j * 0.15) });
     });
   } else if (kind === 'heures') {   // des rayons partent du cadran vers quelques heures
@@ -5966,6 +5959,8 @@ function cdTeleport(C) {
 function drawCdGround(c, t) {
   const C = G.cd; if (!C.alive) return;
   c.save();
+  // rouages : chevrons qui défilent devant eux (annoncés, puis tant qu'ils roulent)
+  for (const g of C.gears) drawIncomingLane(c, g.row, g.i, g.dir, g.t < 0 ? (g.dir > 0 ? 0 : (g.row ? COLS - 1 : ROWS - 1)) : g.pos, t, g.t < 0 ? Math.min(1, 0.45 + 0.55 * (1 + g.t / 0.9)) : 0.6);
   for (const k of C.corners) {
     const x = (k % COLS + 0.5) * T, y = (((k / COLS) | 0) + 0.5) * T, a = 0.22 + 0.06 * Math.sin(t * 3);
     c.fillStyle = `rgba(140,210,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, T * 0.44, 0, TAU); c.fill();
@@ -11326,9 +11321,35 @@ function drawGolem(c, x, y, R, o) {
   if (o.hit) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(255,255,255,${o.hit})`; c.fillRect(-32, -34, 64, 64); }
   c.restore();
 }
+// Annonce d'un projectile qui ARRIVE (rouage, boulet, charge, faux de la moisson) : pas la case rouge d'une explosion
+// qui saute d'un coup, mais des chevrons jaunes qui défilent dans le sens de la course, sur un couloir à peine teinté.
+const INC_RGB = '255,205,80';
+function drawChevron(c, x, y, ang, a, rgb) {
+  if (a <= 0.02) return;
+  c.save(); c.translate(x, y); c.rotate(ang); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-7, -10); c.lineTo(5, 0); c.lineTo(-7, 10);
+  c.strokeStyle = `rgba(35,18,6,${(a * 0.7).toFixed(3)})`; c.lineWidth = 8.5; c.stroke();
+  c.strokeStyle = `rgba(${rgb},${a.toFixed(3)})`; c.lineWidth = 4.5; c.stroke();
+  c.restore();
+}
+function drawIncomingCells(c, cells, dx, dy, t, A, rgb = INC_RGB) {
+  const ang = Math.atan2(dy, dx);
+  for (const k of cells) {
+    const x = k % COLS, y = (k / COLS) | 0, wave = 0.5 + 0.5 * Math.sin(((x * dx + y * dy) - t * 9) * 1.2);
+    c.fillStyle = `rgba(${rgb},${(0.1 * A).toFixed(3)})`; c.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
+    drawChevron(c, (x + 0.5) * T, (y + 0.5) * T, ang, A * (0.3 + 0.7 * wave), rgb);
+  }
+}
+// tout un couloir (rangée ou colonne i), devant la position « from » du projectile, dans le sens dir
+function drawIncomingLane(c, row, i, dir, from, t, A, rgb) {
+  const n = row ? COLS : ROWS, cells = [];
+  for (let s = 1; s < n - 1; s++) { if (dir > 0 ? s < from + 0.5 : s > from - 0.5) continue; cells.push(row ? idx(s, i) : idx(i, s)); }
+  drawIncomingCells(c, cells, row ? dir : 0, row ? 0 : dir, t, A, rgb);
+}
 function drawWarn(c, t) {
   for (const w of G.warn) {
-    if (w.t < 0) continue;
+    if (w.t < 0 || w.hide) continue;
+    if (w.move) { drawIncomingCells(c, w.cells, w.move[0], w.move[1], t, Math.min(1, 0.45 + 0.55 * w.t / w.dur)); continue; }   // il arrive (charge…)
     const q = w.t / w.dur, a = (0.18 + 0.4 * q) * (0.7 + 0.3 * Math.sin(t * 24));
     if (w.bolt) {   // éclair à venir (défi 10) : case bleue et cercle qui se resserre (sans croix)
       for (const k of w.cells) { const x = (k % COLS + 0.5) * T, y = ((k / COLS) | 0) * T + T / 2; c.fillStyle = `rgba(90,170,255,${(a * 0.8).toFixed(3)})`; c.fillRect(x - T / 2 + 3, y - T / 2 + 3, T - 6, T - 6);
