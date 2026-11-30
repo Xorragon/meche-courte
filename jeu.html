@@ -11589,9 +11589,9 @@ function startCampMatch(i) {
     blurActive(); return;
   }
   if (c.tower) {
-    // campagne 2, défi 9 : seul dans la tour, 1 bombe de portée 1, un peu plus rapide
+    // campagne 2, défi 9 : seul dans la tour, 2 bombes de portée 1, un peu plus rapide
     setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-    newRound(); me.maxBombs = 1; me.range = 1; me.speedLv = 2; setupHud();
+    newRound(); me.maxBombs = 2; me.range = 1; me.speedLv = 2; setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
