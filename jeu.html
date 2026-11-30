@@ -1070,7 +1070,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
         <p id="keys-help-0"></p>
         <p id="keys-help-1"></p>
         <p id="pad-help"></p>
-        <p class="small">La manette navigue aussi dans les menus (croix ou stick, <kbd>A</kbd> pour valider, <kbd>B</kbd> pour revenir). Seul ou en ligne, clavier et manette pilotent ton perso. À deux sur un clavier : avec une manette, elle pilote le joueur 2 ; avec deux, la 1re pilote le joueur 1 et la 2e le joueur 2. <kbd>Échap</kbd> met en pause, <kbd>M</kbd> coupe le son.</p>
+        <p class="small">La manette navigue aussi dans les menus (croix ou stick, <kbd>A</kbd> pour valider, <kbd>B</kbd> pour revenir). En jeu, sur les grandes cartes, le stick droit fait regarder plus loin ; la caméra revient sur ton perso dès que tu le lâches. Seul ou en ligne, clavier et manette pilotent ton perso. À deux sur un clavier : avec une manette, elle pilote le joueur 2 ; avec deux, la 1re pilote le joueur 1 et la 2e le joueur 2. <kbd>Échap</kbd> met en pause, <kbd>M</kbd> coupe le son.</p>
       </div>
       <div class="row" style="justify-content:flex-start">
         <button class="ghost tiny" type="button" id="help-keys">Changer les touches</button>
@@ -7939,16 +7939,22 @@ function updateCamera(dt) {
     L.x += (lx - L.x) * k; L.y += (ly - L.y) * k;
   } else if (!cfg.lead || G.camSnap) { L.x = 0; L.y = 0; }
   px += L.x; py += L.y;
+  // stick droit de la manette : la caméra part voir plus loin (jusqu'aux trois quarts d'un écran, ton perso peut sortir de l'écran) et revient sur le perso dès qu'on le lâche
+  const LK = G.lookS || (G.lookS = { x: 0, y: 0 }), lt = G.look && !G.paused ? G.look : { x: 0, y: 0 }, lk = 1 - Math.exp(-dt / 0.12);
+  LK.x += (lt.x * W * 0.75 - LK.x) * lk; LK.y += (lt.y * H * 0.75 - LK.y) * lk;
+  if (Math.abs(LK.x) < 0.5 && Math.abs(LK.y) < 0.5) { LK.x = 0; LK.y = 0; }
+  const looking = LK.x || LK.y;
   const F = G.camF || (G.camF = { x: px, y: py }), V = G.camV || (G.camV = { x: 0, y: 0 });
   if (G.camSnap) { F.x = px; F.y = py; }
   if (px - F.x > DX) F.x = px - DX; else if (F.x - px > DX) F.x = px + DX;
   if (py - F.y > DY) F.y = py - DY; else if (F.y - py > DY) F.y = py + DY;
-  const tx = clamp(F.x - W / 2, 0, COLS * T - W), ty = G.dk && G.dk.started ? 0 : clamp(F.y - H / 2, 0, ROWS * T - H);   // défi 10 : dans l'arène, la caméra la montre en entier
+  const tx = clamp(clamp(F.x - W / 2, 0, COLS * T - W) + LK.x, 0, COLS * T - W), ty = G.dk && G.dk.started ? 0 : clamp(clamp(F.y - H / 2, 0, ROWS * T - H) + LK.y, 0, ROWS * T - H);   // défi 10 : dans l'arène, la caméra la montre en entier
   if (G.camSnap || Math.abs(tx - G.cam.x) > W * 1.5 || Math.abs(ty - G.cam.y) > H * 1.5) {
     G.cam.x = tx; G.cam.y = ty; V.x = 0; V.y = 0; G.camSnap = false; return;
   }
-  G.cam.x = smoothDamp(G.cam.x, tx, V, 'x', cfg.st, dt);
-  G.cam.y = smoothDamp(G.cam.y, ty, V, 'y', cfg.st, dt);
+  G.cam.x = smoothDamp(G.cam.x, tx, V, 'x', looking ? Math.min(cfg.st, 0.12) : cfg.st, dt);
+  G.cam.y = smoothDamp(G.cam.y, ty, V, 'y', looking ? Math.min(cfg.st, 0.12) : cfg.st, dt);
+  if (looking) return;   // en regardant au loin, ton perso peut sortir de l'écran
   const mx = 2 * T, my = 2 * T;
   px = (me.x + 0.5) * T; py = (me.y + 0.5) * T;
   G.cam.x = clamp(G.cam.x, clamp(px + mx - W, 0, COLS * T - W), clamp(px - mx, 0, COLS * T - W));
@@ -14287,6 +14293,7 @@ function pollPads() {
   if (!navigator.getGamepads) return;
   let list; try { list = navigator.getGamepads(); } catch (e) { return; }
   const order = [], now = performance.now(), pb = settings.pad;
+  let look = null;   // stick droit de la manette de ton perso : regarder plus loin
   for (const gp of list) if (gp && gp.connected) order.push(gp.index);
   for (const gp of list) {
     if (!gp || !gp.connected) continue;
@@ -14348,6 +14355,10 @@ function pollPads() {
         if (p && !p.ai && !p.remote) {
           if (dir !== st.dir) { removeFrom(p.dirStack, code); if (dir) p.dirStack.push(code); st.dir = dir; padDir[code] = dir; }
           padVec[code] = dir ? vec : null;
+          if (p === G.players[viewIdx()] && gp.axes.length >= 4) {
+            const rx = gp.axes[2] || 0, ry = gp.axes[3] || 0, m = Math.hypot(rx, ry);
+            if (m > 0.22) { const q = Math.min(1, (m - 0.22) / 0.7) / m; look = { x: rx * q, y: ry * q }; }
+          }
           if (G.mode === 'br' && hit(8) && !Object.values(pb).includes(8)) cycleCam();
           if (G.tg && hit(8) && !Object.values(pb).includes(8)) { openTip(); document.body.classList.add('pad-nav'); }   // défi 4 : Select ouvre l'astuce
           [2, 3, 4, 5, 1, 6].filter(bi => !Object.values(pb).includes(bi)).slice(0, 4).forEach((bi, sl) => { if (hit(bi)) emoteSlot(p, sl); });   // emotes : les 4 premiers boutons libres
@@ -14360,6 +14371,7 @@ function pollPads() {
     }
     st.prev = gp.buttons.map(b => b.pressed);
   }
+  G.look = look;
 }
 function padStatus() {
   const el = $('#pad-status'); if (!el || !navigator.getGamepads) return;
