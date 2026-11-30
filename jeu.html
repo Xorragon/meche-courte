@@ -9224,8 +9224,11 @@ function drawParticles(c) {
 }
 
 /* ---------- Bandeaux ---------- */
+// Bandeau. Pendant le jeu (on peut bouger et mourir), il ne cache plus le milieu de l'écran : petite étiquette en haut,
+// ou en bas quand ton perso est dans le haut de l'écran. Avant et après la manche, le grand bandeau au centre.
 function drawBanner(c, text, sub, color, alpha) {
   if (alpha <= 0) return;
+  if (G.phase === 'play' && inGame()) { drawBannerSmall(c, text, sub, color, alpha); return; }
   c.save(); c.globalAlpha = clamp(alpha, 0, 1);
   const g = c.createLinearGradient(0, 0, W, 0);
   g.addColorStop(0, 'rgba(12,18,12,0)'); g.addColorStop(0.2, 'rgba(12,18,12,.72)'); g.addColorStop(0.8, 'rgba(12,18,12,.72)'); g.addColorStop(1, 'rgba(12,18,12,0)');
@@ -9237,6 +9240,27 @@ function drawBanner(c, text, sub, color, alpha) {
   c.lineJoin = 'round'; c.lineWidth = 10; c.strokeStyle = '#2a1508'; c.strokeText(text, W / 2, ty + 3);
   c.fillStyle = color; c.fillText(text, W / 2, ty);
   if (sub) { c.font = '800 19px "Alegreya Sans", sans-serif'; c.fillStyle = '#f3e5c0'; c.fillText(sub, W / 2, H / 2 + 36); }
+  c.restore();
+}
+
+function drawBannerSmall(c, text, sub, color, alpha) {
+  c.save(); c.globalAlpha = clamp(alpha, 0, 1) * 0.94;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  let size = 22; c.font = `${size}px "Bagel Fat One", sans-serif`;
+  while (c.measureText(text).width > W - 90 && size > 14) { size -= 1; c.font = `${size}px "Bagel Fat One", sans-serif`; }
+  const tw = c.measureText(text).width;
+  let ss = 14; c.font = `800 ${ss}px "Alegreya Sans", sans-serif`;
+  while (sub && c.measureText(sub).width > W - 90 && ss > 11) { ss -= 1; c.font = `800 ${ss}px "Alegreya Sans", sans-serif`; }
+  const sw = sub ? c.measureText(sub).width : 0, w = Math.min(W - 40, Math.max(tw, sw) + 36), h = sub ? size + ss + 22 : size + 16;
+  // en haut (sous les barres de boss), ou en bas si ton perso est dans le tiers haut de l'écran
+  const me = G.players[localIdx()], py = me && me.alive ? (me.y + 0.5) * T + camTY / K : H;
+  const y = py < H * 0.38 ? H - h - 14 : 62, x = (W - w) / 2;
+  c.fillStyle = 'rgba(12,18,12,.6)'; c.strokeStyle = 'rgba(255,240,200,.16)'; c.lineWidth = 1.5;
+  c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 12) : c.rect(x, y, w, h); c.fill(); c.stroke();
+  c.font = `${size}px "Bagel Fat One", sans-serif`; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#2a1508';
+  const ty = y + 8 + size / 2;
+  c.strokeText(text, W / 2, ty + 1.5); c.fillStyle = color; c.fillText(text, W / 2, ty);
+  if (sub) { c.font = `800 ${ss}px "Alegreya Sans", sans-serif`; c.fillStyle = '#f3e5c0'; c.fillText(sub, W / 2, y + h - 8 - ss / 2); }
   c.restore();
 }
 
