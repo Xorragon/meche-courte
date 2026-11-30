@@ -3712,7 +3712,7 @@ function drawDyna(c, x, y, b, t) {
    (puis il fauche), moisson (des faux géantes balaient des rangées entières), marque de la mort, puis deux faux à la fois. ---------- */
 const RP_HP = 6, RP_SCY_V = 8.5, RP_SCY_MAX = 7;
 const RP_CD = [2.8, 2.5, 2.25, 2.0, 1.8, 1.55], RP_CAST_K = [1, 0.95, 0.9, 0.86, 0.82, 0.76], RP_SHOT_CD = [1.9, 1.75, 1.6, 1.45, 1.3, 1.1];
-const RP_BLINK_CD = [4.5, 4.1, 3.7, 3.3, 2.9, 2.5], RP_SOUL_V = [2.2, 2.3, 2.4, 2.5, 2.7, 2.9], RP_BLADE_V = 10;
+const RP_BLINK_CD = [4.5, 4.1, 3.7, 3.3, 2.9, 2.5], RP_SOUL_V = [2.2, 2.3, 2.4, 2.5, 2.7, 2.9], RP_SOUL_LIFE = 3.5, RP_BLADE_V = 10;   // une âme à la fois, 3,5 s
 const RP_NAMES = { scythe: 'Faux volante', reap: 'Fauchage', shadow: 'Pas de l\'ombre', near: 'Pas de l\'ombre', souls: 'Âmes errantes', harvest: 'Moisson', mark: 'Marque de la mort', rain: 'Ronde des faux' };
 const RP_DUR = { scythe: 0.42, reap: 0.55, shadow: 0.5, near: 0.45, souls: 0.85, harvest: 0.85, mark: 0.7 };
 function rpState() { const nj = G.nj; if (!nj.rp) nj.rp = { hz: new Map(), souls: [], blades: [], mark: null, blinkCd: 3, blinkT: 0 }; return nj.rp; }
@@ -3752,7 +3752,7 @@ function rpChoose(p) {
     if (!reach.has(idx(px, py)) && reach.size < 14) { const to = arBlinkTo(p, true, R.hz); if (to) return { k: 'near', tx: to[0], ty: to[1] }; }
   }
   if (d0 <= 2) opts.push([4, { k: 'reap', cells: rpReapCells(sx, sy) }]);   // trop près de lui : il fauche
-  if (R.souls.length < 5) opts.push([1.1, { k: 'souls' }]);
+  if (!R.souls.length) opts.push([0.8, { k: 'souls' }]);   // une seule âme à la fois
   if (P >= 1) { const sp = rpShadowSpot(p); if (sp) opts.push([1.4, { k: 'shadow', tx: sp[0], ty: sp[1] }]); }
   if (P >= 2) opts.push([1.3, { k: 'harvest', px, py }]);
   if (P >= 3 && !R.mark) opts.push([1.2, { k: 'mark' }]);
@@ -3791,8 +3791,8 @@ function rpFire(p, c) {
     return;
   }
   if (c.k === 'souls') {
-    const n = [2, 2, 3, 3, 4, 4][P];
-    for (let j = 0; j < n; j++) { const a = j * TAU / n + Math.random() * 0.5; R.souls.push({ x: p.x + Math.cos(a) * 0.7, y: p.y + Math.sin(a) * 0.7, a, t: -0.35 - j * 0.15, life: 6.5, v: RP_SOUL_V[P], ph: Math.random() * TAU }); }
+    if (R.souls.length) return;
+    { const a = Math.atan2(me.y - p.y, me.x - p.x); R.souls.push({ x: p.x + Math.cos(a) * 0.7, y: p.y + Math.sin(a) * 0.7, a, t: -0.35, life: RP_SOUL_LIFE, v: RP_SOUL_V[P], ph: Math.random() * TAU }); }
     Sfx.play('njcast'); return;
   }
   if (c.k === 'harvest') {   // des faux géantes balaient des rangées et des colonnes entières, la tienne d'abord
@@ -3899,12 +3899,14 @@ function drawRpTop(c, t) {
   c.save();
   for (const o of R.souls) {
     if (o.t < 0) continue;
+    c.globalAlpha = clamp((o.life - o.t) / 0.6, 0, 1);   // elle s'efface à la fin
     const x = (o.x + 0.5) * T, y = (o.y + 0.5) * T - 12 + Math.sin(o.ph) * 3, tx = x - Math.cos(o.a) * 16, ty = y - Math.sin(o.a) * 16;
     const g = c.createRadialGradient(x, y, 1, x, y, 16); g.addColorStop(0, 'rgba(240,255,252,.95)'); g.addColorStop(0.45, 'rgba(110,240,215,.75)'); g.addColorStop(1, 'rgba(30,120,110,0)');
     c.fillStyle = 'rgba(110,240,215,.25)'; c.beginPath(); c.moveTo(x, y - 9); c.quadraticCurveTo(tx, ty - 4, tx - Math.cos(o.a) * 8, ty - Math.sin(o.a) * 8); c.quadraticCurveTo(tx, ty + 4, x, y + 9); c.fill();
     c.fillStyle = g; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.fill();
     c.fillStyle = '#123a36'; c.beginPath(); c.arc(x - 3.5, y - 1, 2, 0, TAU); c.arc(x + 3.5, y - 1, 2, 0, TAU); c.fill();
   }
+  c.globalAlpha = 1;
   for (const b of R.blades) {
     if (b.t < 0) continue;
     const x = ((b.row ? b.pos : b.i) + 0.5) * T, y = ((b.row ? b.i : b.pos) + 0.5) * T - 8;
