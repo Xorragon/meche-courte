@@ -5733,7 +5733,7 @@ function cdInit(c) {
   for (let k = 0; k < N; k++) { if (G.grid[k] === CRATE) { crates0.push(k); G.hidden[k] = -1; } }   // pas de bonus dans les caisses
   const owner = { id: BOSS_ID, npc: true, name: 'Cadranor', skin: CADRAN_SKIN, cs: [0, 0, 0, 0, 0, 0, 0], pal: { ...palFor(3), coat: '#6a5530', ui: '#ffd166' }, active: 0, alive: true };
   G.groundDirty = true;
-  return { cx, cy, body, crates0, corners, bubble: 0, owner, hp: c.hp || CD_HP, max: c.hp || CD_HP, phase: 0, inv: 0, hitT: 0, castT: 3, cast: null, minA: -Math.PI / 2, hourA: Math.PI / 6, birds: [], gears: [], slow: [], bolts: [], bell: 0, alive: true, deadT: 0, nextHour: (c.hp || CD_HP) - 10, minuitCd: 0, t: 0, spell: '', spellT: -9 };
+  return { cx, cy, body, crates0, corners, bubble: 0, owner, hp: c.hp || CD_HP, max: c.hp || CD_HP, phase: 0, inv: 0, hitT: 0, castT: 3, cast: null, minA: -Math.PI / 2, hourA: -Math.PI / 2, hourJ: null, birds: [], gears: [], slow: [], bolts: [], bell: 0, alive: true, deadT: 0, nextHour: (c.hp || CD_HP) - 10, minuitCd: 0, t: 0, spell: '', spellT: -9 };
 }
 const cdBodyAt = k => !!(G.cd && G.cd.alive && G.cd.body.has(k));
 // dans un coin, le joueur est à l'abri de tout (sorts de Cadranor et ses propres bombes) : une bulle le montre
@@ -5770,11 +5770,14 @@ function cdDamage(b) {
     G.rageMsg = ph === 1 ? ['Cadranor accélère le temps !', 'La petite aiguille entre en jeu'] : ['Minuit sonne !', 'La grande aiguille se dédouble, tout va plus vite'];
     if (ph === 2) C.minuitCd = 6;
   }
-  if (C.hp <= C.nextHour) {   // il sonne l'heure : invulnérable un instant, et des anneaux de feu
+  if (C.hp <= C.nextHour) {   // il sonne l'heure : invulnérable un instant, des anneaux de feu, l'heure change et il t'envoie ailleurs
     while (C.hp <= C.nextHour) C.nextHour -= 10;
     C.inv = CD_INV; C.bell = 1.2; cdSpell(C, 'sonnerie', true);
-    const h = Math.floor((C.max - C.hp) / 10);
-    if (!changed) { G.rageMsg = [`Cadranor sonne ${h} coup${h > 1 ? 's' : ''} !`, 'Il est invulnérable un instant']; G.rageFlash = 1.6; }
+    const h = Math.min(11, Math.floor((C.max - C.hp) / 10));
+    C.hourJ = { from: C.hourA, to: C.hourA + ((((-Math.PI / 2 + h * TAU / 12) - C.hourA) % TAU) + TAU) % TAU, t: 0 };   // la petite aiguille saute sur la nouvelle heure
+    cdTeleport(C);
+    if (!changed) { G.rageMsg = [`Il est ${h} heure${h > 1 ? 's' : ''} !`, 'L\'heure change : Cadranor t\'envoie ailleurs']; G.rageFlash = 1.8; }
+    else njText({ x: C.cx, y: C.cy - 2.2 }, `Il est ${h} heure${h > 1 ? 's' : ''} !`, '#ffe9b0', 18);
   }
 }
 function cdShatter(C) {
@@ -5790,6 +5793,7 @@ function cdTick(dt) {
   C.inv = Math.max(0, C.inv - dt); C.minuitCd = Math.max(0, C.minuitCd - dt);
   // les aiguilles tournent (la grande dans le sens des aiguilles d'une montre, la petite à l'envers)
   C.minA += CD_MIN[C.phase].w * dt; C.hourA += CD_HOUR.w[C.phase] * dt;
+  if (C.hourJ) { const J = C.hourJ; J.t += dt; J.to += CD_HOUR.w[C.phase] * dt; const q = Math.min(1, J.t / 0.5); C.hourA = J.from + (J.to - J.from) * (1 - (1 - q) * (1 - q)); if (q >= 1) C.hourJ = null; }
   if (me.alive && !(me.shield > 0) && cdHandHits(C, me.x, me.y, 0.45)) kill(me, BOSS_ID);
   for (const b of G.bombs) if (b.timer > 0 && !b.mdx && !b.mdy && cdHandHits(C, b.x, b.y, 0.5)) b.timer = 0;   // elles font sauter les bombes
   // coucous : ils foncent sur toi et sautent
@@ -5894,6 +5898,27 @@ function cdSpell(C, kind, quiet) {
     G.rageMsg = ['Minuit !', 'Cours vers une case dorée']; G.rageFlash = 1.4;
   }
 }
+// l'heure change : Cadranor t'envoie sur une case libre ailleurs (loin de toi, de son corps et de ses anneaux, hors des coins),
+// où rien ne va sauter tout de suite et où les aiguilles ne passeront pas dans les 1,5 s qui suivent ; 1,2 s de bouclier à l'arrivée
+function cdTeleport(C) {
+  const me = G.players[0]; if (!me.alive) return;
+  const D = computeDanger(null), ox = Math.round(me.x), oy = Math.round(me.y), hourTo = C.hourJ ? C.hourJ.to : C.hourA;
+  const handsLater = (x, y) => { for (let tt = 0; tt <= 1.5; tt += 0.25) { const F = { ...C, minA: C.minA + CD_MIN[C.phase].w * tt, hourA: hourTo + CD_HOUR.w[C.phase] * tt }; if (cdHandHits(F, x, y, 1.1)) return true; } return false; };
+  let best = [], loose = null, ls = -1;
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+    const k = idx(x, y);
+    if (G.grid[k] !== EMPTY || G.bombAt[k] || C.corners.has(k) || D.S[k] !== Infinity) continue;
+    const dc = Math.hypot(x - C.cx, y - C.cy), dm = Math.abs(x - ox) + Math.abs(y - oy);
+    if (dc < 4.5) continue;
+    if (dm > ls) { ls = dm; loose = [x, y]; }
+    if (dm >= 6 && !handsLater(x, y)) best.push([x, y]);
+  }
+  const to = best.length ? best[(Math.random() * best.length) | 0] : loose; if (!to) return;
+  njPuff(me.x, me.y, 14); Sfx.play('poof');
+  me.x = to[0]; me.y = to[1]; me.moving = false; me.shield = Math.max(me.shield || 0, 1.2); me.cdSlow = 0;
+  njPuff(me.x, me.y, 14); njText(me, 'Téléporté !', '#ffe9b0', 15);
+  if (!reduceMotion) G.shake = Math.max(G.shake, 6);
+}
 // ----- dessin (provisoire) -----
 // les coins-abris : un cercle bleu pâle au sol, avec un petit bouclier
 function drawCdGround(c, t) {
@@ -5954,6 +5979,7 @@ function drawCdTop(c, t) {
     c.save(); c.shadowColor = eye; c.shadowBlur = 10; c.fillStyle = eye; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * F * 0.32, y - F * 0.18, 6, 4, 0, 0, TAU); c.fill(); } c.restore();
     c.strokeStyle = '#1a120c'; c.lineCap = 'round';
     for (const [a, len] of cdHands(C)) { c.lineWidth = len > 5 ? 3 : 4.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * F * (len > 5 ? 0.9 : 0.6), y + Math.sin(a) * F * (len > 5 ? 0.9 : 0.6)); c.stroke(); }
+    if (C.phase < 1) { c.lineWidth = 4.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(C.hourA) * F * 0.6, y + Math.sin(C.hourA) * F * 0.6); c.stroke(); }   // petite aiguille du cadran (pas encore en feu)
     c.fillStyle = '#d9a63a'; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill();
     if (C.inv > 0) { c.strokeStyle = `rgba(255,214,102,${(0.55 + 0.3 * Math.sin(t * 16)).toFixed(3)})`; c.lineWidth = 5; body(); c.stroke(); }
     if (C.hitT > 0) { c.globalAlpha = 0.55 * C.hitT / 0.25; c.fillStyle = '#fff'; body(); c.fill(); c.globalAlpha = 1; }
