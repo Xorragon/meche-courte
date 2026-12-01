@@ -5866,7 +5866,7 @@ function cdPick(C, not) {
   const me = G.players[0], d = Math.max(Math.abs(me.x - C.cx), Math.abs(me.y - C.cy));
   const opts = [['sonnerie', d <= 4 ? 3 : 1], ['rouages', 2.2], ['heures', 2.4]];
   if (C.birdCd <= 0 && !C.birds.length) opts.push(['coucou', 2.2]);   // les coucous : gros temps de recharge, et jamais tant qu'il en reste
-  if (C.phase >= 1) opts.push(['ralenti', 1.6], ['rembobine', 1.2]);
+  if (C.phase >= 1) opts.push(['ralenti', 1.6], ['rembobine', C.phase >= 2 ? 0.55 : 1.2]);   // phase finale : les caisses reviennent 2 fois moins souvent
   if (C.phase >= 2 && C.minuitCd <= 0) opts.push(['minuit', 2.5]);
   const list = opts.filter(o => o[0] !== not);
   let r = Math.random() * list.reduce((a, o) => a + o[1], 0); for (const [n, w] of list) { r -= w; if (r <= 0) return n; }
