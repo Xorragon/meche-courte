@@ -219,6 +219,7 @@ body.train-on #hud-b{display:none}
 .kicker{margin:0 0 8px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--gold)}
 .title{font-family:var(--font-display);font-weight:400;font-size:clamp(60px,11vw,120px);line-height:.84;margin:0;color:var(--parchment);text-shadow:0 5px 0 #6d3410,0 14px 34px rgba(0,0,0,.6);text-wrap:balance}
 .title span{color:var(--ember)}
+.title.logo{line-height:0;text-shadow:none}.title.logo img{display:block;width:clamp(230px,27vw,360px);height:auto;margin:-6px 0 -4px -6px}
 .fuse{position:relative;height:6px;width:100%;margin:20px 0 28px;border-radius:3px;background:repeating-linear-gradient(90deg,#a06e37 0 7px,#6b4521 7px 11px);animation:burn 10s linear infinite}
 .fuse::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0 22%,#ffb020 45%,rgba(255,122,47,0) 72%);box-shadow:0 0 18px 6px rgba(255,140,40,.5);animation:flick .14s steps(2) infinite}
 @keyframes burn{from{width:100%}to{width:4%}}
@@ -852,7 +853,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
     <p class="kicker">Jusqu'à 4 artificiers</p>
-    <h1 class="title">Bom<span>zo</span></h1>
+    <h1 class="title logo"><img src="assets/logo.svg" alt="Bomzo" width="450" height="180"></h1>
     <div class="fusebox"><div class="fuse" aria-hidden="true"></div></div>
     <div class="mbtns">
       <button class="mbtn main" id="btn-search" type="button"><b>Classé</b><span>En ligne contre de vrais joueurs · rapporte de l'XP</span></button>
