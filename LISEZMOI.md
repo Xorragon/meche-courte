@@ -1,4 +1,4 @@
-# Mèche Courte : le site
+# Bomzo : le site
 
 - `index.html` : la page d'accueil du jeu
 - `jeu.html` : le jeu (contre l'ordi, à deux sur un clavier, en ligne avec un pote)

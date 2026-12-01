@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jouer · Mèche Courte</title>
-<meta name="description" content="Mèche Courte, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
+<title>Jouer · Bomzo</title>
+<meta name="description" content="Bomzo, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -853,7 +853,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
     <p class="kicker">Jusqu'à 4 artificiers</p>
-    <h1 class="title">Mèche<br><span>Courte</span></h1>
+    <h1 class="title">Bom<span>zo</span></h1>
     <div class="fusebox"><div class="fuse" aria-hidden="true"></div></div>
     <div class="mbtns">
       <button class="mbtn main" id="btn-search" type="button"><b>Classé</b><span>En ligne contre de vrais joueurs · rapporte de l'XP</span></button>
@@ -7853,13 +7853,13 @@ function replayVideo() {
 function finishVideo() { const R = REPLAY, mr = R.rec; R.rec = null; R.paused = true; try { mr.stop(); } catch (e) {} syncReplayBar(true); }
 function offerVideo(blob, ext) {
   const R = REPLAY; if (!R.on) return;
-  const name = `meche-courte-replay.${ext}`, url = URL.createObjectURL(blob), dl = $('#rp-dl');
+  const name = `bomzo-replay.${ext}`, url = URL.createObjectURL(blob), dl = $('#rp-dl');
   if (R.vidUrl) URL.revokeObjectURL(R.vidUrl); R.vidUrl = url;
   dl.href = url; dl.download = name; dl.hidden = false;
   $('#rp-msg').textContent = `Vidéo prête (${Math.max(1, Math.round(blob.size / 1e5) / 10)} Mo).`;
   let file = null; try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
   const sh = $('#rp-share'); sh.hidden = !(file && navigator.canShare && navigator.canShare({ files: [file] }));
-  sh.onclick = () => { navigator.share({ files: [file], title: 'Mèche Courte', text: 'Regarde cette action sur Mèche Courte !' }).catch(() => {}); };
+  sh.onclick = () => { navigator.share({ files: [file], title: 'Bomzo', text: 'Regarde cette action sur Bomzo !' }).catch(() => {}); };
   try { dl.click(); } catch (e) {}
 }
 function drawReplayMark(c, t) {
@@ -7869,7 +7869,7 @@ function drawReplayMark(c, t) {
   c.fillStyle = 'rgba(10,16,10,.65)'; rr(c, 10, 10, w, 26, 13); c.fill();
   c.fillStyle = Math.sin(t * 6) > -0.3 ? '#ff4f4f' : 'rgba(255,79,79,.35)'; c.beginPath(); c.arc(23, 23, 5, 0, TAU); c.fill();
   c.fillStyle = '#f3e5c0'; c.textBaseline = 'middle'; c.fillText(tx, 33, 24);
-  c.font = '14px "Bagel Fat One", sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.55)'; c.fillText('Mèche Courte', W - 12, H - 16);
+  c.font = '14px "Bagel Fat One", sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.55)'; c.fillText('Bomzo', W - 12, H - 16);
   c.restore();
 }
 function syncReplayBtn() {
