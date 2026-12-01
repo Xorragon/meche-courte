@@ -256,6 +256,20 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .home .title{font-size:clamp(70px,7vw,104px)}
   .home-me{margin-top:6px}
 }
+/* grands écrans : le menu profite de la place (boutons plus grands, plus espacés) */
+@media (min-width:1100px) and (min-height:821px){
+  .home-grid{grid-template-columns:minmax(0,546px) minmax(0,600px)}
+  .home .title.logo img{width:clamp(300px,30vw,460px)}
+  .home-play .mbtns{margin-top:30px;gap:18px}
+  .home-play .mbtn{min-height:96px;padding:20px 28px;border-radius:20px}
+  .home-play .mbtn b{font-size:34px}
+  .home-play .mbtn.camp{min-height:88px}
+  .home-play .mbtn.camp .ci i{width:14px;height:14px}
+  .home-play .mbtn.sm3{min-height:84px;padding:16px 20px}
+  .home-play .mbtn.sm3 b{font-size:25px}
+  .home .mlinks{margin-top:34px;gap:12px}
+  .home .mlinks .ghost.tiny{padding:11px 18px;font-size:16px}
+}
 @media (max-height:820px) and (min-width:1100px){.home .title{font-size:78px}.home-top{margin-bottom:8px}.home-play .mbtns{margin-top:12px}.mbtn{padding:12px 18px 11px}.mbtn b{font-size:23px}}
 @media (max-width:640px){.home .mbtn.camp{grid-template-columns:1fr}.home .mbtn.camp .ci{grid-row:auto;margin-bottom:4px}.home .title{font-size:clamp(52px,16vw,72px)}.home-me{padding:14px 12px 8px;border-radius:18px}}
 .fusebox{width:min(460px,100%)}
@@ -649,6 +663,7 @@ kbd{font:800 12px/1 var(--font-body);letter-spacing:.05em;padding:5px 7px;border
 .box.camp{max-width:860px;width:100%}
 .camp-path{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:10px 8px;width:100%;margin:14px 0 6px;padding:18px 14px 14px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25));border:1px solid rgba(243,229,192,.14)}
 @media (max-width:640px){.camp-path{grid-template-columns:repeat(5,1fr)}}
+.camp-node .cl.bt{color:var(--gold);font-variant-numeric:tabular-nums}
 .camp-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--parchment);font:800 11px/1 var(--font-body);cursor:pointer}
 .camp-med{position:relative;width:100%;max-width:66px;aspect-ratio:1;border-radius:50%;padding:3px;background:linear-gradient(160deg,#4a4f4a,#1b201c);box-shadow:0 5px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.3);transition:transform .15s}
 .camp-med canvas{display:block;width:100%;height:100%;border-radius:50%;filter:grayscale(1) brightness(.5) contrast(.9);transition:filter 1.3s ease}
@@ -854,7 +869,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
     <p class="kicker">Jusqu'à 4 artificiers</p>
-    <h1 class="title logo"><img src="assets/logo.svg" alt="Bomzo" width="450" height="180"></h1>
+    <h1 class="title logo"><img src="assets/logo.svg" alt="Bomzo" width="470" height="180"></h1>
     <div class="fusebox"><div class="fuse" aria-hidden="true"></div></div>
     <div class="mbtns">
       <button class="mbtn main" id="btn-search" type="button"><b>Classé</b></button>
@@ -1990,7 +2005,7 @@ const Music = {
     if (this.paused) { this.paused = false; if (cur.name && !cur.el.ended) this.start(cur); }
     const raging = (G.boss && G.bosses.some(B => B.alive && B.rage)) || (G.tw && G.time < 30) || (G.cd && G.cd.phase >= 1) || (G.dk && G.dk.phase >= 1) || (G.asc && G.asc.rage) || (G.camp && G.camp.survive && G.phase === 'play' && G.time <= G.camp.rageAt);
     const scene = REPLAY.on ? this.scene || 'home' : G.mode === 'br' ? 'br' : G.mode === 'match' ? (G.camp && (G.camp.npc || G.camp.demon || G.camp.climb || G.camp.tower || G.camp.clockBoss) ? (raging ? 'rage' : 'boss') : 'classic')
-      : (!document.getElementById('camp').hidden || !document.getElementById('vs').hidden) ? 'camp' : 'home';
+      : (!document.getElementById('camp').hidden || !document.getElementById('vs').hidden || (!document.getElementById('ranks').hidden && document.getElementById('ranks').dataset.from === 'camp')) ? 'camp' : 'home';
     const ph = G.phase, newGame = (this.prevPh === 'matchEnd' || this.prevPh === 'brEnd') && ph !== this.prevPh && !REPLAY.on
       || (scene === 'classic' && G.round < this.prevRound);
     if (scene !== this.scene) { this.scene = scene; this.next(scene, cur.name ? 1.4 : 0.8); }
@@ -11489,7 +11504,8 @@ function renderCamp() {
     const med = document.createElement('span'); med.className = 'camp-med';
     const cv = document.createElement('canvas'); cv.width = cv.height = 132; drawPortrait(cv, palFor(1), c.foe); med.appendChild(cv);
     const cn = document.createElement('span'); cn.className = 'cn'; cn.textContent = campNum(i);
-    const cl = document.createElement('span'); cl.className = 'cl'; cl.textContent = soon ? 'Bientôt' : done ? 'Réussi' : ready ? 'À relever' : 'Verrouillé';
+    const bt = done ? defiBest(i) : 0;   // meilleur temps de passage en contre-la-montre, à la place de « Réussi »
+    const cl = document.createElement('span'); cl.className = 'cl' + (bt ? ' bt' : ''); cl.textContent = soon ? 'Bientôt' : bt ? '⏱ ' + fmtRun(bt / 1000) : done ? 'Réussi' : ready ? 'À relever' : 'Verrouillé';
     b.append(med, cn, cl);
     if (done) { const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = '✓'; b.appendChild(ck); }
     else if (!ready) { const lk = document.createElement('span'); lk.className = 'lk'; lk.textContent = '🔒'; b.appendChild(lk); }
@@ -11922,6 +11938,14 @@ const runEndEl = $('#run-end');
 const fmtRun = (s, sign) => { const d = Math.round(Math.abs(s) * 10), m = Math.floor(d / 600), r = d % 600; return (sign ? (s < 0 ? '−' : '+') : '') + `${m}:${String(Math.floor(r / 10)).padStart(2, '0')}.${r % 10}`; };
 const campFull = ch => CAMP.slice(ch * CAMP_N, ch * CAMP_N + CAMP_N).filter(c => c && c.name).length === CAMP_N;
 const runOpen = ch => campFull(ch) && (campDone() >= (ch + 1) * CAMP_N || !!settings.admin);
+// meilleur temps de passage de chaque défi (toutes courses confondues, même pas finies) : settings.srb[défi] = ms
+function runSplitBest(i, sec) {
+  if (RUN.adm || settings.admin) return;
+  const ms = Math.max(1, Math.round(sec * 1000)); settings.srb = settings.srb || {};
+  if (!(settings.srb[i] > 0) || ms < settings.srb[i]) { settings.srb[i] = ms; saveSettings(); }
+}
+const defiBest = i => { const ch = campCh(i), r = runBest(ch), a = settings.srb && settings.srb[i] > 0 ? settings.srb[i] : 0, b = r ? r.sp[i - ch * CAMP_N] | 0 : 0;
+  return a && b ? Math.min(a, b) : a || b; };
 const runBest = ch => { const r = settings.sr && settings.sr[ch + 1]; return r && r.ms > 0 && Array.isArray(r.sp) ? r : null; };
 function renderRunBox() {
   const ch = campShown, box = $('#run-box'), open = runOpen(ch), b = runBest(ch);
@@ -11946,7 +11970,7 @@ function runHud() {
 function runDefiEnd(won, c) {
   endEl.hidden = true; pauseEl.hidden = true;
   let note;
-  if (won) { const sp = RUN.t - RUN.d0; RUN.splits.push(sp); RUN.d0 = RUN.t; note = `✔ Défi ${campNum(c.i)} en ${fmtRun(sp)} · chrono ${fmtRun(RUN.t)}`; }
+  if (won) { const sp = RUN.t - RUN.d0; RUN.splits.push(sp); RUN.d0 = RUN.t; runSplitBest(c.i, sp); note = `✔ Défi ${campNum(c.i)} en ${fmtRun(sp)} · chrono ${fmtRun(RUN.t)}`; }
   else { RUN.fails++; note = `✘ Raté ! On recommence · chrono ${fmtRun(RUN.t)}`; }
   setTimeout(() => {
     if (!RUN.on || !(G.camp && G.camp.i === c.i && G.phase === 'matchEnd')) return;
@@ -12180,7 +12204,7 @@ function logout() {
   if (!logoutArmed) { logoutArmed = true; b.textContent = 'Confirmer la déconnexion'; setTimeout(() => { logoutArmed = false; b.textContent = 'Se déconnecter'; }, 4000); $('#acc-msg').textContent = "Ta progression reste sur ton compte ; cet appareil repartira de zéro jusqu'à ta prochaine connexion."; $('#acc-msg').className = 'rule secret-msg'; return; }
   logoutArmed = false; b.textContent = 'Se déconnecter';
   if (JSON.stringify(progOf()) !== ACC.last) saveProg(true);
-  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.codes = []; settings.auraSel = {}; settings.skin = 0; settings.rv = 0;
+  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.srb = {}; settings.codes = []; settings.auraSel = {}; settings.skin = 0; settings.rv = 0;
   ACC.last = ''; ACC.at = 0; ACC.err = ''; ELO.me = null; saveSettings();
   syncCharPicker(); renderEloBadge(); refreshMe();
   setAccMode('log'); renderAccount();
@@ -12263,7 +12287,7 @@ const ELO_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope=
 const RUN_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps</th><th scope="col">Ratés</th><th scope="col">Le</th><th scope="col"><span class="sr">Ami</span></th>';
 function openRanks(tab, from) {
   ranksTab = Number.isInteger(tab) ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
-  ranksFrom = from || 'menu';
+  ranksFrom = from || 'menu'; ranksEl.dataset.from = ranksFrom;   // la musique de la campagne continue
   RB = null; rsShow(false);
   menuEl.hidden = true; campEl.hidden = true; ranksEl.hidden = false;
   try { $('#ranks-close').focus({ preventScroll: true }); } catch (e) {}

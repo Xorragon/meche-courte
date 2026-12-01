@@ -1,6 +1,6 @@
 # Logo Bomzo
 
-`mk.py` dessine le logo à la main (lettres au trait épais, contour sombre, ombre portée, la bombe fait le premier O) et écrit `logo.svg` et `icon.svg` dans le dossier courant.
+`mk.py` dessine le logo à la main (lettres « bloc » penchées jaune ambré et rouge cerise, contour sombre, ombre portée, la bombe fait le premier O) et écrit `logo.svg` et `icon.svg` dans le dossier courant.
 
 - `assets/logo.svg` : le logo complet (titre du menu d'accueil du jeu).
 - `favicon.svg` : l'icône (la bombe seule), pour l'onglet.
