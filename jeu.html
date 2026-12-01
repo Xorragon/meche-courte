@@ -756,8 +756,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 .home-snd{display:flex;gap:8px}
 .home-snd .ibtn{width:40px;height:34px}
 .home-snd .ibtn svg{width:18px;height:18px}
-.home-link{display:inline-block;color:var(--muted);font-weight:800;font-size:14px;letter-spacing:.06em;text-decoration:none}
-.home-link:hover{color:var(--parchment)}
+.home-snd{margin-left:auto}
 @media (prefers-reduced-motion:reduce){
   .fuse,.fuse::after,#time.sudden{animation:none}
 }
@@ -848,7 +847,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 
 <div id="menu" class="overlay">
   <div class="home">
-    <div class="home-top"><a class="home-link" href="index.html">← Le site du jeu</a>
+    <div class="home-top">
       <span class="home-snd"><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false" title="Son (M)"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false" title="Musique (N)"></button></span></div>
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
