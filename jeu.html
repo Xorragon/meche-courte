@@ -5754,7 +5754,7 @@ function drawTwBar(c, t) {
 const CD_HP = 60, CD_KICK = 3, CD_INV = 2, CD_CAST = [3.2, 2.6, 2.0];
 const CD_MIN = [{ len: 7.2, w: 0.57 }, { len: 7.2, w: 0.7 }, { len: 7.2, w: 0.82 }], CD_HOUR = { len: 4.6, w: [0, -0.36, -0.46] };
 const CD_SPELLS = { sonnerie: 'Sonnerie', coucou: 'Coucous', rouages: 'Rouages', heures: 'Les heures', ralenti: 'Ralenti', rembobine: 'Rembobinage', minuit: 'Minuit !' };
-const CD_CRATES = 26;   // caisses au début du combat, toujours le même nombre
+const CD_CRATES = 26, CD_MIDNIGHT_SAFE = 12;   // caisses au début du combat (toujours le même nombre) ; cases dorées de « Minuit ! »
 function cdInit(c) {
   const cx = (COLS / 2) | 0, cy = (ROWS / 2) | 0, body = new Set();
   for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) { const k = idx(x, y); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; body.add(k); }
@@ -5936,7 +5936,8 @@ function cdSpell(C, kind, quiet) {
     for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) { const k = idx(x, y); if (G.grid[k] === EMPTY && !C.body.has(k)) free.push(k); }
     const near = free.filter(k => { const d = Math.abs(k % COLS - me.x) + Math.abs(((k / COLS) | 0) - me.y); return d >= 2 && d <= 4; });
     if (near.length) safe.add(near[(Math.random() * near.length) | 0]);
-    for (const k of shuffled(free)) { if (safe.size >= 6) break; if ([...safe].every(s => Math.abs(s % COLS - k % COLS) + Math.abs(((s / COLS) | 0) - ((k / COLS) | 0)) >= 4)) safe.add(k); }
+    // 12 cases dorées (6 avant le 2026-12-01), bien réparties : écartées de 3 pas, puis de 2 s'il en manque
+    for (const gap of [3, 2]) for (const k of shuffled(free)) { if (safe.size >= CD_MIDNIGHT_SAFE) break; if ([...safe].every(s => Math.abs(s % COLS - k % COLS) + Math.abs(((s / COLS) | 0) - ((k / COLS) | 0)) >= gap)) safe.add(k); }
     const cells = free.filter(k => !safe.has(k));
     C.safe = safe; C.safeT = 1.7;
     cdWarn(cells, 1.7, () => { burnAll(cells)(); C.safe = null; if (!reduceMotion) G.shake = 12; });
