@@ -5754,6 +5754,7 @@ function drawTwBar(c, t) {
 const CD_HP = 60, CD_KICK = 3, CD_INV = 2, CD_CAST = [3.2, 2.6, 2.0];
 const CD_MIN = [{ len: 7.2, w: 0.57 }, { len: 7.2, w: 0.7 }, { len: 7.2, w: 0.82 }], CD_HOUR = { len: 4.6, w: [0, -0.36, -0.46] };
 const CD_SPELLS = { sonnerie: 'Sonnerie', coucou: 'Coucous', rouages: 'Rouages', heures: 'Les heures', ralenti: 'Ralenti', rembobine: 'Rembobinage', minuit: 'Minuit !' };
+const CD_CRATES = 26;   // caisses au début du combat, toujours le même nombre
 function cdInit(c) {
   const cx = (COLS / 2) | 0, cy = (ROWS / 2) | 0, body = new Set();
   for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) { const k = idx(x, y); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; body.add(k); }
@@ -5761,6 +5762,15 @@ function cdInit(c) {
   // les 4 coins sont des abris (rien ne peut t'y souffler) : jamais de caisse dessus ni juste à côté
   const corners = new Set([idx(1, 1), idx(COLS - 2, 1), idx(1, ROWS - 2), idx(COLS - 2, ROWS - 2)]);
   for (const k of corners) for (const d of [0, 1, -1, COLS, -COLS]) if (G.grid[k + d] === CRATE) { G.grid[k + d] = EMPTY; G.hidden[k + d] = -1; }
+  // toujours le même nombre de caisses (CD_CRATES), tirées au hasard loin de son corps et des coins
+  const near = new Set(); for (const k of corners) for (const d of [0, 1, -1, COLS, -COLS]) near.add(k + d);
+  const spots = [];
+  for (let k = 0; k < N; k++) {
+    if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; }
+    const x = k % COLS, y = (k / COLS) | 0;
+    if (G.grid[k] === EMPTY && !near.has(k) && Math.max(Math.abs(x - cx), Math.abs(y - cy)) > 2) spots.push(k);
+  }
+  for (let j = 0; j < CD_CRATES && spots.length; j++) { const k = spots.splice((Math.random() * spots.length) | 0, 1)[0]; G.grid[k] = CRATE; G.hidden[k] = -1; }
   const crates0 = [];
   for (let k = 0; k < N; k++) { if (G.grid[k] === CRATE) { crates0.push(k); G.hidden[k] = -1; } }   // pas de bonus dans les caisses
   const owner = { id: BOSS_ID, npc: true, name: 'Cadranor', skin: CADRAN_SKIN, cs: [0, 0, 0, 0, 0, 0, 0], pal: { ...palFor(3), coat: '#6a5530', ui: '#ffd166' }, active: 0, alive: true };
