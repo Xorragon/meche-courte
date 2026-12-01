@@ -590,6 +590,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:640px){.mbtns{grid-template-columns:1fr}}
 .mbtn{display:grid;gap:4px;text-align:left;font:inherit;color:var(--parchment);background:rgba(12,18,12,.55);border:2px solid rgba(243,229,192,.3);border-radius:16px;padding:16px 22px 15px;cursor:pointer;transition:transform .08s,border-color .15s,background .15s}
 .mbtn b{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1}
+.home .mbtn{align-content:center}
 .mbtn span{color:var(--muted);font-size:15px;font-weight:700}
 .mbtn:hover{border-color:var(--parchment);transform:translateY(-1px)}
 .mbtn.main{background:var(--ember);border-color:var(--ember);color:#2b1206;box-shadow:0 6px 0 #a3410f,0 16px 34px rgba(255,122,47,.22)}
@@ -856,12 +857,12 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <h1 class="title logo"><img src="assets/logo.svg" alt="Bomzo" width="450" height="180"></h1>
     <div class="fusebox"><div class="fuse" aria-hidden="true"></div></div>
     <div class="mbtns">
-      <button class="mbtn main" id="btn-search" type="button"><b>Classé</b><span>En ligne contre de vrais joueurs · rapporte de l'XP</span></button>
-      <button class="mbtn br" id="btn-br" type="button"><b>Battle royale</b><span>30 artificiers, le premier à 1000 points gagne</span></button>
-      <button class="mbtn camp" id="btn-camp" type="button"><span class="ci" aria-hidden="true"></span><b>Campagne</b><span id="camp-sub">10 défis à relever, un par un</span></button>
-      <button class="mbtn sm3" id="btn-solo" type="button"><b>Jouer en solo</b><span>Contre des ordis</span></button>
-      <button class="mbtn sm3 train-btn" id="btn-train" type="button"><b>Entraînement</b><span>Seul, avec tes réglages</span></button>
-      <button class="mbtn sm3" id="btn-create" type="button"><b>Créer un groupe</b><span>Avec tes amis</span></button>
+      <button class="mbtn main" id="btn-search" type="button"><b>Classé</b></button>
+      <button class="mbtn br" id="btn-br" type="button"><b>Battle royale</b></button>
+      <button class="mbtn camp" id="btn-camp" type="button"><span class="ci" aria-hidden="true"></span><b>Campagne</b><span id="camp-sub" hidden></span></button>
+      <button class="mbtn sm3" id="btn-solo" type="button"><b>Jouer en solo</b></button>
+      <button class="mbtn sm3 train-btn" id="btn-train" type="button"><b>Entraînement</b></button>
+      <button class="mbtn sm3" id="btn-create" type="button"><b>Créer un groupe</b></button>
     </div>
     </section>
     <section class="home-me" aria-labelledby="home-me-h">
@@ -1017,17 +1018,13 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <thead><tr id="ranks-head"><th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Elo</th><th scope="col">Parties</th><th scope="col">Victoires</th><th scope="col"><span class="sr">Ami</span></th></tr></thead>
       <tbody id="ranks-body"></tbody>
     </table>
-    <p class="rule small">Clique sur un joueur pour voir son profil.</p>
     </div>
     <div id="ranks-stats" hidden>
       <div class="camp-tabs rs-modes" role="tablist" aria-label="Stats détaillées"><button type="button" role="tab" data-rs="who">Temps d'un joueur</button><button type="button" role="tab" data-rs="rec">Records de chaque défi</button></div>
       <p class="rs-pick" id="rs-pick"><label for="rs-who">Joueur</label> <select id="rs-who"></select></p>
       <p class="rule" id="rs-sum"></p>
       <table class="ranktable rs-table"><thead><tr id="rs-head"></tr></thead><tbody id="rs-body"></tbody></table>
-      <p class="rule small" id="rs-note"></p>
     </div>
-    <p class="rule small" id="ranks-run-rule" hidden></p>
-    <p class="rule small" id="ranks-elo-rule">Chaque partie en ligne entre joueurs (lobby ou partie publique) compte, que tu la gagnes ou non. Tout le monde part de 1000. À 3 ou 4, chaque paire de joueurs compte comme un duel, selon le classement final ; les ordis ne comptent pas. Le résultat n'est retenu que si les joueurs envoient le même.</p>
     <div class="row" style="margin-top:14px"><button class="ghost" type="button" id="ranks-stats-btn" hidden>📊 Stats détaillées</button><button class="ghost" type="button" id="ranks-me">Mon profil</button><button class="cta" type="button" id="ranks-close">Retour <kbd>Échap</kbd></button></div>
   </div>
 </div>
@@ -1325,7 +1322,6 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <form class="fr-add" id="fr-add" autocomplete="off">
       <label class="opt-label" for="fr-name">Ajouter un ami par son pseudo</label>
       <div class="row"><input id="fr-name" class="txt" maxlength="16" spellcheck="false" autocapitalize="off" placeholder="Pseudo exact"><button class="cta" type="submit" id="fr-add-btn">Demander</button></div>
-      <p class="rule small">Tu peux aussi demander quelqu'un en ami depuis son profil (dans le classement) ou à la fin d'une partie en ligne.</p>
     </form>
     <div class="row" style="margin-top:12px"><button class="ghost" id="fr-close" type="button">Retour <kbd>Échap</kbd></button></div>
   </div>
@@ -1384,7 +1380,6 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
         <div class="row net-modes"><button class="ghost" id="net-br" type="button">Battle royale</button><button class="ghost" id="net-camp" type="button">Campagne</button></div>
       </div>
     </div>
-    <p class="rule small" style="margin-top:22px">La connexion se fait directement entre vos navigateurs. Certains réseaux d'entreprise ou d'école la bloquent : dans ce cas, essayez depuis une connexion perso ou un partage 4G.</p>
     <div class="row" style="margin-top:16px"><button class="ghost" id="net-back" type="button">Retour <kbd>Échap</kbd></button></div>
   </div>
 </div>
@@ -11932,8 +11927,7 @@ function renderRunBox() {
   const ch = campShown, box = $('#run-box'), open = runOpen(ch), b = runBest(ch);
   box.hidden = !!NET.role || !campFull(ch);
   box.classList.toggle('lock', !open);
-  $('#run-info').textContent = !open ? `Finis les ${CAMP_N} défis de la campagne ${ch + 1} pour l'ouvrir : ensuite, enchaîne-les d'une traite, chrono en main.`
-    : `Les ${CAMP_N} défis de la campagne ${ch + 1} d'une traite, sans t'arrêter. ` + (b ? `Ton record : ${fmtRun(b.ms / 1000)}` : 'Pas encore de temps.');
+  $('#run-info').textContent = !open ? `Finis la campagne ${ch + 1} pour l'ouvrir` : b ? `Record : ${fmtRun(b.ms / 1000)}` : '';
   $('#run-go').disabled = !open;
 }
 function runStart(ch) {
@@ -12257,10 +12251,9 @@ function renderEloBadge() {
   if (m) {
     const rk = rankOf(m.elo);
     b.className = 'elo-badge rk-' + RANK_TIERS[rk.tier].key;
-    b.innerHTML = `<canvas class="rk-emb" width="76" height="76" aria-hidden="true"></canvas><span class="rk-txt"><b></b><small></small></span>`;
+    b.innerHTML = `<canvas class="rk-emb" width="76" height="76" aria-hidden="true"></canvas><span class="rk-txt"><b></b></span>`;
     b.querySelector('b').textContent = rk.label;
-    b.querySelector('small').textContent = `${m.elo} Elo` + (m.rank ? ` · ${ordinal(m.rank)}` : '');
-    b.title = (m.games ? `${m.games} partie${m.games > 1 ? 's' : ''} classée${m.games > 1 ? 's' : ''}, ${m.wins} gagnée${m.wins > 1 ? 's' : ''}` : 'Pas encore de partie classée') + ' · voir le classement';
+    b.title = `${m.elo} Elo` + (m.rank ? ` · ${ordinal(m.rank)}` : '') + ' · ' + (m.games ? `${m.games} partie${m.games > 1 ? 's' : ''} classée${m.games > 1 ? 's' : ''}, ${m.wins} gagnée${m.wins > 1 ? 's' : ''}` : 'Pas encore de partie classée') + ' · voir le classement';
     ELO.rk = rk;
   }
 }
@@ -12282,8 +12275,6 @@ function loadRanks() {
   $('#ranks-kick').textContent = run ? 'Classement du contre-la-montre' : 'En ligne';
   $('#ranks-title').textContent = run ? `Campagne ${ranksTab + 1}` : 'Classement Elo';
   $('#ranks-head').innerHTML = run ? RUN_HEAD : ELO_HEAD;
-  $('#ranks-elo-rule').hidden = run; $('#ranks-run-rule').hidden = !run;
-  if (run) $('#ranks-run-rule').textContent = `Les ${CAMP_N} défis de la campagne ${ranksTab + 1} d'une traite, une fois la campagne finie (bouton « Contre-la-montre » de l'écran de la campagne). Le chrono tourne pendant les défis, pas pendant les écrans entre deux ; un défi raté se recommence aussitôt. Seul ton meilleur temps compte.`;
   st.textContent = 'Chargement…'; body.innerHTML = '';
   if (!RB || RB.ch !== ranksTab) { RB = null; rsShow(false); } $('#ranks-stats-btn').hidden = !RB;
   return run ? loadRunBoard(ranksTab, st, body, tok) : loadEloBoard(st, body, tok);
@@ -12330,7 +12321,7 @@ function rsRender() {
     }
     const tr = document.createElement('tr'); tr.className = 'tot'; cell(tr, ''); cell(tr, 'Somme des records'); cell(tr, d.sob ? fmtRun(d.sob / 1000) : '–', 'rec'); cell(tr, ''); body.appendChild(tr);
     $('#rs-sum').textContent = d.top.length ? `Record de la campagne : ${fmtRun(d.top[0].ms / 1000)} par ${d.top[0].name}.` : '';
-    $('#rs-note').textContent = 'Meilleur temps jamais fait sur chaque défi, toutes courses confondues (même une course qui n\'a pas battu le record du joueur). La somme des records, c\'est la course parfaite.';
+   
     return;
   }
   // temps d'un joueur
@@ -12342,7 +12333,7 @@ function rsRender() {
   sel.value = rsWho || '';
   const P = list.find(p => p.id === rsWho);
   head.innerHTML = '<th scope="col">N°</th><th scope="col">Défi</th><th scope="col">Passage</th><th scope="col">Chrono</th><th scope="col">Son meilleur</th><th scope="col">Écart au record</th>';
-  if (!P || !Array.isArray(P.splits)) { $('#rs-sum').textContent = 'Personne n\'a encore de temps sur cette campagne.'; $('#rs-note').textContent = ''; return; }
+  if (!P || !Array.isArray(P.splits)) { $('#rs-sum').textContent = 'Personne n\'a encore de temps sur cette campagne.'; return; }
   let cum = 0;
   for (let j = 0; j < CAMP_N; j++) {
     const v = P.splits[j], b = P.bests ? P.bests[j] : v, r = rec(j), tr = document.createElement('tr');
@@ -12354,7 +12345,7 @@ function rsRender() {
   }
   const sob = P.bests ? P.bests.reduce((a, b) => a + b, 0) : 0;
   $('#rs-sum').textContent = `${P.name} : ${fmtRun(P.ms / 1000)}${P.fails ? ` (${P.fails} raté${P.fails > 1 ? 's' : ''})` : ''}` + (P.tries ? ` · ${P.tries} course${P.tries > 1 ? 's' : ''} terminée${P.tries > 1 ? 's' : ''}` : '') + (sob && sob < P.ms ? ` · avec ses meilleurs passages : ${fmtRun(sob / 1000)}` : '');
-  $('#rs-note').textContent = 'Passage = temps du défi dans sa meilleure course. Son meilleur = son meilleur temps sur ce défi, toutes courses confondues (en doré : c\'est le record). Écart au record = passage comparé au record du défi.';
+ 
 }
 $('#ranks-stats-btn').addEventListener('click', () => rsShow(!rsOpen));
 $('#ranks-stats').querySelectorAll('.rs-modes button').forEach(b => b.addEventListener('click', () => { rsMode = b.dataset.rs; rsRender(); }));
@@ -12379,8 +12370,7 @@ async function loadRunBoard(ch, st, body, tok) {
       const gap = document.createElement('tr'); gap.className = 'gap'; gap.innerHTML = '<td colspan="6">⋯</td>'; body.appendChild(gap);
       row(d.me, true);
     }
-    const how = d.me ? '' : runOpen(ch) ? ' Lance le contre-la-montre depuis l\'écran de la campagne pour y entrer.' : ` Finis la campagne ${ch + 1} pour tenter ta chance.`;
-    st.textContent = d.total ? `${d.total} joueur${d.total > 1 ? 's' : ''} chronométré${d.total > 1 ? 's' : ''}.${how}` : `Personne n'a encore de temps sur la campagne ${ch + 1}.${how}`;
+    st.textContent = d.total ? '' : 'Personne n\'a encore de temps.';
   } catch (e) {
     if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
   }
@@ -12400,8 +12390,7 @@ async function loadEloBoard(st, body, tok) {
       const gap = document.createElement('tr'); gap.className = 'gap'; gap.innerHTML = '<td colspan="6">⋯</td>'; body.appendChild(gap);
       row(d.me, true);
     }
-    st.textContent = d.total ? `${d.total} joueur${d.total > 1 ? 's' : ''} classé${d.total > 1 ? 's' : ''}.` + (d.me && !d.me.games ? ' Joue une partie en ligne pour entrer au classement.' : '')
-      : "Personne n'est encore classé. Joue une partie en ligne contre quelqu'un pour ouvrir le classement.";
+    st.textContent = d.total ? '' : "Personne n'est encore classé.";
   } catch (e) {
     if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
   }
