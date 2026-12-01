@@ -5939,16 +5939,26 @@ function cdTeleport(C) {
   const me = G.players[0]; if (!me.alive) return;
   const D = computeDanger(null), ox = Math.round(me.x), oy = Math.round(me.y), hourTo = C.hourJ ? C.hourJ.to : C.hourA;
   const handsLater = (x, y) => { for (let tt = 0; tt <= 1.5; tt += 0.25) { const F = { ...C, minA: C.minA + CD_MIN[C.phase].w * tt, hourA: hourTo + CD_HOUR.w[C.phase] * tt }; if (cdHandHits(F, x, y, 1.1)) return true; } return false; };
+  // jamais dans une poche fermée par des caisses : dans la plus grande zone libre d'un seul tenant, ou une zone d'au moins 20 cases
+  const N = COLS * ROWS, zone = new Int32Array(N).fill(-1), size = [];
+  for (let k0 = 0; k0 < N; k0++) {
+    if (zone[k0] >= 0 || G.grid[k0] !== EMPTY || G.bombAt[k0]) continue;
+    const id = size.length, q = [k0]; zone[k0] = id;
+    for (let qi = 0; qi < q.length; qi++) for (const d of [1, -1, COLS, -COLS]) { const n = q[qi] + d; if (n >= 0 && n < N && zone[n] < 0 && G.grid[n] === EMPTY && !G.bombAt[n]) { zone[n] = id; q.push(n); } }
+    size.push(q.length);
+  }
+  const main = size.indexOf(Math.max(...size));
   let best = [], loose = null, ls = -1;
   for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
     const k = idx(x, y);
-    if (G.grid[k] !== EMPTY || G.bombAt[k] || C.corners.has(k) || D.S[k] !== Infinity) continue;
+    if (G.grid[k] !== EMPTY || G.bombAt[k] || (zone[k] !== main && size[zone[k]] < 20) || C.corners.has(k) || D.S[k] !== Infinity) continue;
     const dc = Math.hypot(x - C.cx, y - C.cy), dm = Math.abs(x - ox) + Math.abs(y - oy);
     if (dc < 4.5) continue;
     if (dm > ls) { ls = dm; loose = [x, y]; }
     if (dm >= 6 && !handsLater(x, y)) best.push([x, y]);
   }
   const to = best.length ? best[(Math.random() * best.length) | 0] : loose; if (!to) return;
+  { const zTo = size[zone[idx(to[0], to[1])]], zMe = zone[idx(ox, oy)] >= 0 ? size[zone[idx(ox, oy)]] : 0; if (zTo < 20 && zTo <= zMe) return; }   // pas mieux qu'où tu es : il ne t'envoie nulle part
   njPuff(me.x, me.y, 14); Sfx.play('poof');
   me.x = to[0]; me.y = to[1]; me.moving = false; me.shield = Math.max(me.shield || 0, 1.2); me.cdSlow = 0;
   njPuff(me.x, me.y, 14); njText(me, 'Téléporté !', '#ffe9b0', 15);
