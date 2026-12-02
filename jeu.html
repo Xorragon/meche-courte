@@ -777,6 +777,11 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 .home-snd .ibtn{width:40px;height:34px}
 .home-snd .ibtn svg{width:18px;height:18px}
 .home-snd{margin-left:auto}
+.vol-pop{position:fixed;z-index:40;display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:#14231b;border:1.5px solid rgba(243,229,192,.25);box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--parchment);font-weight:800;font-size:14px}
+.vol-pop[hidden]{display:none}
+.vol-pop label{display:grid;grid-template-columns:84px 150px 40px;align-items:center;gap:10px}
+.vol-pop input{accent-color:#ffbf33;width:100%}
+.vol-pop output{text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
 @media (prefers-reduced-motion:reduce){
   .fuse,.fuse::after,#time.sudden{animation:none}
 }
@@ -805,6 +810,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
         </button>
         <button class="ibtn" id="btn-mute" type="button" aria-label="Couper le son" aria-pressed="false" title="Son (M)"></button>
         <button class="ibtn" id="btn-music" type="button" aria-label="Couper la musique" aria-pressed="false" title="Musique (N)"></button>
+        <button class="ibtn vol-btn" type="button" aria-label="Volumes" aria-haspopup="true" aria-expanded="false" title="Volumes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12M8 2v12M13 2v12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><rect x="1.2" y="8.6" width="3.6" height="2.6" rx="1" fill="currentColor"/><rect x="6.2" y="4" width="3.6" height="2.6" rx="1" fill="currentColor"/><rect x="11.2" y="10" width="3.6" height="2.6" rx="1" fill="currentColor"/></svg></button>
         <button class="ibtn tip-btn" id="btn-tip" type="button" aria-label="Astuce" title="Astuce" hidden>💡</button>
       </div>
     </div>
@@ -868,7 +874,8 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 <div id="menu" class="overlay">
   <div class="home">
     <div class="home-top">
-      <span class="home-snd"><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false" title="Son (M)"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false" title="Musique (N)"></button></span></div>
+      <span class="home-snd"><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false" title="Son (M)"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false" title="Musique (N)"></button><button class="ibtn vol-btn" type="button" aria-label="Volumes" aria-haspopup="true" aria-expanded="false" title="Volumes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12M8 2v12M13 2v12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><rect x="1.2" y="8.6" width="3.6" height="2.6" rx="1" fill="currentColor"/><rect x="6.2" y="4" width="3.6" height="2.6" rx="1" fill="currentColor"/><rect x="11.2" y="10" width="3.6" height="2.6" rx="1" fill="currentColor"/></svg></button></span></div>
+<div class="vol-pop" id="vol-pop" role="dialog" aria-label="Volumes" hidden><label><span>Bruitages</span><input type="range" id="vol-s" min="0" max="100" step="5"><output id="vol-s-n"></output></label><label><span>Musique</span><input type="range" id="vol-m" min="0" max="100" step="5"><output id="vol-m-n"></output></label></div>
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
     <p class="kicker">Jusqu'à 4 artificiers</p>
@@ -1967,6 +1974,8 @@ function botCos(p) {
 // Battle royale : in-game-02 puis royale-05, 06, 07, à la suite, en boucle.
 // Fichiers normalisés au même volume (-16 LUFS). En jeu, la musique reste sous les bruitages et se baisse un instant à chaque explosion.
 const MUSIC = { home: ['home-03'], camp: ['royale-01'], boss: ['bomby'], rage: ['bomby-venere'], classic: ['in-game-01', 'in-game-03', 'in-game-04'], br: ['in-game-02', 'royale-05', 'royale-06', 'royale-07'] };
+// volumes choisis par le joueur (0 à 1) : settings.volS (bruitages) et settings.volM (musique)
+const volOf = k => { const v = settings['vol' + k]; return Number.isFinite(v) ? clamp(v, 0, 1) : 1; };
 const MUS_VOL = { home: 0.45, camp: 0.45, boss: 0.26, rage: 0.28, classic: 0.25, br: 0.22 };   // en jeu, nettement sous les bruitages
 const Music = {
   slots: null, ci: 0, scene: null, lv: -1, idx: { classic: Math.floor(Math.random() * 3) - 1, br: -1 }, prevPh: null, prevRound: 0,
@@ -1976,7 +1985,8 @@ const Music = {
     const a = Sfx.ac; if (!a) return false;
     try {
       this.lvG = a.createGain(); this.duckG = a.createGain(); this.lvG.gain.value = 0;
-      this.lvG.connect(this.duckG); this.duckG.connect(a.destination);
+      this.userG = a.createGain(); this.userG.gain.value = volOf('M');
+      this.lvG.connect(this.duckG); this.duckG.connect(this.userG); this.userG.connect(a.destination);
       // deux lecteurs qui se relaient (fondu enchaîné) ; ils passent par Web Audio, ce qui permet de régler le volume partout (iPhone compris)
       this.slots = [0, 1].map(() => {
         const el = new Audio(); el.preload = 'auto';
@@ -2226,7 +2236,7 @@ const Sfx = {
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       this.ac = new AC();
-      this.out = this.ac.createGain(); this.out.gain.value = 0.5; this.out.connect(this.ac.destination);
+      this.out = this.ac.createGain(); this.out.gain.value = 0.5 * volOf('S'); this.out.connect(this.ac.destination);
       const len = this.ac.sampleRate, buf = this.ac.createBuffer(1, len, this.ac.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.nb = buf;
@@ -10022,6 +10032,28 @@ function syncMusicOne(musicBtn) {
   musicBtn.setAttribute('aria-pressed', off ? 'true' : 'false');
   musicBtn.setAttribute('aria-label', off ? 'Remettre la musique' : 'Couper la musique');
 }
+function setVol(k, v) {
+  settings['vol' + k] = clamp(v, 0, 1); saveSettings(); Sfx.init();
+  if (k === 'S' && Sfx.out) Sfx.out.gain.setTargetAtTime(0.5 * volOf('S'), Sfx.ac.currentTime, 0.03);
+  if (k === 'M' && Music.userG) Music.userG.gain.setTargetAtTime(volOf('M'), Sfx.ac.currentTime, 0.05);
+}
+const volPop = $('#vol-pop');
+function syncVolPop() { for (const k of ['S', 'M']) { const v = Math.round(volOf(k) * 100); $('#vol-' + k.toLowerCase()).value = v; $('#vol-' + k.toLowerCase() + '-n').textContent = v + ' %'; } }
+function closeVolPop() { if (volPop.hidden) return; volPop.hidden = true; for (const b of document.querySelectorAll('.vol-btn')) b.setAttribute('aria-expanded', 'false'); }
+function openVolPop(btn) {
+  if (!volPop.hidden && volPop.from === btn) { closeVolPop(); return; }
+  syncVolPop(); volPop.hidden = false; volPop.from = btn; btn.setAttribute('aria-expanded', 'true');
+  const r = btn.getBoundingClientRect(), w = volPop.offsetWidth;
+  volPop.style.top = Math.round(r.bottom + 8) + 'px'; volPop.style.left = Math.round(clamp(r.right - w, 8, innerWidth - w - 8)) + 'px';
+}
+for (const b of document.querySelectorAll('.vol-btn')) b.addEventListener('click', e => { e.stopPropagation(); openVolPop(b); });
+for (const k of ['S', 'M']) {
+  const inp = $('#vol-' + k.toLowerCase());
+  inp.addEventListener('input', () => { setVol(k, inp.value / 100); syncVolPop(); });
+  if (k === 'S') inp.addEventListener('change', () => { if (!Sfx.muted) Sfx.play('pickup'); });   // petit son d'essai au lâcher
+}
+document.addEventListener('pointerdown', e => { if (!volPop.hidden && !volPop.contains(e.target) && !e.target.closest('.vol-btn')) closeVolPop(); });
+addEventListener('resize', closeVolPop);
 function toggleMusic() { settings.music = settings.music === false; saveSettings(); Sfx.init(); syncMusicBtn(); Music.tick(); }
 
 // Sélecteur de perso de l'accueil : aperçus animés (le perso choisi marche, les autres respirent)
@@ -13181,6 +13213,8 @@ window.addEventListener('keydown', e => {
     else if (code === 'ArrowRight' && !REPLAY.rec) replaySeek(REPLAY.t + 3);
     return;
   }
+  if (!volPop.hidden && code === 'Escape') { e.preventDefault(); closeVolPop(); return; }
+  if (e.target && e.target.type === 'range') return;   // flèches sur un curseur de volume : pas pour le jeu
   if (!keysEl.hidden) { if (code === 'Escape') closeKeys(); return; }
   if (!tipEl.hidden) { if (code === 'Escape' || code === 'Enter' || code === 'Space') { e.preventDefault(); closeTip(); } return; }
   if (!unlockEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeUnlock(); } return; }
