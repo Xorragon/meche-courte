@@ -1507,10 +1507,10 @@ const CHARS = [
 ];
 // Boutique : paliers de prix (CHARS[].shop = palier). Les persos « soon » se débloqueront autrement (campagne, succès…)
 const SHOP_TIERS = [null,
-  { name: 'Classique', price: 300, c: '#b4c4d6' },
-  { name: 'Rare', price: 600, c: '#5fb0ff' },
-  { name: 'Épique', price: 1200, c: '#c58cff' },
-  { name: 'Légendaire', price: 2000, c: '#ffc94a' }];
+  { name: 'Classique', price: 600, c: '#b4c4d6' },
+  { name: 'Rare', price: 1200, c: '#5fb0ff' },
+  { name: 'Épique', price: 2500, c: '#c58cff' },
+  { name: 'Légendaire', price: 4000, c: '#ffc94a' }];
 const shopPrice = ch => ch && ch.shop ? SHOP_TIERS[ch.shop].price : 0;
 const CHAR_ART = {'mariee': 'la ', 'fee': 'la ', 'pompiere': 'la ', 'rockeuse': 'la ', 'robotte': 'la ', 'momie': 'la ', 'dryade': 'la ', 'ondine': 'la ', 'amazone': "l'", 'elfe': "l'", 'olympien': "l'", 'orc': "l'", 'ange': "l'", 'arcaniste': "l'", 'azteque': "l'"};
 // Couleurs de perso : variante n = planche assets/perso-<clé>-<n>.png, mêmes cadres que l'originale (n = 0)
