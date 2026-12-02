@@ -1911,7 +1911,7 @@ const ACH = [
 // pa = parties finies 1er, po = parties finies dans le top 3 (à plus de 3 joueurs)
 // g, w, k… : stats générales (tous modes). Matchs normaux (classique, en ligne, campagne) : ng parties, nw victoires, nk victimes.
 // Battle royale : bg parties, bw victoires (= top 1), bt top 3, bk victimes, ct contrats, ch coffres, o orbes. pa/po : anciens top 1/top 3 (tous modes), plus comptés.
-const STAT_KEYS = ['g', 'k', 'w', 's', 't', 'kc', 'b', 'mk', 'fl', 'ct', 'ch', 'o', 'bw', 'pa', 'po', 'cp', 'ng', 'nw', 'nk', 'bg', 'bk', 'bt', 'pu', 'pn', 'pg', 'rk', 'pe'];   // pe : pièces gagnées au total (jamais diminuée ; dépenses = codes « b-clé-prix »)
+const STAT_KEYS = ['g', 'k', 'w', 's', 't', 'kc', 'b', 'mk', 'fl', 'ct', 'ch', 'o', 'bw', 'pa', 'po', 'cp', 'ng', 'nw', 'nk', 'bg', 'bk', 'bt', 'pu', 'pn', 'pg', 'rk', 'pe', 'cpb', 'cpc'];   // pe : pièces gagnées au total (jamais diminuée ; dépenses = codes « b-clé-prix »)
    // rk : victimes en partie classée (depuis le 2026-11-23)   // cp : défis de campagne réussis · pu : anciens parchemins (500 XP) utilisés · pn / pg : parchemins normaux / dorés utilisés
 function statPlace(place, n) { if (place >= 1 && place <= 3 && n > 3) statAdd('bt', 1); }   // top 3 : seulement en battle royale
 // Prestige : une étoile tous les 5000 XP au-delà du niveau 100 (10 au plus)
@@ -11436,41 +11436,51 @@ function drawBossBar(c, t) {
 }
 /* ---------- Campagne ---------- */
 const campEl = $('#camp'), vsEl = $('#vs');
-const campDone = () => clamp(statOf('cp'), 0, CAMP.length);          // défis réussis (ils se font dans l'ordre)
+// progression : cp compte les défis faits dans l'ordre depuis le début ; la campagne 2 s'ouvre sans finir la 1 (2026-12-02),
+// ses défis faits « à part » sont comptés dans cpb (et ceux de la campagne 3 dans cpc)
+const CP_KEY = ['cp', 'cpb', 'cpc'];
+const campDoneIn = ch => clamp(Math.max(statOf('cp') - ch * CAMP_N, ch ? statOf(CP_KEY[ch]) : 0), 0, CAMP_N);   // défis réussis dans la campagne ch
+const campIsDone = i => campNum(i) - 1 < campDoneIn(campCh(i));
+const campOpen = ch => ch <= 1 || campDoneIn(ch - 1) >= CAMP_N || !!settings.admin;   // la 2 est ouverte d'office, la 3 après la 2
+const campDone = () => campDoneIn(0) + campDoneIn(1) + campDoneIn(2);   // défis réussis en tout
+const campNext = ch => ch * CAMP_N + Math.min(campDoneIn(ch), CAMP_N - 1);   // prochain défi d'une campagne
+function campMark(i) { const ch = campCh(i); if (ch) statMax(CP_KEY[ch], campNum(i)); if (statOf('cp') >= i) statMax('cp', i + 1); }
+// campagne en cours : la première pas finie
+const campCur = () => { for (let ch = 0; ch * CAMP_N < CAMP.length; ch++) if (campOpen(ch) && campDoneIn(ch) < CAMP_N) return ch; return Math.ceil(CAMP.length / CAMP_N) - 1; };
 // parchemins d'XP : le défi n en donne n (CAMP[].scrolls pour changer) ; gagnés = somme des défis réussis, moins ceux utilisés
 const rewardOf = i => (CAMP[i] && CAMP[i].reward) || CAMP_REWARD[i] || [0, 0];
 const rewardXp = r => r[0] * SCROLL_XP + r[1] * GOLD_XP;
 const rewardTxt = r => [r[0] ? `${r[0]} parchemin${r[0] > 1 ? 's' : ''}` : '', r[1] ? `${r[1]} parchemin${r[1] > 1 ? 's' : ''} doré${r[1] > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ');
-function scrollsEarnedNG() { let n = 0, g = 0; for (let i = 0; i < campDone(); i++) { const r = rewardOf(i); n += r[0]; g += r[1]; } return [n, g]; }
+function scrollsEarnedNG() { let n = 0, g = 0; for (let i = 0; i < CAMP.length; i++) { if (!campIsDone(i)) continue; const r = rewardOf(i); n += r[0]; g += r[1]; } return [n, g]; }
 // restants : gagnés − utilisés ; les anciens parchemins de 500 XP déjà utilisés (stat pu) sont décomptés, d'abord des normaux
 // (la dette ne porte que sur les défis 1 à 5, les seuls de l'ancien barème : les récompenses des défis suivants restent toujours à toi)
 function scrollsLeftNG() {
   const [n, g] = scrollsEarnedNG(); let debt = statOf('pu') * OLD_SCROLL_XP;
-  let on = 0, og = 0; for (let i = 0; i < Math.min(5, campDone()); i++) { const r = rewardOf(i); on += r[0]; og += r[1]; }
+  let on = 0, og = 0; for (let i = 0; i < 5; i++) { if (!campIsDone(i)) continue; const r = rewardOf(i); on += r[0]; og += r[1]; }
   const ln = Math.min(on, Math.floor(debt / SCROLL_XP)); debt -= ln * SCROLL_XP;
   const lg = Math.min(og, Math.floor(debt / GOLD_XP));
   return [Math.max(0, n - ln - statOf('pn')), Math.max(0, g - lg - statOf('pg'))];
 }
 const scrollsEarned = () => { const e = scrollsEarnedNG(); return e[0] + e[1]; };
 const scrollsLeft = () => { const l = scrollsLeftNG(); return l[0] + l[1]; };
-const campReady = i => !!CAMP[i] && !!CAMP[i].name && (i <= campDone() || !!settings.admin);
+const campReady = i => !!CAMP[i] && !!CAMP[i].name && ((campOpen(campCh(i)) && campNum(i) - 1 <= campDoneIn(campCh(i))) || !!settings.admin);
 let campSel = 0, campJust = -1;
 function syncCampBtn() {
   const d = campDone(), ci = $('#btn-camp .ci');
-  // pastilles de la campagne en cours (la 2 dès que la 1 est finie)
-  const ch = Math.min(campCh(d), Math.ceil(CAMP.length / CAMP_N) - 1), dc = d - ch * CAMP_N;
+  // pastilles de la campagne en cours (la première pas finie)
+  const ch = campCur(), dc = campDoneIn(ch);
   ci.innerHTML = CAMP.slice(ch * CAMP_N, ch * CAMP_N + CAMP_N).map((_, i) => `<i class="${i < dc ? 'on' : ''}"></i>`).join('');
   ci.classList.toggle('c2', ch === 1); ci.classList.toggle('c3', ch === 2);
   $('#camp-sub').textContent = d >= CAMP.length ? 'Les trois campagnes sont terminées !'
-    : !ch ? (d ? `${d} / ${CAMP_N} défis réussis · défi ${d + 1} à relever` : '10 défis à relever, un par un')
-    : !CAMP[d].name ? `Campagne ${ch} terminée ! · Campagne ${ch + 1} : ${dc ? `${dc} / ${CAMP_N} défis réussis · ` : ''}la suite arrive bientôt`
+    : !ch ? (dc ? `${dc} / ${CAMP_N} défis réussis · défi ${dc + 1} à relever` : '10 défis à relever, un par un')
+    : !CAMP[ch * CAMP_N + dc].name ? `Campagne ${ch} terminée ! · Campagne ${ch + 1} : ${dc ? `${dc} / ${CAMP_N} défis réussis · ` : ''}la suite arrive bientôt`
     : `Campagne ${ch + 1}${ch === 2 ? ' (extrême)' : ''} · ${dc ? `${dc} / ${CAMP_N} défis réussis · ` : ''}défi ${dc + 1} à relever`;
 }
 let campRes = null;
 function openCamp(just, res) {
   Sfx.init(); menuEl.hidden = true; endEl.hidden = true; campEl.hidden = false;
   campJust = Number.isInteger(just) ? just : -1; campRes = res || null;
-  campSel = campRes && !campRes.won ? campRes.i : campJust >= 0 && campReady(campJust + 1) ? campJust + 1 : Math.min(campDone(), CAMP.length - 1);
+  campSel = campRes && !campRes.won ? campRes.i : campJust >= 0 && campCh(campJust + 1) === campCh(campJust) && campReady(campJust + 1) ? campJust + 1 : campNext(campCur());
   renderCamp();
   try { $('#camp-go').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -11480,12 +11490,12 @@ function closeCamp() {
 let campShown = 0;   // campagne affichée (0, 1 ou 2)
 const CAMP_BOSS = ['Brasimir', 'Cadranor'];   // boss final de chaque campagne (il ouvre la suivante)
 function renderCamp() {
-  const d = campDone(), path = $('#camp-path'), ch = campShown = campCh(campSel), dc = clamp(d - ch * CAMP_N, 0, CAMP_N);
-  const openC = j => !j || d >= j * CAMP_N || !!settings.admin, open2 = openC(ch);
+  const path = $('#camp-path'), ch = campShown = campCh(campSel), dc = campDoneIn(ch);
+  const openC = campOpen, open2 = openC(ch);
   $('#camp-tabs').querySelectorAll('button').forEach((t, j) => {
     t.setAttribute('aria-selected', String(j === ch));
     t.classList.toggle('lock', !openC(j));
-    t.querySelector('b').textContent = !openC(j) ? '🔒' : `${clamp(d - j * CAMP_N, 0, CAMP_N)}/${CAMP_N}`;
+    t.querySelector('b').textContent = !openC(j) ? '🔒' : `${campDoneIn(j)}/${CAMP_N}`;
   });
   $('#camp-prog').textContent = ch && !open2 ? `Bats ${CAMP_BOSS[ch - 1]} (défi 10 de la campagne ${ch}) pour ouvrir la campagne ${ch + 1} : 10 défis ${ch === 2 ? 'de niveau extrême' : 'encore plus durs'}.`
     : `${ch ? `Campagne ${ch + 1}${ch === 2 ? ' (extrême)' : ''} · ` : ''}${dc} / ${CAMP_N} défi${dc > 1 ? 's' : ''} réussi${dc > 1 ? 's' : ''}`;
@@ -11495,7 +11505,7 @@ function renderCamp() {
   CAMP.slice(ch * CAMP_N, ch * CAMP_N + CAMP_N).forEach((c, j) => {
     const i = ch * CAMP_N + j;
     const b = document.createElement('button'); b.type = 'button';
-    const done = i < d, ready = campReady(i), soon = !c.name;
+    const done = campIsDone(i), ready = campReady(i), soon = !c.name;
     // un défi qu'on vient de réussir s'affiche d'abord grisé, puis se dégrise
     const fresh = i === campJust;
     b.className = 'camp-node' + (done && !fresh ? ' done' : '') + (!done && ready ? ' next' : '') + (soon ? ' soon' : '');
@@ -11532,7 +11542,7 @@ function campPick(i, focus) {
   renderCampCard();
 }
 function renderCampCard() {
-  const d = campDone(), c = CAMP[campSel], go = $('#camp-go');
+  const c = CAMP[campSel], go = $('#camp-go'), chS = campCh(campSel);
   $('#camp-name').textContent = c.name ? `Défi ${campNum(campSel)} · ${c.name}` : `Défi ${campNum(campSel)}`;
   if (!c.name) { $('#camp-desc').textContent = campCh(campSel) ? `Ce défi de la campagne ${campCh(campSel) + 1} arrive bientôt.` : 'Ce défi arrive bientôt.'; $('#camp-rules').textContent = ''; }
   else {
@@ -11540,7 +11550,7 @@ function renderCampCard() {
     // pas d'explications détaillées (elles révélaient trop de stratégie) : seulement la récompense et l'état du défi
     $('#camp-rules').textContent = ([
       rewardXp(rewardOf(campSel)) ? `récompense : ${rewardTxt(rewardOf(campSel))} d'XP (${rewardXp(rewardOf(campSel)).toLocaleString('fr-FR')} XP)` : '',
-      campSel < d ? 'déjà réussi' : !campReady(campSel) ? (campCh(d) < campCh(campSel) ? `finis d'abord la campagne ${campCh(campSel)}` : `réussis d'abord le défi ${campNum(d)}`) : '',
+      campIsDone(campSel) ? 'déjà réussi' : !campReady(campSel) ? (!campOpen(chS) ? `finis d'abord la campagne ${chS}` : `réussis d'abord le défi ${campDoneIn(chS) + 1}`) : '',
     ].filter(Boolean).join(' · ')).replace(/^./, m => m.toUpperCase());
   }
   go.disabled = !campReady(campSel);
@@ -11557,7 +11567,7 @@ function renderCampCard() {
     });
   }
   if (NET.role === 'host' && NET.campLobby) refreshHostLobby(); else renderCampCoop();
-  go.firstChild.textContent = campRes && !campRes.won && campRes.i === campSel ? 'Réessayer ' : campSel < d ? 'Rejouer le défi ' : 'Lancer le défi ';
+  go.firstChild.textContent = campRes && !campRes.won && campRes.i === campSel ? 'Réessayer ' : campIsDone(campSel) ? 'Rejouer le défi ' : 'Lancer le défi ';
   // résultat du défi qu'on vient de jouer
   const rs = $('#camp-res');
   if (campRes) { rs.hidden = false; rs.className = 'camp-res ' + (campRes.won ? 'ok' : 'ko'); rs.textContent = `${campLbl(campRes.i)} ${campRes.won ? 'réussi !' : 'raté'} · ${campRes.text}`; }
@@ -11787,8 +11797,8 @@ function guestCampEnd(d) {
   if (NET.campEndMi !== NET.mi) {
     if (!d && !NET.gotSnap) return;
     NET.campEndMi = NET.mi;
-    NET.campCredit = won && campDone() === i;           // c'était aussi ton prochain défi : il est validé pour toi
-    if (NET.campCredit) { statMax('cp', i + 1); syncCampBtn(); syncScrollBtns(); campReward(i); }
+    NET.campCredit = won && !campIsDone(i) && campReady(i);   // c'était aussi ton prochain défi : il est validé pour toi
+    if (NET.campCredit) { campMark(i); syncCampBtn(); syncScrollBtns(); campReward(i); }
     if (won) campUnlock(i);   // battre le Clown et le Mime avec un ami les débloque aussi
     guestToLobby('');
     $('#net-title').textContent = 'Campagne de ton ami';
@@ -11799,7 +11809,7 @@ function guestCampEnd(d) {
 }
 // Persos débloqués en réussissant un défi (CHARS[].camp = numéro du défi) : fenêtre avec leur image
 function campUnlock(i, all) {   // all : tous les persos des défis déjà réussis jusqu'à i (rattrapage au chargement)
-  const fresh = CHARS.filter(ch => (all ? ch.camp && ch.camp <= i + 1 : ch.camp === i + 1) && !settings.unl[ch.key]);
+  const fresh = CHARS.filter(ch => (all ? ch.camp && campIsDone(ch.camp - 1) : ch.camp === i + 1) && !settings.unl[ch.key]);
   if (!fresh.length) return;
   for (const ch of fresh) settings.unl[ch.key] = true;
   saveSettings();   // saveSettings → progChanged : les persos débloqués sont aussi gardés sur le compte
@@ -11882,8 +11892,8 @@ $('#btn-scrolls').addEventListener('click', openScrolls);
 syncScrollBtns();
 $('#unl-close').addEventListener('click', closeUnlock);
 function showEndCamp() {
-  const c = G.camp, won = G.lastWinner === 0, first = won && c.i >= campDone();
-  if (won) statMax('cp', c.i + 1);
+  const c = G.camp, won = G.lastWinner === 0, first = won && !campIsDone(c.i);
+  if (won) campMark(c.i);
   if (RUN.on) { runDefiEnd(won, c); return; }   // contre-la-montre : on enchaîne (défi suivant, ou le même s'il est raté)
   // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
   const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
@@ -11937,7 +11947,7 @@ const RUN = { on: false, ch: 0, t: 0, d0: 0, splits: [], fails: 0 };
 const runEndEl = $('#run-end');
 const fmtRun = (s, sign) => { const d = Math.round(Math.abs(s) * 10), m = Math.floor(d / 600), r = d % 600; return (sign ? (s < 0 ? '−' : '+') : '') + `${m}:${String(Math.floor(r / 10)).padStart(2, '0')}.${r % 10}`; };
 const campFull = ch => CAMP.slice(ch * CAMP_N, ch * CAMP_N + CAMP_N).filter(c => c && c.name).length === CAMP_N;
-const runOpen = ch => campFull(ch) && (campDone() >= (ch + 1) * CAMP_N || !!settings.admin);
+const runOpen = ch => campFull(ch) && (campDoneIn(ch) >= CAMP_N || !!settings.admin);
 // meilleur temps de passage de chaque défi (toutes courses confondues, même pas finies) : settings.srb[défi] = ms
 function runSplitBest(i, sec) {
   if (RUN.adm || settings.admin) return;
@@ -12014,7 +12024,7 @@ async function runSubmit(ch, total, ms, fails) {
   if (r.ms && Array.isArray(r.splits) && (!b || r.ms < b.ms)) { settings.sr = settings.sr || {}; settings.sr[ch + 1] = { ms: r.ms, sp: r.splits, f: 0 }; saveSettings(); }
   return r;
 }
-function closeRunEnd() { runEndEl.hidden = true; openCamp(); campPick(RUN.ch * CAMP_N + clamp(campDone() - RUN.ch * CAMP_N, 0, CAMP_N - 1)); try { $('#run-go').focus({ preventScroll: true }); } catch (e) {} }
+function closeRunEnd() { runEndEl.hidden = true; openCamp(); campPick(campNext(RUN.ch)); try { $('#run-go').focus({ preventScroll: true }); } catch (e) {} }
 $('#run-go').addEventListener('click', () => runStart(campShown));
 $('#run-board').addEventListener('click', () => openRanks(campShown, 'camp'));
 $('#re-again').addEventListener('click', () => { runEndEl.hidden = true; runStart(RUN.ch); });
@@ -12024,8 +12034,7 @@ $('#btn-camp').addEventListener('click', () => openCamp());
 $('#camp-back').addEventListener('click', closeCamp);
 // onglets « Campagne 1 / 2 » : on montre le prochain défi de cette campagne (ou son premier)
 $('#camp-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => {
-  const ch = +t.dataset.ch, d = campDone();
-  campPick(ch * CAMP_N + clamp(d - ch * CAMP_N, 0, CAMP_N - 1), false);
+  campPick(campNext(+t.dataset.ch), false);
 }));
 $('#camp-go').addEventListener('click', () => startCamp(campSel));
 $('#end-camp').addEventListener('click', () => { const j = +$('#end-camp').dataset.just; toMenu(); openCamp(j >= 0 ? j : undefined); });
@@ -14676,7 +14685,7 @@ function boot(data) {
   }
   resize(); toMenu();
   refreshMe(); renderAccount(); renderAdminPill(); pullProg();
-  setTimeout(() => { if (campDone() && unlockEl.hidden && !inGame()) campUnlock(campDone() - 1, true); }, 1800);
+  setTimeout(() => { if (campDone() && unlockEl.hidden && !inGame()) campUnlock(0, true); }, 1800);
   const q = new URLSearchParams(location.search), pc = (q.get('partie') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (pc.length === 4) openJoin(pc);
   if (document.fonts && document.fonts.load) {
