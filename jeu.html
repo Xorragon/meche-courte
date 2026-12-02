@@ -11905,6 +11905,7 @@ let campCoopMsg = '';
 function renderCampCoop() {
   const on = NET.role === 'host' && NET.campLobby, c = CAMP[campSel], n = campAllies(c), fr = campFriends(), note = $('#camp-coop-note');
   $('#camp-inv').textContent = on ? (NET.campOnly ? 'Fermer le salon' : 'Retour au groupe') : 'Inviter des amis';
+  renderRunBox();
   $('#camp-codebox').hidden = !on;
   const ul = $('#camp-mates'); ul.innerHTML = '';
   if (!on) { note.textContent = campCoopMsg || 'Joue la campagne avec des amis : ils remplacent tes alliés ordis.'; return; }
@@ -12116,10 +12117,15 @@ if (!settings.srv2) { const o = settings.sr || {}; settings.sr = {}; if (o[1]) s
 const runBest = ch => { const r = settings.sr && settings.sr[ch + 1]; return r && r.ms > 0 && Array.isArray(r.sp) ? r : null; };
 function renderRunBox() {
   const ch = campShown, box = $('#run-box'), open = runOpen(ch), b = runBest(ch);
-  box.hidden = !!NET.role || !campFull(ch);
-  box.classList.toggle('lock', !open);
-  $('#run-info').textContent = !open ? `Finis la campagne ${ch + 1} pour l'ouvrir` : b ? `Record : ${fmtRun(b.ms / 1000)}` : '';
-  $('#run-go').disabled = !open;
+  // toujours visible : grisé avec la raison quand on ne peut pas le lancer
+  const grp = !!NET.role, ok = open && !grp;
+  box.hidden = false;
+  box.classList.toggle('lock', !ok);
+  $('#run-info').textContent = !campFull(ch) ? `Arrive quand les 10 défis de la campagne ${ch + 1} seront prêts`
+    : !open ? `Finis la campagne ${ch + 1} pour l'ouvrir`
+    : grp ? 'Seul uniquement : quitte le groupe pour le lancer' + (b ? ` · record ${fmtRun(b.ms / 1000)}` : '')
+    : b ? `Record : ${fmtRun(b.ms / 1000)}` : '';
+  $('#run-go').disabled = !ok;
 }
 function runStart(ch) {
   if (!runOpen(ch) || NET.role) return;
