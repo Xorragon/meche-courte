@@ -5900,11 +5900,13 @@ function cdInit(c) {
   for (let k = 0; k < N; k++) { if (G.grid[k] === CRATE) { crates0.push(k); G.hidden[k] = -1; } }   // pas de bonus dans les caisses
   const owner = { id: BOSS_ID, npc: true, name: 'Cadranor', skin: CADRAN_SKIN, cs: [0, 0, 0, 0, 0, 0, 0], pal: { ...palFor(3), coat: '#6a5530', ui: '#ffd166' }, active: 0, alive: true };
   G.groundDirty = true;
-  return { cx, cy, body, crates0, corners, bubble: 0, owner, hp: c.hp || CD_HP, max: c.hp || CD_HP, phase: 0, inv: 0, hitT: 0, castT: 3, cast: null, minA: -Math.PI / 2, hourA: -Math.PI / 2, hourJ: null, birds: [], gears: [], slow: [], bolts: [], bell: 0, alive: true, deadT: 0, nextHour: (c.hp || CD_HP) - 10, minuitCd: 0, t: 0, spell: '', spellT: -9 };
+  return { cx, cy, body, crates0, corners, cornerCd: new Map(), inCorner: idx(Math.round(G.players[0].x), Math.round(G.players[0].y)), invuT: 0, bubble: 0, owner, hp: c.hp || CD_HP, max: c.hp || CD_HP, phase: 0, inv: 0, hitT: 0, castT: 3, cast: null, minA: -Math.PI / 2, hourA: -Math.PI / 2, hourJ: null, birds: [], gears: [], slow: [], bolts: [], bell: 0, alive: true, deadT: 0, nextHour: (c.hp || CD_HP) - 10, minuitCd: 0, t: 0, spell: '', spellT: -9 };
 }
 const cdBodyAt = k => !!(G.cd && G.cd.alive && G.cd.body.has(k));
 // dans un coin, le joueur est à l'abri de tout (sorts de Cadranor et ses propres bombes) : une bulle le montre
-const cdSafe = p => !!(G.cd && G.cd.alive && p === G.players[0] && G.cd.corners.has(idx(Math.round(p.x), Math.round(p.y))));
+// coins d'invulnérabilité (2026-12-02) : entrer dans un coin donne 4 s d'invulnérabilité (bulle), puis ce coin recharge 30 s
+const CD_INVU = 4, CD_CORNER_CD = 30;
+const cdSafe = p => !!(G.cd && G.cd.alive && p === G.players[0] && G.cd.invuT > 0);
 // les aiguilles : [angle, longueur] de chacune
 function cdHands(C) {
   const out = [[C.minA, CD_MIN[C.phase].len]];
@@ -5954,6 +5956,15 @@ function cdShatter(C) {
 function cdTick(dt) {
   const C = G.cd, me = G.players[0];
   if (C.bubble > 0) C.bubble = Math.max(0, C.bubble - dt);
+  if (C.invuT > 0) C.invuT = Math.max(0, C.invuT - dt);
+  for (const [k, v] of C.cornerCd) if (v - dt <= 0) C.cornerCd.delete(k); else C.cornerCd.set(k, v - dt);
+  { // on prend l'invulnérabilité en entrant dans un coin prêt (pas en y restant, ni au départ)
+    const k = me.alive ? idx(Math.round(me.x), Math.round(me.y)) : -1, inC = C.corners.has(k) ? k : -1;
+    if (inC >= 0 && inC !== C.inCorner && !C.cornerCd.has(inC)) {
+      C.invuT = CD_INVU; C.cornerCd.set(inC, CD_CORNER_CD); C.bubble = 0.45; Sfx.play('pickup'); njText(me, 'Invulnérable 4 s !', '#bfe6ff', 15);
+    }
+    C.inCorner = inC;
+  }
   C.t += dt; C.hitT = Math.max(0, C.hitT - dt); C.bell = Math.max(0, C.bell - dt);
   for (let i = C.bolts.length - 1; i >= 0; i--) if ((C.bolts[i].t += dt) > 0.5) C.bolts.splice(i, 1);
   if (!C.alive) { C.deadT += dt; return; }
@@ -6108,7 +6119,13 @@ function drawCdGround(c, t) {
   // rouages : chevrons qui défilent devant eux (annoncés, puis tant qu'ils roulent)
   for (const g of C.gears) drawIncomingLane(c, g.row, g.i, g.dir, g.t < 0 ? (g.dir > 0 ? 0 : (g.row ? COLS - 1 : ROWS - 1)) : g.pos, t, g.t < 0 ? Math.min(1, 0.45 + 0.55 * (1 + g.t / 0.9)) : 0.6);
   for (const k of C.corners) {
-    const x = (k % COLS + 0.5) * T, y = (((k / COLS) | 0) + 0.5) * T, a = 0.22 + 0.06 * Math.sin(t * 3);
+    const x = (k % COLS + 0.5) * T, y = (((k / COLS) | 0) + 0.5) * T, a = 0.22 + 0.06 * Math.sin(t * 3), cd = C.cornerCd.get(k);
+    if (cd) {   // en recharge : cercle gris, arc qui se remplit et secondes restantes
+      c.strokeStyle = 'rgba(200,210,220,.35)'; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.arc(x, y, T * 0.44, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = 'rgba(160,215,255,.75)'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, T * 0.44, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - cd / CD_CORNER_CD)); c.stroke();
+      c.font = '800 13px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(225,235,245,.8)'; c.fillText(Math.ceil(cd), x, y + 1);
+      continue;
+    }
     c.fillStyle = `rgba(140,210,255,${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, T * 0.44, 0, TAU); c.fill();
     c.strokeStyle = 'rgba(200,235,255,.7)'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.arc(x, y, T * 0.44, 0, TAU); c.stroke(); c.setLineDash([]);
     c.fillStyle = 'rgba(225,245,255,.8)'; c.beginPath(); c.moveTo(x, y - 9); c.lineTo(x + 7, y - 6); c.quadraticCurveTo(x + 7, y + 4, x, y + 9); c.quadraticCurveTo(x - 7, y + 4, x - 7, y - 6); c.closePath(); c.fill();
@@ -9707,7 +9724,7 @@ function render() {
   // bandeaux
   if (G.phase === 'intro') {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', 'Les quatre coins sont des abris : rien ne peut t\'y souffler', '#ffe9b0', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', 'Entre dans un coin : 4 s d\'invulnérabilité, puis il recharge 30 s', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('tower')) drawBanner(c, 'La tour de l\'horloge', 'Fais sauter les interrupteurs et grimpe jusqu\'au cadran, vite !', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
