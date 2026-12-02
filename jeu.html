@@ -3945,10 +3945,19 @@ function drawRpTop(c, t) {
    bien annoncés. Elle file vite sur ses roulettes ; ses notes de musique avancent doucement en ligne ; « Power chord » autour d'elle
    quand tu es tout près ; « Slalom » pour esquiver une explosion ; après un coup, un « Solo » de 4 notes en croix. ---------- */
 const RL_HP = 2, RL_NOTE_V = 4.2;
-const RL_CD = [3.4, 3.0], RL_CAST_K = [1, 0.92], RL_SHOT_CD = [2.8, 2.4], RL_DASH_CD = [6, 5];
+const RL_CD = [3.4, 3.0], RL_CAST_K = [1, 0.92], RL_SHOT_CD = [2.8, 2.4], RL_DASH_CD = [99, 8];   // slalom seulement après un coup
+const RL_REACT = 0.75, RL_MISS = 0.35;   // débutante : elle ne voit une explosion qu'à 0,75 s, et une fois sur 3 elle ne la voit pas du tout
 const RL_NAMES = { note: 'Riff', chord: 'Power chord', near: 'Glissade', rain: 'Solo' };
 const RL_DUR = { note: 0.7, chord: 1.0, near: 0.6 };
 function rlState() { const nj = G.nj; if (!nj.rl) nj.rl = { hz: new Map(), dashCd: 3, dashT: 0, dash: null }; return nj.rl; }
+// déplacement : elle reste près de toi (2 à 4 cases) et réagit tard aux explosions, parfois pas du tout
+function rlThink(p) {
+  const R = rlState(), D = computeDanger(null), t = D.S[idx(Math.round(p.x), Math.round(p.y))];
+  if (t === Infinity) { R.react = null; njThink(p, 2, 4); return; }
+  if (R.react === null || R.react === undefined) R.react = Math.random() >= RL_MISS;   // une explosion qui arrive : la voit-elle ?
+  if (!R.react || t > RL_REACT) { if (!R.react) { p.ai.path = []; p.moving = false; } return; }   // pas encore (ou jamais) : elle reste où elle est
+  njThink(p, 2, 4);
+}
 function rlChoose(p) {
   const nj = G.nj, R = rlState(), me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y);
   // enfermée derrière les caisses : elle se glisse près de toi
@@ -3983,7 +3992,7 @@ function rlFire(p, c) {
 }
 function rlTick(p, dt) {
   const nj = G.nj, R = rlState(), P = Math.min(nj.phase, 1);
-  p.spMul = 1.25 + 0.1 * P;   // sur roulettes : plus rapide que toi
+  p.spMul = 0.85 + 0.1 * P;   // un peu moins vite que toi (2026-12-02 : un débutant n'arrivait pas à la toucher)
   if (R.nearCd > 0) R.nearCd -= dt;
   if (R.ring && (R.ring.t += dt) > 0.4) R.ring = null;
   for (const [k, o] of R.hz) { o.t -= dt; if (o.t <= 0) { R.hz.delete(k); continue; } const me = G.players[0]; if (me.alive && idx(Math.round(me.x), Math.round(me.y)) === k) kill(me, p.id); }
@@ -3994,7 +4003,7 @@ function rlTick(p, dt) {
     return true;
   }
   R.dashCd -= dt; R.dashT -= dt;
-  if (R.dashCd <= 0 && R.dashT <= 0 && !p.njCast && !nj.salto) {
+  if (nj.phase >= 1 && R.dashCd <= 0 && R.dashT <= 0 && !p.njCast && !nj.salto) {
     R.dashT = 0.1;
     const D = computeDanger(null), sx = Math.round(p.x), sy = Math.round(p.y);
     if (D.S[idx(sx, sy)] < 1.0) {
@@ -4170,7 +4179,7 @@ function njTick(p, dt) {
     const sk = cb ? 'shot' : ar ? 'fire' : rp ? 'scythe' : rl ? 'note' : 'shur';
     if (nj.shurCd <= 0) { const d = njAim(p); if (d) { njStartCast(p, { k: sk, dx: d[0], dy: d[1] }, DUR[sk] * K); return; } }
   }
-  p.ai.cd -= dt; if (p.ai.cd <= 0) { njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
+  p.ai.cd -= dt; if (p.ai.cd <= 0) { if (nj.kind === 'roller') rlThink(p); else njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
   aiFollow(p, dt);
 }
 function njThrow(p, dx, dy) {
