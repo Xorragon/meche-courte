@@ -5904,8 +5904,8 @@ function cdInit(c) {
 }
 const cdBodyAt = k => !!(G.cd && G.cd.alive && G.cd.body.has(k));
 // dans un coin, le joueur est à l'abri de tout (sorts de Cadranor et ses propres bombes) : une bulle le montre
-// coins d'invulnérabilité (2026-12-02) : entrer dans un coin donne 4 s d'invulnérabilité (bulle), puis ce coin recharge 30 s
-const CD_INVU = 4, CD_CORNER_CD = 30;
+// coins d'invulnérabilité (2026-12-02) : entrer dans un coin donne 3 s d'invulnérabilité (bulle, 4 s avant le 2026-12-03), puis ce coin recharge 30 s
+const CD_INVU = 3, CD_CORNER_CD = 30;
 const cdSafe = p => !!(G.cd && G.cd.alive && p === G.players[0] && G.cd.invuT > 0);
 // les aiguilles : [angle, longueur] de chacune
 function cdHands(C) {
@@ -5961,7 +5961,7 @@ function cdTick(dt) {
   { // on prend l'invulnérabilité en entrant dans un coin prêt (pas en y restant, ni au départ)
     const k = me.alive ? idx(Math.round(me.x), Math.round(me.y)) : -1, inC = C.corners.has(k) ? k : -1;
     if (inC >= 0 && inC !== C.inCorner && !C.cornerCd.has(inC)) {
-      C.invuT = CD_INVU; C.cornerCd.set(inC, CD_CORNER_CD); C.bubble = 0.45; Sfx.play('pickup'); njText(me, 'Invulnérable 4 s !', '#bfe6ff', 15);
+      C.invuT = CD_INVU; C.cornerCd.set(inC, CD_CORNER_CD); C.bubble = 0.45; Sfx.play('pickup'); njText(me, `Invulnérable ${CD_INVU} s !`, '#bfe6ff', 15);
     }
     C.inCorner = inC;
   }
@@ -9724,7 +9724,7 @@ function render() {
   // bandeaux
   if (G.phase === 'intro') {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', 'Entre dans un coin : 4 s d\'invulnérabilité, puis il recharge 30 s', '#ffe9b0', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', `Entre dans un coin : ${CD_INVU} s d'invulnérabilité, puis il recharge ${CD_CORNER_CD} s`, '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('tower')) drawBanner(c, 'La tour de l\'horloge', 'Fais sauter les interrupteurs et grimpe jusqu\'au cadran, vite !', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
