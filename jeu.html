@@ -12208,8 +12208,8 @@ playBtn.addEventListener('click', onPlay);
 $('#again').addEventListener('click', onAgain);
 $('#btn-solo').addEventListener('click', openSolo);
 $('#btn-br').addEventListener('click', () => openBr());
-// Pseudo : changeable une fois tous les 3 jours (le premier changement est libre ; le serveur vérifie aussi)
-const NICK_WAIT = 3 * 864e5;
+// Pseudo : changeable une fois tous les 5 jours (le premier changement est libre ; le serveur vérifie aussi)
+const NICK_WAIT = 5 * 864e5;
 const nickLockMs = () => Math.max(0, (Number(settings.nameAt) || 0) + NICK_WAIT - Date.now());
 function nickWaitTxt(ms) {
   const h = Math.ceil(ms / 36e5), d = Math.floor(h / 24), r = h % 24;
@@ -12218,7 +12218,7 @@ function nickWaitTxt(ms) {
 function syncNickLock() {
   const inp = document.getElementById('nick-in'), note = document.getElementById('nick-note'); if (!inp) return;
   const ms = nickLockMs(); inp.readOnly = ms > 0;
-  inp.title = ms > 0 ? `Pseudo modifiable à nouveau dans ${nickWaitTxt(ms)}` : 'Tu peux changer de pseudo une fois tous les 3 jours';
+  inp.title = ms > 0 ? `Pseudo modifiable à nouveau dans ${nickWaitTxt(ms)}` : 'Tu peux changer de pseudo une fois tous les 5 jours';
   if (ms <= 0 && note.dataset.lock) { note.textContent = ''; delete note.dataset.lock; }
 }
 function bindNick(inp, key, def) {
@@ -12226,7 +12226,7 @@ function bindNick(inp, key, def) {
   let before = settings[key];
   inp.addEventListener('focus', () => {
     before = settings[key];
-    if (isName && nickLockMs() > 0) { const note = $('#nick-note'); note.textContent = `Pseudo fixé : tu pourras le changer dans ${nickWaitTxt(nickLockMs())} (une fois tous les 3 jours).`; note.classList.remove('bad'); note.dataset.lock = '1'; }
+    if (isName && nickLockMs() > 0) { const note = $('#nick-note'); note.textContent = `Pseudo fixé : tu pourras le changer dans ${nickWaitTxt(nickLockMs())} (une fois tous les 5 jours).`; note.classList.remove('bad'); note.dataset.lock = '1'; }
   });
   const commit = () => {
     if (isName && nickLockMs() > 0) { inp.value = settings.name; return; }
@@ -12428,11 +12428,11 @@ async function pushName() {
     if (ELO.me) ELO.me.name = r.name;
   } catch (e) {
     if (e.code === 'wait' && e.data) {
-      // le serveur garde l'ancien pseudo jusqu'à la fin des 3 jours
+      // le serveur garde l'ancien pseudo jusqu’à la fin des 5 jours
       const until = Date.parse(e.data.until) || 0, nm = e.data.name || settings.srvName;
       settings.nameAt = until - NICK_WAIT; if (nm) { settings.name = nm; settings.srvName = nm; }
       saveSettings(); syncMenu(); renderNetPlayersIfHost(); syncNickLock();
-      note.textContent = `Pseudo fixé : tu pourras le changer dans ${nickWaitTxt(until - Date.now())} (une fois tous les 3 jours).`; note.classList.remove('bad');
+      note.textContent = `Pseudo fixé : tu pourras le changer dans ${nickWaitTxt(until - Date.now())} (une fois tous les 5 jours).`; note.classList.remove('bad');
     } else if (e.code === 'taken' && settings.srvName) {
       note.textContent = `« ${want} » est déjà pris au classement : tu restes « ${settings.srvName} ».`; note.classList.add('bad');
       if (settings.name === want) { settings.name = settings.srvName; saveSettings(); syncMenu(); renderNetPlayersIfHost(); }
