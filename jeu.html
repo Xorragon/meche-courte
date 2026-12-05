@@ -777,6 +777,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 .home-snd .ibtn{width:40px;height:34px}
 .home-snd .ibtn svg{width:18px;height:18px}
 .home-snd{margin-left:auto}
+.nick-in:disabled{opacity:1;color:var(--parchment);-webkit-text-fill-color:var(--parchment);cursor:default;border-color:rgba(243,229,192,.18);background:rgba(243,229,192,.03)}
 .vol-pop{position:fixed;z-index:40;display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:#14231b;border:1.5px solid rgba(243,229,192,.25);box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--parchment);font-weight:800;font-size:14px}
 .vol-pop[hidden]{display:none}
 .vol-pop label{display:grid;grid-template-columns:84px 150px 40px;align-items:center;gap:10px}
@@ -895,7 +896,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <button type="button" class="shop-pill" id="btn-shop" title="Boutique : persos en vente cette semaine"><i class="coin" aria-hidden="true"></i><span id="coin-n">0</span><b>Boutique</b></button></div>
     <form class="nick" id="nick-form" autocomplete="off">
       <label for="nick-in">Ton pseudo</label>
-      <input id="nick-in" class="txt" maxlength="16" spellcheck="false" autocapitalize="off">
+      <input id="nick-in" class="txt nick-in" maxlength="16" spellcheck="false" autocapitalize="off">
       <button class="ghost tiny prof-btn" type="button" id="btn-profile">Mon profil</button>
       <button class="ghost tiny fr-btn" type="button" id="btn-friends">Amis<b class="fr-count" id="fr-count" hidden></b></button>
       <button class="elo-badge" id="elo-badge" type="button" hidden></button>
@@ -12217,8 +12218,9 @@ function nickWaitTxt(ms) {
 }
 function syncNickLock() {
   const inp = document.getElementById('nick-in'), note = document.getElementById('nick-note'); if (!inp) return;
-  const ms = nickLockMs(); inp.readOnly = ms > 0;
-  inp.title = ms > 0 ? `Pseudo modifiable à nouveau dans ${nickWaitTxt(ms)}` : 'Tu peux changer de pseudo une fois tous les 5 jours';
+  // pseudo fixé : la case n'est même plus cliquable (désactivée), l'infobulle dit quand il redevient modifiable
+  const ms = nickLockMs(); inp.disabled = ms > 0; inp.readOnly = false;
+  inp.title = inp.parentElement.title = ms > 0 ? `Pseudo fixé : modifiable à nouveau dans ${nickWaitTxt(ms)}` : 'Tu peux changer de pseudo une fois tous les 5 jours';
   if (ms <= 0 && note.dataset.lock) { note.textContent = ''; delete note.dataset.lock; }
 }
 function bindNick(inp, key, def) {
@@ -12298,7 +12300,9 @@ async function pullProg() {
   const a = settings.account; if (!a || !a.login) return;
   try {
     const r = await rpc('mc_me', { p_id: a.id, p_secret: a.secret });
+    if (r.name_at) settings.nameAt = Math.max(Number(settings.nameAt) || 0, Date.parse(r.name_at) || 0);
     mergeProgLocal(r.prog); try { localStorage.setItem('meche-courte', JSON.stringify(settings)); } catch (e) {}
+    syncNickLock();
     syncCharPicker(); progChanged(); ACC.at = r.prog_at ? Date.parse(r.prog_at) : ACC.at;
   } catch (e) {
     if (e.code === 'auth') { ACC.err = 'auth'; }
@@ -12359,7 +12363,8 @@ async function submitAccount(e) {
       settings.account = { id: r.id, secret: r.secret, login: r.login };
       if (r.prog && (r.prog.rv | 0) < (settings.rv | 0)) settings.rv = r.prog.rv | 0; // rv propre à l'ancien compte : on repart de celui-ci
       settings.srvName = r.name; settings.name = r.name;
-      mergeProgLocal(r.prog); saveSettings();
+      if (r.name_at) settings.nameAt = Math.max(Number(settings.nameAt) || 0, Date.parse(r.name_at) || 0);
+      mergeProgLocal(r.prog); saveSettings(); syncNickLock();
       ELO.me = { id: r.id, name: r.name, elo: r.elo, games: r.games, wins: r.wins, rank: r.rank };
       syncMenu(); renderEloBadge(); syncCharPicker();
       saveProg();
