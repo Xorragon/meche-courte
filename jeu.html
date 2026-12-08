@@ -10492,7 +10492,7 @@ function startMatch() {
 }
 function toMenu(keepNet) {
   trainHide(); RUN.on = false;
-  if (!keepNet) leaveOnline(); G.camp = null; G.tg = null; $('#btn-tip').hidden = true; tipEl.hidden = true; $('#end-fr').hidden = true; $('#end-group').hidden = true; $('#end-camp').hidden = true;
+  if (keepNet !== true) leaveOnline();   // strictement true : un événement de clic passé par erreur ne garde pas la connexion G.camp = null; G.tg = null; $('#btn-tip').hidden = true; tipEl.hidden = true; $('#end-fr').hidden = true; $('#end-group').hidden = true; $('#end-camp').hidden = true;
   onlineEl.hidden = true; $('#again').hidden = false; $('#end-note').textContent = '';
   G.mode = 'demo'; G.paused = false; $('#br-ui').hidden = true;
   setPlayers([0, 1, 2, 3].map(i => makePlayer(i, AI_LV[4])));
@@ -13192,11 +13192,12 @@ $('#elo-badge').addEventListener('click', openRanks);
 $('#ranks-close').addEventListener('click', closeRanks);
 $('#help-close').addEventListener('click', closeHelp);
 $('#btn-create').addEventListener('click', createLobby);
-$('#btn-search').addEventListener('click', () => searchGame());
+function menuSearch() { if (NET.role) leaveOnline(); searchGame(); }
+$('#btn-search').addEventListener('click', menuSearch);
 $('#btn-join').addEventListener('click', () => openJoin(''));
 $('#net-retry').addEventListener('click', () => { if (NET.view === 'search') searchGame(); else if (NET.view === 'create') createLobby(); });
 $('#net-start').addEventListener('click', startOnlineMatch);
-$('#net-back').addEventListener('click', toMenu);
+$('#net-back').addEventListener('click', () => toMenu());
 $('#net-watch').addEventListener('click', findWatch);
 new MutationObserver(() => {
   if (endEl.hidden) return;
@@ -13211,17 +13212,17 @@ new MutationObserver(() => {
 }).observe(endEl, { attributes: true, attributeFilter: ['hidden'] });
 $('#spec-prev').addEventListener('click', () => specCycle(-1));
 $('#spec-next').addEventListener('click', () => specCycle(1));
-$('#spec-quit').addEventListener('click', toMenu);
+$('#spec-quit').addEventListener('click', () => toMenu());
 $('#replay-btn').addEventListener('click', startReplay);
 $('#rp-play').addEventListener('click', replayTogglePause);
 $('#rp-speed').addEventListener('click', replaySpeed);
 $('#rp-video').addEventListener('click', replayVideo);
 $('#rp-quit').addEventListener('click', stopReplay);
 $('#rp-prog').addEventListener('click', e => { const R = REPLAY; if (!R.on || R.rec) return; const r = e.currentTarget.getBoundingClientRect(); replaySeek(R.t0 + clamp((e.clientX - r.left) / r.width, 0, 1) * (R.t1 - R.t0)); syncReplayBar(true); });
-$('#tomenu').addEventListener('click', toMenu);
+$('#tomenu').addEventListener('click', () => toMenu());
 $('#resume').addEventListener('click', resume);
 $('#pause-retry').addEventListener('click', () => { if (!G.camp || NET.role) return; const i = G.camp.i; G.paused = false; pauseEl.hidden = true; blurActive(); startCampMatch(i); });
-$('#quit').addEventListener('click', toMenu);
+$('#quit').addEventListener('click', () => toMenu());
 $('#btn-pause').addEventListener('click', () => { if (G.paused) resume(); else pause(); });
 muteBtn.addEventListener('click', toggleMute);
 musicBtn.addEventListener('click', toggleMusic);
@@ -13285,7 +13286,7 @@ window.addEventListener('keydown', e => {
   }
   if (!menuEl.hidden) {
     const f = document.activeElement;
-    if ((code === 'Enter' || code === 'NumpadEnter') && !(f && menuEl.contains(f) && f.tagName !== 'BODY')) { e.preventDefault(); searchGame(); }   // Entrée : le mode principal (Classé)
+    if ((code === 'Enter' || code === 'NumpadEnter') && !(f && menuEl.contains(f) && f.tagName !== 'BODY')) { e.preventDefault(); menuSearch(); }   // Entrée : le mode principal (Classé)
     return;
   }
   if (!endEl.hidden) {
@@ -13487,7 +13488,8 @@ function failOnline(msg) {
   dropPeer();
   if (NET.seek) clearTimeout(NET.seek.timer);
   if (NET.wseek) clearTimeout(NET.wseek.timer);
-  Object.assign(NET, { role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, spec: false, wseek: null });
+  Object.assign(NET, { role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
+  G.specN = 0; syncSpecBar();
   setNetView(false); renderLobby(msg); syncMenu();
   try { (NET.view === 'join' ? $('#net-code-in') : $('#net-retry')).focus({ preventScroll: true }); } catch (e) {}
 }
@@ -14579,7 +14581,7 @@ function pollPads() {
         if (el && root.contains(el) && el !== document.body) el.click();
         else navMove(root, 'down');
       } else if (hit(1)) navBack(root);
-      else if (hit(pb.pause)) { if (root === menuEl) searchGame(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) startCamp(campSel); else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); }
+      else if (hit(pb.pause)) { if (root === menuEl) menuSearch(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) startCamp(campSel); else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); }
       // campagne : LB / RB passent au défi précédent / suivant
       else if (root === scrollEl && (hit(4) || hit(5))) scrStep(hit(4) ? -1 : 1);
       else if (root === campEl && (hit(4) || hit(5))) { document.body.classList.add('pad-nav'); campPick(campSel + (hit(4) ? -1 : 1), true); }
