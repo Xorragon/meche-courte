@@ -2191,6 +2191,9 @@ const localIdx = () => NET.role === 'guest' ? NET.me : (NET.hostSlot | 0);
 // spectateur : personne n'est « toi » ; la caméra et la carte du joueur suivent NET.follow
 const viewIdx = () => NET.role === 'guest' && NET.spec ? NET.follow | 0 : localIdx();
 const inGame = () => G.mode === 'match' || G.mode === 'br';
+// partie classée en ligne (recherche publique) : personne n'est « l'hôte » pour les joueurs
+const rankedOnline = () => !!(NET.pub && (NET.role === 'host' || NET.role === 'guest') && !NET.br && !NET.spec && G.mode === 'match');
+function syncAgainBtn() { const rk = rankedOnline(); $('#again').hidden = NET.role === 'guest' && !rk; if (rk) $('#again').firstChild.textContent = 'Rejouer en classé '; }
 SAVE.lazy = () => inGame() && !G.paused && (G.phase === 'play' || G.phase === 'intro');
 // À 3 ou 4 artificiers : 3 manches en tout, classement aux points (place dans chaque manche)
 const PTS = [5, 3, 1, 0], POINT_ROUNDS = 3;
@@ -10542,8 +10545,8 @@ function showEnd() {
   const w = G.lastWinner, p = PALS[w];
   const oneHuman = NET.role || humansLocal() === 1, wp = G.players[w];
   $('#end-kicker').textContent = oneHuman ? (w === localIdx() ? 'Victoire' : 'Défaite') : (wp && wp.ai ? 'Les ordis gagnent' : 'Fin de la partie');
-  $('#again').hidden = NET.role === 'guest';
-  $('#end-note').textContent = NET.role === 'guest' ? "L'hôte peut lancer la revanche." : '';
+  syncAgainBtn();
+  $('#end-note').textContent = NET.role === 'guest' && !rankedOnline() ? "L'hôte peut lancer la revanche." : '';
   pauseEl.hidden = true;
   const title = $('#end-title'); title.textContent = `${nameOf(w)} remporte la partie`; title.style.color = p.ui;
   const es = $('#end-score');
@@ -10558,7 +10561,7 @@ function showEndPoints() {
   const kick = $('#end-kicker');
   if (oneHuman) kick.textContent = win.includes(me) ? (win.length > 1 ? 'Victoire partagée' : 'Victoire') : `${ordinal(G.ranking[me])} place`;
   else kick.textContent = win.every(i => G.players[i].ai) ? 'Les ordis gagnent' : 'Fin de la partie';
-  $('#again').hidden = NET.role === 'guest';
+  syncAgainBtn();
   pauseEl.hidden = true;
   const title = $('#end-title');
   if (win.length === 1) { title.textContent = `${nameOf(win[0])} remporte la partie`; title.style.color = PALS[win[0]].ui; }
@@ -10571,7 +10574,7 @@ function showEndPoints() {
   const best = G.scores[ids[0]], tiedPts = ids.filter(i => G.scores[i] === best);
   let note = '';
   if (tiedPts.length > 1 && win.length < tiedPts.length) note = G.firsts[win[0]] > Math.min(...tiedPts.map(i => G.firsts[i])) ? 'À égalité de points : départagés au nombre de manches gagnées.' : 'À égalité de points : départagés par la dernière manche.';
-  $('#end-note').textContent = (note ? note + ' ' : '') + (NET.role === 'guest' ? "L'hôte peut lancer la revanche." : '');
+  $('#end-note').textContent = (note ? note + ' ' : '') + (NET.role === 'guest' && !rankedOnline() ? "L'hôte peut lancer la revanche." : '');
   endEl.hidden = false;
   try { $('#again').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -12204,7 +12207,7 @@ $('#camp-go').addEventListener('click', () => startCamp(campSel));
 $('#end-camp').addEventListener('click', () => { const j = +$('#end-camp').dataset.just; toMenu(); openCamp(j >= 0 ? j : undefined); });
 syncCampBtn();
 function onPlay() { if (settings.mode === 'online') settings.mode = 'cpu'; startMatch(); }
-function onAgain() { if (G.mode === 'br') { brReset(); return; } if (G.camp) { startCampMatch(G.camp.i); return; } if (NET.role === 'host') startOnlineMatch(); else if (!NET.role) startMatch(); }
+function onAgain() { if (rankedOnline()) { toMenu(); searchGame(); return; } if (G.mode === 'br') { brReset(); return; } if (G.camp) { startCampMatch(G.camp.i); return; } if (NET.role === 'host') startOnlineMatch(); else if (!NET.role) startMatch(); }
 playBtn.addEventListener('click', onPlay);
 $('#again').addEventListener('click', onAgain);
 $('#btn-solo').addEventListener('click', openSolo);
@@ -13507,7 +13510,7 @@ function renderNetPlayers(list, you) {
     const li = document.createElement('li'); li.style.setProperty('--pc', pal.ui);
     const b = document.createElement('b'), sp = document.createElement('span');
     b.textContent = cleanNick(pl.n, pal.name);
-    sp.textContent = i === you ? 'toi' : pl.k === 'b' ? 'ordi' : i === 0 ? 'hôte' : 'pote';
+    sp.textContent = i === you ? 'toi' : pl.k === 'b' ? 'ordi' : NET.pub ? 'joueur' : i === 0 ? 'hôte' : 'pote';
     li.append(b);
     if (pl.k !== 'b') { const ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = charName(clamp(num(pl.s) | 0, 0, CHARS.length - 1)); li.append(ch); }
     const e = num(pl.e) | 0; if (pl.k !== 'b' && e > 0) { const em = document.createElement('em'); em.textContent = e; em.title = 'Elo'; li.append(em); }
@@ -13560,7 +13563,7 @@ function hostGame(e, attempt = 0, pub = null) {
   Object.assign(NET, { role: 'host', hostSlot: 0, peer, links: [], specs: [], code, events: [], started: false, sendT: 0, pub: !!pub, cdEnd: 0, pubN: 0 });
   peer.on('open', () => {
     if (NET.peer !== peer) return;
-    $('#net-status').textContent = pub ? "Aucune partie en attente : tu en ouvres une, les prochains joueurs qui cherchent te rejoindront." : 'Groupe créé.';
+    $('#net-status').textContent = pub ? "Recherche de joueurs…" : 'Groupe créé.';
     setNetView(true, code, ''); refreshHostLobby();
   });
   peer.on('connection', conn => {
@@ -13685,15 +13688,16 @@ function hostLost(voluntary) {
   if (G.camp) { opponentLeft("Ton ami (l'hôte) a quitté le défi."); return; }   // la campagne appartient à l'hôte : pas de reprise
   const ids = NET.peerIds || [], hs = NET.hsSeen | 0, bad = NET.migBad || [];
   const cands = ids.map((_, i) => i).filter(i => i !== hs && ids[i] && !bad.includes(i) && G.players[i] && !G.players[i].isBot);
-  if (!cands.length) { opponentLeft("L'hôte a quitté la partie."); return; }
+  if (!cands.length) { opponentLeft(NET.pub && !NET.br ? `${nameOf(hs)} a quitté la partie.` : "L'hôte a quitté la partie."); return; }
   const succ = cands[0], old = NET.link;
   NET.migrating = { succ, hs, at: performance.now(), tries: 0 }; NET.link = null;
   // l'ancien hôte, s'il n'était que figé, saura où la partie continue
   try { if (old && old.open) old.send({ t: 'moved', id: ids[succ], slot: NET.me }); } catch (e) {}
   setTimeout(() => { try { old && old.close(); } catch (e) {} }, 300);
   const who = nameOf(hs);
-  if (succ === NET.me && !NET.spec) { migToast(`${who} a quitté : tu reprends la partie, elle continue !`); becomeHost(hs, voluntary); }
-  else { migToast(`${who} a quitté : ${nameOf(succ)} reprend la partie…`); connectMig(ids[succ], succ); }
+  const quiet = NET.pub && !NET.br;   // classé : pas d'hôte pour les joueurs, la reprise se fait sans le dire
+  if (succ === NET.me && !NET.spec) { migToast(quiet ? `${who} a quitté la partie.` : `${who} a quitté : tu reprends la partie, elle continue !`); becomeHost(hs, voluntary); }
+  else { migToast(quiet ? `${who} a quitté la partie.` : `${who} a quitté : ${nameOf(succ)} reprend la partie…`); connectMig(ids[succ], succ); }
 }
 function connectMig(id, succ) {
   const M = NET.migrating, peer = NET.peer; if (!M || !peer) return;
@@ -13834,7 +13838,7 @@ function guestOpened(conn) {
 function attachGuestConn(conn) {
   NET.link = conn;
   conn.on('data', onGuestData);
-  conn.on('close', () => { if (NET.link !== conn) return; if (NET.gotSnap) { if (NET.migrating) return; hostLost(false); } else backToLobby(NET.pub ? "La partie publique s'est fermée avant de commencer." : "Le lobby s'est fermé avant le début de la partie."); });
+  conn.on('close', () => { if (NET.link !== conn) return; if (NET.gotSnap) { if (NET.migrating) return; hostLost(false); } else NET.pub ? pubResearch() : backToLobby("Le lobby s'est fermé avant le début de la partie."); });
   conn.on('error', () => { if (NET.link === conn && !NET.gotSnap) backToLobby(peerErrorText({ type: 'webrtc' })); });
 }
 function guestPeerError(peer, err) {
@@ -13985,6 +13989,8 @@ function syncSpecBar(force) {
   if (force || txt !== specBarTxt) { specBarTxt = txt; $('#spec-who').textContent = txt; }
   const arrows = G.mode === 'br'; $('#spec-prev').hidden = !arrows; $('#spec-next').hidden = !arrows;
 }
+// classé : la salle d'attente s'est fermée avant le début -> nouvelle recherche, sans message
+function pubResearch() { failOnline(''); searchGame(); }
 function backToLobby(msg) {
   failOnline(msg);
   if (NET.view === 'create') NET.view = 'join';
@@ -14025,7 +14031,7 @@ function onGuestData(d) {
   else if (d.t === 'grpback') guestToLobby(NET.gotSnap ? 'Retour au groupe.' : '');
   else if (d.t === 'specwait') $('#net-wait-text').textContent = "La partie n'a pas encore commencé : elle s'affichera dès son lancement.";
   else if (d.t === 'specfull') backToLobby('Il y a déjà trop de spectateurs sur cette partie.');
-  else if (d.t === 'bye') { if (NET.gotSnap) { if (d.mig) hostLost(true); else opponentLeft("L'hôte a quitté la partie."); } else backToLobby(NET.pub ? "Le joueur qui ouvrait la partie publique est parti." : "L'hôte a fermé le lobby."); }
+  else if (d.t === 'bye') { if (NET.gotSnap) { if (d.mig) hostLost(true); else opponentLeft(NET.pub && !NET.br ? 'Ton adversaire a quitté la partie.' : "L'hôte a quitté la partie."); } else NET.pub ? pubResearch() : backToLobby("L'hôte a fermé le lobby."); }
 }
 function leaveOnline() {
   if (NET.role === 'host') { const mig = NET.started && inGame() && !NET.campLobby ? 1 : 0; for (const L of [...NET.links, ...(NET.specs || [])]) if (L.conn.open) { try { L.conn.send({ t: 'bye', mig }); } catch (e) {} } }
