@@ -12047,7 +12047,7 @@ function campShowHub(focusCh, back) {
     card.setAttribute('role', 'group');
     card.setAttribute('aria-label', `Campagne ${ch + 1}, ${m.name}, difficulté ${m.stars} étoile${m.stars > 1 ? 's' : ''} sur 3, ${dc} défi${dc > 1 ? 's' : ''} sur ${CAMP_N}${open ? '' : ', verrouillée'}`);
     const sub = !open ? '🔒 Verrouillée' : done ? '✓ Terminée' : !play ? `Défi ${dc + 1} bientôt` : dc ? `Continuer · défi ${dc + 1}` : 'Commencer';
-    card.innerHTML = '<div class="cc-front">' + (ch === cur && play ? '<span class="cc-badge" aria-hidden="true">À toi de jouer !</span>' : '')
+    card.innerHTML = '<div class="cc-front">' + ''
       + `<span class="cc-num">Campagne ${ch + 1}</span><span class="cc-name">${m.name}</span><span class="cc-stars">${starsHtml(m.stars)}</span>`
       + `<span class="cc-boss"><span class="cc-rays" aria-hidden="true"></span><canvas width="200" height="200"></canvas>${open ? '' : '<span class="cc-lockbig" aria-hidden="true">🔒</span>'}</span>`
       + `<span class="cc-bossname">Boss : ${m.bossName}</span>`
