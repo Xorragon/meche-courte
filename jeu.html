@@ -2009,7 +2009,7 @@ if (!settings.unl || typeof settings.unl !== 'object') settings.unl = {};
 const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop)); };
 if (!settings.cvar || typeof settings.cvar !== 'object') settings.cvar = {};
 const varOf = i => { const ch = CHARS[i], L = ch && hasVars(ch.key) && CHAR_VARS[ch.key]; if (!L) return 0; const v = settings.cvar[ch.key] | 0; return v > 0 && v < L.length ? v : 0; };
-const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.soon ? 'Bientôt' : ch.camp ? `Campagne ${campCh(ch.camp - 1) + 1} · défi ${campNum(ch.camp - 1)}` : `${ch.elo} Elo`;
+const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.soon ? 'Bientôt' : ch.camp ? 'Campagne' : `${ch.elo} Elo`;   // un peu de mystère (2026-12-09) : ni le numéro de la campagne ni le défi
 const charLocked = i => !settings.admin && charLockedReal(i);
 if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = 0;
 
@@ -10281,7 +10281,7 @@ function buildCharPicker() {
       if (root === collEl) { collPin = i; if (charLocked(i)) { collShow(i); return; } if (hasVars(CHARS[i].key) && settings.skin !== i) { settings.skin = i; saveSettings(); syncCharPicker(); collShow(i); return; } settings.skin = i; saveSettings(); syncCharPicker(); closeColl(); if (NET.role === 'host' && !NET.started) refreshHostLobby(); return; }
       const hint = root.querySelector('.pick-hint');
       if (charLocked(i)) {
-        if (hint) { hint.textContent = ch.shop ? `${ch.name} s'achète ${shopPrice(ch)} pièces dans la boutique` + (shopWeek().includes(i) ? ' : il y est cette semaine !' : ', quand il est dans la rotation de la semaine.') : ch.code ? `${ch.name} se débloque avec un code secret (bouton « Code secret » de l'accueil).` : ch.soon ? `${ch.name} arrive bientôt : sa façon de le débloquer n'est pas encore là.` : ch.camp ? `${ch.name} se débloque ${ch.campHow || 'en battant ' + (ch.campBy || 'le défi ' + campNum(ch.camp - 1))} (${campLbl(ch.camp - 1).replace(/^D/, 'd')}).` : `${ch.name} se débloque à ${ch.elo} Elo` + (ELO.me ? ` (tu es à ${ELO.me.elo}).` : ' : joue des parties classées en ligne.'); clearTimeout(hint._t); hint._t = setTimeout(() => { hint.textContent = ''; }, 4000); }
+        if (hint) { hint.textContent = ch.shop ? `${ch.name} s'achète ${shopPrice(ch)} pièces dans la boutique` + (shopWeek().includes(i) ? ' : il y est cette semaine !' : ', quand il est dans la rotation de la semaine.') : ch.code ? `${ch.name} se débloque avec un code secret (bouton « Code secret » de l'accueil).` : ch.soon ? `${ch.name} arrive bientôt : sa façon de le débloquer n'est pas encore là.` : ch.camp ? 'Ce perso se cache quelque part dans les campagnes…' : `${ch.name} se débloque à ${ch.elo} Elo` + (ELO.me ? ` (tu es à ${ELO.me.elo}).` : ' : joue des parties classées en ligne.'); clearTimeout(hint._t); hint._t = setTimeout(() => { hint.textContent = ''; }, 4000); }
         return;
       }
       if (hint) hint.textContent = '';
@@ -10336,7 +10336,7 @@ function collShow(i) {
   const info = $('#coll-info'), xp = $('#coll-xp');
   const cvb = $('#coll-var'), hasV = !lk && hasVars(ch.key); cvb.hidden = !hasV; if (hasV) varButtons(cvb, i, false); else cvb.innerHTML = '';
   if (lk) {
-    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? `À débloquer : <b>défi ${campNum(ch.camp - 1)}</b> de la campagne ${campCh(ch.camp - 1) + 1}` : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
+    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? 'À débloquer : <b>quelque part en campagne</b>' : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
     xp.innerHTML = '';
   } else {
     const m = xpBoostOf(i).m;
@@ -10432,7 +10432,7 @@ function syncCharPicker() {
   charBtns.forEach(({ b, i }) => {
     const lk = charLocked(i);
     b.setAttribute('aria-checked', String(i === settings.skin)); b.classList.toggle('locked', lk);
-    b.setAttribute('aria-label', lk ? `${CHARS[i].name}, à débloquer : ${CHARS[i].shop ? 'boutique, ' + shopPrice(CHARS[i]) + ' pièces' : CHARS[i].code ? 'code secret' : CHARS[i].soon ? 'bientôt' : CHARS[i].camp ? 'défi ' + CHARS[i].camp + ' de la campagne' : CHARS[i].elo + ' Elo'}` : CHARS[i].name);
+    b.setAttribute('aria-label', lk ? `Perso mystère, à débloquer : ${CHARS[i].shop ? 'boutique, ' + shopPrice(CHARS[i]) + ' pièces' : CHARS[i].code ? 'code secret' : CHARS[i].soon ? 'bientôt' : CHARS[i].camp ? 'en campagne' : CHARS[i].elo + ' Elo'}` : CHARS[i].name);
     const pr = lk ? 0 : presOf(i);
     b.querySelector('span').textContent = lk ? lockText(CHARS[i]) : CHARS[i].name + (pr ? ` ★${pr}` : '');
   });
