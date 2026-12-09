@@ -2663,10 +2663,10 @@ function solidAt(x, y) {
   return G.grid[y * COLS + x] !== EMPTY;
 }
 function blockedFor(p, x, y) {
-  if (solidAt(x, y) && !(p.abPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE)) return true;   // l'Abîme : Passe-caisse
+  if (solidAt(x, y) && !abCrateOk(p, x, y)) return true;   // l'Abîme : Passe-caisse
   if (G.tg && (tgtAt(x, y) || kegAt(x, y))) return true;   // stand de tir : on ne traverse pas les cibles ni les barils
   const b = G.bombAt[y * COLS + x];
-  return !!(b && !b.passers.has(p.id) && !p.abBombPass);   // l'Abîme : Saute-bombe
+  return !!(b && !b.passers.has(p.id) && !abBombOk(p, b));   // l'Abîme : Saute-bombe
 }
 function bombCell(b) { return b.prog >= 0.5 ? [b.x + b.mdx, b.y + b.mdy] : [b.x, b.y]; }
 function rebuildBombAt() {
@@ -2695,9 +2695,9 @@ function tryMove(p, ax, dir, dist) {
   const pa = ax === 'x' ? 'y' : 'x';
   const C = (along, perp) => {
     const x = ax === 'x' ? along : perp, y = ax === 'x' ? perp : along;
-    if (solidAt(x, y) && !(p.abPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE)) return true;   // l'Abîme : Passe-caisse
+    if (solidAt(x, y) && !abCrateOk(p, x, y)) return true;   // l'Abîme : Passe-caisse
     const b = G.bombAt[y * COLS + x];
-    if (!b || b.passers.has(p.id) || p.abBombPass) return false;   // l'Abîme : Saute-bombe
+    if (!b || b.passers.has(p.id) || abBombOk(p, b)) return false;   // l'Abîme : Saute-bombe
     // une bombe qui glisse dans notre couloir, sur le même axe, ne bloque pas par case : voir movingBombClamp
     if ((ax === 'x' ? b.mdx : b.mdy) && (ax === 'x' ? b.y : b.x) === perp) return false;
     return true;
@@ -12066,11 +12066,12 @@ function openCamp(just, res, detail) {
 /* ---------- L'Abîme (2026-12-09) : mode à étages infinis, façon roguelike, débloqué quand les 3 campagnes sont finies
    (toujours visible en mode admin, jamais avant sinon). Une seule vie (plus les vies de secours) ; après chaque étage
    nettoyé, un boost au choix parmi 3, surtout défensifs (demande du joueur). Les ennemis ont des PV. ---------- */
+const AB_PASS_CD = 5;   // Passe-caisse / Saute-bombe : une seule caisse (ou bombe), puis recharge (2026-12-09 : « traverser toutes les caisses, c'est beaucoup trop cheat »)
 const AB_BOOSTS = [
   { k: 'shield', ico: '🛡️', name: 'Bouclier', txt: 'Encaisse 1 coup à chaque étage', kind: 'def', max: 3, w: 3 },
   { k: 'life', ico: '💖', name: 'Seconde chance', txt: 'Une vie de secours : soufflé, tu repars sur place', kind: 'def', max: 2, w: 2 },
-  { k: 'pass', ico: '👻', name: 'Passe-caisse', txt: 'Tu traverses les caisses', kind: 'def', max: 1, w: 2.5 },
-  { k: 'bpass', ico: '🦘', name: 'Saute-bombe', txt: 'Tu passes par-dessus les bombes', kind: 'def', max: 1, w: 2.5 },
+  { k: 'pass', ico: '👻', name: 'Passe-caisse', txt: `Traverse une caisse, puis recharge ${AB_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
+  { k: 'bpass', ico: '🦘', name: 'Saute-bombe', txt: `Passe par-dessus une bombe, puis recharge ${AB_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
   { k: 'fire', ico: '🧯', name: 'Peau de braise', txt: 'Tes propres bombes ne te blessent plus', kind: 'def', max: 1, w: 2.5 },
   { k: 'slow', ico: '💧', name: 'Mèches humides', txt: 'Les bombes ennemies sautent 35 % plus tard', kind: 'def', max: 1, w: 2.5 },
   { k: 'start', ico: '✨', name: 'Entrée protégée', txt: '4 s d\'invulnérabilité au début de chaque étage', kind: 'def', max: 1, w: 2 },
@@ -12107,7 +12108,7 @@ function abFloor() {
   newRound();
   // boosts de la descente
   me.maxBombs += abN('bombs'); me.range += abN('range'); me.speedLv = clamp(me.speedLv + abN('speed') - abN('pact'), 0, MAX_SPEED_LV);
-  me.abPass = !!abN('pass'); me.abBombPass = !!abN('bpass');
+  me.abPass = !!abN('pass'); me.abBombPass = !!abN('bpass'); me.abCrateCd = me.abBombCd = 0; me.abInCrate = -1; me.abInBomb = null;
   AB.shieldLeft = abN('shield');
   if (abN('start')) me.abStartT = 4;
   setupHud(); abHud();
@@ -12131,11 +12132,36 @@ function abHit(p, by) {
   }
   return false;
 }
-function abTick(dt) { const me = G.players[0]; if (me && me.abStartT > 0) me.abStartT -= dt; }
+// Passe-caisse / Saute-bombe : on peut entrer dans une caisse (ou une bombe) quand c'est rechargé, ou rester dans celle qu'on traverse
+const abCrateOk = (p, x, y) => !!(p.abPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE && (p.abCrateCd <= 0 || p.abInCrate === idx(x, y)));
+const abBombOk = (p, b) => !!(p.abBombPass && (p.abBombCd <= 0 || p.abInBomb === b));
+function abTick(dt) {
+  const me = G.players[0]; if (!me) return;
+  if (me.abStartT > 0) me.abStartT -= dt;
+  if (!me.alive) return;
+  const x = Math.round(me.x), y = Math.round(me.y), k = idx(x, y);
+  if (me.abPass) {   // la recharge part en sortant de la caisse
+    if (G.grid[k] === CRATE) { if (me.abInCrate !== k) { me.abInCrate = k; njText(me, 'Passe-caisse !', '#d8c8ff', 13); } me.abCrateCd = AB_PASS_CD; }
+    else { me.abInCrate = -1; if (me.abCrateCd > 0) me.abCrateCd -= dt; }
+  }
+  if (me.abBombPass) {
+    const b = G.bombAt[k];
+    if (b && !b.passers.has(me.id)) { if (me.abInBomb !== b) { me.abInBomb = b; njText(me, 'Hop !', '#d8c8ff', 13); } me.abBombCd = AB_PASS_CD; }
+    else { me.abInBomb = null; if (me.abBombCd > 0) me.abBombCd -= dt; }
+  }
+  if (abHudTxt() !== abHudLast) abHud();
+}
+let abHudLast = '';
+const abCdTxt = v => v > 0 ? `${Math.ceil(v)} s` : 'prêt';
+function abHudTxt() {
+  const me = G.players[0] || {};
+  return [`L'Abîme · étage ${AB.floor}`, AB.shieldLeft ? `🛡️ ${AB.shieldLeft}` : '', AB.lives ? `💖 ${AB.lives}` : '', abDmg() > 1 ? `💥 ${abDmg()}` : '',
+    me.abPass ? `👻 ${abCdTxt(me.abCrateCd)}` : '', me.abBombPass ? `🦘 ${abCdTxt(me.abBombCd)}` : ''].filter(Boolean).join('   ');
+}
 function abHud() {
   const h = $('#ab-hud'); h.hidden = !(G.camp && G.camp.abyss && G.mode === 'match');
   if (h.hidden) return;
-  h.textContent = [`L'Abîme · étage ${AB.floor}`, AB.shieldLeft ? `🛡️ ${AB.shieldLeft}` : '', AB.lives ? `💖 ${AB.lives}` : '', abDmg() > 1 ? `💥 ${abDmg()}` : ''].filter(Boolean).join('   ');
+  h.textContent = abHudLast = abHudTxt();
 }
 // PV des ennemis au-dessus de leur tête, bulle de ton bouclier et de l'entrée protégée
 function drawAbTop(c, t) {
