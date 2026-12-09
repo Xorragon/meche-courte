@@ -1098,6 +1098,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
+      <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte vierge ✕</button>
     </div>
   </div>
 </div>
@@ -1986,7 +1987,8 @@ try {
 // En partie, chaque bombe posée, chaque orbe ramassée met les stats à jour : on n'écrit sur le disque qu'au plus
 // toutes les 2 s (et tout de suite si la page se ferme ou passe en arrière-plan), pour ne pas faire d'à-coups
 const SAVE = { t: 0, lazy: () => false };
-function saveSettingsNow() { clearTimeout(SAVE.t); SAVE.t = 0; try { localStorage.setItem('meche-courte', JSON.stringify(settings)); } catch (e) {} if (typeof progChanged === 'function') progChanged(); if (typeof pubChanged === 'function') pubChanged(); }
+var NO_SAVE = false;   // pendant le passage au compte vierge et retour : rien ne doit réécrire la sauvegarde
+function saveSettingsNow() { clearTimeout(SAVE.t); SAVE.t = 0; if (NO_SAVE) return; try { localStorage.setItem('meche-courte', JSON.stringify(settings)); } catch (e) {} if (typeof progChanged === 'function') progChanged(); if (typeof pubChanged === 'function') pubChanged(); }
 function saveSettings() {
   let lazy = false; try { lazy = SAVE.lazy(); } catch (e) {}
   if (!lazy) { saveSettingsNow(); return; }
@@ -12769,6 +12771,8 @@ function bindNick(inp, key, def) {
 const SB_URL = 'https://evdrvzqmewlnkoyjecbt.supabase.co', SB_KEY = 'sb_publishable_5Kk5TCZVX_yBHris5SB0RA_zioO7mUS';
 const ELO = { me: null, down: false };
 async function rpc(fn, args) {
+  // compte vierge de test : rien n'est envoyé au serveur (ni progression, ni Elo, ni temps, ni connexion à un compte)
+  if (settings.fresh && /^mc_(save|pub|speed_put|match|register|rename|report|claim|login)$/.test(fn)) { const e = new Error('compte de test'); e.code = 'test'; throw e; }
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
   try {
     const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, 'content-type': 'application/json' }, body: JSON.stringify(args || {}), signal: ctl.signal, cache: 'no-store' });
@@ -13534,6 +13538,11 @@ const SECRET_CODES = {
         : 'Mode admin désactivé : retour à ta vraie progression.';
     },
   },
+  // « VIERGE » : compte vierge de test (niveau 1, rien de débloqué) ; retaper le code (ou cliquer sur la pastille) rend ta vraie progression
+  eb79cb55180a6b6be278c2c6bba3059bec178669ba0f3a713bf959e7cc3cda5e: {
+    id: 'fresh', once: false, keep: false,
+    apply() { const on = !settings.fresh; setTimeout(() => setFresh(on), 1200); return on ? 'Compte vierge : on repart de zéro au niveau 1, sans rien de débloqué. Ta vraie progression est mise de côté sur cet appareil : retape le code (ou clique sur la pastille « Compte vierge » de l\'accueil) pour la retrouver.' : 'Retour à ta vraie progression…'; },
+  },
   // persos à code secret (codes choisis par le joueur)
   a49d29536fa8cc704f0f3800d64e44ad991686fd641c6fa87d42c1fed0beee79: { id: 'c-sylve', once: false, apply: () => codeUnlock('sylve') },
   '0421ac277aa224d073284dca5f5aa8d536c7a02e6ecf195708cb3d7eca7f33bf': { id: 'c-prospecteur', once: false, apply: () => codeUnlock('prospecteur') },
@@ -13551,7 +13560,26 @@ function setAdmin(on) {
   if (!settings.admin && charLocked(settings.skin)) settings.skin = 0;
   saveSettings(); syncCharPicker(); renderAdminPill();
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+/* Compte vierge de test (code « VIERGE », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
+   redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
+   seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
+const FRESH_KEEP = ['mode', 'bots', 'diff', 'diffV', 'wins', 'rumble', 'keys', 'keyLabels', 'pad', 'gfx', 'gfxLv', 'gfxCap', 'cam', 'music', 'muted', 'volS', 'volM', 'name', 'name2'];
+function setFresh(on) {
+  try {
+    if (on) {
+      if (settings.fresh) return;
+      const real = JSON.stringify(settings), fresh = { fresh: true, pid: 't' + Array.from({ length: 15 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[(Math.random() * 36) | 0]).join('') };
+      for (const k of FRESH_KEEP) if (k in settings) fresh[k] = settings[k];
+      if (!localStorage.getItem('meche-courte-vrai')) localStorage.setItem('meche-courte-vrai', real);
+      NO_SAVE = true; localStorage.setItem('meche-courte', JSON.stringify(fresh));
+    } else {
+      const real = localStorage.getItem('meche-courte-vrai'); if (!real) { settings.fresh = false; saveSettings(); renderAdminPill(); return; }
+      NO_SAVE = true; localStorage.setItem('meche-courte', real); localStorage.removeItem('meche-courte-vrai');
+    }
+  } catch (e) { NO_SAVE = false; return; }
+  location.reload();
+}
 async function sha256Hex(txt) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -13687,6 +13715,7 @@ function drawCosPreviews(now) {
   if (!big.hidden) { const c = big.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 380, 112); drawVictimCard(c, me, settings.name, 190, 56, 1, '', t, me.cs); }
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(false));
+$('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
 $('#acc-tab-new').addEventListener('click', () => { setAccMode('new'); renderAccount(); });
