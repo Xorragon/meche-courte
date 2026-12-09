@@ -650,6 +650,37 @@ kbd{font:800 12px/1 var(--font-body);letter-spacing:.05em;padding:5px 7px;border
 .who.c1,.who.c2,.who.c3{color:var(--gold)}
 .ctrl .small{color:var(--muted);font-size:15px}
 .items{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+/* Comment jouer : cartes animées + touches */
+.helpbox{width:min(1060px,100%);margin:auto;display:flex;flex-direction:column;gap:16px}
+.helpbox>.kicker{text-align:center;margin:0}
+.help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.help-grid{grid-template-columns:1fr}}
+.hcard{margin:0;padding:10px;border-radius:16px;background:rgba(243,229,192,.06);border:1px solid rgba(243,229,192,.14);display:flex;flex-direction:column;gap:9px}
+.hcard canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;border-radius:10px;background:#7db554}
+.hcard figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 2px}
+.hcard figcaption>b{font-family:var(--font-display);font-weight:400;font-size:19px;line-height:1.05;color:var(--parchment)}
+.hkeys{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;color:var(--muted);font-weight:800;font-size:13px}
+.hk{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:8px;font:800 14px/1 var(--font-body);color:var(--parchment);background:rgba(243,229,192,.12);border:1.5px solid rgba(243,229,192,.3);box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .08s,background .08s,color .08s,box-shadow .08s;white-space:nowrap}
+.hk.on{background:#ffbf33;color:#2a1600;border-color:#ffbf33;transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.hk.f{border-radius:50%;width:32px;padding:0;color:#fff;border:none}
+.hk.f0{background:#3c9a3c}.hk.f1{background:#c8372d}.hk.f2{background:#2f6fd0}.hk.f3{background:#d4a514;color:#2a1600}
+.hk.f.on{background:#ffbf33;color:#2a1600}
+.hcl{display:inline-grid;grid-template-columns:repeat(3,auto);gap:3px}
+.hcl .hk{min-width:28px;height:26px;padding:0 6px;font-size:13px}
+.hcl .hk:nth-child(1){grid-area:1/2}.hcl .hk:nth-child(2){grid-area:2/1}.hcl .hk:nth-child(3){grid-area:2/2}.hcl .hk:nth-child(4){grid-area:2/3}
+.hdpad{width:44px;height:44px;display:block}
+.hdpad path{fill:rgba(243,229,192,.22);stroke:rgba(243,229,192,.45);stroke-width:1.5}
+.hdpad path.on{fill:#ffbf33;stroke:#ffbf33}
+.help-items{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.help-items li{grid-template-columns:1fr;justify-items:center;text-align:center;gap:4px}
+.help-items li canvas{width:44px;height:44px}
+.help-items li span{display:none}
+.help-items li b{font-size:13px}
+@media (max-width:520px){.help-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.help-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.help-extra{margin:0 auto 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-weight:800;font-size:14px}
+.help-extra .sep{width:14px}
 .items li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}
 .items canvas{width:40px;height:40px}
 .items b{display:block;font-size:17px;line-height:1.2}
@@ -1074,32 +1105,15 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 </div>
 
 <div id="help" class="overlay" hidden>
-  <div class="menu">
-    <section>
-      <p class="kicker">Comment jouer</p>
-      <h2 class="h2big">Les règles</h2>
-      <p class="rule">Jusqu'à 4 artificiers dans l'arène, humains ou ordis. Fais sauter les caisses, ramasse les bonus et attrape tes adversaires dans le souffle d'une explosion. Ta bombe explose au bout de 3,5 secondes.</p>
-      <p class="rule">En duel, le dernier debout gagne la manche. À 3 ou 4, on joue 3 manches et chaque place rapporte des points (1er 5, 2e 3, 3e 1, 4e 0) ; la manche s'arrête dès qu'il ne reste plus que des ordis.</p>
-      <p class="rule">Au bout de 2 minutes, des rochers referment les deux rangées du bord, puis un bonus tombe du ciel toutes les 7 secondes.</p>
-      <p class="rule">Battle royale : 30 artificiers sur une carte 9 fois plus grande, la partie dure jusqu'à ce qu'un joueur atteigne 1000 points. Si tu meurs, tu reviens 2 secondes plus tard, sans bonus et protégé un court instant ; les bonus que tu avais tombent autour de toi. Chaque victime rapporte 40 points ; à ta mort, tes points tombent en orbes que n'importe qui peut ramasser (petites orbes de 2 points, plus grosses de 6, 20 ou 60 quand tu en avais beaucoup), et certaines caisses cachent aussi une petite orbe. Le classement montre les 10 meilleurs scores atteints pendant la partie (ton record reste affiché même si tu meurs), et les 3 joueurs qui ont le plus de points en ce moment portent une couronne ou une médaille sur la carte. Ta bombe, à côté de l'arène, grossit avec tes points : le premier à 1000 points la fait exploser sur toute la carte et gagne la partie ; le classement final retient le meilleur score atteint par chacun. De temps en temps, un contrat te désigne une cible : souffle-la dans les 45 secondes pour 100 points de plus (une flèche rouge t'indique où elle est). Toutes les 2 minutes, un coffre au trésor apparaît au centre de la carte : il faut 3 explosions pour l'ouvrir, et il lâche un gros butin d'orbes et de bonus. Ici les bonus ont un plafond : vitesse 5, portée 5 cases, 8 bombes. Chaque vrai joueur qui arrive prend la place d'un ordi. Ici on se déplace librement, en diagonale aussi, sans suivre les lignes de cases. La touche C (ou le bouton Select de la manette) change de caméra : Réactive, Centrée, Anticipée ou Douce.</p>
-      <p class="rule">Personnaliser (à l'accueil) : skins de bombe, couleurs de flammes, emotes et carte de victime, à débloquer en jouant (parties, victimes, victoires et niveaux de tes persos). Tout le monde les voit, en ligne aussi. En partie, les touches 1 à 4 (boutons Y, LB, RB et B de la manette (les 4 premiers boutons libres), ou le bouton 😀 sur téléphone) lancent tes emotes.</p>
-      <p class="rule">Spectateur : si une partie est pleine ou déjà lancée, « Regarder une partie en cours » (dans Rejoindre avec un code, ou après une recherche) te la montre sans jouer ; en battle royale, ← et → changent le joueur suivi. Replay : à la fin d'une partie, « Revoir la manche » (touche R) rejoue la dernière manche en ×2 (les 30 dernières secondes en battle royale) ; le bouton Vidéo l'enregistre pour la partager.</p>
-      <h2>Bonus cachés dans les caisses</h2>
-      <ul class="items" id="legend"></ul>
-    </section>
-    <section class="side">
-      <h2>Commandes</h2>
-      <div class="ctrl">
-        <p id="keys-help-0"></p>
-        <p id="keys-help-1"></p>
-        <p id="pad-help"></p>
-        <p class="small">La manette navigue aussi dans les menus (croix ou stick, <kbd>A</kbd> pour valider, <kbd>B</kbd> pour revenir). En jeu, sur les grandes cartes, le stick droit fait regarder plus loin ; la caméra revient sur ton perso dès que tu le lâches. Seul ou en ligne, clavier et manette pilotent ton perso. À deux sur un clavier : avec une manette, elle pilote le joueur 2 ; avec deux, la 1re pilote le joueur 1 et la 2e le joueur 2. <kbd>Échap</kbd> met en pause, <kbd>M</kbd> coupe le son.</p>
-      </div>
-      <div class="row" style="justify-content:flex-start">
-        <button class="ghost tiny" type="button" id="help-keys">Changer les touches</button>
-        <button class="cta" type="button" id="help-close">Retour <kbd>Échap</kbd></button>
-      </div>
-    </section>
+  <div class="helpbox">
+    <p class="kicker">Comment jouer</p>
+    <div class="help-grid" id="help-grid"></div>
+    <ul class="items help-items" id="legend"></ul>
+    <div class="help-foot">
+      <p class="help-extra" id="help-extra"></p>
+      <button class="ghost tiny" type="button" id="help-keys">Changer les touches</button>
+      <button class="cta" type="button" id="help-close">Retour <kbd>Échap</kbd></button>
+    </div>
   </div>
 </div>
 
@@ -9911,7 +9925,7 @@ function buildStatics() {
     const li = document.createElement('li'); li.appendChild(iconCanvas(j, 80));
     const d = document.createElement('div'); d.innerHTML = `<b></b><span></span>`;
     d.querySelector('b').textContent = it.name; d.querySelector('span').textContent = it.desc;
-    li.appendChild(d); lg.appendChild(li);
+    li.title = it.desc; li.appendChild(d); lg.appendChild(li);
   });
   const tb = $('#tbomb canvas'), c = tb.getContext('2d'); c.scale(112 / 48, 112 / 48); drawBomb(c, 24, 24, null, 0);
 }
@@ -10512,7 +10526,191 @@ function openSolo() {
   try { playBtn.focus({ preventScroll: true }); } catch (e) {}
 }
 function closeSolo() { soloEl.hidden = true; menuEl.hidden = false; try { $('#btn-solo').focus({ preventScroll: true }); } catch (e) {} }
-function openHelp() { renderKeyHelp(); menuEl.hidden = true; helpEl.hidden = false; try { $('#help-close').focus({ preventScroll: true }); } catch (e) {} }
+/* ---------- Comment jouer : une mini animation par action, avec juste la touche à presser
+   (clavier ou manette : ça suit ce que le joueur utilise) ---------- */
+const HELP_SCENES = [
+  { k: 'move',  label: 'Se déplacer',          P: 4.8, map: ['.....', '.#.#.', '.....'] },
+  { k: 'bomb',  label: 'Poser une bombe',      P: 5.6, map: ['...c.', '.#.#.', '.....'] },
+  { k: 'kick',  label: 'Pousser une bombe',    P: 3.6, map: ['.#.#.', '.....', '.#.#.'] },
+  { k: 'stop',  label: 'Arrêter la bombe',     P: 3.6, map: ['.#.#.', '.....', '.#.#.'] },
+  { k: 'throw', label: 'Lancer la bombe', P: 3.8, map: ['.....', '..c..', '.....'] },
+  { k: 'trap',  label: "Piéger l'adversaire",  P: 4.8, map: ['...#.', '....c', '#.##.'] },
+];
+let helpMode = 'kb', helpRaf = 0;
+// position d'un perso sur un trajet [[temps, x, y], …] (vitesse constante entre deux points)
+function hPath(keys, t) {
+  let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
+  let face = 'down';
+  for (let j = 0; j < i; j++) { const a = keys[j], b = keys[j + 1]; if (a[1] !== b[1] || a[2] !== b[2]) face = b[1] > a[1] ? 'right' : b[1] < a[1] ? 'left' : b[2] > a[2] ? 'down' : 'up'; }
+  const a = keys[i], b = keys[i + 1];
+  if (!b) return { x: a[1], y: a[2], mv: false, face };
+  const u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), dx = b[1] - a[1], dy = b[2] - a[2];
+  if (dx || dy) face = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+  return { x: a[1] + dx * u, y: a[2] + dy * u, mv: !!(dx || dy) && u < 1, face };
+}
+function hFlames(c, bx, by, arms, age) {
+  const F = FLAME_SKINS[myCos()[1] | 0] || FLAME_SKINS[0], X = (bx + 0.5) * T, Y = (by + 0.5) * T;
+  c.save(); c.globalAlpha = clamp((FLAME_DUR - age) / 0.15, 0, 1);
+  for (let li = 0; li < 3; li++) {
+    const w = 30 * FLAME_LAYERS[li][0] * (0.9 + 0.1 * Math.sin(age * 40 + li));
+    c.fillStyle = F.rainbow ? FLAME_LAYERS[li][1] : F.L[li];
+    const L = arms[0] * T, R = arms[1] * T, U = arms[2] * T, D = arms[3] * T;
+    c.beginPath(); c.arc(X, Y, w * 0.78, 0, TAU); c.fill();
+    c.fillRect(X - L, Y - w / 2, L + R, w); c.fillRect(X - w / 2, Y - U, w, U + D);
+    for (const [dx, dy] of [[-L, 0], [R, 0], [0, -U], [0, D]]) if (dx || dy) { c.beginPath(); c.arc(X + dx, Y + dy, w / 2, 0, TAU); c.fill(); }
+  }
+  c.restore();
+}
+function hBlock(c, s, x, y, k = 1) {
+  if (!s) return;
+  if (k < 1) { c.save(); c.globalAlpha = k; c.translate((x + 0.5) * T, (y + 0.6) * T); c.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); c.translate(-(x + 0.5) * T, -(y + 0.6) * T); }
+  c.drawImage(s.c, x * T + s.ox, y * T + s.oy, s.w, s.h);
+  if (k < 1) c.restore();
+}
+// fond fixe d'une scène (herbe + murs), dessiné une fois
+function hBackground(sc, n) {
+  const cv = document.createElement('canvas'); cv.width = 5 * T * 2; cv.height = 3 * T * 2;
+  const c = cv.getContext('2d'); c.scale(2, 2); drawGround(c, 91 + n * 17, 5, 3, false);
+  sc.map.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') hBlock(c, sprites.wall && sprites.wall[(x + y) % 3], x, y); }));
+  return cv;
+}
+// une image d'une scène à l'instant t (0 ≤ t < P) ; renvoie les actions « pressées » à cet instant
+function hScene(sc, c, t, now) {
+  const me = { id: 0, skin: settings.skin, pal: PALS[0], cs: myCos() }, o = { cv: varOf(settings.skin) };
+  const press = new Set(), crates = [], bombs = [], items = [], flames = [], chars = [];
+  const bombAt = (x, y, t0, t1) => bombs.push({ x, y, timer: FUSE * clamp((t1 - t) / (t1 - t0), 0.05, 1) });
+  const crateK = tb => t < tb ? 1 : clamp(1 - (t - tb) / 0.4, 0, 1);
+  const P = (keys, skin = settings.skin, pal = PALS[0], extra) => { const q = hPath(keys, t); chars.push({ ...q, skin, pal, extra }); return q; };
+  if (sc.k === 'move') {
+    const q = P([[0, 0, 0], [1.6, 4, 0], [2.4, 4, 2], [4.0, 0, 2], [4.8, 0, 0]]); press.add(q.face);
+  } else if (sc.k === 'bomb') {
+    const q = P([[0, 1, 0], [0.4, 2, 0], [0.8, 2, 0], [1.6, 2, 2], [2.0, 1, 2], [3.3, 1, 2], [3.7, 2, 2], [4.5, 2, 0], [4.9, 3, 0]]);
+    if (t >= 0.45 && t < 0.8) press.add('bomb');
+    if (t >= 0.6 && t < 2.6) bombAt(2, 0, 0.6, 2.6);
+    if (t >= 2.6 && t < 2.6 + FLAME_DUR) flames.push([2, 0, [2, 1, 0, 2], t - 2.6]);
+    crates.push([3, 0, crateK(2.6)]);
+    if (t >= 3.0 && t < 4.9) items.push([1, 3, 0, Math.min(1, (t - 3.0) / 0.25)]);
+    if (t >= 4.9 && t < 5.3) items.push([1, 3, 0, 1 + (t - 4.9) * 3, 1 - (t - 4.9) / 0.4]);
+    if (q && t < 0.45) press.add(q.face);
+  } else if (sc.k === 'kick' || sc.k === 'stop') {
+    const stop = sc.k === 'stop';
+    const q = P(stop ? [[0, 0, 1], [0.4, 0, 1], [0.8, 1, 1], [1.05, 1, 1], [1.45, 0, 1], [1.85, 0, 0]] : [[0, 0, 1], [0.4, 0, 1], [0.8, 1, 1]]);
+    if (t >= 0.3 && t < 0.85) press.add('right');
+    if (stop && t >= 0.85 && t < 1.15) press.add('stop');
+    const end = stop ? 2 : 4, slide = t < 0.6 ? 0 : Math.min(end - 1, (t - 0.6) * KICK_SPEED);
+    const tEx = 2.4;
+    if (t < tEx) bombs.push({ x: 1 + slide, y: 1, timer: FUSE * clamp((tEx - t) / 2.6, 0.05, 1) });
+    if (t >= tEx && t < tEx + FLAME_DUR) flames.push([end, 1, stop ? [2, 2, 1, 1] : [2, 0, 1, 1], t - tEx]);
+    if (q.mv && t < 0.85) press.add(q.face);
+  } else if (sc.k === 'throw') {
+    P([[0, 0, 1], [0.4, 0, 1], [0.8, 1, 1]]);
+    if (t >= 0.2 && t < 0.95) { press.add('throw'); if (t >= 0.35) press.add('right'); }
+    const t0 = 0.6, t1 = 1.15, tEx = 2.6;
+    if (t < t0) bombs.push({ x: 1, y: 1, timer: FUSE * 0.7 });
+    else if (t < t1) { const u = (t - t0) / (t1 - t0); bombs.push({ x: 1 + 3 * u, y: 1, h: Math.sin(u * Math.PI) * 1.1, rot: u * 9, timer: FUSE * 0.6 }); }
+    else if (t < tEx) bombs.push({ x: 4, y: 1, h: t < t1 + 0.18 ? Math.sin((t - t1) / 0.18 * Math.PI) * 0.18 : 0, timer: FUSE * clamp((tEx - t) / 2, 0.05, 1) });
+    if (t >= tEx && t < tEx + FLAME_DUR) flames.push([4, 1, [2, 0, 1, 1], t - tEx]);
+    crates.push([2, 1, crateK(tEx)]);
+  } else if (sc.k === 'trap') {
+    const q = P([[0, 0, 1], [0.8, 2, 1], [1.0, 2, 1], [1.4, 1, 1], [1.8, 1, 0]]);
+    if (t >= 0.8 && t < 1.05) press.add('bomb');
+    if (q.mv) press.add(q.face);
+    const tEx = 3.0;
+    if (t >= 0.9 && t < tEx) bombAt(2, 1, 0.9, tEx);
+    if (t >= tEx && t < tEx + FLAME_DUR) flames.push([2, 1, [2, 2, 1, 0], t - tEx]);
+    crates.push([4, 1, crateK(tEx)]);
+    if (t < tEx + 0.8) {
+      const panic = t > 1.2 && t < tEx, f = panic ? ['left', 'right', 'up', 'down'][Math.floor(t * 5) % 4] : 'left';
+      chars.push({ x: 3 + (panic ? Math.sin(t * 30) * 0.03 : 0), y: 1, mv: panic, face: f, skin: 0, pal: PALS[1], dead: t >= tEx ? (t - tEx) / 0.8 : 0 });
+    }
+  }
+  // dessin
+  for (const [x, y, k] of crates) if (k > 0) hBlock(c, sprites.crate && sprites.crate[(x + y) % 3], x, y, k);
+  for (const [ty, x, y, k, a = 1] of items) { c.save(); c.globalAlpha = clamp(a, 0, 1); drawToken(c, ty, (x + 0.5) * T, (y + 0.5) * T - 2 + Math.sin(now * 4) * 2, 1.1 * k); c.restore(); }
+  for (const b of bombs) {
+    if (b.h || b.rot) { c.save(); c.translate((b.x + 0.5) * T, (b.y + 0.5 - (b.h || 0)) * T); c.rotate(b.rot || 0); drawBomb(c, 0, 0, { timer: b.timer, owner: me }, now); c.restore(); }
+    else drawBomb(c, (b.x + 0.5) * T, (b.y + 0.5) * T, { timer: b.timer, owner: me }, now);
+  }
+  for (const [x, y, arms, age] of flames) hFlames(c, x, y, arms, age);
+  chars.sort((a, b) => a.y - b.y);
+  for (const ch of chars) {
+    const X = (ch.x + 0.5) * T, Y = (ch.y + 0.5) * T;
+    if (ch.dead) { if (ch.dead >= 1 || Math.sin(now * 40) > 0.3) continue; c.save(); c.globalAlpha = 1 - ch.dead; }
+    drawChar(c, X, Y, ch.skin, ch.pal, ch.face, now * 9, ch.mv, now, ch.skin === settings.skin && ch.pal === PALS[0] ? o : {});
+    if (ch.dead) c.restore();
+  }
+  // fondu entre deux boucles (la scène repart de zéro)
+  if (sc.k !== 'move') { const a = Math.max(clamp((0.2 - t) / 0.2, 0, 1), clamp((t - (sc.P - 0.3)) / 0.3, 0, 1)); if (a > 0) { c.fillStyle = `rgba(17,29,23,${a})`; c.fillRect(0, 0, 5 * T, 3 * T); } }
+  return press;
+}
+// les touches : clavier (1er jeu de touches, et les flèches pour bouger) ou manette
+function hKey(a, si = 0) {
+  const k = document.createElement('span');
+  if (helpMode === 'pad') {
+    const bi = settings.pad[a], lab = padLabel(bi); k.className = 'hk' + (bi >= 0 && bi <= 3 ? ' f f' + bi : ''); k.textContent = lab;
+  } else { k.className = 'hk'; k.textContent = keyLabel(settings.keys[si][a]); }
+  k.dataset.a = a; return k;
+}
+function hDpad(on) {
+  const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'); sv.setAttribute('viewBox', '0 0 44 44'); sv.setAttribute('class', 'hdpad');
+  for (const [a, d] of [['up', 'M16 2h12v13l-6 6-6-6z'], ['down', 'M16 42h12V29l-6-6-6 6z'], ['left', 'M2 16v12h13l6-6-6-6z'], ['right', 'M42 16v12H29l-6-6 6-6z']]) {
+    const pth = document.createElementNS(ns, 'path'); pth.setAttribute('d', d); pth.dataset.a = a; sv.appendChild(pth);
+  }
+  return sv;
+}
+function hMoveKeys(si) { const g = document.createElement('span'); g.className = 'hcl'; for (const a of ['up', 'left', 'down', 'right']) g.appendChild(hKey(a, si)); return g; }
+function hKeysFor(sc) {
+  const box = document.createElement('span'); box.className = 'hkeys';
+  const txt = s => { const e = document.createElement('span'); e.textContent = s; return e; };
+  const dir = a => helpMode === 'pad' ? hDpad() : hKey(a);
+  if (sc.k === 'move') {
+    if (helpMode === 'pad') box.append(hDpad(), txt('ou stick'));
+    else { box.append(hMoveKeys(0)); if (settings.keys[1]) box.append(txt('ou'), hMoveKeys(1)); }
+  } else if (sc.k === 'bomb' || sc.k === 'trap') box.append(hKey('bomb'));
+  else if (sc.k === 'kick') box.append(txt('fonce dedans'), dir('right'));
+  else if (sc.k === 'stop') box.append(hKey('stop'));
+  else if (sc.k === 'throw') box.append(txt('maintiens'), hKey('throw'), txt('+'), dir('right'));
+  return box;
+}
+function helpExtra() {
+  const ex = $('#help-extra'); ex.innerHTML = '';
+  const lab = s => { const e = document.createElement('span'); e.textContent = s; return e; }, chip = s => { const e = document.createElement('span'); e.className = 'hk'; e.textContent = s; return e; };
+  ex.append(lab('Pause'), helpMode === 'pad' ? chip(padLabel(settings.pad.pause)) : chip('Échap'));
+  const sep = document.createElement('span'); sep.className = 'sep'; ex.append(sep, lab('Emotes'));
+  if (helpMode === 'pad') { const pb = settings.pad; for (const bi of [2, 3, 4, 5, 1, 6].filter(bi => !Object.values(pb).includes(bi)).slice(0, 4)) ex.append(chip(padLabel(bi))); }
+  else for (const n of ['1', '2', '3', '4']) ex.append(chip(n));
+}
+function buildHelp() {
+  const grid = $('#help-grid'); grid.innerHTML = '';
+  HELP_SCENES.forEach((sc, n) => {
+    const fig = document.createElement('figure'); fig.className = 'hcard';
+    const cv = document.createElement('canvas'); cv.width = 5 * T * 2; cv.height = 3 * T * 2; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', sc.label);
+    const cap = document.createElement('figcaption'), b = document.createElement('b'); b.textContent = sc.label;
+    cap.append(b, hKeysFor(sc)); fig.append(cv, cap); grid.appendChild(fig);
+    sc.cv = cv; sc.fig = fig; sc.on = ''; if (!sc.bg) sc.bg = hBackground(sc, n);
+  });
+  helpExtra();
+}
+function helpPadInUse() {
+  let any = false;
+  try { for (const g of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g) { any = true; if (g.buttons.some(b => b.pressed) || g.axes.some(v => Math.abs(v) > 0.5)) return 2; } } catch (e) {}
+  return any ? 1 : 0;
+}
+function helpTick(ms) {
+  if (helpEl.hidden) { helpRaf = 0; return; }
+  helpRaf = requestAnimationFrame(helpTick);
+  if (helpPadInUse() === 2 && helpMode !== 'pad') { helpMode = 'pad'; buildHelp(); }
+  const now = ms / 1000;
+  for (const sc of HELP_SCENES) {
+    if (!sc.cv) continue;
+    const c = sc.cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+    c.drawImage(sc.bg, 0, 0, 5 * T, 3 * T);
+    const press = hScene(sc, c, now % sc.P, now), key = [...press].sort().join(',');
+    if (key !== sc.on) { sc.on = key; for (const e of sc.fig.querySelectorAll('[data-a]')) e.classList.toggle('on', press.has(e.dataset.a)); }
+  }
+}
+addEventListener('keydown', () => { if (!helpEl.hidden && helpMode !== 'kb') { helpMode = 'kb'; buildHelp(); } }, true);
+function openHelp() { renderKeyHelp(); helpMode = helpPadInUse() ? 'pad' : 'kb'; buildHelp(); menuEl.hidden = true; helpEl.hidden = false; if (!helpRaf) helpRaf = requestAnimationFrame(helpTick); try { $('#help-close').focus({ preventScroll: true }); } catch (e) {} }
 function hideFrPop() { const p = document.getElementById('fr-pop'); if (p) p.hidden = true; }
 function closeHelp() { helpEl.hidden = true; menuEl.hidden = false; try { $('#btn-help').focus({ preventScroll: true }); } catch (e) {} }
 function pause() {
@@ -14722,7 +14920,7 @@ function openKeys(from) {
 function closeKeys() {
   capture = null; keysEl.hidden = true;
   if (keysFrom === 'pause' && inGame()) { pauseEl.hidden = false; try { $('#resume').focus({ preventScroll: true }); } catch (e) {} }
-  else if (keysFrom === 'help') { helpEl.hidden = false; try { $('#help-keys').focus({ preventScroll: true }); } catch (e) {} }
+  else if (keysFrom === 'help') { helpEl.hidden = false; buildHelp(); if (!helpRaf) helpRaf = requestAnimationFrame(helpTick); try { $('#help-keys').focus({ preventScroll: true }); } catch (e) {} }
   else { menuEl.hidden = false; try { $('#btn-keys').focus({ preventScroll: true }); } catch (e) {} }
 }
 $('#btn-keys').addEventListener('click', () => openKeys('menu'));
