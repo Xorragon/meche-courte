@@ -755,7 +755,7 @@ body.pad-nav .camp-node:focus{outline:none}
 .cc-bossname{position:relative;margin-top:-14px;padding:4px 12px;border-radius:999px;background:var(--d);border:2px solid var(--a);font:800 12px/1 var(--font-body);white-space:nowrap}
 .cc-unl{display:flex;align-items:center;gap:5px;min-height:30px;font:700 11.5px/1 var(--font-body);color:rgba(255,255,255,.78)}
 .cc-unl canvas{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
-.cc-unl canvas.lk{filter:grayscale(1) brightness(.62);border-color:rgba(255,255,255,.2)}
+.cc-unl canvas.lk{border-color:rgba(255,255,255,.2)}
 .cc-pips{display:flex;gap:4px;align-items:center}
 .cc-pips i{width:11px;height:11px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
 .cc-pips i.on{background:var(--a);box-shadow:0 0 7px var(--g)}
@@ -1271,7 +1271,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     </div>
     <div class="row">
       <button class="cta" id="camp-go" type="button">Lancer le défi <kbd>Entrée</kbd></button>
-      <button class="ghost" id="camp-back" type="button">Campagnes <kbd>Échap</kbd></button>
+      <button class="ghost" id="camp-back" type="button">Retour <kbd>Échap</kbd></button>
     </div>
     <p class="camp-padhint">Manette : croix pour choisir un défi, <kbd>A</kbd> ou <kbd>Start</kbd> pour le lancer, <kbd>LB</kbd> <kbd>RB</kbd> défi précédent ou suivant, <kbd>B</kbd> retour aux campagnes</p>
    </div>
@@ -11931,7 +11931,20 @@ const CAMP_META = [
   { name: 'Les braises de Brasimir', stars: 2, lvl: 'Moyen', boss: () => CAMP[CAMP_N * 2 - 1].foe, bossName: 'Brasimir' },
   { name: 'La tour de Cadranor', stars: 3, lvl: 'Difficile', boss: () => CAMP[CAMP_N * 3 - 1].foe, bossName: 'Cadranor' },
 ];
-const starsHtml = (n, lbl) => [0, 1, 2].map(j => `<i class="${j < n ? 'on' : ''}" aria-hidden="true">★</i>`).join('') + `<em>${lbl}</em>`;
+const starsHtml = n => [0, 1, 2].map(j => `<i class="${j < n ? 'on' : ''}" aria-hidden="true">★</i>`).join('');   // juste les étoiles (2026-12-09 : sans « Facile / Moyen / Difficile »)
+// perso pas encore débloqué : son ombre seulement (pas de spoil), une silhouette noire sur un disque gris
+function drawShadow(cv, skin) {
+  drawPortrait(cv, Object.assign({}, palFor(1), { coat: '#000000' }), skin);
+  const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
+  const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for (let k = 0; k < d.length; k += 4) {
+    if (!d[k + 3]) continue;
+    const hit = Math.max(d[k], d[k + 1], d[k + 2]) > 34;   // le fond est presque noir : tout ce qui est plus clair, c'est le perso
+    if (hit) { d[k] = 8; d[k + 1] = 8; d[k + 2] = 12; } else { d[k] = 96; d[k + 1] = 100; d[k + 2] = 112; }
+  }
+  c.putImageData(im, 0, 0);
+  c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `800 ${Math.round(cv.width * 0.5)}px "Alegreya Sans", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', cv.width / 2, cv.height * 0.54);
+}
 function campShowHub(focusCh) {
   campEl.classList.add('hub'); campEl.classList.remove('c1', 'c2', 'c3');
   const grid = $('#ch-grid'), cur = campCur(); grid.innerHTML = '';
@@ -11942,7 +11955,7 @@ function campShowHub(focusCh) {
     const go = !open ? '🔒 Verrouillée' : done ? '✓ Terminée · Rejouer' : !play ? `Défi ${dc + 1} : bientôt` : dc ? `▶ Continuer · défi ${dc + 1}` : '▶ Commencer';
     b.setAttribute('aria-label', `Campagne ${ch + 1}, ${m.name}, difficulté ${m.lvl.toLowerCase()} (${m.stars} étoile${m.stars > 1 ? 's' : ''}), ${dc} défi${dc > 1 ? 's' : ''} sur ${CAMP_N}${open ? '' : ', verrouillée'}`);
     b.innerHTML = (ch === cur && play ? '<span class="cc-badge" aria-hidden="true">À toi de jouer !</span>' : '')
-      + `<span class="cc-num">Campagne ${ch + 1}</span><span class="cc-name">${m.name}</span><span class="cc-stars">${starsHtml(m.stars, m.lvl)}</span>`
+      + `<span class="cc-num">Campagne ${ch + 1}</span><span class="cc-name">${m.name}</span><span class="cc-stars">${starsHtml(m.stars)}</span>`
       + `<span class="cc-boss"><span class="cc-rays" aria-hidden="true"></span><canvas width="200" height="200"></canvas>${open ? '' : '<span class="cc-lockbig" aria-hidden="true">🔒</span>'}</span>`
       + `<span class="cc-bossname">Boss : ${m.bossName}</span>`
       + (open ? `<span class="cc-unl"></span>` : `<span class="cc-locktxt">Finis les campagnes 1 et 2 pour l'ouvrir</span>`)
@@ -11955,7 +11968,7 @@ function campShowHub(focusCh) {
       const list = CHARS.map((c, i) => i).filter(i => CHARS[i].camp > ch * CAMP_N && CHARS[i].camp <= ch * CAMP_N + CAMP_N && CHARS[i].key !== 'brasimir' && CHARS[i].key !== 'phenix');
       if (list.length) {
         unl.append('À débloquer :');
-        for (const i of list) { const cv = document.createElement('canvas'); cv.width = cv.height = 56; drawPortrait(cv, palFor(1), i); if (charLocked(i)) cv.className = 'lk'; cv.title = CHARS[i].name + (charLocked(i) ? ` · défi ${CHARS[i].camp - ch * CAMP_N}` : ' · débloqué'); unl.appendChild(cv); }
+        for (const i of list) { const cv = document.createElement('canvas'); cv.width = cv.height = 56; const lk = charLocked(i); if (lk) { drawShadow(cv, i); cv.className = 'lk'; cv.title = 'Perso mystère'; } else { drawPortrait(cv, palFor(1), i); cv.title = CHARS[i].name + ' · débloqué'; } unl.appendChild(cv); }
       }
     }
     b.addEventListener('click', () => campOpenCh(ch));
@@ -11980,7 +11993,7 @@ const CAMP_BOSS = ['le Phénix', 'Brasimir', 'Cadranor'];   // boss final de cha
 function renderCamp() {
   const path = $('#camp-path'), ch = campShown = campCh(campSel), dc = campDoneIn(ch);
   const openC = campOpen, open2 = openC(ch);
-  { const m = CAMP_META[ch] || CAMP_META[0]; $('#camp-kick').textContent = `Campagne ${ch + 1}`; $('#camp-title').textContent = m.name; $('#camp-stars').innerHTML = starsHtml(m.stars, m.lvl); }
+  { const m = CAMP_META[ch] || CAMP_META[0]; $('#camp-kick').textContent = `Campagne ${ch + 1}`; $('#camp-title').textContent = m.name; $('#camp-stars').innerHTML = starsHtml(m.stars); }
   $('#camp-prog').textContent = ch && !open2 ? `Finis les campagnes 1 et 2 pour ouvrir la campagne 3 : 10 défis encore plus durs.`
     : `${ch ? `Campagne ${ch + 1} · ` : ''}${dc} / ${CAMP_N} défi${dc > 1 ? 's' : ''} réussi${dc > 1 ? 's' : ''}`;
   $('#camp-fill').style.width = (dc / CAMP_N * 100) + '%';
