@@ -865,6 +865,8 @@ body.pad-nav .camp-node:focus{outline:none}
 .lt small.ok{color:#8fe39a}
 @media (max-width:640px){.camp-loot{justify-content:center}.lt{left:50%;transform:translate(-50%,6px)}.lt::after{left:50%}.loot:hover .lt,.loot:focus .lt{transform:translate(-50%,0)}}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.camp-node.reveal .camp-med{animation:nodeReveal .6s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes nodeReveal{0%{transform:scale(.6) rotate(-20deg);filter:brightness(2.5)}100%{transform:none;filter:none}}
 .camp-padhint{display:none;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 body.pad-in .camp-padhint{display:block}
 kbd[hidden]{display:none}
@@ -12127,7 +12129,10 @@ function renderCamp() {
     b.setAttribute('aria-pressed', String(i === campSel));
     b.setAttribute('aria-label', `${campLbl(i)}${soon ? ', bientôt' : done ? ', réussi' : ready ? ', à relever' : ', verrouillé'}`);
     const med = document.createElement('span'); med.className = 'camp-med';
-    const cv = document.createElement('canvas'); cv.width = cv.height = 132; drawPortrait(cv, palFor(1), c.foe); med.appendChild(cv);
+    // défi pas encore atteint : un « ? » à la place de son portrait, pour ne rien dévoiler (2026-12-09) ; celui qu'on vient d'ouvrir se dévoile
+    const hide = !done && !ready, reveal = !done && ready && campJust >= 0 && i === campJust + 1 && campIsDone(campJust);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 132; drawPortrait(cv, palFor(1), hide || reveal ? Q_SKIN : c.foe); med.appendChild(cv);
+    if (reveal) setTimeout(() => { drawPortrait(cv, palFor(1), c.foe); b.classList.add('reveal'); }, 1100);
     const cn = document.createElement('span'); cn.className = 'cn'; cn.textContent = campNum(i);
     const bt = done ? defiBest(i) : 0;   // meilleur temps de passage en contre-la-montre, à la place de « Réussi »
     const cl = document.createElement('span'); cl.className = 'cl' + (bt ? ' bt' : ''); cl.textContent = bt ? '⏱ ' + fmtRun(bt / 1000) : '';   // plus d'étiquette « Réussi / À relever / Verrouillé » (2026-12-09) : coche, cadenas et « Toi » suffisent ; seul le temps du contre-la-montre reste
@@ -12227,10 +12232,11 @@ function campLoot(c) {
 }
 function renderCampCard() {
   const c = CAMP[campSel], go = $('#camp-go'), chS = campCh(campSel);
-  $('#camp-name').textContent = c.name ? `Défi ${campNum(campSel)} · ${c.name}` : `Défi ${campNum(campSel)}`;
+  const secret = !!c.name && !campIsDone(campSel) && !campReady(campSel);   // pas encore atteint : ni son nom ni son intro
+  $('#camp-name').textContent = c.name && !secret ? `Défi ${campNum(campSel)} · ${c.name}` : secret ? `Défi ${campNum(campSel)} · ???` : `Défi ${campNum(campSel)}`;
   if (!c.name) { $('#camp-desc').textContent = campCh(campSel) ? `Ce défi de la campagne ${campCh(campSel) + 1} arrive bientôt.` : 'Ce défi arrive bientôt.'; $('#camp-rules').textContent = ''; }
   else {
-    $('#camp-desc').textContent = c.desc;
+    $('#camp-desc').textContent = secret ? '' : c.desc;
     // pas d'explications détaillées (elles révélaient trop de stratégie) : l'état du défi ; la récompense est en icônes (campLoot)
     $('#camp-rules').textContent = (campIsDone(campSel) ? '✓ Déjà réussi' : !campReady(campSel) ? (!campOpen(chS) ? `🔒 Finis d'abord la campagne ${chS}` : `🔒 Réussis d'abord le défi ${campDoneIn(chS) + 1}`) : '');
   }
