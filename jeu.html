@@ -11970,7 +11970,7 @@ const campEl = $('#camp'), vsEl = $('#vs');
 const campDoneIn = ch => clamp(ch === 0 ? statOf('cpa') : ch === 1 ? statOf('cp') : Math.max(statOf('cp') - CAMP_N, statOf('cpb')), 0, CAMP_N);   // défis réussis dans la campagne ch
 const campIsDone = i => campNum(i) - 1 < campDoneIn(campCh(i));
 // la 1 et la 2 sont ouvertes d'office ; la 3 quand la 1 et la 2 sont finies (ou si tu l'avais déjà commencée)
-const campOpen = ch => ch <= 1 || (campDoneIn(0) >= CAMP_N && campDoneIn(1) >= CAMP_N) || campDoneIn(2) > 0 || !!settings.admin;
+const campOpen = ch => true;   // les trois campagnes sont ouvertes dès le début (2026-12-09 ; avant, la 3 demandait de finir la 1 et la 2)
 const campDone = () => campDoneIn(0) + campDoneIn(1) + campDoneIn(2);   // défis réussis en tout
 const campNext = ch => ch * CAMP_N + Math.min(campDoneIn(ch), CAMP_N - 1);   // prochain défi d'une campagne
 function campMark(i) { const ch = campCh(i); statMax(['cpa', 'cp', 'cpb'][ch], campNum(i)); }
