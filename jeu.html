@@ -1098,7 +1098,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte vierge ✕</button>
+      <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
   </div>
 </div>
@@ -1987,7 +1987,7 @@ try {
 // En partie, chaque bombe posée, chaque orbe ramassée met les stats à jour : on n'écrit sur le disque qu'au plus
 // toutes les 2 s (et tout de suite si la page se ferme ou passe en arrière-plan), pour ne pas faire d'à-coups
 const SAVE = { t: 0, lazy: () => false };
-var NO_SAVE = false;   // pendant le passage au compte vierge et retour : rien ne doit réécrire la sauvegarde
+var NO_SAVE = false;   // pendant le passage au compte neuf et retour : rien ne doit réécrire la sauvegarde
 function saveSettingsNow() { clearTimeout(SAVE.t); SAVE.t = 0; if (NO_SAVE) return; try { localStorage.setItem('meche-courte', JSON.stringify(settings)); } catch (e) {} if (typeof progChanged === 'function') progChanged(); if (typeof pubChanged === 'function') pubChanged(); }
 function saveSettings() {
   let lazy = false; try { lazy = SAVE.lazy(); } catch (e) {}
@@ -12771,7 +12771,7 @@ function bindNick(inp, key, def) {
 const SB_URL = 'https://evdrvzqmewlnkoyjecbt.supabase.co', SB_KEY = 'sb_publishable_5Kk5TCZVX_yBHris5SB0RA_zioO7mUS';
 const ELO = { me: null, down: false };
 async function rpc(fn, args) {
-  // compte vierge de test : rien n'est envoyé au serveur (ni progression, ni Elo, ni temps, ni connexion à un compte)
+  // compte neuf de test : rien n'est envoyé au serveur (ni progression, ni Elo, ni temps, ni connexion à un compte)
   if (settings.fresh && /^mc_(save|pub|speed_put|match|register|rename|report|claim|login)$/.test(fn)) { const e = new Error('compte de test'); e.code = 'test'; throw e; }
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
   try {
@@ -13538,10 +13538,10 @@ const SECRET_CODES = {
         : 'Mode admin désactivé : retour à ta vraie progression.';
     },
   },
-  // « VIERGE » : compte vierge de test (niveau 1, rien de débloqué) ; retaper le code (ou cliquer sur la pastille) rend ta vraie progression
-  eb79cb55180a6b6be278c2c6bba3059bec178669ba0f3a713bf959e7cc3cda5e: {
+  // « TOUTNEUF » : compte neuf de test (niveau 1, rien de débloqué) ; retaper le code (ou cliquer sur la pastille) rend ta vraie progression
+  '559bec16be24c6c5d4c3f2c0b687fc1962b5ceb1a6267a648934f997b18cdf34': {
     id: 'fresh', once: false, keep: false,
-    apply() { const on = !settings.fresh; setTimeout(() => setFresh(on), 1200); return on ? 'Compte vierge : on repart de zéro au niveau 1, sans rien de débloqué. Ta vraie progression est mise de côté sur cet appareil : retape le code (ou clique sur la pastille « Compte vierge » de l\'accueil) pour la retrouver.' : 'Retour à ta vraie progression…'; },
+    apply() { const on = !settings.fresh; setTimeout(() => setFresh(on), 1200); return on ? 'Compte neuf : on repart de zéro au niveau 1, sans rien de débloqué. Ta vraie progression est mise de côté sur cet appareil : retape le code (ou clique sur la pastille « Compte neuf » de l\'accueil) pour la retrouver.' : 'Retour à ta vraie progression…'; },
   },
   // persos à code secret (codes choisis par le joueur)
   a49d29536fa8cc704f0f3800d64e44ad991686fd641c6fa87d42c1fed0beee79: { id: 'c-sylve', once: false, apply: () => codeUnlock('sylve') },
@@ -13561,7 +13561,7 @@ function setAdmin(on) {
   saveSettings(); syncCharPicker(); renderAdminPill();
 }
 function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
-/* Compte vierge de test (code « VIERGE », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
+/* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
 const FRESH_KEEP = ['mode', 'bots', 'diff', 'diffV', 'wins', 'rumble', 'keys', 'keyLabels', 'pad', 'gfx', 'gfxLv', 'gfxCap', 'cam', 'music', 'muted', 'volS', 'volM', 'name', 'name2'];
