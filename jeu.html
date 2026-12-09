@@ -724,7 +724,7 @@ body.pad-nav .camp-node:focus{outline:none}
 .camp-hub,.camp-detail{display:flex;flex-direction:column;align-items:center;width:100%}
 .camp-detail{animation:cdIn .35s ease-out}
 @keyframes cdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.ch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;margin:22px 0 14px;perspective:1000px}
+.ch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;margin:8px 0 14px;perspective:1000px}
 @media (max-width:760px){.ch-grid{grid-template-columns:1fr;gap:16px}}
 .ccard{--a:#8fe39a;--b:#2f8a45;--d:#0f3018;--g:rgba(143,227,154,.55);position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:430px;padding:20px 16px 16px;border-radius:26px;border:2px solid var(--a);color:#fff;font:inherit;text-align:center;cursor:pointer;overflow:hidden;isolation:isolate;
   background:radial-gradient(120% 70% at 50% 34%,var(--g),transparent 62%),linear-gradient(172deg,var(--b) 0%,var(--d) 78%);
@@ -864,6 +864,7 @@ body.pad-nav .camp-node:focus{outline:none}
 .lt small{font:700 11.5px/1.2 var(--font-body);color:rgba(243,229,192,.6)}
 .lt small.ok{color:#8fe39a}
 @media (max-width:640px){.camp-loot{justify-content:center}.lt{left:50%;transform:translate(-50%,6px)}.lt::after{left:50%}.loot:hover .lt,.loot:focus .lt{transform:translate(-50%,0)}}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .camp-padhint{display:none;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 body.pad-in .camp-padhint{display:block}
 kbd[hidden]{display:none}
@@ -1320,9 +1321,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 <div id="camp" class="overlay" hidden>
   <div class="box camp">
    <div class="camp-hub" id="camp-hub">
-    <p class="kicker">Mode campagne</p>
-    <h2>Campagnes</h2>
-    <p class="rule">Choisis ton aventure : trois campagnes de 10 défis, de plus en plus dures</p>
+    <h2 class="sr-only">Campagnes</h2>
     <div class="ch-grid" id="ch-grid" role="group" aria-label="Les trois campagnes"></div>
     <div class="row"><button class="ghost" id="camp-hub-back" type="button">Retour <kbd>Échap</kbd></button></div>
     <p class="camp-padhint">Manette : croix pour choisir une campagne, <kbd>A</kbd> pour l'ouvrir, <kbd>B</kbd> retour</p>
@@ -12038,7 +12037,7 @@ function campShowHub(focusCh, back) {
   CAMP_META.forEach((m, ch) => {
     const open = campOpen(ch), dc = campDoneIn(ch), done = dc >= CAMP_N, nx = campNext(ch), play = open && !done && !!CAMP[nx].name, rb = runBest(ch);
     const ro = runOpen(ch), grp = !!NET.role, rok = ro && !grp;
-    const why = !campFull(ch) ? `Arrive quand les 10 défis de la campagne ${ch + 1} seront prêts.` : !ro ? `Finis les 10 défis de la campagne ${ch + 1} pour l'ouvrir.` : grp ? 'Seul uniquement : quitte le groupe pour le lancer.' : '';
+    const why = !campFull(ch) ? 'Bientôt' : !ro ? 'Finis d\'abord la campagne' : grp ? 'Seul uniquement' : '';
     const card = document.createElement('div');
     card.className = `ccard t${ch}` + (!open ? ' lock' : done ? ' done' : !play ? ' soon' : '');
     card.setAttribute('role', 'group');
@@ -12055,8 +12054,7 @@ function campShowHub(focusCh, back) {
       + '<div class="cc-back">'
       + `<span class="cc-num">Campagne ${ch + 1}</span><span class="cc-name">Contre-la-montre</span>`
       + '<span class="cc-watch" aria-hidden="true"><i></i></span>'
-      + '<p class="cc-btxt">Les 10 défis d\'une traite, chrono en main. Un défi raté se recommence aussitôt.</p>'
-      + (rb ? `<span class="cc-recbig"><small>Ton record</small><b>${fmtRun(rb.ms / 1000)}</b></span>` : '<span class="cc-recbig none"><small>Ton record</small><b>Pas encore de temps</b></span>')
+      + (rb ? `<span class="cc-recbig"><small>Ton record</small><b>${fmtRun(rb.ms / 1000)}</b></span>` : '<span class="cc-recbig none"><small>Ton record</small><b>Aucun temps</b></span>')
       + (why ? `<p class="cc-why">🔒 ${why}</p>` : '')
       + `<span class="cc-acts"><button type="button" class="cc-btn go" data-a="run"${rok ? '' : ' disabled'}><b>▶ Lancer le chrono</b></button>`
       + '<button type="button" class="cc-btn brd" data-a="board"><b>🏆 Classement</b></button></span>'
@@ -12066,7 +12064,6 @@ function campShowHub(focusCh, back) {
     if (unl) {
       const list = CHARS.map((c, i) => i).filter(i => CHARS[i].camp > ch * CAMP_N && CHARS[i].camp <= ch * CAMP_N + CAMP_N && CHARS[i].key !== 'brasimir' && CHARS[i].key !== 'phenix');
       if (list.length) {
-        unl.append('À débloquer :');
         for (const i of list) { const cv = document.createElement('canvas'); cv.width = cv.height = 56; const lk = charLocked(i); if (lk) { drawShadow(cv, i); cv.className = 'lk'; cv.title = 'Perso mystère'; } else { drawPortrait(cv, palFor(1), i); cv.title = CHARS[i].name + ' · débloqué'; } unl.appendChild(cv); }
       }
     }
@@ -12131,12 +12128,12 @@ function renderCamp() {
     const cv = document.createElement('canvas'); cv.width = cv.height = 132; drawPortrait(cv, palFor(1), c.foe); med.appendChild(cv);
     const cn = document.createElement('span'); cn.className = 'cn'; cn.textContent = campNum(i);
     const bt = done ? defiBest(i) : 0;   // meilleur temps de passage en contre-la-montre, à la place de « Réussi »
-    const cl = document.createElement('span'); cl.className = 'cl' + (bt ? ' bt' : ''); cl.textContent = soon ? 'Bientôt' : bt ? '⏱ ' + fmtRun(bt / 1000) : done ? 'Réussi' : ready ? 'À relever' : 'Verrouillé';
+    const cl = document.createElement('span'); cl.className = 'cl' + (bt ? ' bt' : ''); cl.textContent = bt ? '⏱ ' + fmtRun(bt / 1000) : '';   // plus d'étiquette « Réussi / À relever / Verrouillé » (2026-12-09) : coche, cadenas et « Toi » suffisent ; seul le temps du contre-la-montre reste
     if (j === CAMP_N - 1) { b.classList.add('boss'); const au = document.createElement('span'); au.className = 'camp-aura'; au.setAttribute('aria-hidden', 'true'); b.appendChild(au); }   // le boss au bout du sentier
     b.append(med, cn, cl);
     if (done) { const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = '✓'; b.appendChild(ck); }
     else if (!ready) { const lk = document.createElement('span'); lk.className = 'lk'; lk.textContent = '🔒'; b.appendChild(lk); }
-    if (fresh) setTimeout(() => { b.classList.add('done', 'unlock'); cl.textContent = 'Réussi'; Sfx.play('pickup'); }, 450);
+    if (fresh) setTimeout(() => { b.classList.add('done', 'unlock'); Sfx.play('pickup'); }, 450);
     b.addEventListener('click', () => {
       // à la manette : A sur le défi déjà choisi le lance
       if (document.body.classList.contains('pad-nav') && campSel === i) { if (campReady(i)) startCamp(i); return; }
@@ -12180,7 +12177,7 @@ function layoutTrail() {
   if (dp && performance.now() - campTrailT < 120 && !reduceMotion) { const L = dp.getTotalLength(); dp.style.strokeDasharray = L; dp.style.strokeDashoffset = L; dp.getBoundingClientRect(); dp.style.transition = 'stroke-dashoffset 1s cubic-bezier(.3,.7,.3,1) .15s'; dp.style.strokeDashoffset = 0; }
   // toi : au-dessus du prochain défi à relever (ou du boss quand tout est fait)
   const me = $('#camp-me'), k = Math.min(campDoneIn(ch), nodes.length - 1), mk = nodes[k].querySelector('.camp-med'), mr = mk ? mk.offsetHeight / 2 : 33;
-  me.hidden = !campOpen(ch); me.style.left = (pts[k][0] - me.offsetWidth / 2) + 'px'; me.style.top = (pts[k][1] - mr - me.offsetHeight - 6) + 'px';
+  me.hidden = !campOpen(ch); me.style.left = (pts[k][0] - me.offsetWidth / 2) + 'px'; me.style.top = (pts[k][1] - mr - me.offsetHeight - 16) + 'px';
   campArrow();
 }
 // la pointe de la bulle sous le défi choisi
