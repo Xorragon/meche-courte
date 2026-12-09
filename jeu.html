@@ -12088,8 +12088,8 @@ const abDmg = () => 1 + abN('dmg') + 2 * abN('pact');
 // étage 1 : « Le seuil », 2 ordis maladroits à 2 PV sur une petite arène. Étages suivants : PROVISOIRE (plus d'ordis, plus forts,
 // plus de PV), en attendant qu'on les dessine un par un.
 function abFloorCfg(n) {
-  if (n === 1) return { name: 'Le seuil', foes: 2, lv: 1, hp: 2, inset: 1, crates: 0.5, time: 150 };
-  return { name: 'Les profondeurs', foes: Math.min(3, 1 + Math.ceil(n / 2)), lv: Math.min(9, n), hp: 2 + Math.floor(n / 3), inset: n < 4 ? 1 : 0, crates: 0.5, time: 150, temp: true };
+  if (n === 1) return { name: 'Le seuil', foes: 2, lv: 1, hp: 2, inset: 0, crates: 0.5, time: 150 };   // arène classique 13 × 11 (inset impair = départ sur un pilier)
+  return { name: 'Les profondeurs', foes: Math.min(3, 1 + Math.ceil(n / 2)), lv: Math.min(9, n), hp: 2 + Math.floor(n / 3), inset: 0, crates: 0.5, time: 150, temp: true };
 }
 function abStart() {
   Object.assign(AB, { on: true, floor: 1, n: {}, lives: 0, shieldLeft: 0, offer: [] });
