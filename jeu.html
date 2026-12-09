@@ -841,6 +841,29 @@ body.pad-nav .camp-node:focus{outline:none}
 #camp .run-box{display:none!important}
 @media (max-width:640px){#camp .camp-card{grid-template-columns:1fr;text-align:center}.camp-trail{height:330px}#camp .camp-coop{align-items:center}.camp-trail .camp-node{width:62px;font-size:10px}.camp-trail .camp-med{width:50px}.camp-trail .camp-node.boss{width:74px}.camp-trail .camp-node.boss .camp-med{width:64px}.camp-aura{top:32px;width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){.camp-aura,.camp-me{animation:none}}
+/* récompenses du défi en icônes avec bulle au survol (2026-12-09) */
+.camp-loot{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.camp-loot[hidden]{display:none}
+.loot{position:relative;width:54px;height:54px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(243,229,192,.22),rgba(0,0,0,.35));border:2px solid rgba(243,229,192,.35);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 3px 0 rgba(0,0,0,.35);cursor:help;outline:none;transition:transform .18s cubic-bezier(.2,.9,.3,1.5),border-color .18s}
+.loot svg{width:38px;height:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.loot.gold{border-color:#ffd66e;background:radial-gradient(circle at 50% 35%,rgba(255,214,110,.45),rgba(60,36,4,.6));box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 3px 0 rgba(0,0,0,.35),0 0 14px rgba(255,214,110,.45)}
+.loot.char canvas{width:42px;height:42px;border-radius:50%}
+.loot b{position:absolute;right:-6px;bottom:-6px;min-width:22px;padding:3px 5px;border-radius:999px;background:#1b201c;border:2px solid rgba(243,229,192,.6);color:#fff;font:800 12px/1 var(--font-body);text-align:center}
+.loot.gold b{border-color:#ffd66e;color:#ffe9b0}
+.loot.got{opacity:.6}
+.loot.got svg,.loot.got canvas{filter:grayscale(.6)}
+.lt-ok{position:absolute;left:-6px;top:-6px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#3fbf5f;color:#fff;font:800 11px/1 var(--font-body);font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.loot:hover,.loot:focus-visible,body.pad-nav .loot:focus{transform:translateY(-3px) scale(1.08);border-color:#fff;opacity:1}
+.lt{position:absolute;z-index:20;left:-8px;bottom:calc(100% + 12px);transform:translateY(6px);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:190px;padding:10px 14px;border-radius:14px;background:rgba(12,16,12,.97);border:1.5px solid rgba(243,229,192,.4);box-shadow:0 10px 26px rgba(0,0,0,.55);text-align:center;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.lt::after{content:"";position:absolute;left:35px;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(243,229,192,.4)}
+.loot:hover .lt,.loot:focus .lt{opacity:1;transform:none}
+.lt strong{font:800 15px/1.2 var(--font-body);color:var(--parchment)}
+.loot.gold .lt strong{color:#ffd66e}
+.lt em{font:700 12.5px/1.2 var(--font-body);font-style:normal;color:rgba(243,229,192,.75)}
+.lt u{text-decoration:none;font:800 18px/1.2 var(--font-body);color:#ffe9b0}
+.lt small{font:700 11.5px/1.2 var(--font-body);color:rgba(243,229,192,.6)}
+.lt small.ok{color:#8fe39a}
+@media (max-width:640px){.camp-loot{justify-content:center}.lt{left:50%;transform:translate(-50%,6px)}.lt::after{left:50%}.loot:hover .lt,.loot:focus .lt{transform:translate(-50%,0)}}
 .camp-padhint{display:none;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 body.pad-in .camp-padhint{display:block}
 kbd[hidden]{display:none}
@@ -1318,7 +1341,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <div class="camp-me" id="camp-me" aria-hidden="true"><canvas width="80" height="80"></canvas><span>Toi</span></div>
     </div>
     <div class="camp-card" id="camp-card">
-      <div class="ccd-main" role="status"><h3 id="camp-name"></h3><p id="camp-desc"></p><p class="camp-rules" id="camp-rules"></p><div class="camp-wave" id="camp-wave" role="radiogroup" aria-label="Vague de départ (mode admin)" hidden></div></div>
+      <div class="ccd-main" role="status"><h3 id="camp-name"></h3><p id="camp-desc"></p><div class="camp-loot" id="camp-loot" aria-label="Récompenses du défi"></div><p class="camp-rules" id="camp-rules"></p><div class="camp-wave" id="camp-wave" role="radiogroup" aria-label="Vague de départ (mode admin)" hidden></div></div>
       <div class="ccd-acts">
         <button class="cta" id="camp-go" type="button">Lancer le défi <kbd>Entrée</kbd></button>
         <button class="ghost" id="camp-inv" type="button" title="Joue la campagne avec des amis : ils remplacent tes alliés ordis.">Inviter des amis</button>
@@ -12177,18 +12200,42 @@ function campPick(i, focus) {
   renderCampCard(); campArrow();
   const cd = $('#camp-card'); cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop');
 }
+/* Récompenses du défi en icônes, comme dans les jeux (2026-12-09) : un emplacement par sorte de parchemin avec « ×13 »,
+   et le perso à débloquer en ombre ; au survol (ou au focus, au toucher), une bulle dit ce que ça rapporte. */
+const SCROLL_SVG = gold => `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="sg${gold ? 'g' : 'n'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gold ? '#fff2b0' : '#fbf1d6'}"/><stop offset="1" stop-color="${gold ? '#e0a92e' : '#d9c08a'}"/></linearGradient></defs>`
+  + `<rect x="11" y="9" width="26" height="30" rx="2" fill="url(#sg${gold ? 'g' : 'n'})" stroke="${gold ? '#8a5a08' : '#7a5a2a'}" stroke-width="2"/>`
+  + `<rect x="7" y="5" width="34" height="8" rx="4" fill="${gold ? '#f5c542' : '#e8d3a0'}" stroke="${gold ? '#8a5a08' : '#7a5a2a'}" stroke-width="2"/>`
+  + `<rect x="7" y="35" width="34" height="8" rx="4" fill="${gold ? '#f5c542' : '#e8d3a0'}" stroke="${gold ? '#8a5a08' : '#7a5a2a'}" stroke-width="2"/>`
+  + `<path d="M16 18h16M16 23h16M16 28h11" stroke="${gold ? '#a8711a' : '#9a7a4a'}" stroke-width="2" stroke-linecap="round"/>`
+  + `<path d="M24 35v9l3-2 3 2v-9" fill="#d6303a" stroke="#7a1418" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+function campLoot(c) {
+  const box = $('#camp-loot'); box.innerHTML = '';
+  if (!c.name) { box.hidden = true; return; }
+  const r = rewardOf(campSel), got = campIsDone(campSel), items = [];
+  if (r[1]) items.push({ cls: 'gold', ico: SCROLL_SVG(true), n: r[1], t: `${r[1]} parchemin${r[1] > 1 ? 's' : ''} doré${r[1] > 1 ? 's' : ''}`, d: `${GOLD_XP.toLocaleString('fr-FR')} XP chacun`, x: r[1] * GOLD_XP });
+  if (r[0]) items.push({ cls: '', ico: SCROLL_SVG(false), n: r[0], t: `${r[0]} parchemin${r[0] > 1 ? 's' : ''} d'XP`, d: `${SCROLL_XP} XP chacun`, x: r[0] * SCROLL_XP });
+  const ci = CHARS.findIndex(ch => ch.camp === campSel + 1);
+  if (ci >= 0) { const lk = charLocked(ci); items.push({ cls: 'char', ch: ci, lk, n: 0, t: lk ? 'Un perso mystère' : CHARS[ci].name, d: lk ? 'Réussis ce défi pour le débloquer' : 'Déjà débloqué : il est à toi' }); }
+  box.hidden = !items.length;
+  for (const it of items) {
+    const sl = document.createElement('span'); sl.className = 'loot ' + it.cls + (got ? ' got' : ''); sl.tabIndex = 0;
+    sl.setAttribute('aria-label', `${it.t}${it.x ? ` : ${it.x.toLocaleString('fr-FR')} XP` : ''}${got ? ', déjà obtenu' : ''}`);
+    sl.innerHTML = (it.ico || '<canvas width="80" height="80"></canvas>') + (it.n ? `<b>×${it.n}</b>` : '') + (got ? '<i class="lt-ok" aria-hidden="true">✓</i>' : '')
+      + `<span class="lt" aria-hidden="true"><strong>${it.t}</strong>${it.d ? `<em>${it.d}</em>` : ''}${it.x ? `<u>= ${it.x.toLocaleString('fr-FR')} XP</u>` : ''}${it.x ? '<small>À utiliser sur le perso de ton choix</small>' : ''}${got ? '<small class="ok">✓ Déjà obtenu</small>' : ''}</span>`;
+    if (it.cls === 'char') { const cv = sl.querySelector('canvas'); if (it.lk) drawShadow(cv, it.ch); else drawPortrait(cv, palFor(1), it.ch); }
+    box.appendChild(sl);
+  }
+}
 function renderCampCard() {
   const c = CAMP[campSel], go = $('#camp-go'), chS = campCh(campSel);
   $('#camp-name').textContent = c.name ? `Défi ${campNum(campSel)} · ${c.name}` : `Défi ${campNum(campSel)}`;
   if (!c.name) { $('#camp-desc').textContent = campCh(campSel) ? `Ce défi de la campagne ${campCh(campSel) + 1} arrive bientôt.` : 'Ce défi arrive bientôt.'; $('#camp-rules').textContent = ''; }
   else {
     $('#camp-desc').textContent = c.desc;
-    // pas d'explications détaillées (elles révélaient trop de stratégie) : seulement la récompense et l'état du défi
-    $('#camp-rules').textContent = ([
-      rewardXp(rewardOf(campSel)) ? `récompense : ${rewardTxt(rewardOf(campSel))} d'XP (${rewardXp(rewardOf(campSel)).toLocaleString('fr-FR')} XP)` : '',
-      campIsDone(campSel) ? 'déjà réussi' : !campReady(campSel) ? (!campOpen(chS) ? `finis d'abord la campagne ${chS}` : `réussis d'abord le défi ${campDoneIn(chS) + 1}`) : '',
-    ].filter(Boolean).join(' · ')).replace(/^./, m => m.toUpperCase());
+    // pas d'explications détaillées (elles révélaient trop de stratégie) : l'état du défi ; la récompense est en icônes (campLoot)
+    $('#camp-rules').textContent = (campIsDone(campSel) ? '✓ Déjà réussi' : !campReady(campSel) ? (!campOpen(chS) ? `🔒 Finis d'abord la campagne ${chS}` : `🔒 Réussis d'abord le défi ${campDoneIn(chS) + 1}`) : '');
   }
+  campLoot(c);
   go.disabled = !campReady(campSel);
   // mode admin : choisir la vague de départ d'un défi des cibles
   const cw = $('#camp-wave'), adm = !!settings.admin && !!c.targets; cw.hidden = !adm; cw.innerHTML = '';
