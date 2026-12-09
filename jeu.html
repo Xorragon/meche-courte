@@ -718,6 +718,72 @@ body.pad-nav .camp-node:focus{outline:none}
 .camp-tabs button.lock{opacity:.5}
 #camp.c3 .camp-path{background:linear-gradient(180deg,rgba(255,80,70,.11),rgba(0,0,0,.32));border-color:rgba(255,150,140,.26)}
 #camp.c2 .camp-path{background:linear-gradient(180deg,rgba(150,120,255,.10),rgba(0,0,0,.3));border-color:rgba(200,180,255,.22)}
+/* Choix de la campagne (2026-12-09) : trois grandes cartes, boss, difficulté en étoiles, progression */
+#camp.hub .camp-detail,#camp:not(.hub) .camp-hub{display:none}
+#camp.hub .box.camp{max-width:1000px}
+.camp-hub,.camp-detail{display:flex;flex-direction:column;align-items:center;width:100%}
+.camp-detail{animation:cdIn .35s ease-out}
+@keyframes cdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;margin:22px 0 14px;perspective:1000px}
+@media (max-width:760px){.ch-grid{grid-template-columns:1fr;gap:16px}}
+.ccard{--a:#8fe39a;--b:#2f8a45;--d:#0f3018;--g:rgba(143,227,154,.55);position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:430px;padding:20px 16px 16px;border-radius:26px;border:2px solid var(--a);color:#fff;font:inherit;text-align:center;cursor:pointer;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 70% at 50% 34%,var(--g),transparent 62%),linear-gradient(172deg,var(--b) 0%,var(--d) 78%);
+  box-shadow:0 8px 0 var(--d),0 18px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .28s cubic-bezier(.2,.9,.3,1.35),box-shadow .28s,filter .28s;animation:ccIn .55s cubic-bezier(.2,.9,.3,1.25) backwards}
+.ccard:nth-child(2){animation-delay:.08s}.ccard:nth-child(3){animation-delay:.16s}
+@keyframes ccIn{from{opacity:0;transform:translateY(40px) scale(.92)}to{opacity:1;transform:none}}
+.ccard.t1{--a:#ffd66e;--b:#b8761a;--d:#3a2206;--g:rgba(255,214,110,.55)}
+.ccard.t2{--a:#c3a8ff;--b:#6a44c8;--d:#1f1140;--g:rgba(185,156,255,.55)}
+.ccard::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.13;background:repeating-linear-gradient(135deg,#fff 0 2px,transparent 2px 16px)}
+.ccard::after{content:"";position:absolute;inset:-20%;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.38) 50%,transparent 58%);transform:translateX(-110%)}
+.ccard:hover,.ccard:focus-visible,body.pad-nav .ccard:focus{transform:translateY(-10px) rotateX(5deg) scale(1.025);box-shadow:0 12px 0 var(--d),0 26px 50px rgba(0,0,0,.55),0 0 34px var(--g),inset 0 1px 0 rgba(255,255,255,.35);outline:none}
+.ccard:hover::after,.ccard:focus-visible::after,body.pad-nav .ccard:focus::after{animation:ccShine .9s ease-out}
+@keyframes ccShine{to{transform:translateX(110%)}}
+.ccard:active{transform:translateY(-4px) scale(.99)}
+.cc-num{font:800 12px/1 var(--font-body);letter-spacing:.22em;text-transform:uppercase;color:var(--a);text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.cc-name{margin:0;font-family:var(--font-display);font-weight:400;font-size:27px;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.cc-stars{display:flex;align-items:center;gap:3px;font-size:22px;line-height:1}
+.cc-stars i{font-style:normal;color:rgba(255,255,255,.2);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cc-stars i.on{color:#ffd66e;text-shadow:0 0 10px rgba(255,214,110,.8),0 2px 0 #7a4d08}
+.cc-stars em{margin-left:7px;font:800 13px/1 var(--font-body);font-style:normal;color:rgba(255,255,255,.85)}
+.cc-boss{position:relative;width:168px;height:168px;margin:8px 0 2px;display:grid;place-items:center}
+.cc-rays{position:absolute;inset:-34px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.2) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:ccSpin 22s linear infinite}
+.ccard:hover .cc-rays,.ccard:focus-visible .cc-rays{animation-duration:6s}
+@keyframes ccSpin{to{transform:rotate(1turn)}}
+.cc-boss canvas{position:relative;width:150px;height:150px;border-radius:50%;border:4px solid var(--a);box-shadow:0 6px 0 var(--d),0 0 26px var(--g);transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
+.ccard:hover .cc-boss canvas,.ccard:focus-visible .cc-boss canvas{transform:scale(1.08) rotate(-3deg)}
+.cc-bossname{position:relative;margin-top:-14px;padding:4px 12px;border-radius:999px;background:var(--d);border:2px solid var(--a);font:800 12px/1 var(--font-body);white-space:nowrap}
+.cc-unl{display:flex;align-items:center;gap:5px;min-height:30px;font:700 11.5px/1 var(--font-body);color:rgba(255,255,255,.78)}
+.cc-unl canvas{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
+.cc-unl canvas.lk{filter:grayscale(1) brightness(.62);border-color:rgba(255,255,255,.2)}
+.cc-pips{display:flex;gap:4px;align-items:center}
+.cc-pips i{width:11px;height:11px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+.cc-pips i.on{background:var(--a);box-shadow:0 0 7px var(--g)}
+.cc-pips b{margin-left:6px;font:800 13px/1 var(--font-body)}
+.cc-rec{font:800 12px/1 var(--font-body);color:#ffe9b0;opacity:.9}
+.cc-go{margin-top:auto;width:100%;padding:11px 12px;border-radius:999px;background:linear-gradient(180deg,#fff7d6,#ffd66e);color:#3a2206;font:800 16px/1.1 var(--font-body);box-shadow:0 4px 0 #a8711a;transition:transform .2s}
+.ccard:hover .cc-go,.ccard:focus-visible .cc-go{transform:scale(1.04)}
+.ccard.done .cc-go{background:linear-gradient(180deg,#e9fff0,#8fe39a);color:#0f3018;box-shadow:0 4px 0 #2f8a45}
+.ccard.soon .cc-go{background:rgba(0,0,0,.35);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.cc-badge{position:absolute;top:0;left:50%;z-index:2;padding:6px 14px 7px;border-radius:0 0 12px 12px;transform:translateX(-50%);background:linear-gradient(180deg,#ff7a5e,#d6303a);color:#fff;font:800 12px/1 var(--font-body);letter-spacing:.05em;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:ccBadge 1.6s ease-in-out infinite}
+@keyframes ccBadge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(2px) scale(1.06)}}
+.ccard{padding-top:32px}
+.ccard.lock{filter:saturate(.25) brightness(.78)}
+.ccard.lock .cc-boss canvas{filter:grayscale(1) brightness(.4)}
+.ccard.lock:hover,.ccard.lock:focus-visible{filter:saturate(.45) brightness(.9)}
+.cc-lockbig{position:absolute;z-index:2;font-size:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.cc-locktxt{font:700 13px/1.3 var(--font-body);color:rgba(255,255,255,.85);max-width:240px}
+.ccard.lock .cc-go{background:rgba(0,0,0,.4);color:rgba(255,255,255,.85);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+@media (max-width:760px){.ccard{min-height:0}.cc-boss{width:120px;height:120px}.cc-boss canvas{width:108px;height:108px}}
+@media (prefers-reduced-motion:reduce){.ccard,.cc-rays,.camp-detail,.cc-badge{animation:none}.ccard:hover::after{animation:none}}
+.camp-head{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
+.camp-head .cd-back{position:absolute;left:0;top:0;padding:7px 14px;font-size:14px}
+.camp-head h2{margin-bottom:2px;font-size:clamp(34px,5.4vw,56px)}
+.camp-stars{margin:0 0 4px;display:flex;align-items:center;gap:3px;font-size:18px;line-height:1}
+.camp-stars i{font-style:normal;color:rgba(255,255,255,.2)}
+.camp-stars i.on{color:#ffd66e;text-shadow:0 0 8px rgba(255,214,110,.7)}
+.camp-stars em{margin-left:6px;font:800 13px/1 var(--font-body);font-style:normal;color:var(--muted)}
+@media (max-width:640px){.camp-head .cd-back{position:static;margin-bottom:6px}}
 .camp-padhint{display:none;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 body.pad-in .camp-padhint{display:block}
 kbd[hidden]{display:none}
@@ -1173,9 +1239,21 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 </div>
 <div id="camp" class="overlay" hidden>
   <div class="box camp">
+   <div class="camp-hub" id="camp-hub">
     <p class="kicker">Mode campagne</p>
-    <h2>Campagne</h2>
-    <div class="camp-tabs" id="camp-tabs" role="tablist" aria-label="Campagnes"><button type="button" role="tab" data-ch="0">Campagne 1 <b></b></button><button type="button" role="tab" data-ch="1">Campagne 2 <b></b></button><button type="button" role="tab" data-ch="2">Campagne 3 <b></b></button></div>
+    <h2>Campagnes</h2>
+    <p class="rule">Choisis ton aventure : trois campagnes de 10 défis, de plus en plus dures</p>
+    <div class="ch-grid" id="ch-grid" role="group" aria-label="Les trois campagnes"></div>
+    <div class="row"><button class="ghost" id="camp-hub-back" type="button">Retour <kbd>Échap</kbd></button></div>
+    <p class="camp-padhint">Manette : croix pour choisir une campagne, <kbd>A</kbd> pour l'ouvrir, <kbd>B</kbd> retour</p>
+   </div>
+   <div class="camp-detail" id="camp-detail">
+    <div class="camp-head">
+      <button class="ghost cd-back" id="camp-to-hub" type="button" aria-label="Retour aux campagnes">← Campagnes</button>
+      <p class="kicker" id="camp-kick">Campagne 1</p>
+      <h2 id="camp-title">Campagne</h2>
+      <p class="camp-stars" id="camp-stars"></p>
+    </div>
     <p class="rule" id="camp-prog"></p>
     <p class="camp-res" id="camp-res" role="status" hidden></p>
     <div class="camp-path" id="camp-path" role="group" aria-label="Les 10 défis de la campagne"></div>
@@ -1193,9 +1271,10 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     </div>
     <div class="row">
       <button class="cta" id="camp-go" type="button">Lancer le défi <kbd>Entrée</kbd></button>
-      <button class="ghost" id="camp-back" type="button">Retour <kbd>Échap</kbd></button>
+      <button class="ghost" id="camp-back" type="button">Campagnes <kbd>Échap</kbd></button>
     </div>
-    <p class="camp-padhint">Manette : croix pour choisir un défi, <kbd>A</kbd> ou <kbd>Start</kbd> pour le lancer, <kbd>LB</kbd> <kbd>RB</kbd> défi précédent ou suivant, <kbd>B</kbd> retour</p>
+    <p class="camp-padhint">Manette : croix pour choisir un défi, <kbd>A</kbd> ou <kbd>Start</kbd> pour le lancer, <kbd>LB</kbd> <kbd>RB</kbd> défi précédent ou suivant, <kbd>B</kbd> retour aux campagnes</p>
+   </div>
   </div>
 </div>
 <div id="vs" hidden aria-live="polite"></div>
@@ -11837,13 +11916,62 @@ function syncCampBtn() {
     : `Campagne ${ch + 1} · ${dc ? `${dc} / ${CAMP_N} défis réussis · ` : ''}défi ${dc + 1} à relever`;
 }
 let campRes = null;
-function openCamp(just, res) {
+// detail : aller tout de suite aux défis (retour d'un défi, contre-la-montre) ; sinon le choix des trois campagnes
+function openCamp(just, res, detail) {
   Sfx.init(); menuEl.hidden = true; endEl.hidden = true; campEl.hidden = false;
   campJust = Number.isInteger(just) ? just : -1; campRes = res || null;
   campSel = campRes && !campRes.won ? campRes.i : campJust >= 0 && campCh(campJust + 1) === campCh(campJust) && campReady(campJust + 1) ? campJust + 1 : campNext(campCur());
-  renderCamp();
-  try { $('#camp-go').focus({ preventScroll: true }); } catch (e) {}
+  if (detail || campJust >= 0 || campRes) { campEl.classList.remove('hub'); renderCamp(); try { $('#camp-go').focus({ preventScroll: true }); } catch (e) {} }
+  else campShowHub();
 }
+/* ---------- Choix de la campagne (2026-12-09) : trois grandes cartes avec le boss final, la difficulté (1 à 3 étoiles),
+   les persos à débloquer, la progression et un bouton « Continuer » ---------- */
+const CAMP_META = [
+  { name: 'Le nid du Phénix', stars: 1, lvl: 'Facile', boss: () => CHARS.findIndex(ch => ch.key === 'phenix'), bossName: 'le Phénix' },
+  { name: 'Les braises de Brasimir', stars: 2, lvl: 'Moyen', boss: () => CAMP[CAMP_N * 2 - 1].foe, bossName: 'Brasimir' },
+  { name: 'La tour de Cadranor', stars: 3, lvl: 'Difficile', boss: () => CAMP[CAMP_N * 3 - 1].foe, bossName: 'Cadranor' },
+];
+const starsHtml = (n, lbl) => [0, 1, 2].map(j => `<i class="${j < n ? 'on' : ''}" aria-hidden="true">★</i>`).join('') + `<em>${lbl}</em>`;
+function campShowHub(focusCh) {
+  campEl.classList.add('hub'); campEl.classList.remove('c1', 'c2', 'c3');
+  const grid = $('#ch-grid'), cur = campCur(); grid.innerHTML = '';
+  CAMP_META.forEach((m, ch) => {
+    const open = campOpen(ch), dc = campDoneIn(ch), done = dc >= CAMP_N, nx = campNext(ch), play = open && !done && !!CAMP[nx].name, rb = runBest(ch);
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = `ccard t${ch}` + (!open ? ' lock' : done ? ' done' : !play ? ' soon' : '');
+    const go = !open ? '🔒 Verrouillée' : done ? '✓ Terminée · Rejouer' : !play ? `Défi ${dc + 1} : bientôt` : dc ? `▶ Continuer · défi ${dc + 1}` : '▶ Commencer';
+    b.setAttribute('aria-label', `Campagne ${ch + 1}, ${m.name}, difficulté ${m.lvl.toLowerCase()} (${m.stars} étoile${m.stars > 1 ? 's' : ''}), ${dc} défi${dc > 1 ? 's' : ''} sur ${CAMP_N}${open ? '' : ', verrouillée'}`);
+    b.innerHTML = (ch === cur && play ? '<span class="cc-badge" aria-hidden="true">À toi de jouer !</span>' : '')
+      + `<span class="cc-num">Campagne ${ch + 1}</span><span class="cc-name">${m.name}</span><span class="cc-stars">${starsHtml(m.stars, m.lvl)}</span>`
+      + `<span class="cc-boss"><span class="cc-rays" aria-hidden="true"></span><canvas width="200" height="200"></canvas>${open ? '' : '<span class="cc-lockbig" aria-hidden="true">🔒</span>'}</span>`
+      + `<span class="cc-bossname">Boss : ${m.bossName}</span>`
+      + (open ? `<span class="cc-unl"></span>` : `<span class="cc-locktxt">Finis les campagnes 1 et 2 pour l'ouvrir</span>`)
+      + `<span class="cc-pips">${Array.from({ length: CAMP_N }, (_, j) => `<i class="${j < dc ? 'on' : ''}"></i>`).join('')}<b>${dc}/${CAMP_N}</b></span>`
+      + (rb ? `<span class="cc-rec">⏱ Record ${fmtRun(rb.ms / 1000)}</span>` : '')
+      + `<span class="cc-go">${go}</span>`;
+    drawPortrait(b.querySelector('.cc-boss canvas'), palFor(1), m.boss());
+    const unl = b.querySelector('.cc-unl');
+    if (unl) {
+      const list = CHARS.map((c, i) => i).filter(i => CHARS[i].camp > ch * CAMP_N && CHARS[i].camp <= ch * CAMP_N + CAMP_N && CHARS[i].key !== 'brasimir' && CHARS[i].key !== 'phenix');
+      if (list.length) {
+        unl.append('À débloquer :');
+        for (const i of list) { const cv = document.createElement('canvas'); cv.width = cv.height = 56; drawPortrait(cv, palFor(1), i); if (charLocked(i)) cv.className = 'lk'; cv.title = CHARS[i].name + (charLocked(i) ? ` · défi ${CHARS[i].camp - ch * CAMP_N}` : ' · débloqué'); unl.appendChild(cv); }
+      }
+    }
+    b.addEventListener('click', () => campOpenCh(ch));
+    grid.appendChild(b);
+  });
+  const f = grid.children[Number.isInteger(focusCh) ? focusCh : cur];
+  try { if (f) f.focus({ preventScroll: true }); } catch (e) {}
+}
+function campOpenCh(ch) {
+  campSel = campNext(ch); campJust = -1; campRes = null;
+  campEl.classList.remove('hub'); Sfx.play('pickup'); renderCamp();
+  const go = $('#camp-go');
+  try { if (!go.disabled) go.focus({ preventScroll: true }); else { const n = $('#camp-path').querySelector('[aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); } } catch (e) {}
+}
+// Échap, B, « Campagnes » : des défis au choix des campagnes, puis du choix au menu
+function campBack() { if (!campEl.classList.contains('hub')) campShowHub(campShown); else closeCamp(); }
 function closeCamp() {
   if (NET.campLobby && NET.role === 'host' && !NET.campOnly) { NET.campLobby = false; campEl.hidden = true; showGroup(); return; }   // campagne lancée depuis le groupe : retour au groupe
   if (NET.campLobby) leaveOnline(); campEl.hidden = true; menuEl.hidden = false; syncCampBtn(); try { $('#btn-camp').focus({ preventScroll: true }); } catch (e) {} }
@@ -11852,11 +11980,7 @@ const CAMP_BOSS = ['le Phénix', 'Brasimir', 'Cadranor'];   // boss final de cha
 function renderCamp() {
   const path = $('#camp-path'), ch = campShown = campCh(campSel), dc = campDoneIn(ch);
   const openC = campOpen, open2 = openC(ch);
-  $('#camp-tabs').querySelectorAll('button').forEach((t, j) => {
-    t.setAttribute('aria-selected', String(j === ch));
-    t.classList.toggle('lock', !openC(j));
-    t.querySelector('b').textContent = !openC(j) ? '🔒' : `${campDoneIn(j)}/${CAMP_N}`;
-  });
+  { const m = CAMP_META[ch] || CAMP_META[0]; $('#camp-kick').textContent = `Campagne ${ch + 1}`; $('#camp-title').textContent = m.name; $('#camp-stars').innerHTML = starsHtml(m.stars, m.lvl); }
   $('#camp-prog').textContent = ch && !open2 ? `Finis les campagnes 1 et 2 pour ouvrir la campagne 3 : 10 défis encore plus durs.`
     : `${ch ? `Campagne ${ch + 1} · ` : ''}${dc} / ${CAMP_N} défi${dc > 1 ? 's' : ''} réussi${dc > 1 ? 's' : ''}`;
   $('#camp-fill').style.width = (dc / CAMP_N * 100) + '%';
@@ -12393,20 +12517,18 @@ async function runSubmit(ch, total, ms, fails) {
   if (r.ms && Array.isArray(r.splits) && (!b || r.ms < b.ms)) { settings.sr = settings.sr || {}; settings.sr[ch + 1] = { ms: r.ms, sp: r.splits, f: 0 }; saveSettings(); }
   return r;
 }
-function closeRunEnd() { runEndEl.hidden = true; openCamp(); campPick(campNext(RUN.ch)); try { $('#run-go').focus({ preventScroll: true }); } catch (e) {} }
+function closeRunEnd() { runEndEl.hidden = true; openCamp(undefined, null, true); campPick(campNext(RUN.ch)); try { $('#run-go').focus({ preventScroll: true }); } catch (e) {} }
 $('#run-go').addEventListener('click', () => runStart(campShown));
 $('#run-board').addEventListener('click', () => openRanks(campShown, 'camp'));
 $('#re-again').addEventListener('click', () => { runEndEl.hidden = true; runStart(RUN.ch); });
-$('#re-board').addEventListener('click', () => { runEndEl.hidden = true; openCamp(); campPick(RUN.ch * CAMP_N); openRanks(RUN.ch, 'camp'); });
+$('#re-board').addEventListener('click', () => { runEndEl.hidden = true; openCamp(undefined, null, true); campPick(RUN.ch * CAMP_N); openRanks(RUN.ch, 'camp'); });
 $('#re-back').addEventListener('click', closeRunEnd);
 $('#btn-camp').addEventListener('click', () => openCamp());
-$('#camp-back').addEventListener('click', closeCamp);
-// onglets « Campagne 1 / 2 » : on montre le prochain défi de cette campagne (ou son premier)
-$('#camp-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => {
-  campPick(campNext(+t.dataset.ch), false);
-}));
+$('#camp-back').addEventListener('click', campBack);
+$('#camp-to-hub').addEventListener('click', campBack);
+$('#camp-hub-back').addEventListener('click', closeCamp);
 $('#camp-go').addEventListener('click', () => startCamp(campSel));
-$('#end-camp').addEventListener('click', () => { const j = +$('#end-camp').dataset.just; toMenu(); openCamp(j >= 0 ? j : undefined); });
+$('#end-camp').addEventListener('click', () => { const j = +$('#end-camp').dataset.just; toMenu(); openCamp(j >= 0 ? j : undefined, null, true); });
 syncCampBtn();
 function onPlay() { if (settings.mode === 'online') settings.mode = 'cpu'; startMatch(); }
 function onAgain() { if (rankedOnline()) { toMenu(); searchGame(); return; } if (G.mode === 'br') { brReset(); return; } if (G.camp) { startCampMatch(G.camp.i); return; } if (NET.role === 'host') startOnlineMatch(); else if (!NET.role) startMatch(); }
@@ -13470,8 +13592,15 @@ window.addEventListener('keydown', e => {
   if (!secretEl.hidden) { if (code === 'Escape') closeSecret(); return; }
   if (!customEl.hidden) { if (code === 'Escape') closeCustom(); return; }
   if (!vsEl.hidden) { if (code === 'Escape' || code === 'Enter' || code === 'Space') { e.preventDefault(); clearTimeout(vsT); if (vsNext) vsNext(); } return; }
-  if (!campEl.hidden) {
+  if (!campEl.hidden && campEl.classList.contains('hub')) {
+    const cards = [...$('#ch-grid').children], j = cards.indexOf(document.activeElement);
     if (code === 'Escape') closeCamp();
+    else if ((code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || code === 'ArrowDown') && !e.repeat) { e.preventDefault(); const d = code === 'ArrowLeft' || code === 'ArrowUp' ? -1 : 1; const n = cards[clamp((j < 0 ? campCur() : j + d), 0, cards.length - 1)]; if (n) n.focus({ preventScroll: true }); }
+    else if ((code === 'Enter' || code === 'NumpadEnter') && j < 0) { e.preventDefault(); campOpenCh(campCur()); }
+    return;
+  }
+  if (!campEl.hidden) {
+    if (code === 'Escape') campBack();
     else if ((code === 'ArrowLeft' || code === 'ArrowRight') && !e.repeat) { const f = document.activeElement; campPick(campSel + (code === 'ArrowLeft' ? -1 : 1), !!(f && f.classList && f.classList.contains('camp-node'))); }
     else if (code === 'Enter' && document.activeElement && (document.activeElement.tagName !== 'BUTTON' || document.activeElement.id === 'camp-go') && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); startCamp(campSel); }
     return;
@@ -14709,7 +14838,7 @@ function navBack(root) {
   else if (root === customEl) closeCustom();
   else if (root === profEl) closeProfile();
   else if (root === accEl()) closeAccount();
-  else if (root === campEl) closeCamp();
+  else if (root === campEl) campBack();
   else if (root === unlockEl) closeUnlock();
   else if (root === scrollEl) closeScrolls();
   else if (root === collEl) closeColl();
@@ -14789,10 +14918,10 @@ function pollPads() {
         if (el && root.contains(el) && el !== document.body) el.click();
         else navMove(root, 'down');
       } else if (hit(1)) navBack(root);
-      else if (hit(pb.pause)) { if (root === menuEl) menuSearch(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) startCamp(campSel); else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); }
+      else if (hit(pb.pause)) { if (root === menuEl) menuSearch(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) { if (campEl.classList.contains('hub')) { const el = document.activeElement; if (el && el.classList.contains('ccard')) el.click(); else campOpenCh(campCur()); } else startCamp(campSel); } else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); }
       // campagne : LB / RB passent au défi précédent / suivant
       else if (root === scrollEl && (hit(4) || hit(5))) scrStep(hit(4) ? -1 : 1);
-      else if (root === campEl && (hit(4) || hit(5))) { document.body.classList.add('pad-nav'); campPick(campSel + (hit(4) ? -1 : 1), true); }
+      else if (root === campEl && !campEl.classList.contains('hub') && (hit(4) || hit(5))) { document.body.classList.add('pad-nav'); campPick(campSel + (hit(4) ? -1 : 1), true); }
     } else if (REPLAY.on) {
       if (hit(1) || hit(pb.pause)) stopReplay(); else if (hit(0)) replayTogglePause(); else if (hit(3)) replaySpeed();
       else if (hit(pb.left)) replaySeek(REPLAY.t - 3); else if (hit(pb.right)) replaySeek(REPLAY.t + 3);
