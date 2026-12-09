@@ -3971,35 +3971,30 @@ function drawRpTop(c, t) {
 
 /* ---------- Campagne 1, défi 1 : la Rockeuse en roller (moteur du Ninja, G.nj.kind = 'roller'). Facile : 2 PV, sorts lents et
    bien annoncés. Elle file vite sur ses roulettes ; ses notes de musique avancent doucement en ligne ; « Power chord » autour d'elle
-   quand tu es tout près ; « Slalom » pour esquiver une explosion ; après un coup, un « Solo » de 4 notes en croix. ---------- */
+   quand tu es tout près ; « Slalom » pour esquiver une explosion ; après un coup, un « Solo » de 4 notes en croix ; enfermée,
+   elle casse une caisse d'un « Coup de guitare » (elle ne se téléporte plus près de toi). ---------- */
 const RL_HP = 2, RL_NOTE_V = 4.2;
 const RL_CD = [3.4, 3.0], RL_CAST_K = [1, 0.92], RL_SHOT_CD = [2.8, 2.4], RL_DASH_CD = [99, 8];   // slalom seulement après un coup
 const RL_REACT = 0.75, RL_MISS = 0.35;   // débutante : elle ne voit une explosion qu'à 0,75 s, et une fois sur 3 elle ne la voit pas du tout
-const RL_NAMES = { note: 'Riff', chord: 'Power chord', near: 'Glissade', rain: 'Solo' };
-const RL_DUR = { note: 0.7, chord: 1.0, near: 0.6 };
+const RL_NAMES = { note: 'Riff', chord: 'Power chord', smash: 'Coup de guitare', rain: 'Solo' };
+const RL_DUR = { note: 0.7, chord: 1.0, smash: 0.7 };   // plus de « Glissade » (2026-12-09 : se téléporter près de toi la rendait trop forte)
 function rlState() { const nj = G.nj; if (!nj.rl) nj.rl = { hz: new Map(), dashCd: 3, dashT: 0, dash: null }; return nj.rl; }
 // déplacement : elle reste près de toi (2 à 4 cases) et réagit tard aux explosions, parfois pas du tout
 function rlThink(p) {
   const R = rlState(), D = computeDanger(null), t = D.S[idx(Math.round(p.x), Math.round(p.y))];
-  if (t === Infinity) { R.react = null; njThink(p, 2, 4); return; }
+  if (t === Infinity) {
+    R.react = null;
+    // enfermée derrière les caisses : elle va en casser une, celle qui la rapproche de toi (comme les jeunes mariés)
+    const me = G.players[0]; R.brk = me.alive ? duoBreakTarget(p, D) : null;
+    if (R.brk) setPath(p, R.brk.path, Math.round(p.x), Math.round(p.y)); else njThink(p, 2, 4);
+    return;
+  }
   if (R.react === null || R.react === undefined) R.react = Math.random() >= RL_MISS;   // une explosion qui arrive : la voit-elle ?
   if (!R.react || t > RL_REACT) { if (!R.react) { p.ai.path = []; p.moving = false; } return; }   // pas encore (ou jamais) : elle reste où elle est
   njThink(p, 2, 4);
 }
 function rlChoose(p) {
   const nj = G.nj, R = rlState(), me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y);
-  // enfermée derrière les caisses : elle se glisse près de toi
-  {
-    const sk = idx(sx, sy), reach = new Set([sk]), q = [sk];
-    for (let qi = 0; qi < q.length && reach.size < 30; qi++) for (const [dx, dy] of NB) { const nk = q[qi] + dx + dy * COLS; if (!reach.has(nk) && passableAI(nk, -1)) { reach.add(nk); q.push(nk); } }
-    if (!reach.has(idx(px, py)) && reach.size < 10 && (R.nearCd || 0) <= 0) {
-      // une case libre de TA zone, à 2 ou 3 pas de toi (sinon elle attend que tu ouvres le passage)
-      const pk = idx(px, py), mine = new Set([pk]), q2 = [pk], D = computeDanger(null), opts = [];
-      for (let qi = 0; qi < q2.length && mine.size < 60; qi++) for (const [dx, dy] of NB) { const nk = q2[qi] + dx + dy * COLS; if (!mine.has(nk) && passableAI(nk, -1)) { mine.add(nk); q2.push(nk); } }
-      for (const k of mine) { const d = Math.abs(k % COLS - px) + Math.abs(((k / COLS) | 0) - py); if (d >= 2 && d <= 3 && G.grid[k] === EMPTY && !G.bombAt[k] && D.S[k] === Infinity) opts.push(k); }
-      if (opts.length) { const k = opts[(Math.random() * opts.length) | 0]; R.nearCd = 8; return { k: 'near', tx: k % COLS, ty: (k / COLS) | 0 }; }
-    }
-  }
   if (Math.abs(sx - px) + Math.abs(sy - py) <= 2) return { k: 'chord', cells: rlChordCells(sx, sy) };
   return null;
 }
@@ -4013,15 +4008,24 @@ function rlNote(p, dx, dy) { const l = Math.hypot(dx, dy); G.shur.push({ x: Math
 function rlFire(p, c) {
   const nj = G.nj, R = rlState(), P = Math.min(nj.phase, 1);
   if (c.k === 'note') { rlNote(p, c.dx, c.dy); Sfx.play('tink'); nj.shurCd = RL_SHOT_CD[P] * (0.9 + Math.random() * 0.3); nj.cd = Math.max(nj.cd, 0.8); return; }
+  if (c.k === 'smash') {   // la caisse vole en éclats (et lâche son bonus, comme soufflée)
+    const k = idx(c.tx, c.ty);
+    if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', c.tx, c.ty); Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 2.5); njText(p, 'Pousse-toi !', '#ffd0f0', 14); }
+    R.brk = null; return;
+  }
   nj.cd = RL_CD[P] * (0.85 + Math.random() * 0.3);
   if (c.k === 'rain') { for (const [dx, dy] of NB) rlNote(p, dx, dy); Sfx.play('throw'); nj.cd = 1.8; nj.shurCd = 1.6; return; }
   if (c.k === 'chord') { for (const k of c.cells) R.hz.set(k, { t: 0.3 }); Sfx.play('throw'); if (!reduceMotion) G.shake = Math.max(G.shake, 3); R.ring = { x: p.x, y: p.y, t: 0 }; return; }
-  if (c.k === 'near') { njPuff(p.x, p.y, 10); p.x = c.tx; p.y = c.ty; p.ai.path = []; p.moving = false; njPuff(p.x, p.y, 10); njText(p, 'Glissade !', '#ffd0f0', 15); }
 }
 function rlTick(p, dt) {
   const nj = G.nj, R = rlState(), P = Math.min(nj.phase, 1);
   p.spMul = 0.85 + 0.1 * P;   // un peu moins vite que toi (2026-12-02 : un débutant n'arrivait pas à la toucher)
-  if (R.nearCd > 0) R.nearCd -= dt;
+  // à côté de la caisse à casser : coup de guitare tout de suite (sans attendre ses sorts)
+  { const br = R.brk, sx = Math.round(p.x), sy = Math.round(p.y);
+    if (br && !p.njCast && !nj.salto && !R.dash && G.players[0].alive && Math.abs(p.x - sx) + Math.abs(p.y - sy) < 0.14 && br.stand === idx(sx, sy)) {
+      if (G.grid[br.crate] === CRATE && G.burn[br.crate] <= 0) { njStartCast(p, { k: 'smash', tx: br.crate % COLS, ty: (br.crate / COLS) | 0 }, RL_DUR.smash); return true; }
+      R.brk = null;
+    } }
   if (R.ring && (R.ring.t += dt) > 0.4) R.ring = null;
   for (const [k, o] of R.hz) { o.t -= dt; if (o.t <= 0) { R.hz.delete(k); continue; } const me = G.players[0]; if (me.alive && idx(Math.round(me.x), Math.round(me.y)) === k) kill(me, p.id); }
   // slalom : une explosion va la toucher, elle file 2 à 3 cases en ligne droite vers une case à l'abri
