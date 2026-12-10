@@ -2703,8 +2703,16 @@ function genMap(seed) {
 // Chaque ordi a sa petite personnalité : ordre de préférence des directions et part de hasard,
 // pour que deux ordis sur la même case ne fassent pas exactement les mêmes choix.
 function shuffled(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } return b; }
+// tempérament d'un ordi (parties normales) : agressif, équilibré ou prudent, tiré au hasard
+//  chase, aggro, combo, start : multiplicateurs · dd : distance où il aime se tenir de l'adversaire (portée + dd, ou 1 = au contact) · A : envie d'approcher
+const AI_STYLES = [
+  { n: 'agressif', chase: 1.35, aggro: 1.2, combo: 1.25, start: 1.6, dd: 0, A: 1.25 },
+  { n: 'équilibré', chase: 1, aggro: 1, combo: 1, start: 1, dd: 1, A: 1.05 },
+  { n: 'prudent', chase: 0.6, aggro: 0.85, combo: 0.6, start: 0.4, dd: 3, A: 0.97 },
+];
+const aiSty = p => (!G.camp && G.mode === 'match' && p.ai.sty) || AI_STYLES[1];
 function newAI(lv, i) {
-  return { lv, path: [], cd: 0.25 + i * 0.1 + Math.random() * 0.1, sig: -1, stuck: 0, goal: -1, nb: shuffled(NB), noise: (lv.noise || 1) * (0.7 + Math.random() * 0.6), plan: null, stopB: null, kickT: -9, nKick: 0, nThrow: 0, mis: new WeakMap(), wanderT: 0, nBomb: 0, seen: new WeakMap(), pend: false, pendT: 0, deep: false };
+  return { sty: AI_STYLES[(Math.random() * 3) | 0], lv, path: [], cd: 0.25 + i * 0.1 + Math.random() * 0.1, sig: -1, stuck: 0, goal: -1, nb: shuffled(NB), noise: (lv.noise || 1) * (0.7 + Math.random() * 0.6), plan: null, stopB: null, kickT: -9, nKick: 0, nThrow: 0, mis: new WeakMap(), wanderT: 0, nBomb: 0, seen: new WeakMap(), pend: false, pendT: 0, deep: false };
 }
 function makePlayer(i, lv, nick) {
   return {
@@ -7115,7 +7123,7 @@ function bombValue(p, x, y, D, eks, bset, timer = FUSE, range = p.range, foesOnl
   }
   let near = false;
   for (const ek of eks) {
-    if (all.includes(ek)) { v += 7 * lv.aggro + 1; near = true; }
+    if (all.includes(ek)) { v += 7 * lv.aggro * aiSty(p).aggro + 1; near = true; }
     else if (lv.trap && Math.abs(ek % COLS - x) + Math.abs(((ek / COLS) | 0) - y) <= range + 2) near = true;
   }
   // piège : avec cette bombe, un adversaire proche n'a plus aucun abri (ou un abri lointain)
@@ -7137,13 +7145,18 @@ function chooseTarget(p, D, sx, sy, step, eks, bset, avoid, occupied) {
   // les 8 meilleures cases seulement (au lieu de trier toutes les cases atteignables), dans l'ordre d'un tri stable
   const cands = [];
   const canBomb = p.active < p.maxBombs;
-  const ex = ek >= 0 ? ek % COLS : -99, ey = ek >= 0 ? (ek / COLS) | 0 : -99;
+  const ex = ek >= 0 ? ek % COLS : -99, ey = ek >= 0 ? (ek / COLS) | 0 : -99, sty = aiSty(p);
+  // approche : en partie normale, il vient chercher l'adversaire le plus proche, même à l'autre bout de la carte,
+  // jusqu'à la distance qu'il aime (au contact s'il est agressif, hors de portée s'il est prudent)
+  const appr = ek >= 0 && !G.camp && G.mode === 'match' && !G.boss, dd = sty.dd ? p.range + sty.dd : 1;
+  const gap = k => Math.max(0, Math.abs(k % COLS - ex) + Math.abs(((k / COLS) | 0) - ey) - dd), gap0 = appr ? gap(sk) : 0;
   while (qi < q.length) {
     const k = q[qi++], d = dist[k], x = k % COLS, y = (k / COLS) | 0;
     let s = 0, bv = 0;
     const it = G.items[k]; if (it >= 0) s += itemWant(p, it) * 10 * lv.item;
     if (canBomb && !G.bombAt[k]) { bv = bombValue(p, x, y, D, eks, bset); if (bv >= 2.5) s += bv; else bv = 0; }
-    if (ek >= 0 && lv.chase > 0) s += Math.max(0, 6 - (Math.abs(x - ex) + Math.abs(y - ey))) * lv.chase * 0.7;
+    if (ek >= 0 && lv.chase > 0) s += Math.max(0, 6 - (Math.abs(x - ex) + Math.abs(y - ey))) * lv.chase * sty.chase * 0.7;
+    if (appr) s += (gap0 - gap(k)) * sty.A;
     s -= d * 0.85;
     if (avoid.has(k)) s -= 4;        // un autre ordi y va déjà
     if (occupied.has(k)) s -= 3;     // quelqu'un s'y trouve : inutile de s'empiler
@@ -7439,7 +7452,7 @@ function thinkInner(p) {
     // départ de chaîne : adversaire hors de portée, mais assez de bombes pour l'atteindre en chaîne (les combos prolongent ensuite)
     if (lv.combo && bv < (lv.bombMin ?? 2.5) && eks.length && p.maxBombs - p.active >= 3 && G.t >= (ai.chainT || 0)) {
       ai.chainT = G.t + 0.4;
-      if (Math.random() < lv.combo * 0.5 && aiChainStart(p, sx, sy, sk, step, eks, bset, avoid)) { ai.chainT = G.t + 3; return; }
+      if (Math.random() < lv.combo * 0.5 * aiSty(p).start && aiChainStart(p, sx, sy, sk, step, eks, bset, avoid)) { ai.chainT = G.t + 3; return; }
     }
     const want = bv >= (lv.bombMin ?? 2.5) || (lv.spam && bv > -1 && Math.random() < lv.spam);
     if (want && Math.random() < lv.bombRate) {
@@ -7480,7 +7493,7 @@ function aiComboStep(p, sx, sy, sk, off, step, D, avoid) {
   }
   if (p.active >= p.maxBombs || G.boss || G.t < (ai.comboT || 0)) return false;
   ai.comboT = G.t + 0.15;
-  if (Math.random() >= lv.combo) return false;
+  if (Math.random() >= lv.combo * aiSty(p).combo) return false;
   const foes = aiFoes(p).filter(o => !(o.shield > 0) && Math.abs(o.x - sx) + Math.abs(o.y - sy) <= p.range + 7);
   if (!foes.length) return false;
   // pose, recule et pousse dans la chaîne
@@ -16202,7 +16215,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { AI_STYLES, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
