@@ -2674,6 +2674,12 @@ function rebuildBombAt() {
   G.bombAt.fill(null);
   for (const b of G.bombs) { const c = bombCell(b); G.bombAt[idx(c[0], c[1])] = b; }
 }
+// bombe qui file déjà dans la même direction : elle libère la case, celle de derrière la suit au lieu de s'arrêter
+function leadAway(x, y, b, dx, dy) {
+  if (x < 0 || y < 0 || x >= COLS || y >= ROWS || !(dx || dy)) return null;
+  const o = G.bombAt[idx(x, y)];
+  return o && o !== b && (o.mdx || o.mdy) && o.mdx === dx && o.mdy === dy && !o.stopReq ? o : null;
+}
 function bombBlocked(x, y, self, ignorePlayers) {
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
   if (G.dk && self && y === DK_Y1 && dkBodyAt(x, y)) return false;   // défi 10 : une bombe poussée vers lui peut le frapper
@@ -2716,7 +2722,7 @@ function tryMove(p, ax, dir, dist) {
       if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
       const b = G.bombAt[y * COLS + x];
       if (!b || b.mdx || b.mdy || b.passers.has(p.id) || x !== b.x || y !== b.y) return false;
-      return canThrow(p, b) || (p.kick && !bombBlocked(b.x + (ax === 'x' ? dir : 0), b.y + (ax === 'y' ? dir : 0), b));
+      { const kx = b.x + (ax === 'x' ? dir : 0), ky = b.y + (ax === 'y' ? dir : 0); return canThrow(p, b) || (p.kick && (!bombBlocked(kx, ky, b) || !!leadAway(kx, ky, b, kx - b.x, ky - b.y))); }
     };
     let target = null;
     if (K(c + dir, lane)) target = lane;
@@ -2763,7 +2769,7 @@ function movingBombClamp(p, ax, dir, lane, v, nv) {
     if (!moving && nv !== before && (p.kick || p.throw) && !p.ai) {
       const bx = b.x, by = b.y, dx = ax === 'x' ? dir : 0, dy = ax === 'y' ? dir : 0;
       if (canThrow(p, b)) requestThrow(bx, by, dx, dy, p);
-      else if (p.kick && !bombBlocked(bx + dx, by + dy, b)) requestKick(bx, by, dx, dy, p);
+      else if (p.kick && (!bombBlocked(bx + dx, by + dy, b) || leadAway(bx + dx, by + dy, b, dx, dy))) requestKick(bx, by, dx, dy, p);
     }
   }
   return nv;
@@ -2894,7 +2900,7 @@ function predictKick() {
 function doKick(bx, by, dx, dy, p) {
   if (bx < 1 || by < 1 || bx >= COLS - 1 || by >= ROWS - 1 || Math.abs(dx) + Math.abs(dy) !== 1) return;
   const b = G.bombAt[idx(bx, by)];
-  if (!b || b.mdx || b.mdy || bombBlocked(b.x + dx, b.y + dy, b)) return;
+  if (!b || b.mdx || b.mdy || (bombBlocked(b.x + dx, b.y + dy, b) && !leadAway(b.x + dx, b.y + dy, b, dx, dy))) return;
   b.mdx = dx; b.mdy = dy; b.prog = 0; b.stopReq = false; b.passers.clear();
   if (p) { p.lastKicked = b; b.kickBy = p.id; }
   if (p && p.id === localIdx() && !p.ai && !p.remote) statAdd('kc', 1);
@@ -2986,9 +2992,11 @@ function updateBombs(dt) {
       else if (G.dk && ny === DK_Y1 && dkBodyAt(nx, ny) && b.mdy < 0) { b.hitDk = dkOpen() && dkHeartAt(nx, ny) ? 'heart' : 'kick'; stopBomb(b); }
       else if (G.nj && cloneAt(nx, ny)) cloneGone(cloneAt(nx, ny));
       else if (G.cd && cdBodyAt(idx(nx, ny))) { b.cdKick = true; b.timer = 0; stopBomb(b); }   // campagne 2, défi 10 : poussée contre Cadranor, elle saute (-3)
-      else if (bombBlocked(nx, ny, b, b.prog > 0)) stopBomb(b);
+      else if (!leadAway(nx, ny, b, b.mdx, b.mdy) && bombBlocked(nx, ny, b, b.prog > 0)) stopBomb(b);
       else {
-        b.prog += KICK_SPEED * dt;
+        // derrière une bombe qui file dans le même sens : on garde une case d'écart (même vitesse, jamais l'une sur l'autre)
+        const lead = leadAway(nx, ny, b, b.mdx, b.mdy), lim = lead && lead.x === nx && lead.y === ny ? lead.prog : Infinity;
+        b.prog = Math.min(b.prog + KICK_SPEED * dt, Math.max(b.prog, lim));
         if (b.prog >= 1) {
           b.x = nx; b.y = ny; b.prog = 0;
           if (b.stopReq) { stopBomb(b); fx('halt', b.x, b.y); }
@@ -2996,7 +3004,7 @@ function updateBombs(dt) {
           else if (bossAt(b.x + b.mdx, b.y + b.mdy)) boom();
           else if (G.nj && ((njOpen() && njAt(b.x + b.mdx, b.y + b.mdy)) || cloneAt(b.x + b.mdx, b.y + b.mdy))) { /* vu à l'image suivante */ }
           else if (G.cd && cdBodyAt(idx(b.x + b.mdx, b.y + b.mdy))) { b.cdKick = true; b.timer = 0; stopBomb(b); }   // campagne 2, défi 10 : contre Cadranor
-          else if (bombBlocked(b.x + b.mdx, b.y + b.mdy, b)) stopBomb(b);
+          else if (!leadAway(b.x + b.mdx, b.y + b.mdy, b, b.mdx, b.mdy) && bombBlocked(b.x + b.mdx, b.y + b.mdy, b)) stopBomb(b);
         }
       }
     }
@@ -14206,6 +14214,9 @@ window.addEventListener('keydown', e => {
   else if (kb.act === 'throw') (p.hold || (p.hold = new Set())).add(code);   // gant : touche maintenue
 });
 window.addEventListener('keyup', e => { for (const p of G.players) { removeFrom(p.dirStack, e.code); if (p.hold) p.hold.delete(e.code); } });
+function dropKeyboardDirs() { for (const p of G.players) { p.dirStack = p.dirStack.filter(c => c === 'T' || c.startsWith('pad')); if (p.hold) for (const c of [...p.hold]) if (c !== 'T' && !c.startsWith('pad')) p.hold.delete(c); } }
+addEventListener('contextmenu', dropKeyboardDirs);
+addEventListener('keyup', e => { if (e.key === 'Meta' || e.code === 'MetaLeft' || e.code === 'MetaRight') dropKeyboardDirs(); });
 window.addEventListener('blur', () => { for (const p of G.players) { p.dirStack = p.dirStack.filter(c => c === 'T' || c.startsWith('pad')); if (p.hold) for (const c of [...p.hold]) if (c !== 'T' && !c.startsWith('pad')) p.hold.delete(c); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !NET.role && inGame() && (G.phase === 'play' || G.phase === 'intro')) pause(); });
 
