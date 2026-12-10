@@ -1501,7 +1501,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="shop-grid" id="shop-grid"></div>
     <p class="rule shop-msg" id="shop-msg" role="status"></p>
     <details class="shop-earn"><summary>Comment gagner des pièces ?</summary>
-      <p>Partie jouée +10 · victoire +15 · victime +2 · top 3 en battle royale +10 · top 1 +20 · contrat ou coffre +5 · défi de campagne +30 · niveau de perso +10 · succès +100.</p>
+      <p>Parties qui rapportent de l'XP : plus tu gagnes et plus tes adversaires sont forts, plus ça rapporte · contrat ou coffre +3 · défi de campagne +30 · niveau de perso +4 · succès +50.</p>
       <p>Certains persos ne passent jamais en boutique : ils se débloquent en campagne, avec les succès, l'Elo ou un code secret.</p></details>
     <div class="row"><button class="cta" id="shop-close" type="button">Retour <kbd>Échap</kbd></button></div>
   </div>
@@ -2307,8 +2307,12 @@ function statAdd(k, n) {
 }
 // ---------- Pièces (boutique) : gagnées en jouant, gardées comme une stat (pe = total gagné, fusionné au maximum entre appareils).
 // Chaque achat est un code « b-clé-prix » (fusionné par union) : solde = gagné - somme des achats, sans double dépense possible.
-const COIN_GAIN = { g: 10, w: 15, k: 2, bt: 10, bw: 20, ct: 5, ch: 5, cp: 30 };
-const COIN_LEVEL = 10, COIN_ACH = 100;
+// Les parties rapportent des pièces comme l'XP (mêmes règles : rien en partie perso entre amis, campagne, entraînement ;
+// moins contre des ordis faciles) : 1 pièce pour COIN_XP_DIV XP de partie, sans le bonus ×2 / ×3 de rattrapage.
+const COIN_GAIN = { ct: 3, ch: 3, cp: 30 };
+const COIN_LEVEL = 4, COIN_ACH = 50, COIN_XP_DIV = 6;
+let coinFrac = 0;
+function coinFromXp(xp) { coinFrac += xp / COIN_XP_DIV; const n = Math.floor(coinFrac); if (n > 0) { coinFrac -= n; coinAdd(n); } }
 const coinSpent = () => (Array.isArray(settings.codes) ? settings.codes : []).reduce((a, c) => { const m = /^b-[a-z]+-(\d+)$/.exec(c); return a + (m ? +m[1] : 0); }, 0);
 const coins = () => Math.max(0, statOf('pe') - coinSpent());
 const fmtN = n => n.toLocaleString('fr-FR');
@@ -8943,6 +8947,7 @@ function xpBoostOf(i) {
   return { m: Math.min(3, 1 + above.length), cap: above.length ? Math.min(...above) : 0 };
 }
 function gameXp(skin, amount, note = '') {
+  coinFromXp(amount);
   const { m, cap } = xpBoostOf(skin);
   if (m > 1 && levelOfXp(realXpOf(skin) + amount * m) < cap) { amount *= m; note += ` · XP ×${m}`; }
   addXp(skin, amount, note);
