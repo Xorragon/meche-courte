@@ -1967,6 +1967,11 @@ function spawnOf(i) {
 }
 // Les 10 niveaux d'ordis (1 = Endormi … 10 = Légende).
 //  react, think : délai de réaction à une nouvelle bombe d'un autre (le temps de la voir), et entre deux réflexions (s)
+//  erreurs « humaines » en terrain ouvert (de beaucoup au niveau 1 à presque aucune au niveau 10) :
+//  lineErr : chance, quand une bombe d'un autre le menace, de fuir tout droit dans sa ligne (2 ou 3 cases) au lieu de tourner
+//  attn : nombre de bombes des autres qu'il surveille (les plus proches) ; les autres, il ne les voit pas · absent = toutes
+//  slideErr : chance de ne pas deviner où s'arrête une bombe poussée, ni où retombe une bombe lancée (niveaux qui savent le faire)
+//  greed : chance de foncer sur un bonus proche même s'il est dans une zone qui va sauter
 //  dash : quand il n'y a plus de fuite confortable, il tente un passage au jugé : il peut se tromper sur le temps qu'il lui reste
 //         (jusqu'à dash s de trop) et se faire souffler, comme un humain qui force le passage · absent = timing parfait
 //  turns : virages qu'il voit d'un coup d'œil pour fuir (un humain voit « je sors de la ligne et je tourne au coin ») ;
@@ -1987,16 +1992,16 @@ function spawnOf(i) {
 //  predict : voit où une bombe poussée va s'arrêter · chain : compte les explosions en chaîne (combos)
 //  trap : cherche à enfermer (bombe qui ne laisse aucun abri) · lob : lance ses bombes avec le gant
 const AI_LV = [
-  { n: 1,  react: 0.5, turns: 1, dash: 0.35, think: 0.26, margin: -0.04, sight: 4,  panic: 0.35, blunder: 0.02,  bombRate: 1,    aggro: 0.20, chase: 0.15, item: 0.40, noise: 3.0,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.45, spam: 0.2, bombMin: 0.5, rangeErr: 0.6, chainBlind: 1, timeErr: 1.2 },
-  { n: 2,  react: 0.44, turns: 1, dash: 0.3, think: 0.25, margin: 0.02,     sight: 5,  panic: 0.22, blunder: 0.01,  bombRate: 1,    aggro: 0.30, chase: 0.25, item: 0.55, noise: 2.4,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.32, spam: 0.13, bombMin: 1,   rangeErr: 0.4, chainBlind: 1, timeErr: 0.8 },
-  { n: 3,  react: 0.38, turns: 1, dash: 0.25, think: 0.24, margin: 0.08,  sight: 7,  panic: 0.08, blunder: 0,  bombRate: 0.95, aggro: 0.40, chase: 0.35, item: 0.70, noise: 1.8,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.20, spam: 0.08, bombMin: 1.5, rangeErr: 0.15, chainBlind: 0, timeErr: 0.3 },
-  { n: 4,  react: 0.32, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
-  { n: 5,  react: 0.27, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
-  { n: 6,  react: 0.22, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
-  { n: 7,  react: 0.17, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
-  { n: 8,  react: 0.12, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
-  { n: 9,  react: 0.08, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
-  { n: 10, react: 0.05, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
+  { n: 1,  react: 0.5, lineErr: 0.45, attn: 1, slideErr: 0, greed: 0.35, turns: 1, dash: 0.35, think: 0.26, margin: -0.04, sight: 4,  panic: 0.35, blunder: 0.02,  bombRate: 1,    aggro: 0.20, chase: 0.15, item: 0.40, noise: 3.0,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.45, spam: 0.2, bombMin: 0.5, rangeErr: 0.6, chainBlind: 1, timeErr: 1.2 },
+  { n: 2,  react: 0.44, lineErr: 0.4, attn: 2, slideErr: 0, greed: 0.3, turns: 1, dash: 0.3, think: 0.25, margin: 0.02,     sight: 5,  panic: 0.22, blunder: 0.01,  bombRate: 1,    aggro: 0.30, chase: 0.25, item: 0.55, noise: 2.4,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.32, spam: 0.13, bombMin: 1,   rangeErr: 0.4, chainBlind: 1, timeErr: 0.8 },
+  { n: 3,  react: 0.38, lineErr: 0.35, attn: 2, slideErr: 0, greed: 0.26, turns: 1, dash: 0.25, think: 0.24, margin: 0.08,  sight: 7,  panic: 0.08, blunder: 0,  bombRate: 0.95, aggro: 0.40, chase: 0.35, item: 0.70, noise: 1.8,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.20, spam: 0.08, bombMin: 1.5, rangeErr: 0.15, chainBlind: 0, timeErr: 0.3 },
+  { n: 4,  react: 0.32, lineErr: 0.3, attn: 2, slideErr: 0, greed: 0.22, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
+  { n: 5,  react: 0.27, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
+  { n: 6,  react: 0.22, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
+  { n: 7,  react: 0.17, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
+  { n: 8,  react: 0.12, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
+  { n: 9,  react: 0.08, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
+  { n: 10, react: 0.05, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
 ];
 const LV_NAMES = ['Endormi', 'Maladroit', 'Distrait', 'Prudent', 'Rusé', 'Malin', 'Coriace', 'Redoutable', 'Expert', 'Légende'];
 const LV_DESC = [
@@ -6825,12 +6830,15 @@ function computeDanger(extra) {
     if (fl > 0 && w0 < fl) te = Math.min(te, w0);   // elle arrive (ou est) dans des flammes encore allumées : elle saute aussitôt
     bl.push({ k, x, y, r, t: te, w0, w1, solid });
   };
+  const AF = G.aiFocus && G.aiFocus.ai, slideMiss = o => { if (!AF || !AF.lv.slideErr) return false; const m = AF.smis || (AF.smis = new WeakMap()); let v = m.get(o); if (v === undefined) { v = Math.random() < AF.lv.slideErr; m.set(o, v); } return v; };
   for (const b of G.bombs) {
     if (b === G.aiSkip) continue;
+    if (G.aiIgnore && G.aiIgnore.has(b)) continue;   // trop de bombes à surveiller : celle-ci, il ne la voit pas
     // les bons ordis suivent la glissade d'une bombe poussée : où elle sera à chaque instant, et où elle s'arrêtera
     if (mis) err = misOf(b);
-    if (G.aiPredict && (b.mdx || b.mdy)) { for (const c of slidePath(b)) add(c[0], c[1], b.range, Math.max(0, b.timer), c[2], c[3], c[4]); continue; }
-    const [x, y] = bombCell(b); add(x, y, b.range, Math.max(0, b.timer));
+    const br = AF && AF.shortB === b ? Math.min(b.range, 2) : b.range;   // fuite tout droit : il croit que son souffle s'arrête à 2 cases
+    if (G.aiPredict && (b.mdx || b.mdy) && !slideMiss(b)) { for (const c of slidePath(b)) add(c[0], c[1], br, Math.max(0, b.timer), c[2], c[3], c[4]); continue; }
+    const [x, y] = bombCell(b); add(x, y, br, Math.max(0, b.timer));
   }
   if (mis) err = mis.misNew;   // la bombe qu'il envisage de poser : même erreur que quand il la posera
   if (extra) for (const e of Array.isArray(extra) ? extra : [extra]) add(e.x, e.y, e.r, e.t, e.w0 ?? 0, e.w1 ?? Infinity, e.solid ?? true);
@@ -6839,6 +6847,7 @@ function computeDanger(extra) {
   for (const l of G.lobs || []) add(l.k % COLS, (l.k / COLS) | 0, l.range || 2, Math.max(0, l.dur - l.t) + l.fuse);
   // bombes lancées au gant : les bons ordis savent où elles vont retomber
   if (G.aiPredict) for (const f of G.thrown) {
+    if (slideMiss(f)) continue;   // il ne devine pas où elle va retomber
     let n = Math.max(f.n, THROW_DIST), k = -1;
     for (; n < THROW_DIST + COLS + ROWS; n++) { k = idx(wrapX(f.sx + f.dx * n), wrapY(f.sy + f.dy * n)); if (landFree(k)) break; }
     add(k % COLS, (k / COLS) | 0, f.b.range, Math.max(0, throwTime(n) - f.t) + Math.max(0, f.b.timer));
@@ -7080,10 +7089,15 @@ function setPath(p, path, sx, sy) {
 function think(p) {
   const lv = p.ai.lv;
   p.ai.pend = false; G.aiTurns = lv.turns != null && !p.ai.deep ? lv.turns : null; G.aiTurnsNb = p.ai.nb;
+  G.aiIgnore = null;
+  if (lv.attn) {   // il ne surveille que les bombes des autres les plus proches de lui
+    const o = G.bombs.filter(b => b.owner !== p);
+    if (o.length > lv.attn) { const d = b => Math.abs(b.x - p.x) + Math.abs(b.y - p.y); o.sort((a, b) => d(a) - d(b)); G.aiIgnore = new Set(o.slice(lv.attn)); }
+  }
   G.aiFocus = p; G.aiPredict = !!lv.predict; p.ai.trapLeft = G.mode === 'br' ? 3 : 10;
   G.aiChainBlind = !!lv.chainBlind; G.aiMis = lv.rangeErr || lv.timeErr ? p.ai : null; p.ai.self = p; p.ai.misNew = G.aiMis ? aiMisjudge(lv, true) : null;
   const mk = POOL.depth ? null : { ...POOL.n }; POOL.depth++;
-  try { thinkInner(p); } finally { POOL.depth--; if (mk && POOL.N === N) POOL.n = mk; G.aiFocus = null; G.aiPredict = false; G.aiChainBlind = false; G.aiMis = null; G.aiD = null; G.aiTurns = null; G.aiTurnsNb = null; p.ai.foes = null; }
+  try { thinkInner(p); } finally { POOL.depth--; if (mk && POOL.N === N) POOL.n = mk; G.aiFocus = null; G.aiPredict = false; G.aiChainBlind = false; G.aiMis = null; G.aiD = null; G.aiIgnore = null; G.aiTurns = null; G.aiTurnsNb = null; p.ai.foes = null; }
 }
 // erreur d'un joueur « nul » sur une bombe : portée vue trop courte (r cases), explosion attendue trop tard (t s)
 // il connaît mieux ses propres bombes que celles des autres (dont il ignore les bonus de portée)
@@ -7253,8 +7267,15 @@ function thinkInner(p) {
       return;
     }
   }
-  if (D.S[sk] === Infinity) ai.deep = false;
+  if (D.S[sk] === Infinity) { ai.deep = false; ai.dEp = false; }
   if (D.S[sk] !== Infinity) {
+    // erreur humaine : menacé par la bombe d'un autre, il fuit tout droit dans sa ligne au lieu de tourner, et s'y tient un moment
+    if (!ai.dEp) {
+      ai.dEp = true; ai.lineT = 0;
+      const lp = lv.lineErr && Math.random() < lv.lineErr ? aiLineFlee(p, sx, sy) : null;
+      if (lp) { ai.lineT = G.t + 0.9; setPath(p, lp, sx, sy); return; }
+    }
+    if (G.t < ai.lineT && ai.path.length) return;
     // fuite : d'abord avec la marge de prudence, puis sans, puis au plus serré
     const t0 = off * step;
     let path = findEscape(sx, sy, t0, step, lv.margin, D, -1, true, ai.nb, avoid, lv.sight)
@@ -7334,8 +7355,48 @@ function thinkInner(p) {
       if (c) { setPath(p, c.path, sx, sy); ai.wanderT = G.t + 2.5; return; }
     }
   }
+  // gourmandise : un bonus tout proche, même dans une zone qui va sauter (il compte arriver avant)
+  if (lv.greed) { const gp = aiGreedPath(p, D, sx, sy, step); if (gp) { setPath(p, gp, sx, sy); return; } }
   const path = chooseTarget(p, D, sx, sy, step, eks, bset, avoid, occupied);
   setPath(p, path || [], sx, sy);
+}
+// la bombe d'un autre (vue) dont le souffle le touche, la plus pressée ; puis 2 ou 3 cases tout droit à l'opposé
+function aiLineFlee(p, sx, sy) {
+  const sk = idx(sx, sy); let best = null;
+  for (const b of G.bombs) {
+    if (b.owner === p || b.mdx || b.mdy || (G.aiIgnore && G.aiIgnore.has(b))) continue;
+    if (b.x !== sx && b.y !== sy) continue;
+    if (!blast(b.x, b.y, b.range, null).includes(sk)) continue;
+    if (!best || b.timer < best.timer) best = b;
+  }
+  if (!best) return null;
+  p.ai.shortB = best;   // jusqu'à ce qu'elle saute, il croit sa portée de 2 cases
+  let dx = Math.sign(sx - best.x), dy = Math.sign(sy - best.y);
+  if (!dx && !dy) { const o = (p.ai.nb || NB).find(([ax, ay]) => passableAI(idx(sx + ax, sy + ay), -1)); if (!o) return null; dx = o[0]; dy = o[1]; }
+  const path = [], len = 3;   // 3 cases : assez loin pour un souffle de 2, pas pour un plus grand
+  for (let i = 1; i <= len; i++) { const x = sx + dx * i, y = sy + dy * i; if (!passableAI(idx(x, y), -1)) break; path.push({ x, y }); }
+  return path.length ? path : null;
+}
+// un bonus à 5 pas au plus, atteignable avant que sa case saute (sans marge) ; décidé une fois par bonus
+function aiGreedPath(p, D, sx, sy, step) {
+  const ai = p.ai, sk = idx(sx, sy), memo = ai.greedM || (ai.greedM = new Map());
+  const prev = poolArr('i', -2), dist = poolArr('u'); prev[sk] = -1; const q = [sk];
+  for (let qi = 0; qi < q.length; qi++) {
+    const k = q[qi], d = dist[k];
+    if (k !== sk && G.items[k] >= 0 && D.S[k] !== Infinity && itemWant(p, G.items[k]) > 0) {
+      const key = k * 64 + G.items[k];
+      let go = memo.get(key); if (go === undefined || G.t - go.t > 8) { go = { t: G.t, v: Math.random() < ai.lv.greed }; memo.set(key, go); }
+      if (go.v) return pathTo(prev, k);
+    }
+    if (d >= 5) continue;
+    const x = k % COLS, y = (k / COLS) | 0;
+    for (const [dx, dy] of (ai.nb || NB)) {
+      const nk = idx(x + dx, y + dy);
+      if (prev[nk] !== -2 || !passableAI(nk, -1) || D.S[nk] <= (d + 1.5) * step) continue;   // il entre si la case n'aura pas encore sauté
+      prev[nk] = k; dist[nk] = d + 1; q.push(nk);
+    }
+  }
+  return null;
 }
 function aiSignature(p) {
   if (G.mode === 'br') {
