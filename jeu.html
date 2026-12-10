@@ -1511,6 +1511,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="tr-row"><span>Bombes</span><button type="button" data-tr="b-">−</button><output id="tr-b">1</output><button type="button" data-tr="b+">+</button></div>
     <div class="tr-row"><span>Portée</span><button type="button" data-tr="r-">−</button><output id="tr-r">2</output><button type="button" data-tr="r+">+</button></div>
     <div class="tr-row"><span>Vitesse</span><button type="button" data-tr="s-">−</button><output id="tr-s">1</output><button type="button" data-tr="s+">+</button></div>
+    <div class="tr-tg"><button type="button" data-tr="maxall" aria-pressed="false">Tout le monde au max</button></div>
     <div class="tr-tg"><button type="button" data-tr="kick" aria-pressed="true">Coup de botte</button><button type="button" data-tr="glove" aria-pressed="false">Gant</button><button type="button" data-tr="god" aria-pressed="false">Invincible</button></div>
   </section>
   <section><h4>Ordis <small id="tr-nb">0 / 3</small></h4>
@@ -11330,7 +11331,7 @@ function startTraining() {
   G.mode = 'match'; G.paused = false; G.camp = null; G.tg = null;
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 0;   // pas de manches à gagner (pas de pastilles)
-  G.train = { lv: clamp(settings.diff | 0, 0, 9), beh: 'normal', tool: 'crate', fuse: FUSE, danger: false, slow: false, respawn: true, god: false,
+  G.train = { lv: clamp(settings.diff | 0, 0, 9), beh: 'normal', tool: 'crate', fuse: FUSE, danger: false, slow: false, respawn: true, god: false, maxAll: false,
     b: { b: 1, r: 2, s: 0, k: true, w: false }, deaths: 0, kills: 0, bombs: 0, itemI: 0 };
   newRound(); G.phase = 'play'; G.phaseT = 0;
   trainArena('clear'); trainSpawnMe(true); trainApply(); setupHud();
@@ -11353,6 +11354,9 @@ function trRandomCell(far) {
   for (let k = 0; k < N; k++) if (trFree(k) && Math.abs(k % COLS - me.x) + Math.abs(((k / COLS) | 0) - me.y) >= far) c.push(k);
   return c.length ? c[(Math.random() * c.length) | 0] : -1;
 }
+// « Tout le monde au max » : bombes, portée, vitesse, botte et gant au maximum, pour le joueur et les ordis (même après réapparition)
+const trMax = p => Object.assign(p, { maxBombs: MAX_BOMBS, range: MAX_RANGE, speedLv: MAX_SPEED_LV, kick: true, throw: true });
+const trBase = p => Object.assign(p, { maxBombs: 1, range: 2, speedLv: 0, kick: true, throw: false });
 function trainApply() {
   const T0 = G.train, me = G.players[0]; if (!T0 || !me) return;
   me.maxBombs = T0.b.b; me.range = T0.b.r; me.speedLv = T0.b.s; me.kick = T0.b.k; me.throw = T0.b.w; me.god = T0.god;
@@ -11371,6 +11375,7 @@ function trainAddBot(k) {
   const pool = CHARS.map((_, i) => i).filter(i => i !== mine && !charLocked(i) && !G.players.some(p => p.skin === i));
   const o = makePlayer(id, lvOf(0), null); o.skin = pool.length ? pool[(Math.random() * pool.length) | 0] : (mine + 1) % CHARS.length; o.nick = CHARS[o.skin].name;
   Object.assign(o, { x: k % COLS, y: (k / COLS) | 0, face: 'down', kick: true, shield: 1 });
+  if (G.train.maxAll) trMax(o);
   trainSetBot(o);
   G.players.push(o); G.scores.push(0); G.firsts.push(0);
   fx('crate', o.x, o.y); return true;
@@ -11393,7 +11398,7 @@ function trainTick(dt) {
   for (const p of G.players) {
     if (p.alive) continue;
     if (p === me && p.deathT > 1.2) { T0.deaths++; trainSpawnMe(false); trainApply(); renderTrain(); }
-    else if (p !== me && T0.respawn && p.deathT > 2) { const k = trRandomCell(4); if (k >= 0) { Object.assign(p, { x: k % COLS, y: (k / COLS) | 0, alive: true, deathT: 0, shield: 1, maxBombs: 1, range: 2, speedLv: 0, kick: true, throw: false, active: 0 }); trainSetBot(p); } }
+    else if (p !== me && T0.respawn && p.deathT > 2) { const k = trRandomCell(4); if (k >= 0) { Object.assign(p, { x: k % COLS, y: (k / COLS) | 0, alive: true, deathT: 0, shield: 1, maxBombs: 1, range: 2, speedLv: 0, kick: true, throw: false, active: 0 }); if (T0.maxAll) trMax(p); trainSetBot(p); } }
   }
   if ((me.kills | 0) !== T0.kills) { T0.kills = me.kills | 0; renderTrain(); }
 }
@@ -11415,7 +11420,7 @@ function renderTrain() {
   $('#tr-ln').textContent = `${LV_NAMES[T0.lv]} : ${LV_DESC[T0.lv]}`;
   const nb = G.players.length - 1; $('#tr-nb').textContent = `${nb} / ${TR_MAX_BOTS}`;
   const P = (k, v) => { const b = $(`#train [data-tr="${k}"]`); if (b) b.setAttribute('aria-pressed', String(!!v)); };
-  P('kick', T0.b.k); P('glove', T0.b.w); P('god', T0.god); P('respawn', T0.respawn); P('danger', T0.danger); P('slow', T0.slow);
+  P('maxall', T0.maxAll); P('kick', T0.b.k); P('glove', T0.b.w); P('god', T0.god); P('respawn', T0.respawn); P('danger', T0.danger); P('slow', T0.slow);
   $('#train [data-tr="addbot"]').disabled = nb >= TR_MAX_BOTS; $('#train [data-tr="clearbots"]').disabled = !nb;
   for (const sg of document.querySelectorAll('#train [data-seg]')) { const key = sg.dataset.seg, cur = String(T0[key]); sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === cur))); }
   const me = G.players[0]; $('#tr-stats').textContent = `Bombes posées : ${T0.bombs} · Victimes : ${T0.kills} · Soufflé : ${T0.deaths}`;
@@ -11428,7 +11433,13 @@ $('#train').addEventListener('click', e => {
     const step = (k, d, lo, hi) => { T0.b[k] = clamp(T0.b[k] + d, lo, hi); };
     if (a === 'b-' || a === 'b+') step('b', a === 'b+' ? 1 : -1, 1, 8);
     else if (a === 'r-' || a === 'r+') step('r', a === 'r+' ? 1 : -1, 1, 10);
-    else if (a === 's-' || a === 's+') step('s', a === 's+' ? 1 : -1, 0, 4);
+    else if (a === 's-' || a === 's+') step('s', a === 's+' ? 1 : -1, 0, MAX_SPEED_LV);
+    else if (a === 'maxall') {
+      T0.maxAll = !T0.maxAll;
+      if (T0.maxAll) { T0.prevB = { ...T0.b }; T0.b = { b: MAX_BOMBS, r: MAX_RANGE, s: MAX_SPEED_LV, k: true, w: true }; }
+      else T0.b = T0.prevB || { b: 1, r: 2, s: 0, k: true, w: false };
+      for (const o of G.players.slice(1)) (T0.maxAll ? trMax : trBase)(o);
+    }
     else if (a === 'kick') T0.b.k = !T0.b.k;
     else if (a === 'glove') T0.b.w = !T0.b.w;
     else if (a === 'god') T0.god = !T0.god;
