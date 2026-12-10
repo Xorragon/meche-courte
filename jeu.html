@@ -7383,6 +7383,11 @@ function thinkInner(p) {
       const fs = aiFarmSpot(p, sx, sy, D, eks, bset, bv, step);
       if (fs) { setPath(p, fs, sx, sy); return; }
     }
+    // départ de chaîne : adversaire hors de portée, mais assez de bombes pour l'atteindre en chaîne (les combos prolongent ensuite)
+    if (lv.combo && bv < (lv.bombMin ?? 2.5) && eks.length && p.maxBombs - p.active >= 3 && G.t >= (ai.chainT || 0)) {
+      ai.chainT = G.t + 0.4;
+      if (Math.random() < lv.combo * 0.5 && aiChainStart(p, sx, sy, sk, step, eks, bset, avoid)) { ai.chainT = G.t + 3; return; }
+    }
     const want = bv >= (lv.bombMin ?? 2.5) || (lv.spam && bv > -1 && Math.random() < lv.spam);
     if (want && Math.random() < lv.bombRate) {
       const D2 = computeDanger({ x: sx, y: sy, r: p.range, t: FUSE });
@@ -7444,6 +7449,18 @@ function aiComboStep(p, sx, sy, sk, off, step, D, avoid) {
   ai.combo = { k: c.k, until: G.t + c.ta + 0.4 }; setPath(p, c.path, sx, sy); ai.cdNext = Math.max(0.03, c.ta - 0.03);
   return true;
 }
+// première bombe d'une chaîne : l'adversaire le plus proche est à 1 combo de là (entre portée + 1 et 2 × portée + 3),
+// et le souffle s'avance vers lui
+function aiChainStart(p, sx, sy, sk, step, eks, bset, avoid) {
+  const ai = p.ai, lv = ai.lv, R = p.range, fk = eks[0], fx = fk % COLS, fy = (fk / COLS) | 0, d = Math.abs(fx - sx) + Math.abs(fy - sy);
+  if (G.boss || d <= R || d > 2 * R + 3) return false;
+  if (!blast(sx, sy, R, bset).some(k => Math.abs(fx - k % COLS) + Math.abs(fy - ((k / COLS) | 0)) <= d - 2)) return false;
+  const D2 = computeDanger({ x: sx, y: sy, r: R, t: FUSE });
+  const esc = findEscape(sx, sy, 0, step, lv.margin + 0.3, D2, -1, true, ai.nb, avoid, lv.sight);
+  if (!esc || !esc.length || aiRoom(esc[esc.length - 1].x, esc[esc.length - 1].y, esc.length * step, step, D2, 5) < 5) return false;
+  p.x = sx; p.y = sy; if (!aiPlace(p, sk)) return false;
+  ai.nChain = (ai.nChain | 0) + 1; setPath(p, esc, sx, sy); return true;
+}
 // pose la bombe du combo s'il peut encore s'abriter, puis fuit
 function aiComboPlace(p, sx, sy, sk, step, avoid) {
   const ai = p.ai, lv = ai.lv, D2 = computeDanger({ x: sx, y: sy, r: p.range, t: FUSE });
@@ -7501,7 +7518,7 @@ function aiComboChoice(p, sx, sy, sk, off, step, D, avoid, foes) {
       const ox = Math.round(o.x), oy = Math.round(o.y), sp = 1 / speedOf(o);
       const esc = findEscape(ox, oy, 0, sp, 0, D2, c.k, true, NB);
       if (!esc) { if (s1 === Infinity || findEscape(ox, oy, 0, sp, 0, D, -1, true, NB)) v += 10 * lv.aggro; }   // plus aucun abri : il est pris
-      else if (s1 === Infinity || s2 < s1 - 0.6) v += esc.length >= 3 ? 2 + Math.min(3, esc.length * 0.6) : 0;   // il doit fuir, et loin
+      else if (s1 === Infinity || s2 < s1 - 0.6) v += esc.length >= (lv.combo >= 0.85 ? 2 : 3) ? 2 + Math.min(3, esc.length * 0.6) : 0;   // il doit fuir, et loin
     }
     if (v < 3 || (best && v <= best.v)) continue;
     if (!findEscape(x, y, c.ta, step, lv.margin + 0.45, D2, -1, true, ai.nb, avoid, lv.sight) || aiRoom(x, y, c.ta, step, D2, 5) < 5) continue;
