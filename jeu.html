@@ -1994,6 +1994,7 @@ function spawnOf(i) {
 //  kick : 0 ne pousse jamais · 1 pousse vers le boss ou en équipe · 2 pousse une bombe voisine vers un adversaire
 //         · 3 pose, recule d'une case et pousse sa bombe · 4 arrête aussi la bombe pile au bon endroit
 //  predict : voit où une bombe poussée va s'arrêter · chain : compte les explosions en chaîne (combos)
+//  combo : chance, déjà dans le souffle d'une bombe, d'en poser une autre (ou de la pousser) qui sautera avec elle vers un adversaire
 //  trap : cherche à enfermer (bombe qui ne laisse aucun abri) · lob : lance ses bombes avec le gant
 const AI_LV = [
   { n: 1,  react: 0.5, lineErr: 0.45, attn: 1, slideErr: 0, greed: 0.35, turns: 1, dash: 0.35, think: 0.26, margin: -0.04, sight: 4,  panic: 0.35, blunder: 0.02,  bombRate: 1,    aggro: 0.20, chase: 0.15, item: 0.40, noise: 3.0,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.45, spam: 0.2, bombMin: 0.5, rangeErr: 0.6, chainBlind: 1, timeErr: 1.2 },
@@ -2002,10 +2003,10 @@ const AI_LV = [
   { n: 4,  react: 0.32, lineErr: 0.3, attn: 2, slideErr: 0, greed: 0.22, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
   { n: 5,  react: 0.27, farm: 0.5, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
   { n: 6,  react: 0.22, farm: 0.6, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
-  { n: 7,  react: 0.17, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
-  { n: 8,  react: 0.12, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
-  { n: 9,  react: 0.08, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
-  { n: 10, react: 0.05, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
+  { n: 7,  react: 0.17, combo: 0.4, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
+  { n: 8,  react: 0.12, combo: 0.65, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
+  { n: 9,  react: 0.08, combo: 0.85, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
+  { n: 10, react: 0.05, combo: 1, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
 ];
 const LV_NAMES = ['Endormi', 'Maladroit', 'Distrait', 'Prudent', 'Rusé', 'Malin', 'Coriace', 'Redoutable', 'Expert', 'Légende'];
 const LV_DESC = [
@@ -2665,7 +2666,7 @@ function resetPlayer(p) {
   // hors battle royale, tout le monde a le coup de botte dès le départ (il n'est plus dans les caisses)
   p.speedLv = 0; p.maxBombs = 1; p.range = 2; p.kick = G.mode !== 'br'; p.throw = false; p.active = 0;
   p.alive = true; p.deathT = 0; p.deadTick = 0; p.phase = 0; p.moving = false; p.bombQueued = false;
-  if (p.ai) { p.ai.path = []; p.ai.cd = 0.25 + p.id * 0.1 + Math.random() * 0.1; p.ai.sig = -1; p.ai.stuck = 0; p.ai.goal = -1; p.ai.nb = shuffled(NB); p.ai.plan = null; p.ai.stopB = null; p.ai.seen = new WeakMap(); p.ai.pend = false; p.ai.deep = false; }
+  if (p.ai) { p.ai.path = []; p.ai.cd = 0.25 + p.id * 0.1 + Math.random() * 0.1; p.ai.sig = -1; p.ai.stuck = 0; p.ai.goal = -1; p.ai.nb = shuffled(NB); p.ai.plan = null; p.ai.combo = null; p.ai.stopB = null; p.ai.seen = new WeakMap(); p.ai.pend = false; p.ai.deep = false; }
 }
 const speedOf = p => (BASE_SPEED + SPEED_STEP * p.speedLv) * (p.spMul || 1);
 
@@ -7311,6 +7312,7 @@ function thinkInner(p) {
   }
   if (D.S[sk] === Infinity) { ai.deep = false; ai.dEp = false; }
   if (D.S[sk] !== Infinity) {
+    if (lv.combo && aiComboStep(p, sx, sy, sk, off, step, D, avoid)) return;
     // erreur humaine : menacé par la bombe d'un autre, il fuit tout droit dans sa ligne au lieu de tourner, et s'y tient un moment
     if (!ai.dEp) {
       ai.dEp = true; ai.lineT = 0;
@@ -7406,6 +7408,107 @@ function thinkInner(p) {
   if (lv.greed) { const gp = aiGreedPath(p, D, sx, sy, step); if (gp) { setPath(p, gp, sx, sy); return; } }
   const path = chooseTarget(p, D, sx, sy, step, eks, bset, avoid, occupied);
   setPath(p, path || [], sx, sy);
+}
+// Combos (niveaux 7 à 10) : déjà dans le souffle d'une bombe qui va sauter, l'ordi en pose une autre (à 0–3 pas),
+// qui sautera avec elle par réaction en chaîne : l'explosion part plus loin, plus tôt que prévu, et coupe la fuite d'un adversaire.
+// Ou bien il la pose, recule et la pousse : elle saute en route quand la chaîne la rattrape.
+function aiComboStep(p, sx, sy, sk, off, step, D, avoid) {
+  const ai = p.ai, lv = ai.lv;
+  if (ai.combo) {   // il va vers la case du combo
+    const C = ai.combo;
+    if (G.bombAt[C.k] || G.t > C.until || p.active >= p.maxBombs) ai.combo = null;
+    else if (sk === C.k && off < 0.06) { ai.combo = null; return aiComboPlace(p, sx, sy, sk, step, avoid); }
+    else if (ai.path.length && ai.path.every((n, i) => D.S[idx(n.x, n.y)] > (i + 1) * step + 0.3)) return true;
+    else ai.combo = null;
+  }
+  if (p.active >= p.maxBombs || G.boss || G.t < (ai.comboT || 0)) return false;
+  ai.comboT = G.t + 0.15;
+  if (Math.random() >= lv.combo) return false;
+  const foes = aiFoes(p).filter(o => !(o.shield > 0) && Math.abs(o.x - sx) + Math.abs(o.y - sy) <= p.range + 7);
+  if (!foes.length) return false;
+  // pose, recule et pousse dans la chaîne
+  if (lv.kick >= 3 && p.kick && off < 0.03 && !G.bombAt[sk]) {
+    const pk = aiPlaceKickChoice(p, sx, sy, D, foes.map(o => idx(Math.round(o.x), Math.round(o.y))), currentBombSet());
+    if (pk && pk.v >= 7) {
+      p.x = sx; p.y = sy;
+      if (aiPlace(p, sk)) {
+        ai.plan = { b: G.bombAt[sk], dx: pk.dx, dy: pk.dy, from: pk.from, stop: pk.stop, until: G.t + step * 2 + 0.5 };
+        ai.nCombo = (ai.nCombo | 0) + 1;
+        setPath(p, [{ x: pk.from % COLS, y: (pk.from / COLS) | 0 }], sx, sy); return true;
+      }
+    }
+  }
+  const c = aiComboChoice(p, sx, sy, sk, off, step, D, avoid, foes);
+  if (!c) return false;
+  if (c.k === sk && off < 0.06) return aiComboPlace(p, sx, sy, sk, step, avoid);
+  if (c.k === sk) return false;
+  ai.combo = { k: c.k, until: G.t + c.ta + 0.4 }; setPath(p, c.path, sx, sy); ai.cdNext = Math.max(0.03, c.ta - 0.03);
+  return true;
+}
+// pose la bombe du combo s'il peut encore s'abriter, puis fuit
+function aiComboPlace(p, sx, sy, sk, step, avoid) {
+  const ai = p.ai, lv = ai.lv, D2 = computeDanger({ x: sx, y: sy, r: p.range, t: FUSE });
+  const esc = findEscape(sx, sy, 0, step, lv.margin + 0.35, D2, -1, true, ai.nb, avoid, lv.sight);
+  if (!esc) return false;
+  p.x = sx; p.y = sy;
+  if (!aiPlace(p, sk)) return false;
+  ai.nCombo = (ai.nCombo | 0) + 1; setPath(p, esc, sx, sy); return true;
+}
+// nombre de cases sûres qu'il peut encore atteindre depuis (x, y) : 1 ou 2 seulement, c'est un cul-de-sac (un coup de pied adverse l'y enferme)
+function aiRoom(x, y, t0, step, D, max = 4) {
+  const sk = idx(x, y), seen = new Set([sk]), q = [[sk, 0]]; let n = 0;
+  for (let qi = 0; qi < q.length && qi < 60; qi++) {
+    const [k, d] = q[qi]; if (D.S[k] === Infinity && ++n >= max) return n;
+    if (d >= 7) continue;
+    const cx = k % COLS, cy = (k / COLS) | 0;
+    for (const [dx, dy] of NB) { const nk = idx(cx + dx, cy + dy); if (seen.has(nk) || !passableAI(nk, -1) || D.S[nk] <= t0 + (d + 1) * step + 0.2) continue; seen.add(nk); q.push([nk, d + 1]); }
+  }
+  return n;
+}
+// la meilleure case de combo à 3 pas au plus : sa bombe sauterait avec la chaîne et gênerait un adversaire
+function aiComboChoice(p, sx, sy, sk, off, step, D, avoid, foes) {
+  const ai = p.ai, lv = ai.lv, R = p.range, bset = currentBombSet();
+  const fks = foes.map(o => idx(Math.round(o.x), Math.round(o.y)));
+  const mates = G.players.filter(o => o.alive && isMate(p, o)).map(o => idx(Math.round(o.x), Math.round(o.y)));
+  const prev = poolArr('i', -2), dist = poolArr('u'); prev[sk] = -1; const q = [sk], cand = [];
+  for (let qi = 0; qi < q.length; qi++) {
+    const k = q[qi], d = dist[k], x = k % COLS, y = (k / COLS) | 0, ta = (d + off) * step, tc = D.S[k];
+    // case dans le souffle d'une bombe (elle sautera avec), où il arrive bien avant la flamme
+    if (!G.bombAt[k] && tc < FUSE - 0.4 && tc > ta + 0.4) {
+      const cells = blast(x, y, R, bset);
+      if (!mates.some(m => cells.includes(m))) {
+        let s = 0;
+        for (const fk of fks) {
+          if (cells.includes(fk) && D.S[fk] > tc + 0.6) s += 3;   // touché, ou touché bien plus tôt que prévu
+          else if (Math.abs(fk % COLS - x) + Math.abs(((fk / COLS) | 0) - y) <= R + 2) s += 1;   // tout près : on peut lui couper la route
+        }
+        if (s > 0) cand.push({ k, ta, s: s - d * 0.3 });
+      }
+    }
+    if (d >= 3) continue;
+    for (const [dx, dy] of (ai.nb || NB)) {
+      const nk = idx(x + dx, y + dy);
+      if (prev[nk] !== -2 || !passableAI(nk, -1) || D.S[nk] <= (d + 1 + off) * step + 0.4) continue;
+      prev[nk] = k; dist[nk] = d + 1; q.push(nk);
+    }
+  }
+  cand.sort((a, b) => b.s - a.s);
+  let best = null;
+  for (const c of cand.slice(0, 3)) {
+    const x = c.k % COLS, y = (c.k / COLS) | 0, D2 = computeDanger({ x, y, r: R, t: FUSE });
+    let v = 0;
+    for (let i = 0; i < foes.length; i++) {
+      const o = foes[i], fk = fks[i], s1 = D.S[fk], s2 = D2.S[fk]; if (s2 === Infinity) continue;
+      const ox = Math.round(o.x), oy = Math.round(o.y), sp = 1 / speedOf(o);
+      const esc = findEscape(ox, oy, 0, sp, 0, D2, c.k, true, NB);
+      if (!esc) { if (s1 === Infinity || findEscape(ox, oy, 0, sp, 0, D, -1, true, NB)) v += 10 * lv.aggro; }   // plus aucun abri : il est pris
+      else if (s1 === Infinity || s2 < s1 - 0.6) v += esc.length >= 3 ? 2 + Math.min(3, esc.length * 0.6) : 0;   // il doit fuir, et loin
+    }
+    if (v < 3 || (best && v <= best.v)) continue;
+    if (!findEscape(x, y, c.ta, step, lv.margin + 0.45, D2, -1, true, ai.nb, avoid, lv.sight) || aiRoom(x, y, c.ta, step, D2, 5) < 5) continue;
+    best = { k: c.k, ta: c.ta, v, path: c.k === sk ? [] : pathTo(prev, c.k) };
+  }
+  return best;
 }
 // une case sûre à 1 ou 2 pas où la bombe casserait au moins une caisse de plus, avec une fuite possible
 function aiFarmSpot(p, sx, sy, D, eks, bset, bv, step) {
