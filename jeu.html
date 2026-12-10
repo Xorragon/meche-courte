@@ -7556,12 +7556,13 @@ function aiComboStep(p, sx, sy, sk, off, step, D, avoid) {
   ai.combo = { k: c.k, until: G.t + c.ta + 0.4 }; setPath(p, c.path, sx, sy); ai.cdNext = Math.max(0.03, c.ta - 0.03);
   return true;
 }
-// première bombe d'une chaîne : l'adversaire le plus proche est à 1 combo de là (entre portée + 1 et 2 × portée + 3),
-// et le souffle s'avance vers lui
+// première bombe d'une chaîne : l'adversaire le plus proche est hors de portée, mais à 1 combo de là
 function aiChainStart(p, sx, sy, sk, step, eks, bset, avoid) {
   const ai = p.ai, lv = ai.lv, R = p.range, fk = eks[0], fx = fk % COLS, fy = (fk / COLS) | 0, d = Math.abs(fx - sx) + Math.abs(fy - sy);
   if (G.boss || d <= R || d > 2 * R + 3) return false;
-  if (!blast(sx, sy, R, bset).some(k => Math.abs(fx - k % COLS) + Math.abs(fy - ((k / COLS) | 0)) <= d - 2)) return false;
+  // une 2e bombe, posée à 3 pas au plus dans ce souffle, doit pouvoir l'atteindre (ou passer juste à côté de lui) : sinon, bombe perdue
+  const near = k => Math.abs(fx - k % COLS) + Math.abs(fy - ((k / COLS) | 0)) <= 1;
+  if (!blast(sx, sy, R, bset).some(c => { const cx = c % COLS, cy = (c / COLS) | 0; return Math.abs(cx - sx) + Math.abs(cy - sy) <= 3 && blast(cx, cy, R, bset).some(near); })) return false;
   const D2 = computeDanger({ x: sx, y: sy, r: R, t: FUSE });
   const esc = findEscape(sx, sy, 0, step, lv.margin + 0.3, D2, -1, true, ai.nb, avoid, lv.sight);
   if (!esc || !esc.length || aiRoom(esc[esc.length - 1].x, esc[esc.length - 1].y, esc.length * step, step, D2, 5) < 5) return false;
