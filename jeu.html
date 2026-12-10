@@ -13064,6 +13064,12 @@ function runHud() {
 function runDefiEnd(won, c) {
   endEl.hidden = true; pauseEl.hidden = true;
   let note;
+  // un défi ne compte qu'une fois : celui qu'on attend (ex. « Recommencer le défi » juste après l'avoir gagné le rejouait et l'ajoutait deux fois)
+  const exp = RUN.ch * CAMP_N + RUN.splits.length;
+  if (won && c.i !== exp) {   // déjà compté : on passe au défi attendu, sans rien ajouter
+    setTimeout(() => { if (!RUN.on || !(G.camp && G.camp.i === c.i && G.phase === 'matchEnd')) return; if (RUN.splits.length >= CAMP_N) runFinish(); else startCamp(exp, `Chrono ${fmtRun(RUN.t)}`); }, 1100);
+    return;
+  }
   if (won) { const sp = RUN.t - RUN.d0; RUN.splits.push(sp); RUN.d0 = RUN.t; runSplitBest(c.i, sp); note = `✔ Défi ${campNum(c.i)} en ${fmtRun(sp)} · chrono ${fmtRun(RUN.t)}`; }
   else { RUN.fails++; note = `✘ Raté ! On recommence · chrono ${fmtRun(RUN.t)}`; }
   setTimeout(() => {
@@ -13097,13 +13103,14 @@ function runFinish() {
   runSubmit(ch, total, ms, fails).then(r => {
     if (runEndEl.hidden) return;
     st.textContent = `Classement de la campagne ${ch + 1} : ${ordinal(r.rank)} sur ${r.total}` + (r.better ? '' : ` · ton meilleur temps reste ${fmtRun(r.ms / 1000)}`);
-  }).catch(() => { if (!runEndEl.hidden) st.textContent = "Le classement n'est pas joignable : ton temps est gardé sur cet appareil et partira plus tard."; });
+  }).catch(e => { if (!runEndEl.hidden) st.textContent = e && e.why ? `Le classement a refusé ce temps (${RUN_WHY[e.why] || e.why}).` : "Le classement n'est pas joignable : ton temps est gardé sur cet appareil et partira plus tard."; });
 }
 // envoi d'un temps au classement ; le meilleur temps du serveur (venu d'un autre appareil) devient aussi le record local
+const RUN_WHY = { len: 'il n\'a pas exactement 10 temps de passage', short: 'un temps de passage fait moins de 1,5 s', long: 'un temps de passage dépasse 1 h', sum: 'le total ne correspond pas aux temps de passage', camp: 'campagne inconnue' };
 async function runSubmit(ch, total, ms, fails) {
   const a = settings.account && settings.account.id ? settings.account : await ensureAccount();
   const r = await rpc('mc_speed_put', { p_id: a.id, p_secret: a.secret, p_camp: ch + 1, p_ms: total, p_splits: ms, p_fails: fails | 0 });
-  if (!r || r.error) throw new Error((r && r.error) || 'speed');
+  if (!r || r.error) { const e = new Error((r && r.error) || 'speed'); e.why = r && r.why; throw e; }
   const b = runBest(ch);
   if (r.ms && Array.isArray(r.splits) && (!b || r.ms < b.ms)) { settings.sr = settings.sr || {}; settings.sr[ch + 1] = { ms: r.ms, sp: r.splits, f: 0 }; saveSettings(); }
   return r;
@@ -13478,8 +13485,9 @@ async function loadRunBoard(ch, st, body, tok) {
     let d = await rpc('mc_speed_board', { p_camp: ch + 1, p_id: myAid() || null });
     // un record de cet appareil pas encore classé (classement injoignable à ce moment-là) part maintenant
     const b = runBest(ch);
-    if (d && !d.error && b && myAid() && !settings.admin && b.sp.length === CAMP_N && (!d.me || b.ms < d.me.ms)) {
-      try { await runSubmit(ch, b.ms, b.sp, b.f); d = await rpc('mc_speed_board', { p_camp: ch + 1, p_id: myAid() }); } catch (e) {}
+    let refused = '';
+    if (d && !d.error && b && myAid() && !settings.admin && (!d.me || b.ms < d.me.ms)) {
+      try { await runSubmit(ch, b.ms, b.sp, b.f); d = await rpc('mc_speed_board', { p_camp: ch + 1, p_id: myAid() }); } catch (e) { if (e && e.why) refused = `Ton record de cet appareil (${fmtRun(b.ms / 1000)}) a été refusé par le classement : ${RUN_WHY[e.why] || e.why}.`; }
     }
     if (tok !== ranksTok) return;
     if (!d || d.error) throw new Error('board');
@@ -13491,7 +13499,7 @@ async function loadRunBoard(ch, st, body, tok) {
       const gap = document.createElement('tr'); gap.className = 'gap'; gap.innerHTML = '<td colspan="6">⋯</td>'; body.appendChild(gap);
       row(d.me, true);
     }
-    st.textContent = d.total ? '' : 'Personne n\'a encore de temps.';
+    st.textContent = refused || (d.total ? '' : 'Personne n\'a encore de temps.');
   } catch (e) {
     if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
   }
