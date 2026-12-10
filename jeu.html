@@ -1933,9 +1933,9 @@ const CAMP = [
   // ---------- campagne 1 (CAMP[0] à CAMP[9]) : plus facile ; boss : le Cocorico (défi 5) et le Phénix (défi 10) ----------
   { name: 'La Rockeuse en roller', desc: 'La Rockeuse débarque sur ses rollers, sa guitare à la main. Elle file vite, mais ses notes de musique sont lentes. Souffle-la deux fois !',
     foe: CHARS.findIndex(ch => ch.key === 'rockeuse'), lv: 3, ninja: true, duelist: 'roller', wins: 1, inset: 2, crates: 0.45, time: 180 },
-  // défi 2 (2026-12-10) : la course aux bonus contre le Fennec
-  { name: 'La course aux bonus', desc: 'Le Fennec adore les bonus. Casse les caisses et ramasse 10 bonus avant lui ! Les bonus dorés comptent pour 3. Soufflé, tu repars de ton coin.',
-    foe: CHARS.findIndex(ch => ch.key === 'renard'), dname: 'Le Fennec', race: true, wins: 1, crates: 0.6, time: 150 },
+  // défi 2 (2026-12-10) : la marée de Gloop (remplace la course aux bonus contre le Fennec, jugée nulle par le joueur ; son moteur reste, inutilisé)
+  { name: 'La marée de Gloop', desc: 'Des petits Gloop envahissent l\'arène, par vagues ! Souffle-les tous. Ils sont lents, mais ne te laisse pas encercler : un seul contact et c\'est perdu.',
+    foe: CHARS.findIndex(ch => ch.key === 'slime'), dname: 'Les Gloop', horde: true, wins: 1, crates: 0.5, time: 180 },
   // défi 3 (2026-12-10) : le Karatéka, il renvoie tes bombes d'un coup de pied
   { name: 'Le Karatéka', desc: 'Le Karatéka renvoie d\'un coup de pied les bombes qu\'on lui colle. Pose-les à distance, ou piège-le quand il frappe. Souffle-le trois fois !',
     foe: CHARS.findIndex(ch => ch.key === 'karateka'), lv: 3, ninja: true, duelist: 'karate', wins: 1, inset: 2, crates: 0.45, time: 180 },
@@ -2668,7 +2668,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2896,6 +2896,7 @@ function newRound() {
   G.asc = campFlag('climb') ? ascInit(G.camp) : null;
   G.race = campFlag('race') ? raceInit() : null;   // campagne 1, défi 2
   G.lab = campFlag('maze') ? labInit() : null;   // campagne 1, défi 4
+  G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
   groundDirty = true;
 }
 
@@ -8177,7 +8178,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -8254,6 +8255,12 @@ function update(dt) {
     else if (!me.alive || G.time <= 0 || dry) { T4.why = !me.alive ? 'dead' : G.time <= 0 ? 'time' : 'ammo'; G.endTimer = G.endTimer || 1.2; G.endTimer -= dt; if (G.endTimer <= 0) tgtEnd(false); }
   } else if (G.phase === 'play' && G.race) {
     raceTick(dt);   // campagne 1, défi 2 : la course aux bonus
+  } else if (G.phase === 'play' && G.hd) {
+    // campagne 1, défi 2 : gagné quand la dernière vague est soufflée ; perdu si un Gloop te touche, si tu es soufflé ou au bout du temps
+    hdTick(dt);
+    const me = G.players[0];
+    if (G.hd.done) { G.hd.endT += dt; if (G.hd.endT > 1.1) bossEnd(true); }
+    else if (!me.alive || G.time <= 0) { if (!G.hd.why) G.hd.why = me.alive ? 'time' : 'dead'; G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.lab) {
     // campagne 1, défi 4 : gagné à la sortie ; perdu si tu es soufflé ou au bout du temps
     labTick(dt);
@@ -9684,7 +9691,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.abyss || G.camp.race || G.camp.maze)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.abyss || G.camp.race || G.camp.maze || G.camp.horde)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -10630,6 +10637,7 @@ function render() {
     }
     if (G.dk && y === 1) drawDkBack(c, t);
     if (G.asc && G.asc.kegs.size) ascDrawRow(c, y, t);
+    if (G.hd && G.hd.mobs.length) hdDrawRow(c, y, t);
     for (const b of bombRows[y]) { const bx = b.x + b.mdx * b.prog, by = b.y + b.mdy * b.prog; if (bx >= vx0 - 1 && bx <= vx1 + 1) drawBomb(c, (bx + 0.5) * T, (by + 0.5) * T, b, t); }
     for (const p of heroRows[y]) {
       if (p.x < vx0 - 1 || p.x > vx1 + 1) continue;
@@ -10722,6 +10730,7 @@ function render() {
     else if (tt > 0.55 && campFlag('tower')) drawBanner(c, 'La tour de l\'horloge', 'Fais sauter les interrupteurs et grimpe jusqu\'au cadran, vite !', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('horde')) drawBanner(c, 'La marée de Gloop', `${HD_WAVES.length} vagues de Gloop : souffle-les tous, ne te laisse pas toucher`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve la sortie : la flèche dorée montre la direction', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
@@ -10744,10 +10753,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.lab ? (G.lab.why === 'dead' ? 'Soufflé par ta propre bombe' : 'Temps écoulé') : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as trouvé la sortie' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.hd ? { touch: 'Un Gloop t\'a attrapé', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? (G.lab.why === 'dead' ? 'Soufflé par ta propre bombe' : 'Temps écoulé') : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as trouvé la sortie' : G.hd ? 'Tous les Gloop ont éclaté' : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -10774,6 +10783,7 @@ function render() {
   if (G.tw && inGame()) drawTwBar(c, t);
   if (G.cd && inGame()) drawCdBar(c, t);
   if (G.race && inGame()) drawRaceBar(c, t);
+  if (G.hd && inGame()) drawHdBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -13048,7 +13058,108 @@ function drawWisp(c, x, y, ph, dx) {
   c.fillStyle = '#0d2a44'; c.beginPath(); c.ellipse(-3.5 + ox, 2, 1.8, 2.6, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(3.5 + ox, 2, 1.8, 2.6, 0, 0, TAU); c.fill();
   c.restore();
 }
-/* ---------- Campagne 1, défi 2 : la course aux bonus (2026-12-10). Toi contre le Fennec (un ordi qui ne cherche pas à te souffler) :
+/* ---------- Campagne 1, défi 2 : la marée de Gloop (2026-12-10, remplace la course aux bonus). Des petits Gloop arrivent
+   par vagues (5, puis 7, puis 9) loin de toi ; ils sont lents et vont vers toi quand ils te voient. Un contact et c'est perdu.
+   Souffle-les tous pour gagner. Les Gloop ne sont pas des joueurs : de simples monstres (G.hd.mobs). ---------- */
+const HD_WAVES = [5, 7, 9], HD_SPEED = [1.5, 1.7, 1.9], HD_CHASE = 0.65, HD_SEE = 6, HD_PLOP = 0.8, HD_PAUSE = 2, HD_SIZE = 0.72;
+function hdInit() { return { wave: -1, mobs: [], next: 1.2, killed: 0, total: HD_WAVES.reduce((a, b) => a + b, 0), done: false, endT: 0, why: '', flash: 0 }; }
+// une vague : des Gloop sur des cases libres, loin de toi (les coins d'en face d'abord)
+function hdWave(H) {
+  H.wave++; const n = HD_WAVES[H.wave], me = G.players[0], px = Math.round(me.x), py = Math.round(me.y), cand = [];
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+    const k = idx(x, y), d = Math.abs(x - px) + Math.abs(y - py);
+    if (G.grid[k] === EMPTY && !G.bombAt[k] && d >= 7) cand.push([x, y, d + Math.random() * 6]);
+  }
+  cand.sort((a, b) => b[2] - a[2]);
+  const used = [];
+  for (const [x, y] of cand) {
+    if (used.length >= n) break;
+    if (used.some(([ux, uy]) => Math.abs(ux - x) + Math.abs(uy - y) < 2)) continue;
+    used.push([x, y]);
+  }
+  for (const [x, y] of used) H.mobs.push({ x, y, tx: x, ty: y, dx: 0, dy: 1, plop: HD_PLOP, ph: Math.random() * 6, wait: 0, v: HD_SPEED[H.wave] * (0.9 + Math.random() * 0.2) });
+  G.rageMsg = [`Vague ${H.wave + 1} sur ${HD_WAVES.length}`, H.wave === HD_WAVES.length - 1 ? `La dernière : ${n} Gloop !` : `${n} Gloop arrivent !`]; G.rageFlash = 1.6; Sfx.play('pickup');
+}
+const hdFree = (x, y, self) => { const k = idx(x, y); return x >= 1 && y >= 1 && x <= COLS - 2 && y <= ROWS - 2 && G.grid[k] === EMPTY && !G.bombAt[k] && !G.hd.mobs.some(m => m !== self && m.tx === x && m.ty === y); };
+function hdTick(dt) {
+  const H = G.hd, me = G.players[0];
+  if (H.done) return;
+  if (H.flash > 0) H.flash -= dt;
+  if (!H.mobs.length) {
+    if (H.wave >= HD_WAVES.length - 1) { H.done = true; me.shield = 9; return; }
+    H.next -= dt; if (H.next <= 0) { hdWave(H); H.next = HD_PAUSE; }
+    return;
+  }
+  // distances jusqu'à toi (en marchant), pour ceux qui te voient
+  const dist = new Int16Array(COLS * ROWS).fill(-1), mx = Math.round(me.x), my = Math.round(me.y);
+  if (me.alive) { const q = [idx(mx, my)]; dist[q[0]] = 0; for (let i = 0; i < q.length; i++) { const k = q[i], x = k % COLS, y = (k / COLS) | 0; for (const [dx, dy] of NB) { const n = idx(x + dx, y + dy); if (dist[n] < 0 && G.grid[n] === EMPTY && !G.bombAt[n]) { dist[n] = dist[k] + 1; q.push(n); } } } }
+  for (let i = H.mobs.length - 1; i >= 0; i--) {
+    const m = H.mobs[i]; m.ph += dt;
+    if (m.plop > 0) { m.plop -= dt; continue; }
+    // soufflé par une explosion
+    if (G.flameT[idx(Math.round(m.x), Math.round(m.y))] > 0) {
+      H.mobs.splice(i, 1); H.killed++; H.flash = 0.4; hdSplat(m.x, m.y); Sfx.play('poof');
+      if (!H.mobs.length && H.wave < HD_WAVES.length - 1) H.next = HD_PAUSE;
+      continue;
+    }
+    // il te touche
+    if (me.alive && !(me.shield > 0) && Math.abs(m.x - me.x) < 0.6 && Math.abs(m.y - me.y) < 0.6) { H.why = 'touch'; kill(me, BOSS_ID); continue; }
+    if (m.wait > 0) { m.wait -= dt; continue; }
+    let step = m.v * dt;
+    while (step > 0) {
+      const ddx = m.tx - m.x, ddy = m.ty - m.y, d = Math.abs(ddx) + Math.abs(ddy);
+      if (d <= 1e-4) {
+        m.x = m.tx; m.y = m.ty;
+        const opts = NB.filter(([dx, dy]) => hdFree(m.tx + dx, m.ty + dy, m));
+        if (!opts.length) { m.wait = 0.3; break; }
+        const here = dist[idx(m.tx, m.ty)];
+        let pick = null;
+        if (here > 0 && here <= HD_SEE && Math.random() < HD_CHASE) pick = opts.find(([dx, dy]) => dist[idx(m.tx + dx, m.ty + dy)] === here - 1) || null;
+        if (!pick) { const fwd = opts.filter(([dx, dy]) => dx !== -m.dx || dy !== -m.dy); const o = fwd.length ? fwd : opts; pick = o[(Math.random() * o.length) | 0]; }
+        m.dx = pick[0]; m.dy = pick[1]; m.tx += m.dx; m.ty += m.dy;
+        continue;
+      }
+      // une bombe vient d'être posée devant lui : demi-tour
+      if (d > 0.5 && (G.bombAt[idx(m.tx, m.ty)] || G.grid[idx(m.tx, m.ty)] !== EMPTY)) { m.tx = Math.round(m.x - m.dx * 0.5); m.ty = Math.round(m.y - m.dy * 0.5); m.dx = -m.dx; m.dy = -m.dy; }
+      const s0 = Math.min(step, d); m.x += Math.sign(ddx) * s0; m.y += Math.sign(ddy) * s0; step -= s0;
+    }
+  }
+}
+function hdSplat(x, y) {
+  for (let j = 0; j < 14; j++) { const a = Math.random() * TAU, sp = 60 + Math.random() * 120; addP({ kind: 'spark', x: (x + 0.5) * T, y: (y + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.5, max: 0.5, size: 3.2, color: j % 2 ? '#8ee04a' : '#c8ff8a' }); }
+}
+const hdSkin = () => CHARS.findIndex(ch => ch.key === 'slime');
+// les Gloop, rangée par rangée (comme les persos)
+function hdDrawRow(c, y, t) {
+  const sk = hdSkin(), pal = palFor(1);
+  for (const m of G.hd.mobs) {
+    if (Math.round(m.y) !== y) continue;
+    const hx = (m.x + 0.5) * T, hy = (m.y + 0.5) * T;
+    if (m.plop > 0) {   // il sort du sol
+      const q = 1 - m.plop / HD_PLOP;
+      c.save(); c.globalAlpha = 0.5 + 0.5 * q; c.fillStyle = 'rgba(120,220,80,.5)'; ell(c, hx, hy + 14, 16 * q + 4, 5 * q + 2); c.fill(); c.restore();
+      c.save(); c.translate(hx, hy + 15); c.scale(q, q); c.translate(-hx, -(hy + 15)); drawChar(c, hx, hy, sk, pal, 'down', 0, false, t, { scale: HD_SIZE, noShadow: true }); c.restore();
+      continue;
+    }
+    const mv = m.wait <= 0;
+    drawChar(c, hx, hy, sk, pal, faceOf(m.dx, m.dy), (m.ph * 9) % TAU, mv, t, { scale: HD_SIZE, noShadow: true });
+  }
+}
+// en haut : vague et Gloop qui restent
+function drawHdBar(c, t) {
+  const H = G.hd, w = Math.min(300, W - 160), x = (W - w) / 2, y = 10;
+  c.save();
+  c.fillStyle = 'rgba(10,14,10,.74)'; rr(c, x - 14, y - 4, w + 28, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
+  c.fillStyle = H.flash > 0 ? '#ffffff' : '#fff3c8'; c.textAlign = 'left';
+  c.fillText(`Vague ${Math.max(1, H.wave + 1)}/${HD_WAVES.length}`, x, y + 16);
+  c.textAlign = 'right'; c.fillText(`${H.killed}/${H.total} Gloop`, x + w, y + 16);
+  const px = x + 82, pw = w - 82 - 84;
+  c.fillStyle = 'rgba(255,255,255,.14)'; rr(c, px, y + 10, pw, 12, 6); c.fill();
+  if (H.killed) { c.fillStyle = '#8ee04a'; rr(c, px, y + 10, Math.max(12, pw * H.killed / H.total), 12, 6); c.fill(); }
+  c.restore();
+}
+/* ---------- Ancien défi 2 de la campagne 1 (inutilisé depuis le 2026-12-10, remplacé par la marée de Gloop) : la course aux bonus. Toi contre le Fennec (un ordi qui ne cherche pas à te souffler) :
    le premier à ramasser 10 bonus gagne. Beaucoup de caisses cachent un bonus ; certains sont dorés et comptent pour 3.
    Soufflé (par sa bombe ou par la tienne), on repart de son coin avec un bouclier. Au bout du temps : le plus de bonus gagne. ---------- */
 const RACE_GOAL = 10, RACE_DROP = 0.62, RACE_GOLD = 0.12, RACE_SHIELD = 1.6;
@@ -13551,7 +13662,7 @@ function startCamp(i, note) {
   if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? 'Trouve la sortie' : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.horde ? '#8ee04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? 'Trouve la sortie' : c.horde ? `${HD_WAVES.length} vagues · ${HD_WAVES.reduce((a, b) => a + b, 0)} Gloop` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -13598,6 +13709,13 @@ function startCampMatch(i) {
     me.team = 0; al.team = 0; e1.team = 1; e2.team = 1;
     setPlayers([me, e1, al, e2]); campNetStart(); G.pointsMode = false; G.round = 1; G.winsNeeded = c.wins;
     newRound(); setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.horde) {
+    // campagne 1, défi 2 : seul contre les vagues de Gloop, 2 bombes de portée 2 (les caisses cachent des bonus)
+    setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+    newRound(); me.maxBombs = 2; me.range = 2; setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -13892,6 +14010,7 @@ function showEndCamp() {
     : c.duo ? (won ? 'Les jeunes mariés sont partis en voyage de noces !' : `Il restait ${G.duo ? G.duo.list.filter(o => o.alive).map(duoName).join(' et ') || 'personne' : '?'}.`)
     : c.duelist === 'arcane' ? (won ? 'L\'Arcaniste est à court de magie !' : `L'Arcaniste avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
+    : c.horde ? (won ? `Les ${G.hd ? G.hd.total : ''} Gloop ont éclaté !` : (G.hd && G.hd.why === 'touch' ? 'Un Gloop t\'a attrapé : souffle-les de loin, avant qu\'ils arrivent sur toi.' : G.hd && G.hd.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé.') + (G.hd ? ` Vague ${Math.max(1, G.hd.wave + 1)} sur ${HD_WAVES.length}, ${G.hd.killed} Gloop soufflés.` : ''))
     : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.got ? ` (${G.lab.got} sablier${G.lab.got > 1 ? 's' : ''})` : '') : G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé : les sabliers et les feux follets soufflés rendent du temps.')
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
     : c.duelist === 'roller' ? (won ? 'La Rockeuse range ses rollers !' : `La Rockeuse avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RL_HP}.`)
