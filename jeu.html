@@ -1312,6 +1312,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-keys2">Changer les touches</button>
       <button class="ghost tiny rumble-btn" type="button" id="btn-rumble2" aria-pressed="true">Vibrations de la manette : activées</button>
       <button class="ghost tiny" type="button" id="btn-cam" hidden>Caméra : Réactive</button>
+      <button class="ghost tiny" type="button" id="btn-freeze" hidden title="Si le jeu a eu des petits arrêts : copie ce rapport et envoie-le">Copier le rapport des saccades</button>
       <button class="ghost tiny" type="button" id="btn-gfx" title="Automatique : la définition baisse toute seule si des images sautent">Graphismes : Automatique</button>
     </div>
   </div>
@@ -13220,6 +13221,11 @@ function onAgain() { if (rankedOnline()) { toMenu(); searchGame(); return; } if 
 playBtn.addEventListener('click', onPlay);
 $('#again').addEventListener('click', onAgain);
 $('#btn-solo').addEventListener('click', openSolo);
+$('#btn-freeze').addEventListener('click', async () => {
+  const txt = freezeReport(), b = $('#btn-freeze');
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Rapport copié !'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); b.textContent = 'Rapport copié !'; } catch (e2) {} ta.remove(); }
+});
 $('#btn-br').addEventListener('click', () => openBr());
 // Pseudo : changeable une fois tous les 5 jours (le premier changement est libre ; le serveur vérifie aussi)
 const NICK_WAIT = 5 * 864e5;
@@ -15876,6 +15882,24 @@ function gfxWatch(now, d) {
 document.getElementById('btn-gfx').addEventListener('click', cycleGfx);
 syncGfxBtn();
 
+/* ---------- Saccades : petit enregistreur (une image qui arrive plus de 70 ms après la précédente, en partie)
+   Le joueur peut copier le rapport depuis le menu pause, pour aider à trouver la cause. ---------- */
+const FREEZE = { list: [], last: 0, frames: 0 };
+function freezeLog(now, t0, tu, tx, tr) {
+  const gap = FREEZE.last ? now - FREEZE.last : 0; FREEZE.last = now;
+  if (!inGame() || G.paused || document.hidden || G.phase === 'intro') return;
+  FREEZE.frames++;
+  if (gap < 70 || gap > 3000) return;
+  const end = performance.now(), r = v => Math.round(v);
+  FREEZE.list.push({ at: r(now / 1000), gap: r(gap), js: r(end - t0), upd: r(tu - t0), xp: r(tx - tu), ren: r(tr - tx), rest: r(end - tr), mode: G.mode + (G.camp ? ' défi ' + (G.camp.i + 1) : '') + (NET.role ? ' ' + NET.role : ''), ph: G.phase, nb: G.bombs.length, np: G.players.filter(o => o.alive).length });
+  if (FREEZE.list.length > 40) FREEZE.list.shift();
+  const b = document.getElementById('btn-freeze'); if (b) { b.hidden = false; b.textContent = `Copier le rapport des saccades (${FREEZE.list.length})`; }
+}
+function freezeReport() {
+  const cv = document.getElementById('game'), L = FREEZE.list;
+  const head = `Bomzo · saccades : ${L.length} sur ${FREEZE.frames} images de jeu · écran ${GFX.refresh ? Math.round(1000 / GFX.refresh) + ' Hz' : '?'} · graphismes ${settings.gfx || 'auto'} niveau ${GFX.lv} · canevas ${cv ? cv.width + '×' + cv.height : '?'} · ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110)}`;
+  return head + '\n' + L.map(f => `${f.at}s · ${f.gap} ms entre 2 images · code ${f.js} (jeu ${f.upd}, xp ${f.xp}, dessin ${f.ren}, reste ${f.rest}) · ${f.mode} ${f.ph} · ${f.nb} bombes · ${f.np} en vie`).join('\n');
+}
 /* ---------- Boucle ---------- */
 let last = performance.now();
 function loop(now) {
@@ -15891,8 +15915,9 @@ function loop(now) {
   // écran des campagnes (sur la partie de démo de l'accueil) ou choix des boosts de l'Abîme : le jeu derrière reste figé, sinon
   // le flou de l'écran se recalcule à chaque image (2026-12-09, « y'a du lag »)
   const still = (!campEl.hidden && G.mode === 'demo') || !abEl.hidden;
-  pollPads(); if (!still) { update(dt); runTick(dt); recTick(dt); xpTick(dt); updateCamera(dt); render(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now);
-  syncBg(); Music.tick(); requestAnimationFrame(loop);
+  const fz0 = performance.now(); let fzU = fz0, fzX = fz0, fzR = fz0;
+  pollPads(); if (!still) { update(dt); runTick(dt); fzU = performance.now(); recTick(dt); xpTick(dt); fzX = performance.now(); updateCamera(dt); render(); fzR = performance.now(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now);
+  syncBg(); Music.tick(); freezeLog(now, fz0, fzU, fzX, fzR); requestAnimationFrame(loop);
 }
 // Onglet caché pendant une partie en ligne : le navigateur arrête requestAnimationFrame (et ralentit les minuteries).
 // Un minuteur dans un worker, qui n'est pas ralenti, fait alors tourner la partie et le réseau 30 fois par seconde, sans dessin :
