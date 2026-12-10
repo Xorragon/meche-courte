@@ -8124,7 +8124,7 @@ function updateHumanFree(p, dt) {
   p.moving = moved > 1e-5;
 }
 function updateHuman(p, dt) {
-  if (G.mode === 'br' || G.tw) { updateHumanFree(p, dt); updateHumanActions(p); return; }   // battle royale et tour de l'horloge (campagne 2, défi 9) : déplacement libre
+  if (G.mode === 'br' || G.tw || campFlag('brMap')) { updateHumanFree(p, dt); updateHumanActions(p); return; }   // battle royale, tour de l'horloge (campagne 2, défi 9) et tout défi sur la carte du battle royale (brMap) : déplacement libre, comme en battle royale
   const dist = speedOf(p) * dt, st = p.dirStack;
   p.moving = false;
   for (let i = st.length - 1; i >= 0; i--) {
