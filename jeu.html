@@ -1680,8 +1680,8 @@ const CHARS = [
   { key: 'rodeur', name: 'Rôdeur', rev: true },
   { key: 'astral', name: 'Astral', elo: 1100, ph: 92, py: 12 },   // perso à débloquer : 1100 Elo au classement
   // persos à débloquer en battant le Clown et le Mime (défi 3 de la campagne) ; dessinés avec les planches du joueur (SHEET_SKINS)
-  { key: 'clown', name: 'Clown', sheet: 97, camp: 13, campBy: 'le Clown et le Mime' },   // sheet : CLOWN_SKIN
-  { key: 'mime', name: 'Mime', sheet: 96, camp: 13, campBy: 'le Clown et le Mime' },     // sheet : MIME_SKIN
+  { key: 'clown', name: 'Clown', sheet: 97, camp: 14, campBy: 'le Clown et le Mime' },   // sheet : CLOWN_SKIN
+  { key: 'mime', name: 'Mime', sheet: 96, camp: 14, campBy: 'le Clown et le Mime' },     // sheet : MIME_SKIN
   // nouveaux persos (planches du joueur, 2026-11-23) : verrouillés (soon) en attendant leur façon de se débloquer
   { key: 'capuche', name: 'Capuche', shop: 1 },
   { key: 'amazone', name: 'Amazone', shop: 3 },
@@ -1866,12 +1866,7 @@ const CAMP = [
   { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
   { name: 'Premier duel', desc: 'Un ordi débutant t\'attend sur une petite arène. Idéal pour se faire la main.', foe: 4, lv: 2, inset: 2, wins: 2 },
-  { name: 'La pluie de bombes', desc: 'Kaboum, l\'artificier fou, tourne autour de l\'arène et te lance des bombes dans tous les sens. Tiens une minute sans te faire souffler !',
-    foe: NPC_SKIN, npc: 'Kaboum', survive: 60, rageAt: 30, noCrates: true, inset: 0, wins: 1 },
-  { name: 'Deux contre deux', desc: 'Fais équipe avec le Chevalier contre le Clown et le Mime, deux inséparables : si l\'un tombe, l\'autre devient tout triste. Un équipier soufflé laisse une petite tombe : marche dessus à temps pour le relever ! La première équipe à 2 manches gagnantes remporte le défi.',
-    foe: CLOWN_SKIN, team: true, ally: 6, foes: [CLOWN_SKIN, MIME_SKIN], foesTxt: 'le Clown et le Mime', lv: 4, wins: 2, tomb: 4,
-    // les deux équipiers partent ensemble dans le même coin, avec de la place (pas de caisse dans ces rectangles)
-    spawns: { 0: [1, 1, 'right'], 2: [3, 1, 'down'], 1: [13, 11, 'left'], 3: [11, 11, 'up'] }, clear: [[1, 1, 5, 3], [9, 9, 13, 11]] },
+  // le stand de tir est le défi 2 depuis le 2026-12-10 (il était le 4e ; la pluie de bombes et le deux contre deux passent 3e et 4e)
   { name: 'Le tireur d\'élite', desc: 'Un stand de tir : derrière la corde, des cibles en bois. Pousse tes bombes, arrête-les au bon endroit, enchaîne-les en combo, déjoue les boucliers, vise les cibles éclair et déclenche une réaction en chaîne. Sept vagues de plus en plus dures, avec des bombes comptées.',
     foe: TARGET_SKIN, wins: 1, time: 240, ammo: 30, fuse: 4.5, noCrates: true, fence: 9,
     // vagues : list = cibles [x, y] (et [x, y, y0, y1] pour celle qui bouge) ; stop : il faut arrêter la bombe au bon endroit ;
@@ -1892,6 +1887,12 @@ const CAMP = [
       { list: [[11, 1, 1, 11, 1.7], [13, 11, 1, 11, 1.4]] },
     ],
     spawns: { 0: [3, 5, 'right'] } },
+  { name: 'La pluie de bombes', desc: 'Kaboum, l\'artificier fou, tourne autour de l\'arène et te lance des bombes dans tous les sens. Tiens une minute sans te faire souffler !',
+    foe: NPC_SKIN, npc: 'Kaboum', survive: 60, rageAt: 30, noCrates: true, inset: 0, wins: 1 },
+  { name: 'Deux contre deux', desc: 'Fais équipe avec le Chevalier contre le Clown et le Mime, deux inséparables : si l\'un tombe, l\'autre devient tout triste. Un équipier soufflé laisse une petite tombe : marche dessus à temps pour le relever ! La première équipe à 2 manches gagnantes remporte le défi.',
+    foe: CLOWN_SKIN, team: true, ally: 6, foes: [CLOWN_SKIN, MIME_SKIN], foesTxt: 'le Clown et le Mime', lv: 4, wins: 2, tomb: 4,
+    // les deux équipiers partent ensemble dans le même coin, avec de la place (pas de caisse dans ces rectangles)
+    spawns: { 0: [1, 1, 'right'], 2: [3, 1, 'down'], 1: [13, 11, 'left'], 3: [11, 11, 'up'] }, clear: [[1, 1, 5, 3], [9, 9, 13, 11]] },
   { name: 'Le colosse de poudre', desc: 'Grondor, un golem géant bourré de poudre, arpente une grande arène. Avec tes 3 alliés, fais-le sauter à coups de bombes. Une bombe poussée contre lui le frappe de plein fouet : double dégât !',
     foe: BOSS_SKIN, npc: 'Grondor', boss: true, hp: 32, cols: 23, rows: 17, crates: 0.5, spawnRoom: 2, allies: 3, allyLv: 3, wins: 1, time: 600, tomb: 4, allyDmg: 0.3 },
   { name: 'Gloop se divise', desc: 'Gloop est plus gros que d\'habitude, et un peu plus lent. Souffle-le : il se divise en deux Gloop plus petits et plus rapides, qui se divisent encore une fois. Les plus petits, eux, éclatent pour de bon. Il y a 7 Gloop à souffler en tout.',
@@ -13301,6 +13302,12 @@ const defiBest = i => { const ch = campCh(i), r = runBest(ch), a = settings.srb 
   return a && b ? Math.min(a, b) : a || b; };
 // les campagnes ont changé de numéro le 2026-12-02 (une nouvelle campagne 1 devant) : les records de l'ancienne 1 passent à la 2, ceux de l'ancienne 2 à la 3
 if (!settings.srv2) { const o = settings.sr || {}; settings.sr = {}; if (o[1]) settings.sr[2] = o[1]; if (o[2]) settings.sr[3] = o[2]; settings.srv2 = 1; saveSettings(); }
+// 2026-12-10 : le stand de tir (défi 4 de la campagne 2) passe 2e, les défis 2 et 3 deviennent 3 et 4 : on remet les temps dans le nouvel ordre
+if (!settings.srv3) {
+  const r = settings.sr && settings.sr[2]; if (r && Array.isArray(r.sp) && r.sp.length === CAMP_N) r.sp = [r.sp[0], r.sp[3], r.sp[1], r.sp[2], ...r.sp.slice(4)];
+  const b = settings.srb; if (b) { const o11 = b[11], o12 = b[12], o13 = b[13]; b[11] = o13; b[12] = o11; b[13] = o12; for (const k of [11, 12, 13]) if (b[k] === undefined) delete b[k]; }
+  settings.srv3 = 1; saveSettings();
+}
 const runBest = ch => { const r = settings.sr && settings.sr[ch + 1]; return r && r.ms > 0 && Array.isArray(r.sp) ? r : null; };
 function renderRunBox() {
   const ch = campShown, box = $('#run-box'), open = runOpen(ch), b = runBest(ch);
