@@ -9032,7 +9032,17 @@ function xpRoundMul(i) {
 // L'XP ne compte qu'en partie classée (trouvée par « Classé »), pas en solo, groupe, code ou campagne
 // XP : en solo contre des ordis et en partie classée ; pas en partie personnalisée entre amis (abus), ni en campagne, entraînement ou spectateur
 const xpRanked = () => !!(G.mode !== 'demo' && !G.camp && !G.train && !NET.spec && (NET.role === 'host' || NET.role === 'guest' ? NET.pub : true));
+// défis de campagne (contre-la-montre compris) : XP à chaque défi réussi, selon le temps passé dessus,
+// à un rythme plus faible qu'une partie normale (environ 22 XP par minute) pour que farmer un défi ne vaille pas le coup
+const CAMP_XP_MIN = 12, CAMP_XP_MAX = 150;   // XP par minute de défi joué, plafond par défi
+function campXp(won) {
+  const t = G.campPlay || 0; G.campPlay = 0;
+  if (!won || settings.admin || !G.camp || G.camp.i < 0) return;
+  const me = G.players[localIdx()], xp = Math.round(Math.min(CAMP_XP_MAX, t / 60 * CAMP_XP_MIN));
+  if (me && xp > 0) gameXp(me.skin, xp, ' · défi réussi');
+}
 function xpTick(dt) {
+  if (G.camp && G.camp.i >= 0 && G.phase === 'play' && !G.paused) G.campPlay = (G.campPlay || 0) + dt;
   const i = localIdx(), me = G.players[i];
   if (!me || me.ai || !inGame() || G.train) {   // entraînement : ni XP ni stats
     xpPrevPhase = G.phase; xpPrevKills = 0;
@@ -12694,7 +12704,7 @@ vsEl.addEventListener('click', vsSkip);
 function startCampMatch(i) {
   const c = CAMP[i];
   Sfx.init();
-  G.mode = 'match'; G.paused = false; G.camp = { i, ...c };
+  G.mode = 'match'; G.paused = false; G.camp = { i, ...c }; G.campPlay = 0;
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin;
   const seats = campSeats(c); for (const L of NET.links) L.slot = -1;
   if (c.boss) {
@@ -12877,7 +12887,7 @@ function guestCampEnd(d) {
   const won = d ? !!d.won : G.lastWinner === 0;
   if (NET.campEndMi !== NET.mi) {
     if (!d && !NET.gotSnap) return;
-    NET.campEndMi = NET.mi;
+    NET.campEndMi = NET.mi; campXp(won);   // l'ami invité gagne aussi l'XP du défi
     NET.campCredit = won && !campIsDone(i) && campReady(i);   // c'était aussi ton prochain défi : il est validé pour toi
     if (NET.campCredit) { campMark(i); syncCampBtn(); syncScrollBtns(); campReward(i); }
     if (won) campUnlock(i);   // battre le Clown et le Mime avec un ami les débloque aussi
@@ -12975,6 +12985,7 @@ $('#unl-close').addEventListener('click', closeUnlock);
 function showEndCamp() {
   const c = G.camp, won = G.lastWinner === 0, first = won && !campIsDone(c.i);
   if (won) campMark(c.i);
+  campXp(won);
   if (RUN.on) { runDefiEnd(won, c); return; }   // contre-la-montre : on enchaîne (défi suivant, ou le même s'il est raté)
   // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
   const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
@@ -15843,7 +15854,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { gameXp, campXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
