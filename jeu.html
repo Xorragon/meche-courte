@@ -1663,10 +1663,10 @@ function orbsFor(pts) {
   return out;
 }
 const SKIN = '#f2c79d';
-// Persos jouables : l'artificier dessiné en code, puis 11 persos en images (assets/perso-*.png).
+// Persos jouables, en images (assets/perso-*.png). L'indice 0 (l'Artificier, dessiné en code) est retiré du jeu mais garde sa place.
 // Chaque image de marche est donnée par [x, y, largeur, hauteur, axe du corps, bas des pieds].
 const CHARS = [
-  { key: 'artificier', name: 'Artificier' },
+  { key: 'artificier', name: 'Artificier', gone: true },   // retiré du jeu (2026-12-10) : place gardée (les indices circulent en ligne), plus jamais choisi ni montré ; un ancien choix ou un ancien joueur qui l'envoie → DEF_SKIN
   { key: 'robot', name: 'Astro', ph: 68 },
   { key: 'renard', name: 'Fennec' },
   { key: 'mage', name: 'Mage', ph: 78 },
@@ -1740,6 +1740,8 @@ const CHARS = [
   // débloqué en battant Brasimir, le Chevalier des braises (défi 10) ; sa planche de boss (sheet : DEMON_SKIN = 94)
   { key: 'brasimir', name: 'Brasimir', art: '', sheet: 94, camp: 20, campBy: 'Brasimir, le Chevalier des braises' },
 ];
+// perso par défaut depuis le retrait de l'Artificier (nouveau joueur, perso verrouillé, skin 0 reçu d'une ancienne version)
+const DEF_SKIN = 1;   // Astro
 // Boutique : paliers de prix (CHARS[].shop = palier). Les persos « soon » se débloqueront autrement (campagne, succès…)
 const SHOP_TIERS = [null,
   { name: 'Classique', price: 600, c: '#b4c4d6' },
@@ -1817,7 +1819,7 @@ const CHAR_RECTS = {"robot":{"down":[[0,0,62,126,30.0,126],[64,0,63,132,32.0,132
 const charImg = {};
 const SPR_V = '20261123c';
 const SPR_SCALE = 56 / 128;   // une image de marche (128 px) fait 56 px de haut dans l’arène
-const charName = i => (CHARS[i] || CHARS[0]).name;
+const charName = i => (CHARS[i] && !CHARS[i].gone ? CHARS[i] : CHARS[DEF_SKIN]).name;
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ITEMS = [
@@ -2050,15 +2052,15 @@ const cleanNick = (v, def) => String(v == null ? '' : v).replace(/[\u0000-\u001f
 if (typeof settings.pid !== 'string' || !/^[a-z0-9]{12,32}$/.test(settings.pid)) settings.pid = Array.from({ length: 16 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[(Math.random() * 36) | 0]).join('');
 settings.name = cleanNick(settings.name, 'Artificier ' + (100 + ((Math.random() * 900) | 0)));
 settings.name2 = cleanNick(settings.name2, 'Joueur 2');
-if (!Number.isInteger(settings.skin) || settings.skin < 0 || settings.skin >= CHARS.length) settings.skin = 0;
+if (!Number.isInteger(settings.skin) || settings.skin < 0 || settings.skin >= CHARS.length || CHARS[settings.skin].gone) settings.skin = DEF_SKIN;
 // Persos à débloquer : une fois l'Elo requis atteint, le perso reste débloqué dans ce navigateur (settings.unl)
 if (!settings.unl || typeof settings.unl !== 'object') settings.unl = {};
-const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop)); };
+const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && (ch.gone || !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop))); };
 if (!settings.cvar || typeof settings.cvar !== 'object') settings.cvar = {};
 const varOf = i => { const ch = CHARS[i], L = ch && hasVars(ch.key) && CHAR_VARS[ch.key]; if (!L) return 0; const v = settings.cvar[ch.key] | 0; return v > 0 && v < L.length ? v : 0; };
 const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.soon ? 'Bientôt' : ch.camp ? '⚔️ ???' : `${ch.elo} Elo`;   // mystère (2026-12-09) : on devine que c'est un défi de campagne, sans que ce soit dit
-const charLocked = i => !settings.admin && charLockedReal(i);
-if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = 0;
+const charLocked = i => !!(CHARS[i] && CHARS[i].gone) || (!settings.admin && charLockedReal(i));
+if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = DEF_SKIN;
 
 // ---------- Expérience et niveaux, par perso (1 à 100), gardés dans le navigateur (settings.xp[clé] = XP total)
 // XP gagnée : 10 par point marqué + 10 par manche jouée (battle royale : 3 points par victime, 1 point par 45 s en vie).
@@ -2458,7 +2460,7 @@ const PTS = [5, 3, 1, 0], POINT_ROUNDS = 3;
 function assignChars(list) {
   const used = new Set(list.filter(p => Number.isInteger(p.skin)).map(p => p.skin));
   // les ordis ne prennent jamais un perso à débloquer
-  const free = CHARS.map((_, i) => i).filter(i => !CHARS[i].elo && !CHARS[i].camp && !CHARS[i].soon && !CHARS[i].code && !CHARS[i].shop), pool = shuffled(free.filter(i => !used.has(i)));
+  const free = CHARS.map((_, i) => i).filter(i => !CHARS[i].gone && !CHARS[i].elo && !CHARS[i].camp && !CHARS[i].soon && !CHARS[i].code && !CHARS[i].shop), pool = shuffled(free.filter(i => !used.has(i)));
   for (const p of list) if (!Number.isInteger(p.skin)) p.skin = pool.length ? pool.shift() : free[(Math.random() * free.length) | 0];
 }
 function setPlayers(list) {
@@ -8972,7 +8974,7 @@ function xpPanelHtml(i, gainLine) {
 const accLevel = () => CHARS.reduce((a, _, i) => a + (charLockedReal(i) ? 0 : levelOfXp(realXpOf(i))), 0);
 // profil d'un autre joueur : sa valeur publiée (al), sinon estimation (persos publiés + persos de base au niveau 1)
 const accLevelOfCh = (ch, al) => { if (Number.isInteger(al) && al > 0) return al; ch = ch || {};
-  return CHARS.reduce((a, c) => a + (Array.isArray(ch[c.key]) ? Math.max(1, ch[c.key][0] | 0) : (!c.elo && !c.camp && !c.soon && !c.code && !c.shop) ? 1 : 0), 0); };
+  return CHARS.reduce((a, c) => a + (Array.isArray(ch[c.key]) ? Math.max(1, ch[c.key][0] | 0) : (!c.gone && !c.elo && !c.camp && !c.soon && !c.code && !c.shop) ? 1 : 0), 0); };
 function syncXpUi() {
   try { sortCharBtns(); } catch (e) {}
   try { syncCoins(); } catch (e) {}
@@ -9011,7 +9013,7 @@ function syncAuraPick() {
 // Pas de bonus sur un gain qui ferait atteindre le niveau du perso juste au-dessus. Affiché au survol d'un perso.
 function xpBoostOf(i) {
   if (!CHARS[i]) return { m: 1, cap: 0 };
-  const L = levelOfXp(realXpOf(i)), above = CHARS.map((_, j) => levelOfXp(realXpOf(j))).filter((l, j) => j !== i && l > L);
+  const L = levelOfXp(realXpOf(i)), above = CHARS.map((_, j) => levelOfXp(realXpOf(j))).filter((l, j) => j !== i && !CHARS[j].gone && l > L);
   return { m: Math.min(3, 1 + above.length), cap: above.length ? Math.min(...above) : 0 };
 }
 function gameXp(skin, amount, note = '') {
@@ -9780,9 +9782,10 @@ function drawAura(c, x, y, tier, t, front, seed) {
   c.restore();
 }
 function drawChar(c, x, y, skin, pal, face, phase, moving, t, o) {
+  if (skin === 0) skin = DEF_SKIN;   // Artificier retiré
   { const SS = sheetOfSkin(skin); if (SS) { drawSheetChar(c, x, y, SS, pal, face, phase, moving, t, o || {}); return; } }
   const ch = CHARS[skin], im = ch && ((o && o.cv > 0 && hasVars(ch.key) && varImg(ch.key, o.cv)) || charImg[ch.key]);
-  if (!skin || !im) { drawHero(c, x, y, pal, face, phase, moving, t, o); return; }
+  if (!im) return;   // image pas encore chargée (l'Artificier dessiné en code a été retiré)
   o = o || {};
   const R = CHAR_RECTS[ch.key], fr = R[face === 'left' ? 'right' : face] || R.down;
   const [sx, sy, w, h, ax, bot] = fr[moving ? [0, 1, 2, 1][Math.floor(phase / (Math.PI / 2)) & 3] : 1];
@@ -10272,6 +10275,7 @@ let hudCache = {};
 const STAT_TITLES = ['Bombes', 'Portée', 'Vitesse', 'Coup de pied', 'Gant de lanceur'];
 
 function drawPortrait(cv, pal, skin, v = 0) {
+  if (skin === 0) skin = DEF_SKIN;   // Artificier retiré
   const c = cv.getContext('2d'); const s = cv.width / 52;
   c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 52, 52);
   c.save(); c.beginPath(); c.arc(26, 26, 26, 0, TAU); c.clip();
@@ -10366,9 +10370,7 @@ function drawPortrait(cv, pal, skin, v = 0) {
     c.drawImage(im, sx, sy, w, h, 26 - ax * k, 3 - (ch.py || 0), w * k, h * k); // py : décalage vers le haut
     c.restore(); return;
   }
-  c.translate(26, 26); c.scale(1.25, 1.25);
-  drawHero(c, 0, 16, pal, 'down', 0, false, 0, { noShadow: true });
-  c.restore();
+  c.restore();   // image pas encore chargée : fond seul
 }
 function iconCanvas(type, px) {
   const cv = document.createElement('canvas'); cv.width = px; cv.height = px;
@@ -10564,6 +10566,7 @@ function buildCharPicker() {
   for (const [sel, root, pre] of [['#charpick', menuEl, 'ch-'], ['#end-charpick', endEl, 'endch-'], ['#coll-grid', collEl, 'collch-']]) {
   const box = $(sel); box.innerHTML = '';
   CHARS.forEach((ch, i) => {
+    if (ch.gone) return;   // Artificier retiré
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.id = pre + ch.key;
     const cv = document.createElement('canvas'); cv.width = 144; cv.height = 152;
     const lb = document.createElement('span'); lb.textContent = ch.name;
@@ -10604,7 +10607,7 @@ function sortCharBtns() {
     if (root === collEl) b.hidden = collFilter === 'unl' ? charLocked(i) : collFilter === 'lock' ? !charLocked(i) : false;
     else b.hidden = !shown.includes(i);
   });
-  document.querySelectorAll('.coll-n').forEach(e => { e.textContent = `${nUnl} / ${CHARS.length}`; });
+  document.querySelectorAll('.coll-n').forEach(e => { e.textContent = `${nUnl} / ${CHARS.filter(c => !c.gone).length}`; });
 }
 // ---------- Collection : tous les persos, filtres, aperçu du perso survolé ----------
 let collFilter = 'all', collFrom = null, collHover = -1, collPin = 0;
@@ -13270,13 +13273,13 @@ async function rpc(fn, args) {
 // ---------- Comptes : identifiant + mot de passe ; la progression (XP, auras, persos débloqués, codes) est gardée sur le compte
 // Créer un compte transforme le compte anonyme de ce navigateur (même Elo) et y envoie la progression actuelle.
 // Se connecter ailleurs : la progression du compte est fusionnée avec celle de l'appareil (XP max par perso, déblocages cumulés).
-const progOf = () => ({ rv: settings.rv | 0, xp: settings.xp || {}, unl: settings.unl || {}, codes: settings.codes || [], auraSel: settings.auraSel || {}, skin: charLockedReal(settings.skin) ? 0 : settings.skin | 0, st: settings.st || {}, cos: settings.cos || COS_DEF() });
+const progOf = () => ({ rv: settings.rv | 0, xp: settings.xp || {}, unl: settings.unl || {}, codes: settings.codes || [], auraSel: settings.auraSel || {}, skin: charLockedReal(settings.skin) ? DEF_SKIN : settings.skin | 0, st: settings.st || {}, cos: settings.cos || COS_DEF() });
 var ACC = { saving: false, last: '', at: 0, t: 0, err: '' };   // var : saveSettings peut l'appeler très tôt
 function mergeProgLocal(p) {
   if (!p || typeof p !== 'object') return;
   const rv = Number.isInteger(p.rv) ? p.rv : 0;
   if (rv < (settings.rv | 0)) return;
-  if (rv > (settings.rv | 0)) { settings.rv = rv; settings.xp = {}; settings.unl = {}; settings.codes = []; settings.auraSel = {}; settings.skin = 0; settings.st = {}; settings.cos = COS_DEF(); settings.cosKnown = undefined; settings.cosNew = []; }
+  if (rv > (settings.rv | 0)) { settings.rv = rv; settings.xp = {}; settings.unl = {}; settings.codes = []; settings.auraSel = {}; settings.skin = DEF_SKIN; settings.st = {}; settings.cos = COS_DEF(); settings.cosKnown = undefined; settings.cosNew = []; }
   if (p.xp && typeof p.xp === 'object') for (const k in p.xp) { const v = Number(p.xp[k]); if (Number.isFinite(v) && v > (Number(settings.xp[k]) || 0)) settings.xp[k] = v; }
   if (p.unl && typeof p.unl === 'object') for (const k in p.unl) if (p.unl[k] === true) settings.unl[k] = true;
   if (Array.isArray(p.codes)) { if (!Array.isArray(settings.codes)) settings.codes = []; for (const c of p.codes) if (typeof c === 'string' && !settings.codes.includes(c)) settings.codes.push(c); }
@@ -13392,7 +13395,7 @@ function logout() {
   if (!logoutArmed) { logoutArmed = true; b.textContent = 'Confirmer la déconnexion'; setTimeout(() => { logoutArmed = false; b.textContent = 'Se déconnecter'; }, 4000); $('#acc-msg').textContent = "Ta progression reste sur ton compte ; cet appareil repartira de zéro jusqu'à ta prochaine connexion."; $('#acc-msg').className = 'rule secret-msg'; return; }
   logoutArmed = false; b.textContent = 'Se déconnecter';
   if (JSON.stringify(progOf()) !== ACC.last) saveProg(true);
-  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.srb = {}; settings.codes = []; settings.auraSel = {}; settings.skin = 0; settings.rv = 0;
+  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.srb = {}; settings.codes = []; settings.auraSel = {}; settings.skin = DEF_SKIN; settings.rv = 0;
   ACC.last = ''; ACC.at = 0; ACC.err = ''; ELO.me = null; saveSettings();
   syncCharPicker(); renderEloBadge(); refreshMe();
   setAccMode('log'); renderAccount();
@@ -13763,7 +13766,7 @@ function renderProfile(d) {
   }
   showStats(PROF_STATS[profStatTab] ? profStatTab : 'all');
   // persos
-  const list = Object.entries(ch).filter(([k]) => CHARS.some(c2 => c2.key === k)).sort((a, b) => (b[1][0] - a[1][0]) || (b[1][1] - a[1][1])).slice(0, 8);
+  const list = Object.entries(ch).filter(([k]) => CHARS.some(c2 => c2.key === k && !c2.gone)).sort((a, b) => (b[1][0] - a[1][0]) || (b[1][1] - a[1][1])).slice(0, 8);
   const cv = sec(list.length ? 'Persos' : 'Persos (aucun niveau gagné pour l’instant)', 'prof-chars');
   for (const [k, [L, pr]] of list) {
     const i = charIdx(k), lk = charLocked(i), div = document.createElement('div'); if (k === P.fav) div.className = 'fav';
@@ -14050,7 +14053,7 @@ function codeUnlock(key) {
 }
 function setAdmin(on) {
   settings.admin = !!on;
-  if (!settings.admin && charLocked(settings.skin)) settings.skin = 0;
+  if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill();
 }
 function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
