@@ -12220,7 +12220,11 @@ let campRes = null;
 function openCamp(just, res, detail) {
   Sfx.init(); menuEl.hidden = true; endEl.hidden = true; campEl.hidden = false;
   campJust = Number.isInteger(just) ? just : -1; campRes = res || null;
-  campSel = campRes && !campRes.won ? campRes.i : campJust >= 0 && campCh(campJust + 1) === campCh(campJust) && campReady(campJust + 1) ? campJust + 1 : campNext(campCur());
+  // après un défi : on reste dans SA campagne (le suivant s'il est jouable, sinon le prochain à relever de cette campagne) ;
+  // raté : le même défi (2026-12-10 : en gagnant un défi de la campagne 2, on revenait sur la campagne 1)
+  const ref = campRes ? campRes.i : campJust;
+  if (ref >= 0) { const ch = campCh(ref), nx = ref + 1; campSel = campRes && !campRes.won ? ref : campCh(nx) === ch && CAMP[nx] && CAMP[nx].name && campReady(nx) ? nx : campNext(ch); }
+  else campSel = campNext(campCur());
   if (detail || campJust >= 0 || campRes) { campEl.classList.remove('hub'); renderCamp(); try { $('#camp-go').focus({ preventScroll: true }); } catch (e) {} }
   else campShowHub();
 }
