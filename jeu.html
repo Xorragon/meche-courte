@@ -1758,7 +1758,7 @@ const CHARS = [
   { key: 'chatbotte', name: 'Chat botté', shop: 3 },
   { key: 'gobelin', name: 'Gobelin', shop: 2 },
   { key: 'cramoisi', name: 'Cramoisi', soon: true },
-  { key: 'karateka', name: 'Karatéka', camp: 3, campBy: 'le Karatéka' },   // campagne 1 (défi à créer)
+  { key: 'karateka', name: 'Karatéka', camp: 3, campBy: 'le Karatéka' },   // campagne 1, défi 3
   { key: 'bombot', name: 'Bombot', soon: true },
   { key: 'pilote', name: 'Pilote', shop: 1 },
   { key: 'commando', name: 'Commando', shop: 2 },
@@ -1929,7 +1929,10 @@ const CAMP = [
   // défi 2 (2026-12-10) : la course aux bonus contre le Fennec
   { name: 'La course aux bonus', desc: 'Le Fennec adore les bonus. Casse les caisses et ramasse 10 bonus avant lui ! Les bonus dorés comptent pour 3. Soufflé, tu repars de ton coin.',
     foe: CHARS.findIndex(ch => ch.key === 'renard'), dname: 'Le Fennec', race: true, wins: 1, crates: 0.6, time: 150 },
-  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  // défi 3 (2026-12-10) : le Karatéka, il renvoie tes bombes d'un coup de pied
+  { name: 'Le Karatéka', desc: 'Le Karatéka renvoie d\'un coup de pied les bombes qu\'on lui colle. Pose-les à distance, ou piège-le quand il frappe. Souffle-le trois fois !',
+    foe: CHARS.findIndex(ch => ch.key === 'karateka'), lv: 3, ninja: true, duelist: 'karate', wins: 1, inset: 2, crates: 0.45, time: 180 },
+  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
   { name: 'Premier duel', desc: 'Un ordi débutant t\'attend sur une petite arène. Idéal pour se faire la main.', foe: 4, lv: 2, inset: 2, wins: 2 },
   // le stand de tir est le défi 2 depuis le 2026-12-10 (il était le 4e ; la pluie de bombes et le deux contre deux passent 3e et 4e)
@@ -3981,8 +3984,8 @@ const NJ_DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1
 const faceOf = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
 function njInit(p, kind = 'ninja') {
   Object.assign(p, { ninja: true, god: true, spMul: kind === 'cowboy' ? 1.05 : 1.08, njCast: null });
-  const hp = kind === 'cowboy' ? CB_HP : kind === 'arcane' ? AR_HP : kind === 'reaper' ? RP_HP : kind === 'roller' ? RL_HP : NJ_HP;
-  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 3 : kind === 'arcane' ? 3.5 : kind === 'reaper' ? 3 : kind === 'roller' ? 4 : 7, shurCd: kind === 'cowboy' ? 3.5 : kind === 'arcane' ? 3 : kind === 'reaper' ? 2.4 : kind === 'roller' ? 3 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
+  const hp = kind === 'cowboy' ? CB_HP : kind === 'arcane' ? AR_HP : kind === 'reaper' ? RP_HP : kind === 'roller' ? RL_HP : kind === 'karate' ? KR_HP : NJ_HP;
+  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 3 : kind === 'arcane' ? 3.5 : kind === 'reaper' ? 3 : kind === 'roller' ? 4 : kind === 'karate' ? 4 : 7, shurCd: kind === 'cowboy' ? 3.5 : kind === 'arcane' ? 3 : kind === 'reaper' ? 2.4 : kind === 'roller' ? 3 : kind === 'karate' ? 3 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
 }
 /* ---------- Campagne 2, défi 2 : le Cow-boy (même moteur que le Ninja, G.nj.kind = 'cowboy') : coups de revolver en ligne
    (ils soufflent et font sauter les bombes), lasso qui te tire vers lui (suivi d'un tir rapide), dynamite, roulade d'esquive ;
@@ -3992,9 +3995,9 @@ const CB_ROLL_CD = [5, 4.3, 3.6, 2.8], CB_DYNA_T = 1.5, CB_LASSO_MAX = 7;
 const CB_NAMES = { shot: 'Coup de feu', lasso: 'Lasso', dyna: 'Dynamite', barrage: 'Barrage de dynamite', rain: 'Fusillade', breach: 'Place nette' };
 const CB_DUR = { shot: 0.42, lasso: 0.8, dyna: 0.75, barrage: 1.0, breach: 0.55 };
 const njKind = () => (G.nj && G.nj.kind) || 'ninja';
-const njName = () => njKind() === 'cowboy' ? 'Le Cow-boy' : njKind() === 'arcane' ? 'L\'Arcaniste' : njKind() === 'reaper' ? 'Le Faucheur' : njKind() === 'roller' ? 'La Rockeuse' : 'Le Ninja';
-const njNames = () => ({ cowboy: CB_NAMES, arcane: AR_NAMES, reaper: RP_NAMES, roller: RL_NAMES })[njKind()] || NJ_NAMES;
-const NJ_BASIC = { shur: 1, shot: 1, fire: 1, scythe: 1, note: 1 };   // attaque de base (pas de nom affiché)
+const njName = () => njKind() === 'cowboy' ? 'Le Cow-boy' : njKind() === 'arcane' ? 'L\'Arcaniste' : njKind() === 'reaper' ? 'Le Faucheur' : njKind() === 'roller' ? 'La Rockeuse' : njKind() === 'karate' ? 'Le Karatéka' : 'Le Ninja';
+const njNames = () => ({ cowboy: CB_NAMES, arcane: AR_NAMES, reaper: RP_NAMES, roller: RL_NAMES, karate: KR_NAMES })[njKind()] || NJ_NAMES;
+const NJ_BASIC = { shur: 1, shot: 1, fire: 1, scythe: 1, note: 1, ki: 1 };   // attaque de base (pas de nom affiché)
 function cbChoose(p) {
   const nj = G.nj, me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), opts = [];
   const ln = njLine(sx, sy, px, py), d0 = Math.abs(sx - px) + Math.abs(sy - py);
@@ -4587,6 +4590,137 @@ function drawRlGround(c, t) {
   c.restore();
 }
 
+/* ---------- Campagne 1, défi 3 : le Karatéka (moteur du Ninja, G.nj.kind = 'karate'). Facile : 3 PV, il réagit tard aux explosions.
+   Son truc : il renvoie tes bombes d'un coup de pied (« Hi-yah ! ») quand elles restent collées à lui. « Tsuki » : un coup de poing
+   sur les 2 cases devant lui (bien annoncé) ; « Kiaï » : un cri qui te repousse d'une case sans te blesser ; une boule de ki lente
+   quand tu es aligné avec lui ; après un coup, une « Tornade » de boules de ki ; enfermé, il casse une caisse (« Tameshiwari »). ---------- */
+const KR_HP = 3, KR_KI_V = 4.0;
+const KR_CD = [3.2, 2.8, 2.4], KR_CAST_K = [1, 0.93, 0.86], KR_SHOT_CD = [3.0, 2.6, 2.2], KR_KICK_CD = [4.5, 3.6, 2.8];
+const KR_REACT = 0.7, KR_MISS = 0.3, KR_KICK_SEE = 0.5;   // il ne renvoie une bombe qu'après l'avoir vue 0,5 s à côté de lui
+const KR_NAMES = { ki: 'Boule de ki', tsuki: 'Tsuki', kiai: 'Kiaï', smash: 'Tameshiwari', rain: 'Tornade' };
+const KR_DUR = { ki: 0.65, tsuki: 0.8, kiai: 0.6, smash: 0.6 };
+function krState() { const nj = G.nj; if (!nj.kr) nj.kr = { hz: new Map(), kickCd: 2.5, push: null, ring: null, brk: null }; return nj.kr; }
+// déplacement : comme la Rockeuse, il reste près de toi (2 à 4 cases), voit tard les explosions et parfois pas du tout
+function krThink(p) {
+  const R = krState();
+  // une bombe collée à lui et son coup de pied prêt : il ne fuit pas, il attend de la renvoyer
+  if (R.kickCd <= 0 && krKickable(p)) { p.ai.path = []; p.moving = false; return; }
+  const D = computeDanger(null), t = D.S[idx(Math.round(p.x), Math.round(p.y))];
+  if (t === Infinity) {
+    R.react = null;
+    const me = G.players[0]; R.brk = me.alive ? duoBreakTarget(p, D) : null;
+    if (R.brk) setPath(p, R.brk.path, Math.round(p.x), Math.round(p.y)); else njThink(p, 2, 4);
+    return;
+  }
+  if (R.react === null || R.react === undefined) R.react = Math.random() >= KR_MISS;
+  if (!R.react || t > KR_REACT) { if (!R.react) { p.ai.path = []; p.moving = false; } return; }
+  njThink(p, 2, 4);
+}
+// une bombe immobile juste à côté de lui, qu'il peut renvoyer (la case derrière elle est libre)
+function krKickable(p) {
+  const sx = Math.round(p.x), sy = Math.round(p.y);
+  for (const [dx, dy] of NB) {
+    const b = G.bombAt[idx(sx + dx, sy + dy)];
+    if (b && !b.mdx && !b.mdy && !b.krNo && !bombBlocked(b.x + dx, b.y + dy, b)) return [b, dx, dy];
+  }
+  return null;
+}
+// les 2 cases devant lui dans une direction (jusqu'au premier bloc)
+const krTsukiCells = (x, y, dx, dy) => njRay(x, y, dx, dy, 2).map(([cx, cy]) => idx(cx, cy));
+function krChoose(p) {
+  const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), n = Math.abs(sx - px) + Math.abs(sy - py);
+  const ln = n <= 2 ? njLine(sx, sy, px, py) : null;
+  if (ln) return { k: 'tsuki', dx: ln[0], dy: ln[1], cells: krTsukiCells(sx, sy, ln[0], ln[1]) };
+  if (n <= 2) return { k: 'kiai' };
+  return null;
+}
+function krKi(p, dx, dy) { const l = Math.hypot(dx, dy); G.shur.push({ x: Math.round(p.x), y: Math.round(p.y), dx: dx / l, dy: dy / l, by: p.id, a: 0, kind: 'ki', v: KR_KI_V, noBomb: true, wait: 0 }); }
+function krFire(p, c) {
+  const nj = G.nj, R = krState(), P = Math.min(nj.phase, 2), me = G.players[0];
+  if (c.k === 'ki') { krKi(p, c.dx, c.dy); Sfx.play('throw'); nj.shurCd = KR_SHOT_CD[P] * (0.9 + Math.random() * 0.3); nj.cd = Math.max(nj.cd, 0.8); return; }
+  if (c.k === 'smash') {
+    const k = idx(c.tx, c.ty);
+    if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', c.tx, c.ty); Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 2.5); njText(p, 'Tameshiwari !', '#ffd9a0', 14); }
+    R.brk = null; return;
+  }
+  nj.cd = KR_CD[P] * (0.85 + Math.random() * 0.3);
+  if (c.k === 'rain') { for (const [dx, dy] of (P >= 2 ? NJ_DIR8 : NB)) krKi(p, dx, dy); Sfx.play('throw'); nj.cd = 1.8; nj.shurCd = 1.6; return; }
+  if (c.k === 'tsuki') {
+    for (const k of c.cells) R.hz.set(k, { t: 0.25 });
+    Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 3); njText(p, 'Tsuki !', '#ffd9a0', 15); return;
+  }
+  if (c.k === 'kiai') {
+    R.ring = { x: p.x, y: p.y, t: 0 }; Sfx.play('halt'); njText(p, 'Kiaï !', '#ffd9a0', 17);
+    const sx = Math.round(p.x), sy = Math.round(p.y), mx = Math.round(me.x), my = Math.round(me.y);
+    if (!me.alive || Math.abs(mx - sx) + Math.abs(my - sy) > 2 || R.push) return;
+    // il te repousse d'une case, à l'opposé de lui (jamais dans une explosion qui arrive)
+    const ddx = mx - sx, ddy = my - sy, dirs = Math.abs(ddx) >= Math.abs(ddy) ? [[Math.sign(ddx) || 1, 0], [0, Math.sign(ddy) || 1]] : [[0, Math.sign(ddy) || 1], [Math.sign(ddx) || 1, 0]];
+    const D = computeDanger(null);
+    for (const [dx, dy] of dirs) {
+      if (!dx && !dy) continue;
+      const tx = mx + dx, ty = my + dy, k = idx(tx, ty);
+      if (tx < 1 || ty < 1 || tx > COLS - 2 || ty > ROWS - 2 || G.grid[k] !== EMPTY || G.bombAt[k] || D.S[k] < 1.5 || R.hz.has(k)) continue;
+      R.push = { x0: me.x, y0: me.y, x1: tx, y1: ty, t: 0, dur: 0.2 }; njText(me, 'Repoussé !', '#ffd9a0', 15); return;
+    }
+  }
+}
+// à chaque image : renvoi des bombes, coup de poing qui frappe, joueur repoussé, caisse à casser
+function krTick(p, dt) {
+  const nj = G.nj, R = krState(), P = Math.min(nj.phase, 2), me = G.players[0];
+  p.spMul = 0.86 + 0.05 * P;
+  if (R.ring && (R.ring.t += dt) > 0.45) R.ring = null;
+  for (const [k, o] of R.hz) { o.t -= dt; if (o.t <= 0) { R.hz.delete(k); continue; } if (me.alive && idx(Math.round(me.x), Math.round(me.y)) === k) kill(me, p.id); }
+  if (R.push) {
+    const Q = R.push; Q.t += dt; const q = Math.min(1, Q.t / Q.dur);
+    if (me.alive) { me.x = Q.x0 + (Q.x1 - Q.x0) * q; me.y = Q.y0 + (Q.y1 - Q.y0) * q; me.moving = false; }
+    if (q >= 1) R.push = null;
+  }
+  if (p.njCast || nj.salto) return false;
+  const sx = Math.round(p.x), sy = Math.round(p.y), still = Math.abs(p.x - sx) + Math.abs(p.y - sy) < 0.14;
+  { const br = R.brk;
+    if (br && still && me.alive && br.stand === idx(sx, sy)) {
+      if (G.grid[br.crate] === CRATE && G.burn[br.crate] <= 0) { njStartCast(p, { k: 'smash', tx: br.crate % COLS, ty: (br.crate / COLS) | 0 }, KR_DUR.smash); return true; }
+      R.brk = null;
+    } }
+  // « Hi-yah ! » : une bombe immobile collée à lui depuis un moment repart d'un coup de pied, droit devant
+  R.kickCd -= dt;
+  const kb = krKickable(p);
+  if (kb) {
+    const [b, dx, dy] = kb;
+    if (b.krSeen === undefined || G.t - b.krLast > 0.15) b.krSeen = G.t;
+    b.krLast = G.t;
+    if (R.kickCd <= 0 && G.t - b.krSeen >= KR_KICK_SEE) {
+      p.x = sx; p.y = sy; doKick(sx + dx, sy + dy, dx, dy, p);
+      if (b.mdx || b.mdy) {
+        R.kickCd = KR_KICK_CD[P] * (0.85 + Math.random() * 0.3); p.face = faceOf(dx, dy); p.ai.path = []; p.ai.cd = 0; p.moving = false;
+        njText(p, 'Hi-yah !', '#ffd9a0', 17); Sfx.play('kick'); nj.cd = Math.max(nj.cd, 0.6);
+        return true;
+      }
+      b.krNo = true;   // bloquée de l'autre côté : il ne peut pas la renvoyer
+    }
+  }
+  return false;
+}
+function drawKi(c, x, y, t) {
+  c.save(); c.translate(x, y);
+  const g = c.createRadialGradient(0, 0, 1, 0, 0, 15); g.addColorStop(0, 'rgba(255,255,235,1)'); g.addColorStop(0.45, 'rgba(255,190,70,.9)'); g.addColorStop(1, 'rgba(255,110,20,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 15 + Math.sin(t * 14) * 1.5, 0, TAU); c.fill();
+  c.restore();
+}
+function drawKrGround(c, t) {
+  const R = G.nj && G.nj.kr, p = G.nj && G.nj.p; if (!R && !(p && p.njCast)) return;
+  c.save();
+  const cs = p && p.alive && p.njCast;
+  if (cs && cs.k === 'tsuki' && cs.cells) {
+    const q = Math.min(1, cs.t / cs.dur);
+    for (const k of cs.cells) { const x = (k % COLS) * T, y = ((k / COLS) | 0) * T; c.fillStyle = `rgba(255,70,30,${(0.15 + 0.35 * q).toFixed(3)})`; c.fillRect(x + 3, y + 3, T - 6, T - 6); }
+  }
+  if (cs && cs.k === 'kiai') { const q = Math.min(1, cs.t / cs.dur); c.strokeStyle = `rgba(255,210,120,${(0.25 + 0.5 * q).toFixed(3)})`; c.lineWidth = 3; c.setLineDash([6, 6]); c.beginPath(); c.arc((p.x + 0.5) * T, (p.y + 0.5) * T, T * 2.2, 0, TAU); c.stroke(); c.setLineDash([]); }
+  if (R) for (const [k] of R.hz) { const x = (k % COLS + 0.5) * T, y = (((k / COLS) | 0) + 0.5) * T, g = c.createRadialGradient(x, y, 2, x, y, T * 0.6); g.addColorStop(0, 'rgba(255,250,230,.95)'); g.addColorStop(0.5, 'rgba(255,160,60,.75)'); g.addColorStop(1, 'rgba(140,50,10,0)'); c.fillStyle = g; c.fillRect(x - T * 0.6, y - T * 0.6, T * 1.2, T * 1.2); }
+  if (R && R.ring) { const q = R.ring.t / 0.45; c.strokeStyle = `rgba(255,220,140,${(1 - q).toFixed(3)})`; c.lineWidth = 6; c.beginPath(); c.arc((R.ring.x + 0.5) * T, (R.ring.y + 0.5) * T, T * (0.6 + 1.8 * q), 0, TAU); c.stroke(); }
+  c.restore();
+}
+
 // il prépare une technique (et n'est pas en plein saut) : c'est le seul moment où une bombe poussée le touche
 const njOpen = () => { const nj = G.nj; return !!(nj && nj.p.alive && nj.p.njCast && !nj.salto); };
 const njAt = (x, y) => { const nj = G.nj, p = nj && nj.p; return !!(p && p.alive && !nj.salto && Math.abs(p.x - x) < 0.9 && Math.abs(p.y - y) < 0.9); };
@@ -4710,6 +4844,7 @@ function njTick(p, dt) {
   const nj = G.nj; if (!nj || nj.p !== p) return;
   if (!nj.intro && nj.kind === 'arcane') { nj.intro = true; G.rageMsg = ['L\'Arcaniste', 'Souffle-le avec tes explosions : sa magie brûle, glace et piège le sol']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'roller') { nj.intro = true; G.rageMsg = ['La Rockeuse', 'Souffle-la 2 fois : elle file vite sur ses rollers']; G.rageFlash = 2.4; }
+  if (!nj.intro && nj.kind === 'karate') { nj.intro = true; G.rageMsg = ['Le Karatéka', 'Souffle-le 3 fois : ne laisse pas tes bombes collées à lui, il les renvoie !']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'reaper') { nj.intro = true; G.rageMsg = ['Le Faucheur', 'Souffle-le 6 fois : sa faux revient, et il fauche tout ce qui l\'approche']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'cowboy') { nj.intro = true; G.rageMsg = ['Le Cow-boy', 'Souffle-le avec tes explosions : gare à son lasso, à ses balles et à sa dynamite']; G.rageFlash = 2.6; }
   if (!nj.intro) { nj.intro = true; G.rageMsg = ['Le Ninja', 'Souffle-le, ou pousse-lui une bombe dessus quand il prépare une technique']; G.rageFlash = 2.6; }
@@ -4718,19 +4853,20 @@ function njTick(p, dt) {
   if (nj.kind === 'arcane' && arTick(p, dt)) return;
   if (nj.kind === 'reaper' && rpTick(p, dt)) return;
   if (nj.kind === 'roller' && rlTick(p, dt)) return;
+  if (nj.kind === 'karate' && krTick(p, dt)) return;
   if (nj.salto) { njSaltoTick(p, dt); return; }
   if (p.njCast) { p.moving = false; p.njCast.t += dt; if (p.njCast.t >= p.njCast.dur) njFire(p); return; }
   nj.cd -= dt; nj.shurCd -= dt;
   const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), off = Math.abs(p.x - sx) + Math.abs(p.y - sy);
   if (me.alive && off < 0.14 && !njPressed(p)) {
-    const cb = nj.kind === 'cowboy', ar = nj.kind === 'arcane', rp = nj.kind === 'reaper', rl = nj.kind === 'roller', DUR = cb ? CB_DUR : ar ? AR_DUR : rp ? RP_DUR : rl ? RL_DUR : NJ_DUR, K = (cb ? CB_CAST_K : ar ? AR_CAST_K : rp ? RP_CAST_K : rl ? RL_CAST_K : NJ_CAST_K)[Math.min(nj.phase, rl ? 1 : 9)];
-    let c = nj.cd <= 0 ? (cb ? cbChoose(p) : ar ? arChoose(p) : rp ? rpChoose(p) : rl ? rlChoose(p) : njChoose(p)) : null;
+    const cb = nj.kind === 'cowboy', ar = nj.kind === 'arcane', rp = nj.kind === 'reaper', rl = nj.kind === 'roller', kr = nj.kind === 'karate', DUR = cb ? CB_DUR : ar ? AR_DUR : rp ? RP_DUR : rl ? RL_DUR : kr ? KR_DUR : NJ_DUR, K = (cb ? CB_CAST_K : ar ? AR_CAST_K : rp ? RP_CAST_K : rl ? RL_CAST_K : kr ? KR_CAST_K : NJ_CAST_K)[Math.min(nj.phase, rl ? 1 : kr ? 2 : 9)];
+    let c = nj.cd <= 0 ? (cb ? cbChoose(p) : ar ? arChoose(p) : rp ? rpChoose(p) : rl ? rlChoose(p) : kr ? krChoose(p) : njChoose(p)) : null;
     if (nj.cd <= 0 && !c) nj.cd = 0.35;
     if (c) { njStartCast(p, c, DUR[c.k] * K); return; }
-    const sk = cb ? 'shot' : ar ? 'fire' : rp ? 'scythe' : rl ? 'note' : 'shur';
+    const sk = cb ? 'shot' : ar ? 'fire' : rp ? 'scythe' : rl ? 'note' : kr ? 'ki' : 'shur';
     if (nj.shurCd <= 0) { const d = njAim(p); if (d) { njStartCast(p, { k: sk, dx: d[0], dy: d[1] }, DUR[sk] * K); return; } }
   }
-  p.ai.cd -= dt; if (p.ai.cd <= 0) { if (nj.kind === 'roller') rlThink(p); else njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
+  p.ai.cd -= dt; if (p.ai.cd <= 0) { if (nj.kind === 'roller') rlThink(p); else if (nj.kind === 'karate') krThink(p); else njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
   aiFollow(p, dt);
 }
 function njThrow(p, dx, dy) {
@@ -4743,6 +4879,7 @@ function njFire(p) {
   if (nj.kind === 'arcane') { arFire(p, c); return; }
   if (nj.kind === 'reaper') { rpFire(p, c); return; }
   if (nj.kind === 'roller') { rlFire(p, c); return; }
+  if (nj.kind === 'karate') { krFire(p, c); return; }
   const sx = Math.round(p.x), sy = Math.round(p.y);
   if (c.k === 'shur') { njThrow(p, c.dx, c.dy); Sfx.play('shur'); nj.shurCd = [2.1, 1.8, 1.5][nj.phase] * (0.85 + Math.random() * 0.35); nj.cd = Math.max(nj.cd, 0.7); return; }
   nj.cd = NJ_CD[nj.phase] * (0.85 + Math.random() * 0.3);
@@ -4821,7 +4958,7 @@ function njDamage(by) {
   njText(p, `Touché ! ${nj.hp} PV`, '#ffd166', 20);
   nj.phase = nj.max - nj.hp;
   // pas de bandeau au milieu de l'arène : la pluie de shurikens qui suit doit rester bien visible
-  addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 20, vx: 0, vy: -22, life: 1.6, max: 1.6, size: 15, color: '#e6d6ff', text: nj.kind === 'cowboy' ? ['', 'Il dégaine ses deux revolvers !', 'Il sort toute sa dynamite !', 'Il roule de plus en plus vite !'][nj.phase] : nj.kind === 'arcane' ? ['', 'Il trace des runes !', 'Ses orbes tourbillonnent !', 'Il fait pleuvoir des météores !'][nj.phase] : nj.kind === 'roller' ? ['', 'Dernier couplet : elle file encore plus vite !'][Math.min(nj.phase, 1)] : nj.kind === 'reaper' ? ['', 'Il marche dans les ombres !', 'L\'heure de la moisson !', 'Il marque sa proie !', 'Ses âmes s\'agitent !', 'Dernier souffle : deux faux à la fois !'][nj.phase] : nj.phase === 1 ? 'Il sort ses kunais !' : 'Il appelle son clone !' });
+  addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 20, vx: 0, vy: -22, life: 1.6, max: 1.6, size: 15, color: '#e6d6ff', text: nj.kind === 'cowboy' ? ['', 'Il dégaine ses deux revolvers !', 'Il sort toute sa dynamite !', 'Il roule de plus en plus vite !'][nj.phase] : nj.kind === 'arcane' ? ['', 'Il trace des runes !', 'Ses orbes tourbillonnent !', 'Il fait pleuvoir des météores !'][nj.phase] : nj.kind === 'roller' ? ['', 'Dernier couplet : elle file encore plus vite !'][Math.min(nj.phase, 1)] : nj.kind === 'karate' ? ['', 'Ceinture marron : il frappe plus vite !', 'Ceinture noire : sa tornade part dans 8 directions !'][Math.min(nj.phase, 2)] : nj.kind === 'reaper' ? ['', 'Il marche dans les ombres !', 'L\'heure de la moisson !', 'Il marque sa proie !', 'Ses âmes s\'agitent !', 'Dernier souffle : deux faux à la fois !'][nj.phase] : nj.phase === 1 ? 'Il sort ses kunais !' : 'Il appelle son clone !' });
   // salto vers une case libre, à distance du joueur, puis la pluie de shurikens
   const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), D = computeDanger(null);
   let best = [sx, sy], bs = -1e9;
@@ -4926,7 +5063,7 @@ function drawShur(c, x, y, a) {
 }
 // en hauteur : les shurikens, et le cercle violet de la technique en préparation (la fenêtre pour le frapper)
 function drawNjTop(c, t) {
-  for (const s of G.shur) { if (s.wait > 0) continue; if (s.kind === 'fire' || s.kind === 'frost') drawFireball(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.kind === 'frost'); else if (s.kind === 'bullet') drawBullet(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); else if (s.kind === 'scythe') drawScythe(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); else if (s.kind === 'note') drawNote(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 12, performance.now() / 1000); else drawShur(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); }
+  for (const s of G.shur) { if (s.wait > 0) continue; if (s.kind === 'fire' || s.kind === 'frost') drawFireball(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.kind === 'frost'); else if (s.kind === 'bullet') drawBullet(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); else if (s.kind === 'scythe') drawScythe(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); else if (s.kind === 'note') drawNote(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 12, performance.now() / 1000); else if (s.kind === 'ki') drawKi(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 12, performance.now() / 1000); else drawShur(c, (s.x + 0.5) * T, (s.y + 0.5) * T - 10, s.a); }
   if (G.cbFly) for (const f of G.cbFly) { const q = f.t / f.dur, x = (f.x0 + (f.x1 - f.x0) * q + 0.5) * T, y = (f.y0 + (f.y1 - f.y0) * q + 0.5) * T - Math.sin(q * Math.PI) * T * 1.1; c.save(); c.translate(x, y); c.rotate(q * 9); c.fillStyle = '#c8281e'; rr(c, -4, -10, 8, 20, 3); c.fill(); c.restore(); }
   // lasso qui tournoie au-dessus de sa tête
   { const pl = G.nj.p, cl = pl.alive && pl.njCast; if (cl && cl.k === 'lasso') { const x = (pl.x + 0.5) * T, y = (pl.y + 0.5) * T - 48; c.save(); c.strokeStyle = '#c9a26a'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 20, 7, Math.sin(t * 14) * 0.25, 0, TAU); c.stroke(); c.restore(); } }
@@ -4971,7 +5108,7 @@ function drawNjBar(c, t) {
   c.fillText(njName() + (cs && NM[cs.k] && !NJ_BASIC[cs.k] ? ' · ' + NM[cs.k] : ''), x, y + 1);
   c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${Math.max(0, nj.hp)} / ${nj.max} PV`, x + w, y + 1); c.textAlign = 'left';
   const gw = (w - 4 * (nj.max - 1)) / nj.max;
-  for (let i = 0; i < nj.max; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : nj.kind === 'cowboy' ? '#e0a050' : nj.kind === 'arcane' ? '#d48bff' : nj.kind === 'reaper' ? '#7ff0dc' : nj.kind === 'roller' ? '#ff8ad0' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
+  for (let i = 0; i < nj.max; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : nj.kind === 'cowboy' ? '#e0a050' : nj.kind === 'arcane' ? '#d48bff' : nj.kind === 'reaper' ? '#7ff0dc' : nj.kind === 'roller' ? '#ff8ad0' : nj.kind === 'karate' ? '#ffb14a' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
   c.restore();
 }
 /* ---------- Campagne 2, défi 1 : Ton reflet. Trois reflets de ton perso (1 PV chacun) copient tes gestes en miroir :
@@ -10402,7 +10539,7 @@ function render() {
   if (G.cd) drawCdGround(c, t);
   if (G.tw) drawTwGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
-  if (G.nj) { drawNjGround(c, t); drawArGround(c, t); drawRpGround(c, t); drawRlGround(c, t); }
+  if (G.nj) { drawNjGround(c, t); drawArGround(c, t); drawRpGround(c, t); drawRlGround(c, t); drawKrGround(c, t); }
   if (G.cu) drawCuGround(c, t);
   if (G.rf) drawRfGround(c, t);
   if (G.tombs && G.tombs.length) drawTombs(c, t);
@@ -13184,7 +13321,7 @@ function startCamp(i, note) {
   if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -13520,6 +13657,7 @@ function showEndCamp() {
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
     : c.duelist === 'roller' ? (won ? 'La Rockeuse range ses rollers !' : `La Rockeuse avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RL_HP}.`)
+    : c.duelist === 'karate' ? (won ? 'Le Karatéka s\'incline et te salue !' : `Le Karatéka avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${KR_HP}.`)
     : c.duelist === 'reaper' ? (won ? 'Le Faucheur retourne dans l\'ombre !' : `Le Faucheur avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RP_HP}.`)
     : c.ninja ? (won ? 'Le Ninja est vaincu !' : `Le Ninja avait encore ${G.nj ? G.nj.hp : '?'} PV sur 3.`)
     : c.split ? (won ? 'Les 7 Gloop ont éclaté !' : `Il restait ${G.players.filter(o => o.team === 1 && o.alive).length} Gloop.`)
