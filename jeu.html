@@ -3347,23 +3347,27 @@ function dkTick(dt) {
   // salves de foudre en attente
   if (D.boltQ) for (let i = D.boltQ.length - 1; i >= 0; i--) {
     const q = D.boltQ[i]; if (G.t < q.at) continue; D.boltQ.splice(i, 1);
-    const free = dkAllFree(); if (me.alive) dkBolt(Math.round(me.x), Math.round(me.y), q.Wb, 0);
+    const free = dkAllFree(), wl = G.warn.length; if (me.alive) dkBolt(Math.round(me.x), Math.round(me.y), q.Wb, 0);
     for (let j = 1; j < q.n && free.length; j++) { const k = free[(Math.random() * free.length) | 0]; dkBolt(k % COLS, (k / COLS) | 0, q.Wb, j * 0.06); }
+    if (!dkSurvivable()) { G.warn.length = wl; D.skipped = (D.skipped | 0) + 1; }   // salve impossible à éviter : elle ne tombe pas
   }
   if (D.heart > 0) {
     D.heart -= dt;
     if (D.heart <= 0) { D.heart = 0; D.castT = 0.5; dkText('Son cœur se referme', '#d9b3ff', 15); }
-    else if (D.phase >= 2) { D.drip = (D.drip || 0) - dt; if (D.drip <= 0) { D.drip = 0.9; dkMeteor(me, 1, true); } }   // déchaîné : quelques météores même cœur ouvert
+    else if (D.phase >= 2) { D.drip = (D.drip || 0) - dt; if (D.drip <= 0) { D.drip = 0.9; const wl = G.warn.length; dkMeteor(me, 1, true); if (!dkSurvivable()) G.warn.length = wl; } }   // déchaîné : quelques météores même cœur ouvert
     return;
   }
   D.castT -= dt;
   if (D.castT > 0 || !me.alive) return;
   // après un souffle (il s'épuise) ou tous les 3 sorts : son cœur s'ouvre, dès qu'il est arrêté sur une colonne
   if (D.openNext) { if (Math.abs(D.tx - D.hx) < 0.01) { D.openNext = false; dkOpenHeart(); } return; }
-  const kind = dkPick();
-  const busy = dkCast(kind);
-  // déchaîné : un second sort en même temps
-  if (D.phase >= 2 && kind !== 'souffle' && kind !== 'rideau') dkCast(kind === 'meteores' ? 'bombes' : 'meteores', true);
+  // le sort tiré, sinon un autre ; si aucun ne laisse de chance au joueur, il attend un peu
+  const first = dkPick(), others = Object.keys(DK_SPELLS).filter(k => k !== first).sort(() => Math.random() - 0.5);
+  let kind = null, busy = null;
+  for (const k of [first, ...others]) { busy = dkTryCast(k); if (busy !== null) { kind = k; D.last = k; break; } }
+  if (busy === null) { D.castT = 0.45; return; }
+  // déchaîné : un second sort en même temps (seulement s'il reste jouable)
+  if (D.phase >= 2 && kind !== 'souffle' && kind !== 'rideau') dkTryCast(kind === 'meteores' ? 'bombes' : 'meteores', true);
   D.since++; if (kind === 'souffle' || D.since >= 3) { D.openNext = true; D.since = 0; }
   D.castT = busy + DK_GAP[D.phase];
 }
@@ -3481,6 +3485,90 @@ function dkCast(kind, extra) {
   warnCells(ring, W, () => dkFire(ring)); warnCells(mid, 1.0, () => dkFire(mid), W);
   D.poseT = W + 1; return W + 1.3;
 }
+/* ---------- Brasimir : jamais de situation impossible (2026-12-10). Avant chaque sort (et chaque salve de foudre, chaque météore
+   du cœur ouvert, chaque pluie de petites flammes), on vérifie qu'un joueur humain peut encore s'en sortir : on calcule, case par case,
+   quand elle va brûler (avertissements, bombes et bombes en vol, flammes, brûlures, petites flammes), puis on cherche un chemin qui
+   survit, avec un temps de réaction et une vitesse un peu en dessous de la sienne. Sinon le sort est annulé et il en lance un autre
+   (ou il attend un peu). Demande du joueur : « parfois il fait un enchaînement de sorts qui fait que quasi toute la map est recouverte
+   de cases qui tuent ; c'est littéralement impossible d'éviter la mort ». ---------- */
+const DK_REACT = 0.35, DK_SPD_K = 0.85, DK_MARGIN = 0.08, DK_HORIZON = 7;
+function dkCross(x, y, R) {
+  const out = [idx(x, y)];
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let r = 1; r <= R; r++) {
+    const xx = x + dx * r, yy = y + dy * r; if (xx < 0 || yy < 0 || xx >= COLS || yy >= ROWS) break;
+    const k = idx(xx, yy), g = G.grid[k]; if (g === WALL || g === PILLAR || g === STONE) break;
+    out.push(k); if (g === CRATE) break;
+  }
+  return out;
+}
+function dkHazards() {
+  const H = new Map(), add = (k, a, b) => { if (b <= 0) return; let l = H.get(k); if (!l) H.set(k, l = []); l.push([Math.max(0, a) - DK_MARGIN, b + DK_MARGIN]); };
+  const D = G.dk, fire = [];   // fire : [case, début, fin] des feux sûrs (sorts, flammes), pour les réactions en chaîne
+  for (const w of G.warn) { const a = w.dur - w.t; for (const k of w.cells) fire.push([k, a, a + FLAME_DUR]); }
+  for (let k = 0; k < G.flameT.length; k++) if (G.flameT[k] > 0) fire.push([k, 0, G.flameT[k]]);
+  for (const [k, t] of D.burn) fire.push([k, 0, t]);
+  for (const [k, f] of D.fl) add(k, f.warn, f.t);
+  // bombes posées et bombes en vol : elles sautent à la fin de leur mèche, ou plus tôt si un feu les touche (réaction en chaîne)
+  const bombs = [];
+  for (const b of G.bombs) { const [x, y] = bombCell(b); bombs.push({ k: idx(x, y), land: 0, e: Math.max(0, b.timer), R: b.range, burn: b.burn || 0 }); }
+  for (const l of G.lobs) { const land = Math.max(0, l.dur - l.t); bombs.push({ k: l.k, land, e: land + l.fuse, R: l.range || 2, burn: l.burn || 0 }); }
+  for (const b of bombs) b.cells = dkCross(b.k % COLS, (b.k / COLS) | 0, b.R);
+  for (let it = 0; it < 4; it++) {
+    let ch = false;
+    for (const b of bombs) {
+      let e = b.e;
+      for (const [k, s0, e0] of fire) if (k === b.k && e0 > b.land && s0 < e) e = Math.max(b.land, s0) + CHAIN_DELAY;
+      for (const o of bombs) if (o !== b && o.cells.includes(b.k) && o.e + 0.05 < e && o.e >= b.land) e = o.e + CHAIN_DELAY;
+      if (e < b.e - 1e-3) { b.e = e; ch = true; }
+    }
+    if (!ch) break;
+  }
+  for (const [k, a, e] of fire) add(k, a, e);
+  for (const b of bombs) for (const k of b.cells) add(k, b.e, b.e + (b.burn || FLAME_DUR));
+  H.blocked = bombs;   // une bombe bloque sa case de son atterrissage à son explosion
+  return H;
+}
+const dkSurvivable = () => !!G.dkNoGuard || dkCanSurvive();   // G.dkNoGuard : pour les tests seulement
+function dkCanSurvive() {
+  const D = G.dk, me = G.players[0];
+  if (!D || !me || !me.alive) return true;
+  const H = dkHazards(); let end = 0; for (const l of H.values()) for (const [, b] of l) end = Math.max(end, b);
+  const horizon = Math.min(DK_HORIZON, end + 0.1);
+  if (horizon <= 0) return true;
+  const lethal = (k, a, b) => { const l = H.get(k); if (!l) return false; for (const [s, e] of l) if (s < b && e > a) return true; return false; };
+  const step = clamp(1 / (speedOf(me) * DK_SPD_K), 0.12, 0.34), k0 = idx(Math.round(me.x), Math.round(me.y));
+  const walk = (k, t) => G.grid[k] === EMPTY && !D.cells.has(k) && dkIn(k % COLS, (k / COLS) | 0) && !H.blocked.some(b => b.k === k && t >= b.land && t < b.e) && !(G.bombAt[k] && k !== k0 && !H.blocked.some(b => b.k === k));
+
+  if (lethal(k0, 0, DK_REACT)) return false;   // il faut au moins le temps de réagir
+  let cur = new Set([k0]), t = DK_REACT;
+  while (t < horizon && cur.size) {
+    const nxt = new Set();
+    for (const k of cur) {
+      if (!lethal(k, t, t + step)) nxt.add(k);   // rester sur place
+      if (lethal(k, t, t + step / 2)) continue;
+      const x = k % COLS, y = (k / COLS) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = idx(x + dx, y + dy); if (!nxt.has(n) && walk(n, t + step / 2) && !lethal(n, t + step / 2, t + step)) nxt.add(n); }
+    }
+    cur = nxt; t += step;
+  }
+  return cur.size > 0;
+}
+// lance un sort seulement s'il laisse une chance au joueur ; sinon tout ce qu'il a posé est retiré et on renvoie null
+function dkTryCast(kind, extra) {
+  const D = G.dk, snap = { tx: D.tx, wait: D.wait, dash: D.dash, boltQ: D.boltQ, poseT: D.poseT, pose: D.pose, flip: D.flip, spell: D.spell, spellT: D.spellT };
+  const wl = G.warn.length, ll = G.lobs.length, pl = G.particles.length, sp = Sfx.play, sb = Sfx.boom;
+  Sfx.play = Sfx.boom = () => {};
+  let busy;
+  try { busy = dkCast(kind, extra); } finally { Sfx.play = sp; Sfx.boom = sb; }
+  if (dkSurvivable()) {
+    if (!extra) Sfx.play('njcast');
+    if (kind === 'bombes' || kind === 'soufre') Sfx.play('throw'); else if (kind === 'rideau') Sfx.boom('classic', 0.6, 1);
+    return busy;
+  }
+  G.warn.length = wl; G.lobs.length = ll; if (G.particles.length > pl) G.particles.length = pl; Object.assign(D, snap);
+  D.skipped = (D.skipped | 0) + 1;
+  return null;
+}
 function dkOpenHeart() {
   const D = G.dk; D.heart = D.heartMax = DK_HEART[D.phase]; D.pose = 'castF'; D.poseT = D.heart; D.drip = 0.6; D.hx = D.tx = Math.round(D.hx);
   dkText('Son cœur s\'ouvre !', '#ff8ad8', 20); Sfx.play('sudden');
@@ -3517,13 +3605,16 @@ function dkHit(b, kind) {
 function dkFlames(D) {
   const free = dkAllFree(), n = [10, 13, 16][D.phase], me = G.players[0];
   for (let i = free.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [free[i], free[j]] = [free[j], free[i]]; }
-  let put = 0;
+  let put = 0; const added = [];
   for (const k of free) {
     if (put >= n) break;
     const x = k % COLS, y = (k / COLS) | 0;
     if (me.alive && Math.abs(x - me.x) + Math.abs(y - me.y) < 1.5) continue;   // pas sous ses pieds
-    D.fl.set(k, { t: 5.7, warn: 0.7, seed: Math.random() * 10 }); put++;
+    D.fl.set(k, { t: 5.7, warn: 0.7, seed: Math.random() * 10 }); put++; added.push(k);
   }
+  // pas de pluie de flammes qui enferme le joueur : on retire les plus proches de lui jusqu'à ce qu'il puisse s'en sortir
+  added.sort((a, b) => (Math.abs(a % COLS - me.x) + Math.abs(((a / COLS) | 0) - me.y)) - (Math.abs(b % COLS - me.x) + Math.abs(((b / COLS) | 0) - me.y)));
+  while (added.length && !dkSurvivable()) D.fl.delete(added.shift());
   addP({ kind: 'text', x: (D.hx + 0.5) * T, y: (DK_Y1 + 1.4) * T, vx: 0, vy: -26, life: 1.4, max: 1.4, size: 20, color: '#9fdcff', text: 'Bouclier ! Flammes !' });
   Sfx.play('njcast'); D.pose = 'castF'; D.poseT = 0.7;
 }
@@ -15663,7 +15754,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { gameXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
