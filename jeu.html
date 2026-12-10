@@ -13132,7 +13132,7 @@ function drawLabBar(c, t) {
 /* ---------- Campagne 1, défi 2 : la marée de Glouboums (2026-12-10, remplace la course aux bonus). Sur la carte du battle royale
    (45 × 39, places dégagées, caméra qui suit, déplacement libre), des Glouboums lents (slimes avec une bombe sur le dos) arrivent
    sans arrêt autour de toi : souffles-en 10 avant la fin du temps. Ils vont vers toi quand ils te voient ; s'ils te touchent, ils
-   explosent (explosion de portée 1). Soufflés, ils explosent aussi : réactions en chaîne. Ce ne sont pas des joueurs ni des persos
+   explosent (explosion de portée 1). Soufflés, ils explosent aussi : réactions en chaîne. Une bombe poussée sur eux les fait exploser aussitôt. Ce ne sont pas des joueurs ni des persos
    à débloquer : de simples monstres (G.hd.mobs), planche assets/perso-glouboum.png (outils/persos/build9.py). ---------- */
 const GLB_IMG = loadSheet(`assets/perso-glouboum.png?v=${SPR_V}`);
 const GLB_RECTS = {"down": [[0, 0, 78, 132, 40.0, 132], [80, 0, 78, 134, 40.0, 134], [0, 0, 78, 132, 40.0, 132]], "up": [[160, 0, 76, 123, 38.0, 123], [238, 0, 74, 127, 36.0, 127], [160, 0, 76, 123, 38.0, 123]], "right": [[314, 0, 78, 124, 40.0, 124], [394, 0, 80, 123, 42.0, 123], [476, 0, 80, 134, 40.0, 134]], "bomb": [[558, 0, 48, 72, 24.0, 72]], "big": [[608, 0, 149, 220, 78.0, 220]]};
@@ -13181,10 +13181,12 @@ function hdTick(dt) {
   for (let i = H.mobs.length - 1; i >= 0; i--) {
     const m = H.mobs[i]; m.ph += dt;
     if (m.plop > 0) { m.plop -= dt; continue; }
-    // soufflé par une explosion : sa bombe saute aussi (un peu après : réaction en chaîne)
-    if (G.flameT[idx(Math.round(m.x), Math.round(m.y))] > 0) {
+    // soufflé par une explosion : sa bombe saute aussi (un peu après : réaction en chaîne) ;
+    // une bombe poussée qui lui arrive dessus : il explose tout de suite
+    const hitK = G.bombs.some(b => (b.mdx || b.mdy) && Math.abs(b.x + b.mdx * b.prog - m.x) < 0.8 && Math.abs(b.y + b.mdy * b.prog - m.y) < 0.8);
+    if (hitK || G.flameT[idx(Math.round(m.x), Math.round(m.y))] > 0) {
       H.mobs.splice(i, 1); H.killed++; H.flash = 0.4; hdSplat(m.x, m.y); Sfx.play('poof');
-      H.booms.push({ x: Math.round(m.x), y: Math.round(m.y), t: HD_CHAIN });
+      if (hitK) { H.kicks = (H.kicks | 0) + 1; hdExplode(Math.round(m.x), Math.round(m.y)); } else H.booms.push({ x: Math.round(m.x), y: Math.round(m.y), t: HD_CHAIN });
       addP({ kind: 'text', x: (m.x + 0.5) * T, y: (m.y + 0.5) * T - 24, vx: 0, vy: -26, life: 1, max: 1, size: 16, color: '#9fe6ff', text: `${Math.min(H.killed, HD_GOAL)}/${HD_GOAL}` });
       if (H.killed >= HD_GOAL && !H.done) { H.done = true; me.shield = 9; G.rageMsg = [`${HD_GOAL} Glouboums !`, 'La marée est repoussée']; G.rageFlash = 1.6; Sfx.play('win'); }
       continue;
