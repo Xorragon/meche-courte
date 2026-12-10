@@ -1947,8 +1947,8 @@ const CAMP = [
   { name: 'Le Karatéka', desc: 'Le Karatéka renvoie d\'un coup de pied les bombes qu\'on lui colle. Pose-les à distance, ou piège-le quand il frappe. Souffle-le trois fois !',
     foe: CHARS.findIndex(ch => ch.key === 'karateka'), lv: 3, ninja: true, duelist: 'karate', wins: 1, inset: 2, crates: 0.45, time: 180 },
   // défi 4 (2026-12-10) : le labyrinthe, tiré au hasard à chaque essai (labInit)
-  { name: 'Le labyrinthe', desc: 'Un grand labyrinthe de pierre : trouve la sortie avant la fin du temps ! La flèche dorée montre la direction. Les sabliers rendent du temps ; les feux follets en volent, sauf si tu les souffles.',
-    foe: LAB_SKIN, dname: 'Le labyrinthe', maze: true, wins: 1, cols: 25, rows: 21, noCrates: true, time: 150, spawns: { 0: [1, 1, 'right'] } },
+  { name: 'Le labyrinthe', desc: 'Trouve les 3 clés dorées pour ouvrir la sortie du labyrinthe. Mais la Momie se réveille et te suit partout ! Si elle t\'attrape, retour au départ. Une explosion l\'assomme quelques secondes.',
+    foe: LAB_SKIN, dname: 'Le labyrinthe', maze: true, wins: 1, cols: 21, rows: 17, noCrates: true, time: 180, spawns: { 0: [1, 1, 'right'] } },
   { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
   { name: 'Premier duel', desc: 'Un ordi débutant t\'attend sur une petite arène. Idéal pour se faire la main.', foe: 4, lv: 2, inset: 2, wins: 2 },
@@ -10647,6 +10647,7 @@ function render() {
     if (G.dk && y === 1) drawDkBack(c, t);
     if (G.asc && G.asc.kegs.size) ascDrawRow(c, y, t);
     if (G.hd && G.hd.mobs.length) hdDrawRow(c, y, t);
+    if (G.lab) labDrawRow(c, y, t);
     for (const b of bombRows[y]) { const bx = b.x + b.mdx * b.prog, by = b.y + b.mdy * b.prog; if (bx >= vx0 - 1 && bx <= vx1 + 1) drawBomb(c, (bx + 0.5) * T, (by + 0.5) * T, b, t); }
     for (const p of heroRows[y]) {
       if (p.x < vx0 - 1 || p.x > vx1 + 1) continue;
@@ -10740,7 +10741,7 @@ function render() {
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('horde')) drawBanner(c, 'La marée de Gloop', `Souffle ${HD_GOAL} Gloop avant la fin du temps, ne te laisse pas toucher`, '#f3e5c0', (1.7 - tt) * 6);
-    else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve la sortie : la flèche dorée montre la direction', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve les 3 clés, puis la sortie. Gare à la Momie !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papy !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
@@ -10764,8 +10765,8 @@ function render() {
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.hd ? { touch: 'Un Gloop t\'a attrapé', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? (G.lab.why === 'dead' ? 'Soufflé par ta propre bombe' : 'Temps écoulé') : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as trouvé la sortie' : G.hd ? `${HD_GOAL} Gloop soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.hd ? { touch: 'Un Gloop t\'a attrapé', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à la Momie' : G.hd ? `${HD_GOAL} Gloop soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -10793,6 +10794,7 @@ function render() {
   if (G.cd && inGame()) drawCdBar(c, t);
   if (G.race && inGame()) drawRaceBar(c, t);
   if (G.hd && inGame()) drawHdBar(c, t);
+  if (G.lab && inGame()) drawLabBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
 }
@@ -12915,13 +12917,14 @@ function openCamp(just, res, detail) {
   if (detail || campJust >= 0 || campRes) { campEl.classList.remove('hub'); renderCamp(); try { $('#camp-go').focus({ preventScroll: true }); } catch (e) {} }
   else campShowHub();
 }
-/* ---------- Campagne 1, défi 4 : le labyrinthe (2026-12-10). Un grand labyrinthe de pierre (25 × 21, la caméra suit) tiré au hasard
-   à chaque essai : trouve la sortie, en bas à droite, avant la fin du temps. Une flèche dorée montre la direction de la sortie
-   (pas le chemin). Des caisses bouchent quelques couloirs et quelques murs sont des caisses : des raccourcis à faire sauter.
-   Des sabliers au fond des culs-de-sac rendent du temps. Des feux follets errent : s'ils te touchent, tu perds 10 s ;
-   souffle-les pour gagner 5 s (ils reviennent un peu plus tard, ailleurs). ---------- */
-const LAB_SHORTCUT = 0.12, LAB_PLUGS = 6, LAB_GLASS = 4, LAB_GLASS_T = 10;
-const LAB_WISPS = 3, LAB_WISP_V = 1.7, LAB_WISP_COST = 10, LAB_WISP_GAIN = 5, LAB_WISP_BACK = 6, LAB_WISP_SAFE = 1.6;
+/* ---------- Campagne 1, défi 4 : le labyrinthe (2026-12-10 ; revu le même jour, « pas très amusant » : plus petit, 3 clés à
+   trouver pour ouvrir la sortie, et la Momie qui te poursuit). Labyrinthe de piliers 21 × 17 tiré au hasard à chaque essai.
+   La flèche dorée montre la clé la plus proche, puis la sortie. La Momie se réveille au bout de 4 s près de la sortie et
+   te suit partout par le plus court chemin, un peu moins vite que toi (plus vite à chaque clé) ; elle s'arrête devant les bombes,
+   et une explosion l'assomme 5 s.
+   Elle t'attrape : retour au départ (les clés restent) et elle retourne dormir 5 s près de la sortie. Quelques murs sont des caisses (raccourcis) et quelques caisses bouchent des couloirs. ---------- */
+const LAB_SHORTCUT = 0.12, LAB_PLUGS = 4, LAB_KEYS = 3;
+const LAB_MUM_WAKE = 5, LAB_MUM_V = [2.0, 2.2, 2.4, 2.6], LAB_MUM_STUN = 5, LAB_BACK_SHIELD = 1.5;   // vitesse de la Momie selon le nombre de clés ramassées (toi : 4)
 const labCell = (x, y) => x >= 1 && y >= 1 && x <= COLS - 2 && y <= ROWS - 2 && x % 2 === 1 && y % 2 === 1;
 function labInit() {
   const g = G.grid;
@@ -12937,128 +12940,163 @@ function labInit() {
     const [dx, dy] = nb[0]; g[idx(x + dx, y + dy)] = EMPTY; seen.add(idx(x + dx * 2, y + dy * 2)); stack.push([x + dx * 2, y + dy * 2]);
   }
   const ex = COLS - 2, ey = ROWS - 2, exit = idx(ex, ey), far = (x, y, d) => Math.abs(x - 1) + Math.abs(y - 1) >= d && Math.abs(x - ex) + Math.abs(y - ey) >= 3;
-  // culs-de-sac (avant les caisses) : les sabliers y vont, les plus éloignés les uns des autres
+  // les 3 clés : au fond de culs-de-sac, loin du départ et loin les unes des autres
   const ends = [];
   for (let y = 1; y < ROWS - 1; y += 2) for (let x = 1; x < COLS - 1; x += 2) if (far(x, y, 6) && NB.filter(([dx, dy]) => g[idx(x + dx, y + dy)] === EMPTY).length === 1) ends.push([x, y]);
-  const glass = new Set();
-  for (const [x, y] of shuffled(ends)) {
-    if (glass.size >= LAB_GLASS) break;
-    if ([...glass].some(k => Math.abs(k % COLS - x) + Math.abs(((k / COLS) | 0) - y) < 7)) continue;
-    glass.add(idx(x, y));
+  const keys = new Set();
+  for (const minD of [10, 7, 4, 0]) for (const [x, y] of shuffled(ends)) {
+    if (keys.size >= LAB_KEYS) break;
+    if ([...keys].some(k => Math.abs(k % COLS - x) + Math.abs(((k / COLS) | 0) - y) < minD) || keys.has(idx(x, y))) continue;
+    keys.add(idx(x, y));
   }
   // raccourcis : quelques murs entre deux salles deviennent des caisses
   for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
     const k = idx(x, y); if (g[k] !== PILLAR || (x % 2) === (y % 2)) continue;
     if (Math.random() < LAB_SHORTCUT) g[k] = CRATE;
   }
-  // bouchons : des caisses en travers de quelques couloirs (pas près du départ ni de la sortie, ni sur un sablier)
+  // bouchons : des caisses en travers de quelques couloirs (pas près du départ ni de la sortie, ni à côté d'une clé)
   const lanes = [];
   for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) { const k = idx(x, y); if (g[k] === EMPTY && (x % 2) !== (y % 2) && far(x, y, 5)) lanes.push(k); }
   let plugs = 0;
-  for (const k of shuffled(lanes)) { if (plugs >= LAB_PLUGS) break; const x = k % COLS, y = (k / COLS) | 0; if (NB.some(([dx, dy]) => glass.has(idx(x + dx, y + dy)))) continue; g[k] = CRATE; plugs++; }
+  for (const k of shuffled(lanes)) { if (plugs >= LAB_PLUGS) break; const x = k % COLS, y = (k / COLS) | 0; if (NB.some(([dx, dy]) => keys.has(idx(x + dx, y + dy)))) continue; g[k] = CRATE; plugs++; }
   g[exit] = EMPTY;
-  const L = { exit, ex, ey, glass, wisps: [], won: false, endT: 0, why: '', t: 0, got: 0, hit: 0, pop: 0, arrow: 0 };
-  for (let j = 0; j < LAB_WISPS; j++) L.wisps.push(labWisp(L, null, 1.5 + j * 1.2));
-  return L;
+  const mum = { x: ex, y: ey, tx: ex, ty: ey, dx: 0, dy: -1, wake: LAB_MUM_WAKE, stun: 0, ph: 0, awake: false };
+  return { exit, ex, ey, keys, got: 0, open: false, mum, won: false, endT: 0, why: '', t: 0, arrow: 0, lockMsg: 0, stuns: 0, caught: 0 };
 }
-// un feu follet sur une salle libre, loin du joueur (back : il apparaît dans back secondes)
-function labWisp(L, o, back) {
-  const me = G.players[0], px = me ? Math.round(me.x) : 1, py = me ? Math.round(me.y) : 1, cand = [];
-  for (let y = 1; y < ROWS - 1; y += 2) for (let x = 1; x < COLS - 1; x += 2) {
-    const k = idx(x, y);
-    if (G.grid[k] === EMPTY && !G.bombAt[k] && k !== L.exit && Math.abs(x - px) + Math.abs(y - py) >= 10 && !L.wisps.some(w => w !== o && w.tx === x && w.ty === y)) cand.push([x, y]);
-  }
-  const [x, y] = cand.length ? cand[(Math.random() * cand.length) | 0] : [COLS - 2, 1];
-  return Object.assign(o || {}, { x, y, tx: x, ty: y, dx: 0, dy: 0, back, ph: Math.random() * TAU });
+// le but du moment : la clé la plus proche, puis la sortie
+function labGoal(L, me) {
+  if (L.open) return [L.ex, L.ey];
+  let best = null, bd = 1e9;
+  for (const k of L.keys) { const x = k % COLS, y = (k / COLS) | 0, d = Math.abs(x - me.x) + Math.abs(y - me.y); if (d < bd) { bd = d; best = [x, y]; } }
+  return best || [L.ex, L.ey];
 }
-const labOpen = (x, y) => { const k = idx(x, y); return x >= 1 && y >= 1 && x <= COLS - 2 && y <= ROWS - 2 && G.grid[k] === EMPTY && !G.bombAt[k]; };
 function labTick(dt) {
   const L = G.lab, me = G.players[0];
   if (L.won) return;
-  L.t += dt; L.arrow += dt;
+  L.t += dt; L.arrow += dt; if (L.lockMsg > 0) L.lockMsg -= dt;
   const mx = Math.round(me.x), my = Math.round(me.y), mk = idx(mx, my);
-  // sablier ramassé
-  if (me.alive && L.glass.has(mk)) {
-    L.glass.delete(mk); G.time += LAB_GLASS_T; L.got++;
-    njText(me, `+${LAB_GLASS_T} s`, '#ffe08a', 20); Sfx.play('pickup');
-    for (let j = 0; j < 12; j++) { const a = Math.random() * TAU, sp = 50 + Math.random() * 100; addP({ kind: 'spark', x: (mx + 0.5) * T, y: (my + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.6, max: 0.6, size: 2.6, color: j % 2 ? '#ffe08a' : '#fff8d8' }); }
+  // une clé ramassée
+  if (me.alive && L.keys.has(mk)) {
+    L.keys.delete(mk); L.got++; L.arrow = 0;
+    njText(me, `Clé ${L.got}/${LAB_KEYS}`, '#ffe08a', 20); Sfx.play('pickup');
+    for (let j = 0; j < 14; j++) { const a = Math.random() * TAU, sp = 50 + Math.random() * 110; addP({ kind: 'spark', x: (mx + 0.5) * T, y: (my + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.6, max: 0.6, size: 2.6, color: j % 2 ? '#ffe08a' : '#fff8d8' }); }
+    if (L.got >= LAB_KEYS) { L.open = true; G.rageMsg = ['La sortie est ouverte !', 'Fonce, la Momie accélère']; G.rageFlash = 1.8; Sfx.play('win'); }
+    else if (L.mum.awake) { G.rageMsg = [`Clé ${L.got} sur ${LAB_KEYS}`, 'La Momie accélère…']; G.rageFlash = 1.2; }
   }
-  // feux follets : ils errent de salle en salle, sans faire demi-tour (sauf au fond d'un cul-de-sac)
-  for (const w of L.wisps) {
-    w.ph += dt;
-    if (w.back > 0) { w.back -= dt; continue; }
-    const wk = idx(Math.round(w.x), Math.round(w.y));
-    if (G.flameT[wk] > 0) {   // soufflé : +5 s, il revient plus tard, ailleurs
-      G.time += LAB_WISP_GAIN; L.pop++;
-      addP({ kind: 'text', x: (w.x + 0.5) * T, y: (w.y + 0.5) * T - 20, vx: 0, vy: -26, life: 1.2, max: 1.2, size: 18, color: '#9ff3ff', text: `+${LAB_WISP_GAIN} s` });
-      labPuff(w.x, w.y); Sfx.play('poof'); labWisp(L, w, LAB_WISP_BACK); continue;
-    }
-    if (me.alive && !(me.shield > 0) && Math.abs(w.x - me.x) < 0.62 && Math.abs(w.y - me.y) < 0.62) {   // il te touche : -10 s
-      G.time = Math.max(0, G.time - LAB_WISP_COST); L.hit++; me.shield = LAB_WISP_SAFE;
-      njText(me, `−${LAB_WISP_COST} s`, '#ff9a8a', 20); Sfx.play('halt'); if (!reduceMotion) G.shake = Math.max(G.shake, 3);
-      labPuff(w.x, w.y); labWisp(L, w, LAB_WISP_BACK * 0.7); continue;
-    }
-    let step = LAB_WISP_V * dt;
-    while (step > 0) {
-      const ddx = w.tx - w.x, ddy = w.ty - w.y, d = Math.abs(ddx) + Math.abs(ddy);
-      if (d <= 1e-4) {
-        w.x = w.tx; w.y = w.ty;
-        const opts = NB.filter(([dx, dy]) => labOpen(w.tx + dx, w.ty + dy));
-        const fwd = opts.filter(([dx, dy]) => dx !== -w.dx || dy !== -w.dy);
-        const pick = (fwd.length ? fwd : opts);
-        if (!pick.length) break;
-        const [dx, dy] = pick[(Math.random() * pick.length) | 0]; w.dx = dx; w.dy = dy; w.tx += dx; w.ty += dy;
-        continue;
-      }
-      if (!labOpen(w.tx, w.ty) && d > 0.5) { w.tx = Math.round(w.x - w.dx * 0.5); w.ty = Math.round(w.y - w.dy * 0.5); w.dx = -w.dx; w.dy = -w.dy; }   // une bombe ou une caisse vient de se mettre en travers
-      const s0 = Math.min(step, d); w.x += Math.sign(ddx) * s0; w.y += Math.sign(ddy) * s0; step -= s0;
-    }
-  }
+  labMumTick(L, me, dt);
   // la sortie
   if (me.alive && mk === L.exit && Math.abs(me.x - mx) + Math.abs(me.y - my) < 0.4) {
-    L.won = true; me.shield = 9; Sfx.play('win'); G.rageMsg = ['La sortie !', 'Tu es sorti du labyrinthe']; G.rageFlash = 1.6;
-    for (let j = 0; j < 26; j++) { const a = Math.random() * TAU, sp = 80 + Math.random() * 160; addP({ kind: 'spark', x: (mx + 0.5) * T, y: (my + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.8, max: 0.8, size: 3, color: j % 2 ? '#ffe08a' : '#fff8d8' }); }
+    if (!L.open) { if (L.lockMsg <= 0) { njText(me, `Fermé : encore ${LAB_KEYS - L.got} clé${LAB_KEYS - L.got > 1 ? 's' : ''}`, '#ffd0a0', 15); Sfx.play('halt'); L.lockMsg = 2; } }
+    else {
+      L.won = true; me.shield = 9; Sfx.play('win'); G.rageMsg = ['La sortie !', 'Tu as échappé à la Momie']; G.rageFlash = 1.6;
+      for (let j = 0; j < 26; j++) { const a = Math.random() * TAU, sp = 80 + Math.random() * 160; addP({ kind: 'spark', x: (mx + 0.5) * T, y: (my + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.8, max: 0.8, size: 3, color: j % 2 ? '#ffe08a' : '#fff8d8' }); }
+    }
   }
 }
-function labPuff(x, y) {
-  for (let j = 0; j < 14; j++) { const a = Math.random() * TAU, sp = 50 + Math.random() * 110; addP({ kind: 'spark', x: (x + 0.5) * T, y: (y + 0.5) * T - 8, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 0.55, max: 0.55, size: 2.6, color: j % 2 ? '#8ff0ff' : '#e8fdff' }); }
+// la Momie : elle dort 4 s, puis te suit par le plus court chemin ; une explosion l'assomme 5 s
+function labMumTick(L, me, dt) {
+  const M = L.mum; M.ph += dt;
+  if (!M.awake) {
+    if ((M.wake -= dt) <= 0) { M.awake = true; G.rageMsg = ['La Momie se réveille !', 'Elle s\'arrête devant tes bombes, et l\'explosion l\'assomme']; G.rageFlash = 2; Sfx.play('njcast'); }
+    return;
+  }
+  if (M.stun > 0) { M.stun -= dt; return; }
+  if (G.flameT[idx(Math.round(M.x), Math.round(M.y))] > 0) {
+    M.stun = LAB_MUM_STUN; L.stuns++; Sfx.play('halt'); if (!reduceMotion) G.shake = Math.max(G.shake, 3);
+    addP({ kind: 'text', x: (M.x + 0.5) * T, y: (M.y + 0.5) * T - 44, vx: 0, vy: -24, life: 1.3, max: 1.3, size: 18, color: '#ffe08a', text: 'Assommée !' });
+    return;
+  }
+  if (me.alive && !(me.shield > 0) && Math.abs(M.x - me.x) < 0.62 && Math.abs(M.y - me.y) < 0.62) {
+    // attrapé : retour au départ (tes clés restent), et la Momie retourne dormir près de la sortie
+    L.caught++; fx('crate', Math.round(me.x), Math.round(me.y)); Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 4);
+    me.x = 1; me.y = 1; me.moving = false; me.shield = LAB_BACK_SHIELD; G.camSnap = true;
+    njText(me, 'Attrapé ! Retour au départ', '#ffd0a0', 16);
+    Object.assign(M, { x: L.ex, y: L.ey, tx: L.ex, ty: L.ey, dx: 0, dy: -1, awake: false, wake: LAB_MUM_WAKE, stun: 0 });
+    return;
+  }
+  // distances jusqu'à toi, en marchant (les caisses barrent le chemin ; une bombe, non : elle attend devant, et l'explosion l'assomme)
+  const dist = new Int16Array(COLS * ROWS).fill(-1);
+  if (me.alive) { const q = [idx(Math.round(me.x), Math.round(me.y))]; dist[q[0]] = 0; for (let i = 0; i < q.length; i++) { const k = q[i], x = k % COLS, y = (k / COLS) | 0; for (const [dx, dy] of NB) { const n = idx(x + dx, y + dy); if (dist[n] < 0 && G.grid[n] === EMPTY) { dist[n] = dist[k] + 1; q.push(n); } } } }
+  let step = LAB_MUM_V[Math.min(L.got, LAB_MUM_V.length - 1)] * dt;
+  while (step > 0) {
+    const ddx = M.tx - M.x, ddy = M.ty - M.y, d = Math.abs(ddx) + Math.abs(ddy);
+    if (d <= 1e-4) {
+      M.x = M.tx; M.y = M.ty;
+      const opts = NB.filter(([dx, dy]) => labWalk(M.tx + dx, M.ty + dy)); if (!opts.length) break;
+      const here = dist[idx(M.tx, M.ty)];
+      let pick = here > 0 ? opts.find(([dx, dy]) => dist[idx(M.tx + dx, M.ty + dy)] === here - 1) : null;
+      if (pick && G.bombAt[idx(M.tx + pick[0], M.ty + pick[1])]) { M.dx = pick[0]; M.dy = pick[1]; break; }   // une bombe sur son chemin : elle attend devant
+      if (!pick) { const ok = opts.filter(([dx, dy]) => !G.bombAt[idx(M.tx + dx, M.ty + dy)]); if (!ok.length) break; opts.length = 0; opts.push(...ok); }
+      if (!pick) { const fwd = opts.filter(([dx, dy]) => dx !== -M.dx || dy !== -M.dy); const o = fwd.length ? fwd : opts; pick = o[(Math.random() * o.length) | 0]; }   // chemin barré : elle erre
+      M.dx = pick[0]; M.dy = pick[1]; M.tx += M.dx; M.ty += M.dy;
+      continue;
+    }
+    if (d > 0.5 && G.bombAt[idx(M.tx, M.ty)]) { M.tx = Math.round(M.x - M.dx * 0.5); M.ty = Math.round(M.y - M.dy * 0.5); }   // une bombe vient d'être posée devant elle : elle recule d'un pas
+    const s0 = Math.min(step, d); M.x += Math.sign(ddx) * s0; M.y += Math.sign(ddy) * s0; step -= s0;
+  }
 }
-// au sol : la sortie (un portail doré) et les sabliers
+const labWalk = (x, y) => x >= 1 && y >= 1 && x <= COLS - 2 && y <= ROWS - 2 && G.grid[idx(x, y)] === EMPTY;   // la Momie : seules les caisses et les piliers l'arrêtent
+// au sol : la sortie (grille fermée, puis portail doré) et les clés
 function drawLabGround(c, t) {
   const L = G.lab;
   { const x = (L.ex + 0.5) * T, y = (L.ey + 0.5) * T, q = 0.5 + 0.5 * Math.sin(t * 3);
     c.save();
-    const g = c.createRadialGradient(x, y, 2, x, y, T * 1.3); g.addColorStop(0, `rgba(255,236,150,${(0.75 + 0.2 * q).toFixed(3)})`); g.addColorStop(0.45, 'rgba(255,190,60,.45)'); g.addColorStop(1, 'rgba(255,170,40,0)');
-    c.fillStyle = g; c.fillRect(x - T * 1.3, y - T * 1.3, T * 2.6, T * 2.6);
-    c.strokeStyle = '#ffe9a0'; c.lineWidth = 3; c.setLineDash([7, 6]); c.lineDashOffset = -t * 20;
-    c.beginPath(); c.arc(x, y, T * 0.36, 0, TAU); c.stroke(); c.setLineDash([]);
-    c.globalCompositeOperation = 'lighter';
-    for (let j = 0; j < 5; j++) { const f = (t * 0.6 + j / 5) % 1, sx = x + Math.sin(j * 2.3 + t) * T * 0.28, sy = y + T * 0.2 - f * T * 1.1; c.globalAlpha = (1 - f) * 0.9; c.fillStyle = '#ffe9a0'; c.beginPath(); c.arc(sx, sy, 2.2, 0, TAU); c.fill(); }
+    if (L.open) {
+      const g = c.createRadialGradient(x, y, 2, x, y, T * 1.3); g.addColorStop(0, `rgba(255,236,150,${(0.75 + 0.2 * q).toFixed(3)})`); g.addColorStop(0.45, 'rgba(255,190,60,.45)'); g.addColorStop(1, 'rgba(255,170,40,0)');
+      c.fillStyle = g; c.fillRect(x - T * 1.3, y - T * 1.3, T * 2.6, T * 2.6);
+      c.strokeStyle = '#ffe9a0'; c.lineWidth = 3; c.setLineDash([7, 6]); c.lineDashOffset = -t * 20;
+      c.beginPath(); c.arc(x, y, T * 0.36, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < 5; j++) { const f = (t * 0.6 + j / 5) % 1, sx = x + Math.sin(j * 2.3 + t) * T * 0.28, sy = y + T * 0.2 - f * T * 1.1; c.globalAlpha = (1 - f) * 0.9; c.fillStyle = '#ffe9a0'; c.beginPath(); c.arc(sx, sy, 2.2, 0, TAU); c.fill(); }
+    } else {
+      // grille fermée et cadenas
+      c.fillStyle = 'rgba(30,24,18,.55)'; c.fillRect(x - T / 2 + 4, y - T / 2 + 4, T - 8, T - 8);
+      c.strokeStyle = '#7d6a52'; c.lineWidth = 3;
+      for (let j = -1; j <= 1; j++) { c.beginPath(); c.moveTo(x + j * 11, y - T / 2 + 6); c.lineTo(x + j * 11, y + T / 2 - 6); c.stroke(); }
+      c.beginPath(); c.moveTo(x - T / 2 + 6, y); c.lineTo(x + T / 2 - 6, y); c.stroke();
+      c.fillStyle = '#e8b84a'; c.strokeStyle = '#5a3a08'; c.lineWidth = 1.5; rr(c, x - 6, y - 2, 12, 10, 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(x, y - 2, 4, Math.PI, 0); c.stroke();
+    }
     c.restore(); }
-  for (const k of L.glass) drawHourglass(c, (k % COLS + 0.5) * T, ((k / COLS) | 0) * T + T / 2 + Math.sin(t * 3 + k) * 2.5, t);
+  for (const k of L.keys) drawLabKey(c, (k % COLS + 0.5) * T, ((k / COLS) | 0) * T + T / 2 + Math.sin(t * 3 + k) * 2.5, t);
 }
-function drawHourglass(c, x, y, t) {
+function drawLabKey(c, x, y, t) {
   c.save(); c.translate(x, y);
-  const g = c.createRadialGradient(0, 0, 2, 0, 0, 20); g.addColorStop(0, 'rgba(255,225,130,.55)'); g.addColorStop(1, 'rgba(255,200,80,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 20, 0, TAU); c.fill();
-  c.fillStyle = '#6b4320'; c.fillRect(-10, -14, 20, 4); c.fillRect(-10, 10, 20, 4);
-  c.fillStyle = 'rgba(220,240,255,.85)'; c.strokeStyle = '#4a3016'; c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(-7, -10); c.lineTo(7, -10); c.lineTo(1.5, 0); c.lineTo(7, 10); c.lineTo(-7, 10); c.lineTo(-1.5, 0); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = '#f2b640'; c.beginPath(); c.moveTo(-4.5, -7); c.lineTo(4.5, -7); c.lineTo(0.8, -1); c.lineTo(-0.8, -1); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(-6, 10); c.lineTo(6, 10); c.lineTo(0, 4.5); c.closePath(); c.fill();
+  const g = c.createRadialGradient(0, 0, 2, 0, 0, 22); g.addColorStop(0, 'rgba(255,225,120,.6)'); g.addColorStop(1, 'rgba(255,200,80,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 22, 0, TAU); c.fill();
+  c.rotate(-0.6 + Math.sin(t * 2) * 0.15);
+  c.fillStyle = '#ffd35a'; c.strokeStyle = '#6b4310'; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(-7, 0, 6, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#6b4310'; c.beginPath(); c.arc(-7, 0, 2.2, 0, TAU); c.fill();
+  c.fillStyle = '#ffd35a'; c.fillRect(-1.5, -2, 14, 4); c.strokeRect(-1.5, -2, 14, 4);
+  c.fillRect(8, 2, 3, 4); c.strokeRect(8, 2, 3, 4); c.fillRect(3.5, 2, 3, 3); c.strokeRect(3.5, 2, 3, 3);
   c.restore();
 }
-// en hauteur : les feux follets, le panneau « Sortie » et la flèche dorée autour de toi
+// la Momie, dans sa rangée (comme les persos)
+function labDrawRow(c, y, t) {
+  const M = G.lab.mum; if (Math.round(M.y) !== y) return;
+  const sk = CHARS.findIndex(ch => ch.key === 'momie'), hx = (M.x + 0.5) * T, hy = (M.y + 0.5) * T;
+  if (!M.awake) {   // elle dort : couchée dans un nuage de poussière
+    c.save(); c.globalAlpha = 0.75; drawChar(c, hx, hy, sk, palFor(1), 'down', 0, false, t, { noShadow: true }); c.restore();
+    c.save(); c.font = '800 15px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.fillStyle = '#e8e0c8'; c.fillText('z', hx + 14, hy - 36 - (t * 12 % 10)); c.fillText('z', hx + 22, hy - 48 - ((t * 12 + 5) % 10)); c.restore();
+    return;
+  }
+  const st = M.stun > 0;
+  if (st) { c.save(); c.translate(hx, hy + 14); c.rotate(Math.sin(t * 18) * 0.08); c.translate(-hx, -(hy + 14)); }
+  drawChar(c, hx, hy, sk, palFor(1), st ? 'down' : faceOf(M.dx, M.dy), (M.ph * 8) % TAU, !st, t, { noShadow: false });
+  if (st) {
+    c.restore();
+    for (let j = 0; j < 3; j++) { const a = t * 4 + j * TAU / 3; c.save(); c.fillStyle = '#ffe08a'; c.font = '700 13px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.fillText('★', hx + Math.cos(a) * 14, hy - 44 + Math.sin(a) * 4); c.restore(); }
+  }
+}
+// en hauteur : le panneau « Sortie » et la flèche dorée autour de toi (vers la clé la plus proche, puis la sortie)
 function drawLabTop(c, t) {
   const L = G.lab, me = G.players[0];
-  for (const w of L.wisps) {
-    if (w.back > 0) { if (w.back < 0.6) { const x = (w.x + 0.5) * T, y = (w.y + 0.5) * T - 10; c.save(); c.globalAlpha = (0.6 - w.back) / 0.6 * 0.5; c.fillStyle = '#9ff3ff'; c.beginPath(); c.arc(x, y, 6 + (0.6 - w.back) * 20, 0, TAU); c.fill(); c.restore(); } continue; }
-    drawWisp(c, (w.x + 0.5) * T, (w.y + 0.5) * T - 12 + Math.sin(w.ph * 4) * 3, w.ph, w.dx);
-  }
   { const x = (L.ex + 0.5) * T, y = L.ey * T - 4; c.save();
     c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(40,26,6,.82)'; rr(c, x - 27, y - 9, 54, 18, 8); c.fill(); c.fillStyle = '#ffe08a'; c.fillText('SORTIE', x, y + 1); c.restore(); }
-  if (me && me.alive && !L.won && !onScreen(L.ex, L.ey, -T * 0.6)) {
-    const px = (me.x + 0.5) * T, py = (me.y + 0.5) * T - 8, a = Math.atan2(L.ey - me.y, L.ex - me.x), r = T * 0.95 + Math.sin(t * 5) * 3;
+    c.fillStyle = 'rgba(40,26,6,.82)'; rr(c, x - 27, y - 9, 54, 18, 8); c.fill(); c.fillStyle = L.open ? '#ffe08a' : '#b8a888'; c.fillText('SORTIE', x, y + 1); c.restore(); }
+  const goal = me && labGoal(L, me);
+  if (me && me.alive && !L.won && goal && !onScreen(goal[0], goal[1], -T * 0.6)) {
+    const px = (me.x + 0.5) * T, py = (me.y + 0.5) * T - 8, a = Math.atan2(goal[1] - me.y, goal[0] - me.x), r = T * 0.95 + Math.sin(t * 5) * 3;
     c.save(); c.translate(px + Math.cos(a) * r, py + Math.sin(a) * r); c.rotate(a);
     c.globalAlpha = Math.min(1, L.arrow * 2) * 0.92; c.shadowColor = 'rgba(255,200,60,.8)'; c.shadowBlur = 10;
     c.fillStyle = '#ffd35a'; c.strokeStyle = '#5a3a08'; c.lineWidth = 2;
@@ -13066,14 +13104,14 @@ function drawLabTop(c, t) {
     c.restore();
   }
 }
-function drawWisp(c, x, y, ph, dx) {
-  c.save(); c.translate(x, y);
-  const g = c.createRadialGradient(0, 2, 2, 0, 0, 22); g.addColorStop(0, 'rgba(200,255,255,.7)'); g.addColorStop(1, 'rgba(60,200,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 22, 0, TAU); c.fill();
-  const f = c.createLinearGradient(0, -18, 0, 12); f.addColorStop(0, '#d8ffff'); f.addColorStop(0.5, '#6fe0ff'); f.addColorStop(1, '#2a8fd8');
-  c.fillStyle = f; c.beginPath(); c.moveTo(0, -18 + Math.sin(ph * 9) * 2);
-  c.quadraticCurveTo(11 + Math.sin(ph * 7) * 2, -4, 9, 5); c.quadraticCurveTo(6, 12, 0, 12); c.quadraticCurveTo(-6, 12, -9, 5); c.quadraticCurveTo(-11 - Math.sin(ph * 6) * 2, -4, 0, -18 + Math.sin(ph * 9) * 2); c.fill();
-  const ox = (dx || 0) * 2;
-  c.fillStyle = '#0d2a44'; c.beginPath(); c.ellipse(-3.5 + ox, 2, 1.8, 2.6, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(3.5 + ox, 2, 1.8, 2.6, 0, 0, TAU); c.fill();
+// en haut : les clés
+function drawLabBar(c, t) {
+  const L = G.lab, w = 230, x = (W - w) / 2, y = 10;
+  c.save();
+  c.fillStyle = 'rgba(10,14,10,.74)'; rr(c, x - 14, y - 4, w + 28, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillStyle = '#fff3c8'; c.fillText(L.open ? 'Sortie ouverte !' : 'Clés', x, y + 16);
+  for (let j = 0; j < LAB_KEYS; j++) { c.save(); if (j >= L.got) { c.globalAlpha = 0.3; c.filter = 'grayscale(1)'; } drawLabKey(c, x + 126 + j * 36, y + 16, 0); c.restore(); }
   c.restore();
 }
 /* ---------- Campagne 1, défi 2 : la marée de Gloop (2026-12-10, remplace la course aux bonus). Sur la carte du battle royale
@@ -13685,7 +13723,7 @@ function startCamp(i, note) {
   if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.horde ? '#8ee04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? 'Trouve la sortie' : c.horde ? `${HD_GOAL} Gloop à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.horde ? '#8ee04a' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · la Momie' : c.horde ? `${HD_GOAL} Gloop à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
@@ -14034,7 +14072,7 @@ function showEndCamp() {
     : c.duelist === 'arcane' ? (won ? 'L\'Arcaniste est à court de magie !' : `L'Arcaniste avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.horde ? (won ? `Tu as soufflé ${HD_GOAL} Gloop en ${Math.floor((G.hd ? G.hd.t : 0) / 60)} min ${String(Math.round((G.hd ? G.hd.t : 0) % 60)).padStart(2, '0')} !` : (G.hd && G.hd.why === 'touch' ? 'Un Gloop t\'a attrapé : souffle-les de loin, avant qu\'ils arrivent sur toi.' : G.hd && G.hd.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé.') + (G.hd ? ` ${G.hd.killed} Gloop soufflé${G.hd.killed > 1 ? 's' : ''} sur ${HD_GOAL}.` : ''))
-    : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.got ? ` (${G.lab.got} sablier${G.lab.got > 1 ? 's' : ''})` : '') : G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé : les sabliers et les feux follets soufflés rendent du temps.')
+    : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.stuns ? ` La Momie a été assommée ${G.lab.stuns} fois.` : '') + (G.lab && G.lab.caught ? ` Attrapé ${G.lab.caught} fois.` : '') : (G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : (G.lab && G.lab.caught ? 'Le temps est écoulé : quand la Momie arrive, pose une bombe, elle s\'arrête devant et l\'explosion l\'assomme 5 s.' : 'Le temps est écoulé.')) + (G.lab ? ` ${G.lab.got} clé${G.lab.got > 1 ? 's' : ''} sur ${LAB_KEYS}.` : ''))
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
     : c.duelist === 'roller' ? (won ? 'La Rockeuse range ses rollers !' : `La Rockeuse avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RL_HP}.`)
     : c.duelist === 'karate' ? (won ? 'Le Karatéka s\'incline et te salue !' : `Le Karatéka avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${KR_HP}.`)
