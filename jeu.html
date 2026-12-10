@@ -2127,12 +2127,21 @@ const EMOTES = [
 const CARD_STYLES = [
   { name: 'Simple' }, { name: 'Flammes', need: ['k', 10] }, { name: 'Étoiles', need: ['l', 20] },
   { name: 'Éclair', need: ['w', 5] }, { name: 'Crâne', need: ['k', 100] }, { name: 'Couronne', need: ['w', 30] },
+  // campagnes finies, 1er du classé, record du contre-la-montre (2026-12-10)
+  { name: 'Plumes de feu', need: ['C1', 1], desc: 'Finir la campagne 1' },
+  { name: 'Braises', need: ['C2', 1], desc: 'Finir la campagne 2' },
+  { name: 'Horlogerie', need: ['C3', 1], desc: 'Finir la campagne 3' },
+  { name: 'Champion', need: ['ron', 1], desc: 'Être 1er du classement Elo' },
+  { name: 'Chrono', need: ['sro', 1], desc: 'Détenir un record du contre-la-montre' },
 ];
 const CARD_PHRASES = [
   { name: 'Boum !' }, { name: 'Trop facile !' }, { name: 'Au revoir !', need: ['g', 5] },
   { name: 'Rien de personnel.', need: ['k', 20] }, { name: 'Bien essayé !', need: ['l', 30] },
   { name: 'Encore toi ?', need: ['g', 40] }, { name: 'Mèche courte, vie courte.', need: ['k', 50] },
   { name: "Retourne t'entraîner !", need: ['w', 15] },
+  { name: 'Trop lent !', need: ['sro', 1], desc: 'Détenir un record du contre-la-montre' },
+  { name: "Le n° 1, c'est moi.", need: ['ron', 1], desc: 'Être 1er du classement Elo' },
+  { name: "L'heure a sonné.", need: ['C3', 1], desc: 'Finir la campagne 3' },
 ];
 // Succès : chacun donne un titre à porter (sous le pseudo, sur la carte de victime et le profil)
 const ACH = [
@@ -2152,11 +2161,20 @@ const ACH = [
   { name: 'Boum ultime', desc: 'Gagner un battle royale', need: ['bw', 1] },
   { name: 'Touche-à-tout', desc: 'Monter 5 persos au niveau 10', need: ['p10', 5] },
   { name: 'Fidèle', desc: 'Monter un perso au niveau 100', need: ['p100', 1] },
+  // ajoutés le 2026-12-10 (toujours à la fin : le titre porté est rangé par son numéro)
+  { name: 'Dompteur de Phénix', desc: 'Finir la campagne 1', need: ['C1', 1] },
+  { name: 'Tombeur de Brasimir', desc: 'Finir la campagne 2', need: ['C2', 1] },
+  { name: 'Maître des horloges', desc: 'Finir la campagne 3', need: ['C3', 1] },
+  { name: 'Légende de Bomzo', desc: 'Finir les 3 campagnes', need: ['CA', 3] },
+  { name: 'Sans faute', desc: 'Finir une campagne en contre-la-montre sans rater un défi', need: ['SF', 1] },
+  { name: 'Roi du chrono', desc: 'Détenir le record d\'une campagne en contre-la-montre', need: ['sro', 1] },
+  { name: 'Sur le podium', desc: 'Être dans le top 3 du classement Elo (10 parties classées au moins)', need: ['rtp', 1] },
+  { name: 'Numéro 1', desc: 'Être 1er du classement Elo (10 parties classées au moins)', need: ['ron', 1] },
 ];
 // pa = parties finies 1er, po = parties finies dans le top 3 (à plus de 3 joueurs)
 // g, w, k… : stats générales (tous modes). Matchs normaux (classique, en ligne, campagne) : ng parties, nw victoires, nk victimes.
 // Battle royale : bg parties, bw victoires (= top 1), bt top 3, bk victimes, ct contrats, ch coffres, o orbes. pa/po : anciens top 1/top 3 (tous modes), plus comptés.
-const STAT_KEYS = ['g', 'k', 'w', 's', 't', 'kc', 'b', 'mk', 'fl', 'ct', 'ch', 'o', 'bw', 'pa', 'po', 'cp', 'ng', 'nw', 'nk', 'bg', 'bk', 'bt', 'pu', 'pn', 'pg', 'rk', 'pe', 'cpb', 'cpc', 'cpa'];   // pe : pièces gagnées au total (jamais diminuée ; dépenses = codes « b-clé-prix »)
+const STAT_KEYS = ['g', 'k', 'w', 's', 't', 'kc', 'b', 'mk', 'fl', 'ct', 'ch', 'o', 'bw', 'pa', 'po', 'cp', 'ng', 'nw', 'nk', 'bg', 'bk', 'bt', 'pu', 'pn', 'pg', 'rk', 'pe', 'cpb', 'cpc', 'cpa', 'ron', 'rtp', 'sro'];   // ron / rtp : a été 1er / dans le top 3 du classé · sro : a détenu un record du contre-la-montre   // pe : pièces gagnées au total (jamais diminuée ; dépenses = codes « b-clé-prix »)
    // rk : victimes en partie classée (depuis le 2026-11-23)   // cp : défis de campagne réussis · pu : anciens parchemins (500 XP) utilisés · pn / pg : parchemins normaux / dorés utilisés
 function statPlace(place, n) { if (place >= 1 && place <= 3 && n > 3) statAdd('bt', 1); }   // top 3 : seulement en battle royale
 // Prestige : une étoile tous les 5000 XP au-delà du niveau 100 (10 au plus)
@@ -2176,7 +2194,12 @@ if (!settings.cos || typeof settings.cos !== 'object' || Array.isArray(settings.
 if (!Array.isArray(settings.cos.e)) settings.cos.e = [0, 1, 2, 3];
 const lvGained = () => CHARS.reduce((a, _, i) => a + levelOfXp(realXpOf(i)) - 1, 0);
 const lvCount = n => CHARS.reduce((a, _, i) => a + (levelOfXp(realXpOf(i)) >= n ? 1 : 0), 0);
-const statOf = k => k === 'l' ? lvGained() : k === 'p10' ? lvCount(10) : k === 'p100' ? lvCount(100) : Math.max(0, Math.floor(Number(settings.st[k]) || 0));
+// campagnes finies (C1, C2, C3 : 0 ou 1 ; CA : combien), contre-la-montre fini sans un défi raté (SF)
+const campFinished = ch => (ch === 0 ? statOfRaw('cpa') : ch === 1 ? statOfRaw('cp') : Math.max(statOfRaw('cp') - 10, statOfRaw('cpb'))) >= 10 ? 1 : 0;
+const statOfRaw = k => Math.max(0, Math.floor(Number(settings.st[k]) || 0));
+const statOf = k => k === 'C1' ? campFinished(0) : k === 'C2' ? campFinished(1) : k === 'C3' ? campFinished(2) : k === 'CA' ? campFinished(0) + campFinished(1) + campFinished(2)
+  : k === 'SF' ? (Object.values(settings.sr || {}).some(r => r && r.ms > 0 && (r.f | 0) === 0) ? 1 : 0)
+  : k === 'l' ? lvGained() : k === 'p10' ? lvCount(10) : k === 'p100' ? lvCount(100) : Math.max(0, Math.floor(Number(settings.st[k]) || 0));
 const cosOkReal = (L, i) => { const it = L[i]; return !!it && (!it.need || statOf(it.need[0]) >= it.need[1]); };
 const cosOk = (L, i) => !!L[i] && (settings.admin || cosOkReal(L, i));
 const needTxt = n => `${n[1]} ${COS_STAT[n[0]][n[1] > 1 ? 1 : 0]}`;
@@ -8571,8 +8594,9 @@ function drawCrown(c, x, y, s) {
   c.fillStyle = '#ff4f6e'; c.beginPath(); c.arc(0, 1, 2.5, 0, TAU); c.fill(); c.restore();
 }
 function cardBg(c, st, x, y, w, h, t) {
-  const BG = [['rgba(14,20,14,.95)', 'rgba(26,36,24,.95)'], ['#3a0d06', '#7a2208'], ['#0b1640', '#23358a'], ['#260c46', '#52208e'], ['#121212', '#2e2e2e'], ['#3e2306', '#8a5a10']][st] || ['#111', '#222'];
-  const BD = ['rgba(243,229,192,.55)', '#ff8a3d', '#8fc4ff', '#ffe14a', '#e9e2cf', '#ffd36e'][st] || '#fff';
+  const BG = [['rgba(14,20,14,.95)', 'rgba(26,36,24,.95)'], ['#3a0d06', '#7a2208'], ['#0b1640', '#23358a'], ['#260c46', '#52208e'], ['#121212', '#2e2e2e'], ['#3e2306', '#8a5a10'],
+    ['#4a1204', '#c2410c'], ['#1a0606', '#5a1208'], ['#0a1830', '#1c3d6b'], ['#0b0b0b', '#262014'], ['#052a2a', '#0e5a58']][st] || ['#111', '#222'];
+  const BD = ['rgba(243,229,192,.55)', '#ff8a3d', '#8fc4ff', '#ffe14a', '#e9e2cf', '#ffd36e', '#ffb340', '#ff5a2a', '#c9d8ff', '#ffd700', '#5ff0e0'][st] || '#fff';
   const gr = c.createLinearGradient(x, y, x + w * 0.4, y + h); gr.addColorStop(0, BG[0]); gr.addColorStop(1, BG[1]);
   rr(c, x, y, w, h, 18); c.fillStyle = gr; c.fill();
   c.save(); rr(c, x, y, w, h, 18); c.clip();
@@ -8593,10 +8617,46 @@ function cardBg(c, st, x, y, w, h, t) {
     const g2 = c.createLinearGradient(x, y, x + w, y + h), q = (t * 0.25) % 1.6 - 0.3;
     g2.addColorStop(clamp(q - 0.1, 0, 1), 'rgba(255,255,255,0)'); g2.addColorStop(clamp(q, 0, 1), 'rgba(255,240,200,.25)'); g2.addColorStop(clamp(q + 0.1, 0, 1), 'rgba(255,255,255,0)');
     c.fillStyle = g2; c.fillRect(x, y, w, h);
+  } else if (st === 6) {   // Plumes de feu (campagne 1, le Phénix) : grandes plumes qui ondulent à droite
+    for (let i = 0; i < 5; i++) {
+      const fx = x + w - 30 - i * 26, a = Math.sin(t * 2.2 + i) * 0.12;
+      c.save(); c.translate(fx, y + h + 6); c.rotate(-0.5 + i * 0.12 + a);
+      const g3 = c.createLinearGradient(0, 0, 0, -h * 0.9); g3.addColorStop(0, 'rgba(255,90,20,.0)'); g3.addColorStop(0.4, 'rgba(255,120,30,.45)'); g3.addColorStop(1, 'rgba(255,230,120,.7)');
+      c.fillStyle = g3; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(16, -h * 0.45, 2, -h * 0.9); c.quadraticCurveTo(-14, -h * 0.45, 0, 0); c.fill();
+      c.strokeStyle = 'rgba(255,240,190,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(1, -h * 0.85); c.stroke(); c.restore();
+    }
+  } else if (st === 7) {   // Braises (campagne 2, Brasimir) : lueur rouge en bas et braises qui montent
+    const g3 = c.createLinearGradient(0, y + h, 0, y + h * 0.3); g3.addColorStop(0, 'rgba(255,70,10,.45)'); g3.addColorStop(1, 'rgba(255,70,10,0)'); c.fillStyle = g3; c.fillRect(x, y, w, h);
+    for (let i = 0; i < 22; i++) {
+      const u = (t * (0.25 + (i % 5) * 0.06) + i * 0.137) % 1, ex = x + ((i * 53) % 100) / 100 * w + Math.sin(t * 3 + i) * 6, ey = y + h - u * h;
+      c.fillStyle = `rgba(255,${120 + (i % 3) * 50},40,${(0.9 * (1 - u)).toFixed(2)})`; c.beginPath(); c.arc(ex, ey, 1.4 + (i % 3) * 0.7, 0, TAU); c.fill();
+    }
+  } else if (st === 8) {   // Horlogerie (campagne 3, Cadranor) : cadran et rouages qui tournent
+    const cx2 = x + w - 58, cy2 = y + h / 2;
+    const gear = (gx, gy, r, n, a) => { c.save(); c.translate(gx, gy); c.rotate(a); c.beginPath(); for (let i = 0; i < n * 2; i++) { const rr2 = i % 2 ? r : r + 5, an = i * Math.PI / n; c.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } c.closePath(); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(0, 0, r * 0.4, 0, TAU); c.fill(); c.restore(); };
+    c.fillStyle = 'rgba(201,216,255,.16)'; gear(cx2 + 30, cy2 + 30, 22, 10, t * 0.6); gear(cx2 - 34, cy2 - 30, 16, 8, -t * 0.8);
+    c.strokeStyle = 'rgba(201,216,255,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(cx2, cy2, 34, 0, TAU); c.stroke();
+    for (let i = 0; i < 12; i++) { const an = i * TAU / 12; c.beginPath(); c.moveTo(cx2 + Math.cos(an) * 28, cy2 + Math.sin(an) * 28); c.lineTo(cx2 + Math.cos(an) * 33, cy2 + Math.sin(an) * 33); c.stroke(); }
+    c.lineCap = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,225,150,.7)';
+    for (const [len, sp] of [[18, 0.15], [26, 1.2]]) { const an = t * sp - Math.PI / 2; c.beginPath(); c.moveTo(cx2, cy2); c.lineTo(cx2 + Math.cos(an) * len, cy2 + Math.sin(an) * len); c.stroke(); }
+  } else if (st === 9) {   // Champion (1er du classé) : lauriers dorés et reflet qui passe
+    c.strokeStyle = 'rgba(255,215,0,.45)'; c.fillStyle = 'rgba(255,215,0,.35)'; c.lineWidth = 2;
+    const lx = x + w - 56, ly = y + h / 2 + 4;
+    for (const sd of [-1, 1]) {
+      c.beginPath(); c.arc(lx, ly, 34, Math.PI / 2 + sd * 0.25, Math.PI / 2 + sd * 2.4, sd < 0); c.stroke();
+      for (let i = 0; i < 6; i++) { const an = Math.PI / 2 + sd * (0.5 + i * 0.33), px = lx + Math.cos(an) * 34, py = ly + Math.sin(an) * 34; c.save(); c.translate(px, py); c.rotate(an + sd * 0.9); c.beginPath(); c.ellipse(0, 0, 8, 3.5, 0, 0, TAU); c.fill(); c.restore(); }
+    }
+    const g2 = c.createLinearGradient(x, y, x + w, y + h), q = (t * 0.3) % 1.6 - 0.3;
+    g2.addColorStop(clamp(q - 0.08, 0, 1), 'rgba(255,215,0,0)'); g2.addColorStop(clamp(q, 0, 1), 'rgba(255,230,120,.22)'); g2.addColorStop(clamp(q + 0.08, 0, 1), 'rgba(255,215,0,0)'); c.fillStyle = g2; c.fillRect(x, y, w, h);
+  } else if (st === 10) {   // Chrono (record du contre-la-montre) : traits de vitesse et chronomètre
+    for (let i = 0; i < 9; i++) { const ly = y + 12 + i * (h - 24) / 8, u = (t * 1.6 + i * 0.31) % 1, lx = x + w - u * (w + 120); c.strokeStyle = 'rgba(95,240,224,.2)'; c.lineWidth = 2; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + 40 + (i % 3) * 20, ly); c.stroke(); }
+    const cx2 = x + w - 52, cy2 = y + h / 2 + 4;
+    c.strokeStyle = 'rgba(95,240,224,.6)'; c.lineWidth = 3; c.beginPath(); c.arc(cx2, cy2, 24, 0, TAU); c.stroke(); c.fillStyle = 'rgba(95,240,224,.6)'; c.fillRect(cx2 - 5, cy2 - 33, 10, 6);
+    const an = t * 4 - Math.PI / 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx2, cy2); c.lineTo(cx2 + Math.cos(an) * 18, cy2 + Math.sin(an) * 18); c.stroke();
   }
   c.restore();
-  rr(c, x, y, w, h, 18); c.lineWidth = st === 5 ? 4 : 3; c.strokeStyle = BD; c.stroke();
-  if (st === 5) { rr(c, x + 6, y + 6, w - 12, h - 12, 13); c.lineWidth = 1.5; c.stroke(); }
+  rr(c, x, y, w, h, 18); c.lineWidth = st === 5 || st === 9 ? 4 : 3; c.strokeStyle = BD; c.stroke();
+  if (st === 5 || st === 9) { rr(c, x + 6, y + 6, w - 12, h - 12, 13); c.lineWidth = 1.5; c.stroke(); }
 }
 function fitFont(c, txt, max, size, fam, pre) { pre = pre || ''; c.font = `${pre}${size}px ${fam}`; while (c.measureText(txt).width > max && size > 10) { size -= 1; c.font = `${pre}${size}px ${fam}`; } }
 function drawVictimCard(c, killer, name, cx, cy, alpha, sub, t, cs) {
@@ -13395,7 +13455,14 @@ async function pushName() {
     }
   } finally { pushingName = ''; }
 }
+// titres du classement : gardés pour toujours une fois obtenus (10 parties classées au moins)
+function checkTopTitles() {
+  const m = ELO.me; if (!m || (m.games | 0) < 10 || !(m.rank > 0)) return;
+  if (m.rank === 1) statMax('ron', 1);
+  if (m.rank <= 3) statMax('rtp', 1);
+}
 function renderEloBadge() {
+  checkTopTitles();
   const b = $('#elo-badge'), m = ELO.me;
   if (m) { let ch = false; for (const c of CHARS) if (c.elo && m.elo >= c.elo && !settings.unl[c.key]) { settings.unl[c.key] = true; ch = true; } if (ch) saveSettings(); }
   if (charBtns.length) syncCharPicker();
@@ -13516,6 +13583,7 @@ async function loadRunBoard(ch, st, body, tok) {
     if (tok !== ranksTok) return;
     if (!d || d.error) throw new Error('board');
     RB = { ch, d }; $('#ranks-stats-btn').hidden = false; if (rsOpen) rsRender();
+    if (d.top && d.top[0] && myAid() && d.top[0].id === myAid()) statMax('sro', 1);   // record du contre-la-montre : titre « Roi du chrono »
     const day = at => { try { return new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
     const row = (p, me) => rankRow(body, p, me, [p.rank ? ordinal(p.rank) : '–', p.name, fmtRun(p.ms / 1000), p.fails | 0, day(p.at)]);
     d.top.forEach((p, n) => row({ ...p, rank: n + 1 }, p.id === myAid()));
