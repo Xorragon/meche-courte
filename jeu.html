@@ -8612,8 +8612,16 @@ function drawVictimCard(c, killer, name, cx, cy, alpha, sub, t, cs) {
   const tx = px + pr + 16, maxW = x + w - tx - 14;
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.font = '800 14px "Alegreya Sans", sans-serif'; c.fillStyle = 'rgba(243,229,192,.85)'; c.fillText('Soufflé par', tx, y + 30);
-  const ti = titleOf(cs); if (ti) { const w0 = c.measureText('Soufflé par ').width; fitFont(c, `· ${ti}`, maxW - w0, 14, '"Alegreya Sans", sans-serif', '800 '); c.fillStyle = '#ffd36e'; c.fillText(`· ${ti}`, tx + w0, y + 30); }
-  fitFont(c, name, maxW, 24, '"Bagel Fat One", sans-serif'); c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(20,10,4,.85)'; c.strokeText(name, tx, y + 58); c.fillStyle = col; c.fillText(name, tx, y + 58);
+  // le titre du joueur : une petite étiquette dorée juste après son nom (plus collée à « Soufflé par », qu'on lisait comme l'auteur)
+  const ti = titleOf(cs);
+  let pw = 0; if (ti) { fitFont(c, ti, Math.min(150, maxW * 0.5), 12, '"Alegreya Sans", sans-serif', '800 '); pw = c.measureText(ti).width + 16; }
+  const tf = c.font;
+  fitFont(c, name, maxW - (pw ? pw + 8 : 0), 24, '"Bagel Fat One", sans-serif'); c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(20,10,4,.85)'; c.strokeText(name, tx, y + 58); c.fillStyle = col; c.fillText(name, tx, y + 58);
+  if (ti) {
+    const bx = tx + c.measureText(name).width + 8, by = y + 40, bh = 20;
+    rr(c, bx, by, pw, bh, 10); c.fillStyle = 'rgba(20,10,4,.55)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,211,110,.85)'; c.stroke();
+    c.font = tf; c.fillStyle = '#ffd36e'; c.textBaseline = 'middle'; c.fillText(ti, bx + 8, by + bh / 2 + 1); c.textBaseline = 'alphabetic';
+  }
   fitFont(c, `« ${phr} »`, maxW, 19, '"Alegreya Sans", sans-serif', 'italic 800 '); c.fillStyle = '#fffaf0'; c.fillText(`« ${phr} »`, tx, y + 88);
   if (sub) { c.textAlign = 'center'; c.font = '800 16px "Alegreya Sans", sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(10,14,10,.8)'; c.strokeText(sub, cx, y + h + 24); c.fillStyle = '#f3e5c0'; c.fillText(sub, cx, y + h + 24); }
   c.restore();
@@ -15854,7 +15862,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { gameXp, campXp, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
