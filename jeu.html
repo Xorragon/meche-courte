@@ -1970,6 +1970,7 @@ function spawnOf(i) {
 }
 // Les 10 niveaux d'ordis (1 = Endormi … 10 = Légende).
 //  react, think : délai de réaction à une nouvelle bombe d'un autre (le temps de la voir), et entre deux réflexions (s)
+//  farm : chance de chercher, avant de poser pour des caisses, une case à 1 ou 2 pas qui en casse plus (et poids des caisses en plus)
 //  erreurs « humaines » en terrain ouvert (de beaucoup au niveau 1 à presque aucune au niveau 10) :
 //  lineErr : chance, quand une bombe d'un autre le menace, de fuir tout droit dans sa ligne (2 ou 3 cases) au lieu de tourner
 //  attn : nombre de bombes des autres qu'il surveille (les plus proches) ; les autres, il ne les voit pas · absent = toutes
@@ -1999,12 +2000,12 @@ const AI_LV = [
   { n: 2,  react: 0.44, lineErr: 0.4, attn: 2, slideErr: 0, greed: 0.3, turns: 1, dash: 0.3, think: 0.25, margin: 0.02,     sight: 5,  panic: 0.22, blunder: 0.01,  bombRate: 1,    aggro: 0.30, chase: 0.25, item: 0.55, noise: 2.4,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.32, spam: 0.13, bombMin: 1,   rangeErr: 0.4, chainBlind: 1, timeErr: 0.8 },
   { n: 3,  react: 0.38, lineErr: 0.35, attn: 2, slideErr: 0, greed: 0.26, turns: 1, dash: 0.25, think: 0.24, margin: 0.08,  sight: 7,  panic: 0.08, blunder: 0,  bombRate: 0.95, aggro: 0.40, chase: 0.35, item: 0.70, noise: 1.8,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.20, spam: 0.08, bombMin: 1.5, rangeErr: 0.15, chainBlind: 0, timeErr: 0.3 },
   { n: 4,  react: 0.32, lineErr: 0.3, attn: 2, slideErr: 0, greed: 0.22, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
-  { n: 5,  react: 0.27, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
-  { n: 6,  react: 0.22, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
-  { n: 7,  react: 0.17, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
-  { n: 8,  react: 0.12, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
-  { n: 9,  react: 0.08, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
-  { n: 10, react: 0.05, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
+  { n: 5,  react: 0.27, farm: 0.5, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
+  { n: 6,  react: 0.22, farm: 0.6, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
+  { n: 7,  react: 0.17, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
+  { n: 8,  react: 0.12, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
+  { n: 9,  react: 0.08, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
+  { n: 10, react: 0.05, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
 ];
 const LV_NAMES = ['Endormi', 'Maladroit', 'Distrait', 'Prudent', 'Rusé', 'Malin', 'Coriace', 'Redoutable', 'Expert', 'Légende'];
 const LV_DESC = [
@@ -2453,6 +2454,17 @@ const viewIdx = () => NET.role === 'guest' && NET.spec ? NET.follow | 0 : localI
 const inGame = () => G.mode === 'match' || G.mode === 'br';
 // partie classée en ligne (recherche publique) : personne n'est « l'hôte » pour les joueurs
 const rankedOnline = () => !!(NET.pub && (NET.role === 'host' || NET.role === 'guest') && !NET.br && !NET.spec && G.mode === 'match');
+// classé : quitter une partie pas finie compte comme une défaite. Le joueur qui part se déclare perdant au serveur
+// (mc_forfeit : il ne peut le faire que pour lui-même) ; le serveur le met dernier quand les autres envoient le résultat.
+const rankedLive = () => rankedOnline() && NET.started && G.phase !== 'matchEnd' && !!NET.mid && !!settings.account && !settings.fresh;
+function sendForfeit() {
+  if (!rankedLive() || NET.forfeited === NET.mid) return;
+  const ids = G.players.map(p => (!p.ai && !p.isBot) || p.aid ? (p.aid || null) : null), acc = settings.account;
+  if (ids.filter(Boolean).length < 2 || !ids[localIdx()]) return;
+  NET.forfeited = NET.mid;
+  try { fetch(`${SB_URL}/rest/v1/rpc/mc_forfeit`, { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ p_id: acc.id, p_secret: acc.secret, p_mid: NET.mid, p_ids: ids }) }).catch(() => {}); } catch (e) {}
+}
+addEventListener('pagehide', sendForfeit);
 function syncAgainBtn() { const rk = rankedOnline(); $('#again').hidden = NET.role === 'guest' && !rk; if (rk) $('#again').firstChild.textContent = 'Rejouer en classé '; }
 SAVE.lazy = () => inGame() && !G.paused && (G.phase === 'play' || G.phase === 'intro');
 // À 3 ou 4 artificiers : 3 manches en tout, classement aux points (place dans chaque manche)
@@ -7040,7 +7052,7 @@ function bombValue(p, x, y, D, eks, bset, timer = FUSE, range = p.range, foesOnl
     if (G.grid[k] === CRATE && G.burn[k] <= 0 && D.S[k] === Infinity) crates++;
     if (G.items[k] >= 0) v -= 2 * Math.min(1, lv.item);
   }
-  if (crates > 0) v += 2 + crates * 1.5;
+  if (crates > 0) v += 2 + crates * (1.5 + (lv.farm || 0));   // les bons niveaux visent les cases qui cassent le plus de caisses
   // combo : la flamme fait sauter une autre bombe, dont l'explosion compte aussi
   let all = cells;
   if (lv.chain) {
@@ -7365,6 +7377,11 @@ function thinkInner(p) {
         }
       }
     }
+    // bon ramassage : avant de poser pour des caisses, une case à 1 ou 2 pas qui en casse plus vaut le détour
+    if (lv.farm && bv >= (lv.bombMin ?? 2.5) && !eks.some(ek => blast(sx, sy, p.range, bset).includes(ek)) && Math.random() < lv.farm) {
+      const fs = aiFarmSpot(p, sx, sy, D, eks, bset, bv, step);
+      if (fs) { setPath(p, fs, sx, sy); return; }
+    }
     const want = bv >= (lv.bombMin ?? 2.5) || (lv.spam && bv > -1 && Math.random() < lv.spam);
     if (want && Math.random() < lv.bombRate) {
       const D2 = computeDanger({ x: sx, y: sy, r: p.range, t: FUSE });
@@ -7389,6 +7406,24 @@ function thinkInner(p) {
   if (lv.greed) { const gp = aiGreedPath(p, D, sx, sy, step); if (gp) { setPath(p, gp, sx, sy); return; } }
   const path = chooseTarget(p, D, sx, sy, step, eks, bset, avoid, occupied);
   setPath(p, path || [], sx, sy);
+}
+// une case sûre à 1 ou 2 pas où la bombe casserait au moins une caisse de plus, avec une fuite possible
+function aiFarmSpot(p, sx, sy, D, eks, bset, bv, step) {
+  const lv = p.ai.lv, sk = idx(sx, sy), prev = poolArr('i', -2), dist = poolArr('u'); prev[sk] = -1; const q = [sk], c = [];
+  const gain = 1.5 + (lv.farm || 0) - 0.3;   // au moins une caisse de plus
+  for (let qi = 0; qi < q.length; qi++) {
+    const k = q[qi], d = dist[k];
+    if (k !== sk && !G.bombAt[k]) { const v = bombValue(p, k % COLS, (k / COLS) | 0, D, eks, bset); if (v >= bv + gain) c.push({ k, v: v - d * 0.6 }); }
+    if (d >= 2) continue;
+    const x = k % COLS, y = (k / COLS) | 0;
+    for (const [dx, dy] of (p.ai.nb || NB)) { const nk = idx(x + dx, y + dy); if (prev[nk] !== -2 || !passableAI(nk, -1) || D.S[nk] !== Infinity) continue; prev[nk] = k; dist[nk] = d + 1; q.push(nk); }
+  }
+  c.sort((a, b) => b.v - a.v);
+  for (const o of c.slice(0, 2)) {
+    const x = o.k % COLS, y = (o.k / COLS) | 0, D2 = computeDanger({ x, y, r: p.range, t: FUSE });
+    if (findEscape(x, y, 0, step, lv.margin + 0.1, D2, -1, true, p.ai.nb, null, lv.sight)) return pathTo(prev, o.k);
+  }
+  return null;
 }
 // la bombe d'un autre (vue) dont le souffle le touche, la plus pressée ; puis 2 ou 3 cases tout droit à l'opposé
 function aiLineFlee(p, sx, sy) {
@@ -11185,7 +11220,7 @@ function closeHelp() { helpEl.hidden = true; menuEl.hidden = false; try { $('#bt
 function pause() {
   if (!inGame() || G.phase === 'matchEnd' || G.paused || !endEl.hidden) return;
   if (NET.role) {
-    syncCamBtn(); $('#pause-retry').hidden = true; $('#quit').textContent = 'Quitter la partie';
+    syncCamBtn(); $('#pause-retry').hidden = true; $('#quit').textContent = rankedLive() ? 'Quitter (défaite)' : 'Quitter la partie';
     $('#pause-kicker').textContent = 'Partie en ligne'; $('#pause-title').textContent = 'La partie continue';
     $('#pause-group').hidden = !inGroupHost();
     pauseEl.hidden = false; G.players[localIdx()].dirStack.length = 0;
@@ -15096,6 +15131,7 @@ function onGuestData(d) {
   else if (d.t === 'bye') { if (NET.gotSnap) { if (d.mig) hostLost(true); else opponentLeft(NET.pub && !NET.br ? 'Ton adversaire a quitté la partie.' : "L'hôte a quitté la partie."); } else NET.pub ? pubResearch() : backToLobby("L'hôte a fermé le lobby."); }
 }
 function leaveOnline() {
+  sendForfeit();
   if (NET.role === 'host') { const mig = NET.started && inGame() && !NET.campLobby ? 1 : 0; for (const L of [...NET.links, ...(NET.specs || [])]) if (L.conn.open) { try { L.conn.send({ t: 'bye', mig }); } catch (e) {} } }
   else if (NET.link && NET.link.open) { try { NET.link.send({ t: 'bye' }); } catch (e) {} }
   if (NET.seek) clearTimeout(NET.seek.timer);
