@@ -1016,7 +1016,6 @@ body.pad-nav .camp-node:focus .cl{opacity:1;color:var(--gold)}
 #rkv-cards button canvas{width:100%;height:auto;aspect-ratio:144/152}
 .rkv-rk{display:flex;align-items:center;gap:4px;min-height:48px;font-weight:800;font-size:15px;color:var(--parchment)}
 .rkv-rk canvas{width:58px;height:58px;flex:none}
-.rkv-rk small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
 @keyframes rkvIn{from{opacity:0}}
 @keyframes rkvCard{from{opacity:0;transform:translateY(26px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){#rkv,.rkv-p{animation:none}}
@@ -11448,7 +11447,7 @@ function drawCardLevel(c, L, tr) {
   }
 }
 // partie classée : pendant l'intro de la 1re manche (allongée de 2,6 s par l'hôte), les cartes de tous les joueurs,
-// avec le cadre de leur aura, le niveau de leur perso et leur rang ; un clic les cache
+// avec le cadre de leur aura, le niveau de leur perso et leur rang (emblème et nom, sans l'Elo en chiffres) ; un clic les cache
 const rkvEl = $('#rkv'), rkvCards = [];
 const rkvOn = () => G.phase === 'intro' && G.round === 1 && G.phaseT > 1.75 && NET.started && rankedOnline() && !rkvEl.dataset.skip;
 function rkvData(p, n) {
@@ -11481,9 +11480,9 @@ function rkvTick(t) {
       o.rk.innerHTML = ''; o.em = null;
       if (d.bot) o.rk.textContent = 'Ordi';
       else if (d.elo > 0) {
-        const r = rankOf(d.elo), em = document.createElement('canvas'), tx = document.createElement('div'), nm = document.createElement('span'), el = document.createElement('small');
-        em.width = em.height = 96; nm.className = 'rk-name rk-' + RANK_TIERS[r.tier].key; nm.textContent = r.label; el.textContent = `${d.elo} Elo`;
-        tx.append(nm, el); o.rk.append(em, tx); o.em = { cv: em, r };
+        const r = rankOf(d.elo), em = document.createElement('canvas'), nm = document.createElement('span');
+        em.width = em.height = 96; nm.className = 'rk-name rk-' + RANK_TIERS[r.tier].key; nm.textContent = r.label;
+        o.rk.append(em, nm); o.em = { cv: em, r };
       } else o.rk.textContent = 'Non classé';
     }
     const c = o.cv.getContext('2d'), k = o.cv.width / 52;
