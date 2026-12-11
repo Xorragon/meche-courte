@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jouer · Bomzo</title>
+<script src="i18n.js"></script>
 <meta name="description" content="Bomzo, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1072,6 +1073,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 .home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .home-snd{display:flex;gap:8px}
 .home-snd .ibtn{width:40px;height:34px}
+.lang-btn{font:800 12px/1 var(--font-body);letter-spacing:.06em}
 .home-snd .ibtn svg{width:18px;height:18px}
 .home-snd{margin-left:auto}
 .nick-in:disabled{opacity:1;color:var(--parchment);-webkit-text-fill-color:var(--parchment);cursor:default;border-color:rgba(243,229,192,.18);background:rgba(243,229,192,.03)}
@@ -1171,7 +1173,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 <div id="menu" class="overlay">
   <div class="home">
     <div class="home-top">
-      <span class="home-snd"><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button></span></div>
+      <span class="home-snd"><button class="ibtn lang-btn" id="home-lang" type="button" data-notr></button><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button></span></div>
 
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
@@ -15404,6 +15406,9 @@ $('#btn-pause').addEventListener('click', () => { if (G.paused) resume(); else p
 muteBtn.addEventListener('click', toggleMute);
 musicBtn.addEventListener('click', toggleMusic);
 $('#home-mute').addEventListener('click', toggleMute);
+// langue : FR ou EN (le bouton montre l'autre langue) ; on recharge la page, i18n.js traduit tout au chargement
+{ const lb = $('#home-lang'), en = window.LANG === 'en'; lb.textContent = en ? 'FR' : 'EN'; lb.title = en ? 'Français' : 'English';
+  lb.addEventListener('click', () => { settings.lang = en ? 'fr' : 'en'; saveSettingsNow(); location.reload(); }); }
 $('#home-music').addEventListener('click', toggleMusic);
 
 /* ---------- Clavier ---------- */

@@ -1,0 +1,348 @@
+700	Mystery aura, unlocked at level {0}
+701	No aura
+702	+{0} XP (admin mode: not counted)
+703	★ Prestige star #{0} for {1}!
+704	{0} reaches level {1}: "{2}" aura unlocked!
+705	+{0} XP{1} · {2} reaches level {3}!
+706	· level {0} → {1}
+707	· "{0}" aura unlocked!
+708	· challenge complete
+709	· {0} place of {1}
+710	Master
+711	Legend +{0}
+713	Floor {0}
+714	Cadranor, the clock colossus
+715	Step into a corner: {0} s of invulnerability, then it recharges for {1} s
+716	Blow up the switches and climb to the clock face, fast!
+717	Kaboum is back!
+718	Hold out {0} seconds: watch out for the cannons he lights
+719	Hold out {0}!
+720	Dodge Kaboum's bombs
+721	Blast {0} of them: if they touch you, they explode!
+722	Find the 3 keys, then the exit. Watch out for the Momie!
+723	The bonus race
+724	the bot
+725	Grab {0} bonuses before {1}: golden ones count for 3
+726	Knock down the {0} targets!
+727	Kick your bombs to the other side of the rope
+728	Escort Papy!
+729	Clear his way to his shelter, far to the right
+730	Each slab has 3 lives: a step, an explosion or waiting too long takes one away
+731	Climb to the lair!
+732	The ember tide is rising: blow up the crates and don't dawdle
+733	Take down {0}!
+734	Kick your bombs into them: double damage
+735	Kick your bombs into him: double damage
+736	Round {0} of {1}
+737	Demo
+738	Final round!
+739	Ready?
+740	Go!
+741	Pick your boost
+742	Fell into the Abyss
+743	You {0} – {1} the bots · {2} rounds to win
+744	You win the round!
+745	The bots win the round
+746	Draw!
+747	Nobody scores
+748	Your team {0} – {1} {2}
+749	Your team wins the round
+750	{0} win the round
+751	A Glouboum exploded on you
+752	Blasted by your own bomb
+753	Time's up
+754	The bot
+755	{0} was faster
+756	Out of bombs
+757	Caught by the embers
+758	Papy fell
+759	Too late
+760	You got blasted
+761	Blasted a second time
+762	Time is up
+763	Challenge complete!
+764	Challenge failed
+765	is defeated
+766	{0} is defeated
+767	Your reflections shattered
+768	Papy made it to his shelter
+769	Kaboum blew up!
+770	Cadranor is defeated
+771	You reached Cadranor's clock face
+772	You reached Brasimir's lair
+773	You won the race
+774	You escaped the Momie
+775	{0} Glouboums blasted
+776	Bull's-eye
+777	You held out
+778	You can try again
+779	{0} wins the round
+780	Sudden death!
+781	The arena shrinks, then bonuses fall from the sky
+782	Ally
+783	Demo
+784	Reflections ×{0}
+785	Bot ×{0}
+786	{0} prestige star{1}
+787	Sudden death
+788	Round {0}/{1}
+789	Level {0} · {1}
+790	Applies to a duel. With 3 bombers or more, it's 3 rounds on points.
+791	With 3 bombers or more, it's 3 rounds on points.
+792	Unmute sound
+793	Unmute music
+794	Sound effects (M)
+795	Music (N)
+796	: it's there this week!
+797	, when it's in the weekly rotation.
+798	{0} unlocks with a secret code ("Secret code" button on the home screen).
+799	{0} is coming soon: the way to unlock it isn't there yet.
+800	This character is waiting for you to take on its challenge…
+801	(you're at {0}).
+802	: play ranked games online.
+803	On sale this week
+804	soon
+805	take on the right challenge…
+806	in the ranking
+807	Your current character
+808	in game
+809	Click to pick it
+810	No frame yet
+811	· new frame at level {0}:
+812	The frame follows the chosen aura:
+813	new rotation in {0} d {1} h
+814	new rotation in {0} h {1} min
+815	Already yours
+816	Confirm: {0} coins
+817	You need {0} more coins for {1}. Play games to earn some!
+818	Click again to buy {0} ({1} coins).
+819	{0} is yours!
+820	a challenge to take on
+821	Mystery character, to unlock: {0}
+822	Unranked
+823	Bombs placed: {0} · Victims: {1} · Blasted: {2}
+824	Move
+825	Kick a bomb
+826	Throw the bomb
+827	Trap the opponent
+828	or stick
+829	Quit (loss)
+830	Online game
+831	The game goes on
+832	Time trial · ⏱ {0} (stopped)
+833	The Abyss · floor {0}
+834	Abandon the time trial
+835	Abandon the descent
+836	Defeat
+837	The bots win
+838	The host can start the rematch.
+839	{0} wins the game
+840	Shared victory
+841	Tied on points: decided by the number of rounds won.
+842	Tied on points: decided by the last round.
+843	He runs faster, throws faster and lights every cannon
+844	His bombs fly and explode faster
+845	Interrupted!
+846	{0} is {1}!
+847	{0} has fallen: the other's spells come faster
+848	Spells come faster and hit harder
+849	Revived!
+850	Final wave!
+851	Wave {0} of {1}
+852	Stop your bomb in the right spot: its explosion will hit the target
+853	All three together! A flame blows up the barrels
+854	Both at the same time! Two bombs one above the other explode in a chain
+855	Spinning shields: fire when the shield is on the other side
+856	Flash targets: hit {0} of them before they disappear
+857	Two fast targets: aim at the right moment!
+858	This one moves: aim at the right moment!
+859	Kick your bombs at the targets
+860	Blocked!
+861	Combo ×{0}!
+862	Combo!
+863	All together!
+864	All three together!
+865	At the same time!
+866	Not the blue ones!
+867	Combo missed
+868	Last one!
+869	Restart wave {0}
+870	A kicked bomb also stops by itself against another bomb or a barrel. Your first bomb placed goes off first: all the others must be in place before!
+871	On gamepad,
+872	After kicking a bomb, press
+873	(or
+874	on gamepad, or the button
+875	on phone: it stops on the next tile. Stop it right next to a target: its explosion will knock it down. Two bombs stopped 2 tiles apart explode in a chain: perfect for a combo!{0}{1}
+876	Stop!
+877	Wave {0} / {1}
+878	{0} golden scroll{1}
+879	All three campaigns are complete!
+880	Campaign 1 · {0} / {1} challenges complete · challenge {2} to take on
+881	Campaign 1 · 10 challenges to take on, one by one
+882	{0} / {1} challenges complete ·
+883	Campaign {0}: {1}more coming soon
+884	Campaign {0} · {1}challenge {2} to take on
+885	Key {0}/{1}
+886	The exit is open!
+887	Hurry, the Momie is speeding up
+888	Key {0} of {1}
+889	The Momie is speeding up…
+890	Locked: {0} more key{1}
+891	The exit!
+892	The Momie wakes up!
+893	She stops in front of your bombs, and the explosion knocks her out
+894	Knocked out!
+895	Caught! Back to the start
+896	Exit open!
+897	Keys
+899	{0} Glouboums!
+900	The tide is pushed back
+901	Yum!
+902	Back to the start!
+903	Take 1 hit on each floor
+904	Second chance
+905	A spare life: when blasted, you get back up on the spot
+906	Go through a crate, then recharge {0} s
+907	Jump over a bomb, then recharge {0} s
+908	Ember skin
+909	Your own bombs no longer hurt you
+910	Damp fuses
+911	Enemy bombs go off 35% later
+912	Protected entry
+913	4 s of invulnerability at the start of each floor
+914	Black powder
+915	Your explosions deal +1 damage
+916	Reserve
+917	Long fuse
+918	Powder pact
+919	+2 damage, but −1 speed
+920	The threshold
+921	The depths
+922	Second chance!
+923	Crate pass!
+924	Hop!
+925	ready
+926	Pick a boost before going down to floor {0}
+927	Defense
+928	Fell on floor {0}
+929	{0} floor{1} cleared · record: floor {3}
+930	The Phénix's nest
+931	Brasimir's embers
+932	Cadranor's tower
+933	Finish the campaign first
+934	Solo only
+935	, locked
+936	Campaign {0}, {1}, difficulty {2} star{3} of 3, {4} challenge{5} of {6}{7}
+937	🔒 Locked
+938	✓ Complete
+939	Challenge {0} coming soon
+940	Continue · challenge {0}
+941	Finish campaigns 1 and 2 to open it
+942	No time
+943	Your record
+944	Mystery character
+945	The Abyss, endless floors
+946	Record: floor {0}
+947	How deep will you go?
+948	🔒 Finish campaigns 1 and 2 to open it
+949	{0} / {1} challenge{2} complete
+950	, coming soon
+951	, complete
+952	, to take on
+953	, locked
+954	A mystery character
+955	Complete this challenge to unlock it
+956	Already unlocked: it's yours
+957	, already earned
+958	To use on the character of your choice
+959	✓ Already earned
+960	Challenge {0} · {1}
+961	Challenge {0} · ???
+962	Challenge {0}
+963	This campaign {0} challenge is coming soon.
+964	This challenge is coming soon.
+965	✓ Already complete
+966	🔒 Finish campaign {0} first
+967	🔒 Complete challenge {0} first
+968	Admin · starting wave
+969	Replay the challenge
+970	complete!
+971	failed
+972	Boss · {0} HP
+973	Final boss · {0} HP
+974	{0} rows to climb
+975	To escort · {0} hearts
+976	{0} bots · {1} rounds to win
+977	Survive {0} s
+978	{0} targets · {1} bombs
+979	Race · {0} bonuses
+980	3 keys · the Momie
+981	{0} Glouboums to blast
+982	+ {0} all{1}
+983	You, {0}{1}
+984	You + {0} allies
+985	Your team
+986	The shooting gallery
+987	Close the room
+988	Give this code to your friends: "Play online", then "Join with a code". Up to 3 friends.
+989	Challenge {0} is played solo: your friends will wait for the next challenge with allies.
+990	the first friends play
+991	the first friend plays
+992	Challenge {0} only has {1} all{2}: {3}, the others wait.
+993	({0} bot{1} as backup)
+994	{0} friend{1} replace{2} {3} bot all{4}{6}.
+995	The online game module couldn't load. Check your connection, then reload the page.
+996	Leave your other online game first.
+997	Link copied!
+998	Your friend's party
+999	You're in the party.
+1000	Waiting for your friend to start a mode…
+1001	Your friend's campaign
+1002	failed.
+1003	It counts in your campaign: +{0} XP.
+1004	Waiting for your friend's next challenge…
+1005	{0}, overjoyed
+1006	New character unlocked!
+1007	and $1
+1008	{0} join your bombers. Pick them in the character selector.
+1009	{0} joins your bombers.
+1010	{0} complete
+1011	Use {0} on the character of your choice, now or later from the home screen.
+1012	golden{0}
+1013	📜 {0} to use
+1014	{0} golden scroll{1} ({3} XP each)
+1015	You have {0}. Pick the character who benefits (◀ ▶), then use them whenever you want.
+1016	You've used all your scrolls. Complete new campaign challenges to earn more.
+1017	Each completed campaign challenge gives XP scrolls, more and more of them, and challenges 5 and 10 give golden scrolls.
+1018	Use all ({0} XP)
+1019	Admin mode: scrolls can't be used.
+1020	: level {0} → {1}!
+1021	+{0} XP for {1}{2}
+1022	All {0} targets are down, with {1} bomb{2} to spare and {3} s ahead!
+1023	time's up
+1024	out of bombs
+1025	blasted by your own bomb
+1026	{0} target{1} of {2} · {3}.
+1027	You held out {0} seconds!
+1028	Held out {0} s of {1}.
+1029	Cadranor is defeated! Campaign 3 is complete!
+1030	{0}: Cadranor still had {1} HP of {2}.
+1031	, with one fall
+1032	without a single fall
+1033	You reached Cadranor's clock face in {0}{1}!
+1034	{0} in room {1} of {2}.
+1035	The whole team got blasted
+1036	You got blasted and nobody could revive you
+1037	Time's up: {0} still had {1} HP of {2}.
+1038	{0}: {1} still had {2} HP of {3}.
+1039	You reached Brasimir's lair in {0} min {1}!
+1040	caught by the embers
+1041	blasted
+1042	You climbed {0}% of the cliff · {1}.
+1043	{0} is defeated! Campaign 2 is complete!
+1044	{0} still had {1} HP of {2}.
+1045	with {0} heart{1}
+1046	Papy made it to his shelter{0}!
+1047	he fell
+1048	you got blasted
+1049	Papy made {0}% of the way · {1}.

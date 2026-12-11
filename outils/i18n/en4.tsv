@@ -1,0 +1,326 @@
+1050	You're the last one on the bridge, {0} rounds to {1}!
+1051	The bots win, {0} rounds to {1}.
+1052	You survived the cursed bomb, {0} rounds to {1}!
+1053	Your reflections shattered!
+1054	, re-formed
+1055	{0} reflection(s) left{1}.
+1056	The newlyweds have left on their honeymoon!
+1057	{0} left.
+1058	The Arcaniste is out of magic!
+1059	The Arcaniste still had {0} HP of {1}.
+1060	The Cow-boy bites the dust!
+1061	The Cow-boy still had {0} HP of {1}.
+1062	You blasted {0} Glouboums in {1} min {2}!
+1063	A Glouboum exploded on you: blast them from afar, and beware, when blasted they explode too.
+1064	Blasted by your own bomb: step well away after placing it.
+1065	Time is up.
+1066	{0} Glouboum{1} blasted out of {3}.
+1067	The Momie was knocked out {0} times.
+1068	Caught {0} times.
+1069	Time is up: when the Momie comes, place a bomb, she stops in front of it and the explosion knocks her out for 5 s.
+1070	{0} key{1} of {2}.
+1071	You grabbed {0} bonuses before {1}!
+1072	Time's up: a draw, {0} bonuses each.
+1073	Time's up: {0} leads {1} to {2}.
+1074	, {0} bonuses to {1}
+1075	{0} won the race{1}.
+1076	The Rockeuse puts away her skates!
+1077	The Rockeuse still had {0} HP of {1}.
+1078	The Karatéka bows and salutes you!
+1079	The Karatéka still had {0} HP of {1}.
+1080	The Faucheur returns to the shadows!
+1081	The Faucheur still had {0} HP of {1}.
+1082	The Ninja is defeated!
+1083	The Ninja still had {0} HP of 3.
+1084	All 7 Gloops have burst!
+1085	{0} Gloop left.
+1086	Your team {0} – {1} {2}.
+1087	Held out {0} s of {1}
+1088	Go back to the campaign to see him sober up.
+1089	Hold out {0} seconds without getting blasted.
+1090	You must win {0} round{1} before the bot.
+1091	Coming when the 10 challenges of campaign {0} are ready
+1092	Finish campaign {0} to open it
+1093	Record: {0}
+1094	Time trial · {0} challenges in a row · go!
+1095	⏱ {0} · challenge {1}/{2}
+1096	✔ Challenge {0} in {1} · clock {2}
+1097	✘ Failed! Starting over · clock {0}
+1098	Campaign {0} complete!
+1099	Admin mode: this time is neither kept nor ranked.
+1100	Your first time on this campaign!
+1101	New record! {0} off the old one ({1}).
+1102	Your record stays {0} ({1}).
+1103	· {0} challenge{1} failed along the way
+1104	· no challenge failed
+1105	Ranking: sending the time…
+1106	· your best time stays {0}
+1107	The ranking refused this time ({0}).
+1108	The ranking can't be reached: your time is kept on this device and will be sent later.
+1109	it doesn't have exactly 10 split times
+1110	a split time is under 1.5 s
+1111	a split time is over 1 h
+1112	the total doesn't match the split times
+1113	unknown campaign
+1114	Report copied!
+1115	Nickname locked: can be changed again in {0}
+1116	You can change your nickname once every 5 days
+1117	Nickname locked: you can change it in {0} (once every 5 days).
+1118	test account
+1119	Sign in
+1120	Your account keeps your current progress (XP and levels of each character, auras, unlocked characters, codes) and your Elo. You'll be able to get it back on any device. No e-mail: remember your password, it can't be recovered.
+1121	Sign in to get your progress back. This device's progress is added to it (the best level of each character is kept). The Elo becomes the account's.
+1122	Account: {0}
+1123	Sign in
+1124	Saving…
+1125	Can't save right now (no connection): trying again soon. Your progress also stays on this device.
+1126	This device is no longer recognized by the account: sign out then sign back in.
+1127	Progress saved to your account ({0}). It saves by itself while you play.
+1128	Your progress saves by itself to your account while you play.
+1129	The username must be 3 to 24 characters: unaccented letters, digits, dot, hyphen or underscore.
+1130	The password must be at least 6 characters.
+1131	This username is already taken.
+1132	This device already has an account.
+1133	Wrong username or password.
+1134	Too many attempts: try again in 5 minutes.
+1135	Progress too large.
+1136	The two passwords don't match.
+1137	Creating the account…
+1138	Signing in…
+1139	Account "{0}" created: your progress is saved.
+1140	Signed in: welcome back, {0}!
+1141	Server error, try again later.
+1142	The server can't be reached right now. Try again in a moment.
+1143	Confirm sign out
+1144	Your progress stays on your account; this device will start from scratch until your next sign in.
+1145	Signed out.
+1146	"{0}" is already taken in the ranking: you stay "{1}".
+1147	{0} ranked game{1}, {3} won
+1148	No ranked games yet
+1149	Fails
+1150	Time trial ranking
+1151	Loading…
+1152	See {0}'s profile
+1153	← Ranking
+1154	Holder
+1155	Sum of records
+1156	Campaign record: {0} by {1}.
+1157	Their best
+1158	Gap to record
+1159	Nobody has a time on this campaign yet.
+1160	({0} fail{1})
+1161	· {0} run{1} finished
+1162	· with their best splits: {0}
+1163	Campaign {0} is coming soon, and its time trial with it.
+1164	Your record on this device ({0}) was refused by the ranking: {1}.
+1165	Nobody has a time yet.
+1166	The ranking can't be reached right now. Try again in a moment.
+1167	Nobody is ranked yet.
+1168	Best streak
+1169	Bombs placed
+1170	Bombs kicked
+1171	Bombs thrown
+1172	Campaign challenges
+1173	Best Elo
+1174	Win rate
+1175	Current streak
+1176	Elo, last 10
+1177	Wins without dying
+1178	Top 1
+1179	Top 3
+1180	Contracts completed
+1181	Chests opened
+1182	Orb points
+1183	Account level
+1184	ranked game
+1185	ranked games
+1186	won
+1187	won
+1188	Not ranked yet
+1189	This profile can't be reached right now.
+1190	Profile not found.
+1191	This player hasn't shared their profile yet (it will be on their next visit).
+1192	Loading ranked games…
+1193	You haven't played a ranked game yet.
+1194	No ranked games yet.
+1195	A win: finishing ahead of all the other real players. Streaks: wins in a row. Victims counted since November 23, 2026.
+1196	This player doesn't have stats per mode yet (they'll come with their next game).
+1197	Counted since November 20, 2026 (the game didn't separate modes before). All games are in "General".
+1198	General
+1199	Normal matches
+1200	Characters (no level gained yet)
+1201	· favorite
+1202	Achievements · {0} / {1}
+1203	No achievements yet.
+1204	on the home screen
+1205	in a party
+1206	in battle royale
+1207	in the campaign
+1208	Your ranking account can't be reached right now.
+1209	That didn't work, try again.
+1210	The server can't be reached right now.
+1211	That's you!
+1212	No player has this nickname.
+1213	You have too many pending requests.
+1214	You're not friends yet.
+1215	Party not found.
+1216	Your account isn't recognized.
+1217	You're now friends!
+1218	Friend request sent.
+1219	Friend ✓
+1220	Requested
+1221	Request sent
+1222	Accept their request
+1223	+ Friend
+1224	Add as friend
+1225	A friend
+1226	{0} invites you to their party
+1227	Finish your game before joining the party.
+1228	Quit your current game to create a party.
+1229	Invitation sent!
+1230	The friends list can't be reached right now.
+1231	Your party · code {0} · {1} player(s)
+1232	You're in a friend's party
+1233	Create a party, invite your friends, then start the mode of your choice.
+1234	Open the party
+1235	invites you to their party · {0} min ago
+1236	{0} is now your friend!
+1237	Request declined.
+1238	wants to be your friend
+1239	Your friends · {0} online of {1}
+1240	No friends yet: add someone by nickname, from the ranking or at the end of an online game.
+1241	In your party
+1242	Invited ✓
+1243	Sure?
+1244	{0} is no longer your friend.
+1245	Offline
+1246	· {0} Elo
+1247	Request canceled.
+1248	waiting for their answer
+1249	You and {0} are now friends!
+1250	Request sent to {0}.
+1251	No friends yet: add some from "Friends" on the home screen.
+1252	In the party
+1253	online
+1254	{0} friend{1} offline
+1255	No friends online ({0} offline)
+1256	Back to the party.
+1257	Unranked game.
+1258	Ranking: sending the result…
+1259	Elo {0} ({1}{2})
+1260	Unranked game: the results don't match.
+1261	Ranking: waiting for the other players ({0}/{1})…
+1262	Unranked game: not all players confirmed the result.
+1263	Ranking unreachable: unranked game.
+1264	Admin mode on: all characters and all auras, without touching your progress. Type the code again (or click "Admin mode" on the home screen) to turn it off.
+1265	Admin mode off: back to your real progress.
+1266	Fresh account: starting from scratch at level 1, with nothing unlocked. Your real progress is set aside on this device: type the code again (or click the "Fresh account" badge on the home screen) to get it back.
+1267	Back to your real progress…
+1268	You've already unlocked {0}.
+1269	Code accepted: {0} joins your bombers!
+1270	Given from the start
+1271	Your bomb skin, which everyone sees and hears: each one has its own explosion sound (click to listen). "Character's bomb" keeps your character's bomb. Click an earned item again to see how you got it.
+1272	The color of your explosions' flames, and of your giga bomb's blast in battle royale.
+1273	Pick up to 4 emotes. In game: keys 1 to 4, Y, LB, RB and B buttons on the gamepad (the first 4 free buttons), or the 😀 button on phone.
+1274	What the players you blast see: a card style and your catchphrase.
+1275	Each achievement unlocks a title, shown under your nickname in game, on your victim card and on your profile.
+1276	Your giga bomb's finale when you reach 1000 points in battle royale: every player sees it. They unlock by playing battle royale.
+1277	Mystery: unlocks at {0}
+1278	Mystery: unlocks at {0} (you're at {1}).
+1279	4 emotes max: remove an equipped emote first.
+1280	{0} · admin mode: everything is unlocked
+1281	No title
+1282	Mystery achievement: {0} (you're at {1} / {2}).
+1283	Mystery catchphrase: unlocks at {0} (you're at {1}).
+1284	Enter a code.
+1285	Can't check the code on this browser.
+1286	Unknown code.
+1287	You've already used this code.
+1288	Spectator · game over
+1289	You're watching as a spectator: the next game will show if the host starts it.
+1290	Your party
+1291	Public game
+1292	Search again
+1293	Enter the code your buddy gave you.
+1294	The online game module couldn't load. Check your internet connection, then reload the page.
+1295	Creating the lobby…
+1296	No lobby has this code. Check it with your buddy: they must have created the lobby and keep the page open.
+1297	This browser doesn't support online play. Try an up-to-date Chrome, Firefox, Edge or Safari.
+1298	Can't reach the matchmaking server. Check your internet connection and try again.
+1299	The direct connection with your buddy failed. A company or school network can block it: try from another network.
+1300	The connection failed. Try again in a moment.
+1301	host
+1302	This challenge is played solo: you'll play the next challenge with allies.
+1303	You replace a bot ally there.
+1304	This challenge only has {0} all{1}: you wait for the next one.
+1305	Public game: no bots. In a duel, 3 rounds to win; with 3 or 4, 3 rounds on points.
+1306	{0} round{1} to win
+1307	Bots: level {0}, {1}.
+1308	Game full (4 players): starting in {0} s…
+1309	{0} players of 4. The game starts in {1} s if nobody else shows up…
+1310	Waiting for other players (4 max)… With 2 players, the game starts 15 s after the last arrival, or right away with 4.
+1311	Players have joined you.
+1312	{0} friend{1} in the party. Start a classic game (settings below), a battle royale or the campaign.
+1313	Invite your friends below, or give them this code (or the link): "Join with a code" on the home screen. Up to 3 friends.
+1314	Looking for players…
+1315	Party created.
+1316	The search didn't work out. Try again in a moment.
+1317	Your friend (the host) left the challenge.
+1318	{0} left the game.
+1319	The host left the game.
+1320	{0} left: you take over the game, it goes on!
+1321	{0} left: {1} takes over the game…
+1322	The game goes on!
+1323	The connection was lost.
+1324	The game went on without you: rejoining…
+1325	Game found!
+1326	Connected! Waiting for the host to start the game…
+1327	The lobby closed before the game started.
+1328	The lobby code is 4 characters long.
+1329	Connecting to the lobby…
+1330	Looking for a public game…
+1331	Public game found.
+1332	All public games are full right now. You can watch one as a spectator, try again in a moment, or create a lobby to play with your buddies.
+1333	Connecting to the game…
+1334	Spectator mode
+1335	Connected: the game is about to show.
+1336	This game can't be found: it may have just ended.
+1337	Looking for a game in progress to watch…
+1338	No game in progress to watch right now. Try again in a moment.
+1339	Watch this game
+1340	You're following {0}
+1341	{0}'s game
+1342	This game is already full (4 bombers max). You can watch it as a spectator.
+1343	This game has already started. You can watch it as a spectator, or ask the host to create a new lobby.
+1344	Your friend is playing challenge {0} without you (no ally to replace, or no room left): you'll play the next challenge.
+1345	The game hasn't started yet: it will show as soon as it starts.
+1346	There are already too many spectators on this game.
+1347	Your opponent left the game.
+1348	The host closed the lobby.
+1349	Game interrupted
+1350	The connection with the host was lost.
+1351	Change canceled.
+1352	Gamepad{0} detected: {2}.
+1353	on
+1354	off
+1355	Gamepad rumble: {0}
+1356	Pick a cell in the table (mouse, keyboard or gamepad), then press the new key or button. Esc to cancel.
+1357	, {0} held to throw your bomb (glove)
+1358	{0} {1} {2} {3} to move, {4} to place a bomb, {5} to stop the kicked bomb{6}
+1359	{0} or left stick to move,
+1360	to place a bomb,
+1361	to stop the kicked bomb,
+1362	held to throw your bomb (glove),
+1363	to pause
+1364	Press a button…
+1365	Press…
+1366	{0}, {1}: {2}. Change
+1367	Press the gamepad button for "{0}". Esc to cancel.
+1368	Press the key for "{0}" ({1}). Esc to cancel.
+1369	This button was already used for "{0}", which takes your old button ({1}).
+1370	It was already used for "{0}", which takes your old key ({1}).
+1371	Default keys and buttons restored.
+1372	Max smoothness
+1373	High definition
+1374	(lightened)
+1375	Copy the stutter report ({0})

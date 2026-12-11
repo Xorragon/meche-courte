@@ -1,0 +1,325 @@
+0	Play · Bomzo
+1	Round 1
+2	High scores
+3	Up to 4 bombers
+4	Ranked
+6	Solo play
+7	Training
+8	Create a party
+9	Your nickname
+10	My profile
+11	XP scrolls to use
+12	Join with a code
+13	Keys and gamepad
+14	How to play
+15	Create an account
+16	Admin mode ✕
+17	🧪 Fresh account ✕
+18	Local game
+19	Players on this keyboard
+20	Two players
+21	Player 2 nickname
+22	Bots in the arena
+23	Bot level
+24	Rounds to win
+25	Light the fuse
+26	Enter
+27	Esc
+28	Your progress
+29	Your account
+30	I already have an account
+31	Password
+32	Confirm password
+33	Create my account
+34	Signed in as
+35	Save now
+36	Sign out
+37	Your style
+38	Victim card
+39	Giga bomb
+40	Your catchphrase
+41	Shh…
+42	Secret code
+43	Got a code? Enter it here to get your reward.
+44	Online
+45	Elo ranking
+46	⏱ Campaign 1
+47	⏱ Campaign 2
+48	⏱ Campaign 3
+49	A player's times
+50	Record for each challenge
+51	📊 Detailed stats
+52	Change keys
+53	Game paused
+54	Restart the challenge
+55	Quit the game
+56	Back to the party
+57	Gamepad rumble: on
+58	Camera: Reactive
+59	Copy the stutter report
+60	Graphics: Automatic
+61	Settings
+62	Arrows
+63	Solo or online, the Keyboard and Arrows columns both control your character. Two on one keyboard, the Keyboard column is player 1's and the Arrows column is player 2's. The Gamepad column applies to every gamepad; the left stick always moves. Esc stays the pause key on the keyboard.
+64	Plug in a gamepad and press a button so it gets detected.
+65	Reset everything to default
+66	Done
+67	🎬 Video
+68	Download
+69	Gamepad: D-pad to pick a campaign,
+70	to open it,
+71	← Campaigns
+72	Campaign 1
+73	Start the challenge
+74	Invite friends
+75	Copy the link
+76	⏱ Time trial
+77	Start the clock
+78	Gamepad: D-pad to pick a challenge,
+79	to start it,
+80	previous or next challenge,
+81	back to the campaigns
+82	The Abyss
+83	Floor cleared!
+84	Ranked game
+85	Campaign complete!
+86	Challenge
+87	Restart the clock
+88	Stop your bombs
+89	Challenge complete
+90	Rewards
+91	Use now
+92	Later
+93	Your bonuses
+94	Range
+95	Everyone at max
+96	Kick
+97	No bombs
+98	+ Add a bot
+99	Remove bots
+100	Respawn
+101	Arena
+102	Click on the arena:
+103	Fill with crates
+104	Scatter bonuses
+105	Clear the arena
+106	Bomb fuse
+107	Danger zones
+108	⚙ Settings
+109	Your bombers
+110	Unlocked
+111	Locked
+112	Shop of the week
+113	This week's rotation
+114	coins
+115	How do I earn coins?
+116	Games that give XP: the more you win and the stronger your opponents, the more you get · contract or chest +3 · campaign challenge +30 · character level +4 · achievement +50.
+117	Some characters never show up in the shop: they unlock in the campaign, with achievements, Elo or a secret code.
+118	Campaign rewards
+119	XP scrolls
+120	Use 1 scroll
+121	Use 1 golden
+122	Use all
+123	New characters unlocked!
+124	Game over
+125	Mèche wins the game
+126	Your character for the rematch
+127	Watch the round again
+128	Play together
+129	Requests received
+130	Your friends
+131	Requests sent
+132	Add a friend by nickname
+133	Play online
+134	Join a lobby
+135	Try again
+136	Watch a game in progress
+137	Lobby code
+138	Copy the invite link
+139	Extra bots
+140	Start the game
+141	Or start another mode with the party
+142	Pause
+143	Pause (Esc)
+144	Mute sound
+145	Mute music
+146	Game arena
+147	Ranking: the 10 best scores reached
+148	Stop the kicked bomb, or hold to throw your bomb
+149	Bomber level: the sum of the levels of every character in your collection
+150	Shop: characters on sale this week
+151	Your character
+152	Character color
+153	Character aura
+154	Click to go back to your real progress
+155	Test account: click to get your real progress back
+156	Cunning
+157	Legend
+158	3 to 24 characters
+159	At least 6 characters
+160	Categories
+161	Preview of your victim card
+162	Your code
+163	Detailed stats
+164	If the game had small freezes: copy this report and send it
+165	Automatic: resolution drops by itself if frames skip
+166	Go to…
+167	Replay from the start while recording a video
+168	Previous player
+169	Next player
+170	The three campaigns
+171	Back to the campaigns
+172	The 10 challenges of the campaign
+173	Challenge rewards
+174	Starting wave (admin mode)
+175	Play the campaign with friends: they replace your bot allies.
+176	Pick a boost
+177	Your boosts
+178	Training settings
+179	Hide settings
+180	All characters
+181	Character aura (the frame follows)
+182	Previous character
+183	Next character
+184	Exact nickname
+185	Players in the game
+186	Pad {0}
+187	Ranked by the best score reached during the game.{0}
+188	Camera: {0}
+189	Camera: {0} (C key to change)
+190	Max level · ★ {0}{1}
+191	{0} costs {1} coins in the shop{2}
+192	{0} unlocks at {1} Elo{2}
+193	To unlock:
+194	, {0} coins{1}
+195	Buy {0} for {1} coins{2}
+196	shop, {0} coins
+197	Boss: {0}
+198	▶ Standard
+199	⏱ Time trial
+200	▶ Start the clock
+201	🏆 Ranking
+202	↩ Back to the campaign
+203	{0} · unlocked
+204	Secret mode
+205	▶ Go down
+206	One life only
+207	Campaign {0} · challenge {1} of {2}
+210	You got out of the maze in {0} min {1}!{2}
+211	You got out of the maze in {0} min {1}!{2}{3}
+212	{0} You can try again as many times as you like.
+213	Solo only: leave the party to start it{0}
+214	Campaign {0} ranking: {1} of {2}{3}
+219	Games and victims counted since November 20, 2026 (the game didn't record them before); top 1, contracts, chests and orbs since the beginning. All {0}
+220	Games and victims counted since November 20, 2026 (the game didn't record them before); top 1, contracts, chests and orbs since the beginning. All {0} games are in "General".
+221	Online · {0}
+222	Party battle royale: there are {0}{1} of you
+223	Party battle royale: there are {0}{1} of you, bots fill the rest
+224	Earned: {0}
+225	Your friend's campaign · {0}{1}. {2}
+226	{0}Game in {1}.
+227	Got it: {0}.{1}
+228	Graphics: {0}
+229	Graphics: {0}{1}
+230	challenge {0}{1}
+236	the Clown and the Mime
+242	the Karatéka
+243	the Cow-boy
+248	the newlyweds
+251	by completing the escort
+252	the Cocorico
+254	the Phénix
+256	the Pompière
+257	Brasimir, the Ember Knight
+258	Epic
+259	Legendary
+260	Navy blue
+261	Sky blue
+262	Golden
+263	Extra bomb
+264	+1 bomb
+265	One more bomb to place at the same time.
+266	Quick powder
+267	+1 range
+268	Your explosions reach one tile further.
+269	Hare boots
+270	Speed +
+271	You run faster.
+272	Kick
+273	Run into a bomb to make it slide. E (A on gamepad) stops it. Everyone has it from the start, except in battle royale where you have to find it.
+274	Thrower's glove
+275	Hold the "Throw" key (Q by default, X on gamepad) and run into your bomb: it flies 3 tiles further, bounces off obstacles and wraps from one edge of the map to the other.
+276	Fuse
+277	The Rockeuse on skates
+278	The Rockeuse rolls in on her skates, guitar in hand. She's fast, but her music notes are slow. Blast her twice!
+279	The Glouboum tide
+280	Glouboums, slimes with a bomb on their back, are invading the big map! Blast 10 of them before time runs out. If they touch you, they explode… and you with them.
+281	The Glouboums
+282	The Karatéka
+283	The Karatéka kicks back any bomb you put next to him. Place them from a distance, or trap him while he strikes. Blast him three times!
+284	The maze
+285	Find the 3 golden keys to open the maze exit. But the Momie wakes up and follows you everywhere! If she catches you, back to the start. An explosion knocks her out for a few seconds.
+286	First duel
+287	A beginner bot awaits you in a small arena. Perfect to warm up.
+288	The sharpshooter
+289	A shooting gallery: behind the rope, wooden targets. Kick your bombs, stop them in the right spot, chain them into combos, get past the shields, hit the flash targets and set off a chain reaction. Seven waves, each harder than the last, with a limited number of bombs.
+290	Bomb rain
+291	Kaboum, the mad bomber, circles the arena and throws bombs in every direction. Hold out one minute without getting blasted!
+292	Two versus two
+293	Team up with the Chevalier against the Clown and the Mime, an inseparable pair: if one falls, the other gets all sad. A blasted teammate leaves a small grave: step on it in time to revive them! The first team to win 2 rounds wins the challenge.
+294	The powder colossus
+295	Grondor, a giant golem stuffed with powder, roams a big arena. With your 3 allies, blow him up with bombs. A bomb kicked into him hits him head-on: double damage!
+296	Gloop splits
+297	Gloop is bigger than usual, and a bit slower. Blast him: he splits into two smaller, faster Gloops, which split once more. The smallest ones burst for good. There are 7 Gloops to blast in total.
+298	The Ninja's shadow
+299	The Ninja never places bombs, but he's quick: he swaps places with your bombs, jumps over walls and throws shurikens. Blast him with your explosions, or kick a bomb into him while he's preparing a technique. Three hits to beat him!
+300	The master bomber
+301	The big shooting gallery, master edition: up to 4 bombs at once, and targets that must all go down together, in a single chain reaction. Stop your bombs right on the spot and chain them into one giant explosion.
+302	The big gallery
+303	Up to 4 bombs at once: blow everything up at once
+304	Master bomber!
+305	Four bombs, one per row, before the first one goes off!
+306	Six at once: the back bomb first!
+307	The grand finale: 8 targets at once!
+308	A level 10 bot runs around his corner: kick your bombs at him to trap him!
+309	The climb
+310	To reach Brasimir's lair, you have to climb a huge cliff. Behind you, a tide of embers keeps rising: blow up the crates and powder kegs blocking the way, find the passage through the stone walls, and don't dawdle. Higher up, Brasimir spots you and rains embers down.
+311	The ember tide
+312	The Ember Knight
+313	First go through the tunnel and grab all the bonuses. At the end, Brasimir, the Ember Knight, paces the top of the arena, where you can't go, and covers everything with spells: burning breath, meteors, ember claws, heavenly lightning, sulfur bombs that leave burns, curtain of fire… Your explosions hurt him at any time, and when his heart opens, a bomb kicked inside hurts a lot. The hardest fight of the campaign.
+314	Your reflection
+315	Three reflections of you step out of the mirror: they have your powers and copy all your moves, each in its own mirror (left-right, up-down, or both). You place a bomb, they place one. But the arena isn't symmetrical: use the crates and stone blocks to trap them. Once shattered, they re-form one last time… and know how to dodge.
+316	Your reflections
+317	The escort
+318	Papy wants to get back to his shelter, at the end of a long valley. He walks slowly, can't get past crates and never strays too far from you: it's up to you to clear his way. But bandits lie in ambush all along the road. Papy has three hearts, and your bombs don't hurt him.
+319	The cursed bomb
+320	Every man for himself against three cunning bots, and a cursed bomb that passes from hand to hand. Whoever carries it runs faster, but it goes off after a few seconds, fewer each time. To get rid of it, touch an opponent… and when a bot has it, run!
+321	The newlyweds
+322	The Marié and the Mariée never leave each other, not even to fight. He pops champagne corks and shoots fireworks, she throws her bouquet and showers rice. When one is in danger, they waltz and swap places. You must blast both of them… and watch out for the survivor.
+323	The colossus and the witch
+324	On the road to Cadranor, two guardians await you: Brisefer, an armored colossus who charges straight ahead and shakes the ground, and Nimbra, a storm witch who calls down lightning and watches over him. With your three allies, take them both down.
+325	Brisefer and Nimbra
+326	The suspension bridge
+327	An old bridge of slabs above the void, without a single crate to hide behind. Every step wears down the slabs, so does every explosion, and a worn-out slab catches fire and falls: don't stand still too long, and don't run into the holes. The last one on the bridge wins the round.
+328	Kaboum returns
+329	Kaboum is back, and he has settled into an old fort. He runs along the ramparts, lights the cannons as he passes and throws his new bombs at you: burning bombs whose fire stays on the ground, bombs that burst into small bombs… and worse. Hold out a minute and a half!
+330	The Cow-boy
+331	The Cow-boy is the fastest gun in the West. His bullets fly in a straight line and set off the bombs they hit, his lasso grabs you and pulls you toward him before a point-blank shot, he throws short-fuse sticks of dynamite, and he rolls away from your explosions. Never stay in his line of fire.
+332	The clock tower
+333	Here you are at the foot of Cadranor's tower. To reach his clock face, at the very top, you have to get through his beams, his fiery hands, his pistons and his burning grates, and blow up the switches that open the way. And fast: Cadranor doesn't like to be kept waiting.
+334	At the top of his tower, Cadranor awaits: a clock colossus whose fiery hands sweep the whole room and set off the bombs they touch. He chimes the hours, releases his cuckoos, rolls his gears and turns back time. It's the last fight of campaign 3.
+335	Challenge {0} of campaign {1}
+336	the targets
+337	restless, runs all over the place and drops bombs everywhere; panics when surrounded and often gets blasted
+338	a bit sloppy: sometimes picks the wrong hiding spot, especially between several bombs
+339	careful, picks up bonuses, starts hunting you
+340	reacts fast and sees where kicked bombs are going
+341	kicks bombs toward you and throws its bombs with the glove
+342	sets up chain combos and tries to box you in
+343	places, steps back and kicks its bomb at you
+344	stops its bombs right on the spot
+345	uses everything, at the right time: combos, kicks, stops, traps
+346	Player 2
+347	Coming soon
+348	Emerald
+349	Amethyst
