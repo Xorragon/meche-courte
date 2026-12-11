@@ -8288,7 +8288,7 @@ function update(dt) {
     // campagne 1, défi 4 : gagné si tu tiens jusqu'au bout du temps ; perdu si tu es soufflé
     voTick(dt);
     const me = G.players[0];
-    if (G.vo.done) { G.vo.endT += dt; if (G.vo.endT > 1.6) bossEnd(true); }
+    if (G.vo.done) { G.vo.endT += dt; const k = G.vo.kab; if (G.vo.endT > 1.6 && (!k || k.st.vo === 'gone' || G.vo.endT > 6)) bossEnd(true); }   // avec Kaboum : la scène de sa fuite d'abord
     else if (!me.alive) { G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.hd) {
     // campagne 1, défi 2 : gagné au 10e Glouboum soufflé ; perdu si tu es soufflé (par un Glouboum qui explose ou ta bombe) ou au bout du temps
@@ -12123,16 +12123,27 @@ function drawLobs(c, t) {
 }
 function drawNpcs(c, t) {
   const npc = G.players.find(o => o.npc); if (!npc || !npc.st || !npc.alive) return;
-  const S = npc.st, [x, y0] = npcDrawPos(npc), rg = S.blow ? 1 : npcRage() ? 0.75 + 0.25 * Math.sin(t * 6) : 0;
-  const y = S.vo === 'enter' && S.enter ? y0 - Math.sin(Math.PI * Math.min(1, S.enter.t / S.enter.dur)) * T * 1.8 : y0;   // saut hors du volcan
+  const S = npc.st, rg = S.blow ? 1 : npcRage() ? 0.75 + 0.25 * Math.sin(t * 6) : 0;
+  // le volcan (campagne 1, défi 4) : position libre (il sort de l'arène en courant) et en l'air (S.alt, en pixels)
+  const [x, y0] = S.vo ? [(npc.x + 0.5) * T, (npc.y + 0.5) * T] : npcDrawPos(npc), alt = S.vo ? S.alt || 0 : 0, y = y0 - alt;
   const swell = S.blow ? 1 + S.blow * 0.4 : 1;
   if (sheetReady(KAB_IMG)) {
     // design du joueur : marche dans 4 directions, pose de lancer (bombe en main) tournée vers la case visée ; rage = teinte rouge
     const sh = S.blow ? 2 + S.blow * 4 : npcRage() ? 1.5 : 0, jx = sh ? (Math.random() - 0.5) * sh : 0, jy = sh ? (Math.random() - 0.5) * sh : 0;
     const [lx, ly] = S.look || [0, 1], side = Math.abs(lx) > Math.abs(ly) * 0.4;
     const name = S.blow ? 'castF' : S.arm > 0.15 ? (side ? 'castS' : 'castF') : S.moving ? (S.look4 || 'down') + (1 + (Math.floor(S.phase || 0) % 3)) : 'down0';
-    const feet = y + T * 0.62;
-    c.fillStyle = 'rgba(0,0,0,.25)'; ell(c, x, feet - 4, T * 0.42, T * 0.13); c.fill();
+    const feet = y + T * 0.62, sk = 1 - Math.min(0.6, alt / (T * 5));
+    if (G.vo && (S.vo === 'enter' || S.vo === 'tide' || S.vo === 'hover') && alt > 8) {   // porté par un jet de lave et de fumée qui sort du cratère
+      const top = (G.vo.cy - 1) * T + 12, bot = feet - 6;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(255,200,80,.85)'); g.addColorStop(1, 'rgba(255,90,30,.15)');
+      c.fillStyle = g; c.beginPath();
+      const w0 = 16, w1 = 9 + Math.sin(t * 14) * 2;
+      c.moveTo(x - w0, top); c.quadraticCurveTo(x - w1 + Math.sin(t * 9) * 4, (top + bot) / 2, x - w1, bot); c.lineTo(x + w1, bot); c.quadraticCurveTo(x + w1 + Math.sin(t * 11) * 4, (top + bot) / 2, x + w0, top); c.closePath(); c.fill();
+      for (let j = 0; j < 5; j++) { const f = (t * 1.8 + j / 5) % 1; c.fillStyle = `rgba(255,230,150,${(1 - f).toFixed(3)})`; c.beginPath(); c.arc(x + Math.sin(j * 2.7 + t * 6) * 10, top - (top - bot) * f, 2 + (1 - f) * 2, 0, TAU); c.fill(); }
+      c.restore();
+    }
+    c.fillStyle = `rgba(0,0,0,${(0.25 * sk).toFixed(3)})`; ell(c, x, feet + alt - 4, T * 0.42 * sk, T * 0.13 * sk); c.fill();
     const angry = (rg > 0) && sheetReady(KAB_RAGE);   // en rage : la planche « en colère » du joueur (sinon, teinte rouge)
     bossFrame(c, name, x + jx, feet + jy, Math.min(T * 1.45, feet - 2), { rage: rg && !angry ? rg * 0.5 : 0, flip: name === 'castS' && lx < 0, swell: S.blow ? swell : 0 }, angry ? KAB_RAGE : KAB_IMG);
   } else drawKaboum(c, x, y, T * 0.62, { rage: rg, t, arm: S.arm, look: S.look, feet: true, swell, shake: S.blow ? 2 + S.blow * 4 : npcRage() ? 1.5 : 0 });
@@ -13034,9 +13045,10 @@ const VO_NEAR = [0.35, 0.45, 0.5], VO_CAP = [7, 9, 12], VO_DOUBLE = [0, 0.25, 0.
 // coulées de lave (2026-12-11) : le volcan en déverse une de temps en temps, droit devant depuis sa base ; annoncée 0,9 s,
 // elle avance de 5 cases/s et chaque case brûle 4 s (mortelle, elle fait sauter les bombes posées dessus)
 const VO_LAVA_EVERY = [8, 6, 4.5], VO_LAVA_LEN = [[3, 4], [4, 5], [4, 6]], VO_LAVA_V = 5, VO_LAVA_BURN = 4, VO_LAVA_WARN = 0.9, VO_LAVA_AIM = 0.5;
-// Kaboum (2026-12-11) : à 5 s de la fin, il jaillit du cratère, lance une marée de bombes, puis s'enfuit en courant hors de
-// l'arène (il ne meurt pas : on le retrouve dans la campagne 2). Pendant ce temps, le volcan ne lance plus rien
-const VO_KAB_AT = 5, VO_KAB_TIDE = 9, VO_KAB_NEAR = 0.4, VO_KAB_FUSE = 1.8;
+// Kaboum (2026-12-11) : à 5 s de la fin, il jaillit du cratère et, en l'air au-dessus du volcan, lance une marée de bombes ;
+// le défi fini, une petite scène : il atterrit devant le volcan et s'enfuit en courant hors de l'arène (il ne meurt pas : on le
+// retrouve dans la campagne 2). Pendant qu'il est là, le volcan ne lance plus rien
+const VO_KAB_AT = 5, VO_KAB_TIDE = 9, VO_KAB_EVERY = 0.2, VO_KAB_NEAR = 0.4, VO_KAB_FUSE = 1.6, VO_KAB_ALT = 2.6;   // VO_KAB_ALT : hauteur en cases
 function voInit() {
   const cx = (COLS - 1) / 2 | 0, cy = (ROWS - 1) / 2 | 0, cells = new Set();
   for (const [dx, dy] of [[0, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) { const k = idx(cx + dx, cy + dy); cells.add(k); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; }
@@ -13076,12 +13088,12 @@ function voLavaTick(V, dt) {
   }
   if (me.alive && !(me.shield > 0)) { const o = V.lava.get(idx(Math.round(me.x), Math.round(me.y))); if (o && o.t > 0.25) { V.why = 'lava'; kill(me, BOSS_ID); } }
 }
-// Kaboum jaillit du cratère : un saut jusqu'au mur du haut, une marée de bombes, puis il s'enfuit par le haut de l'arène
+// Kaboum jaillit du cratère et reste en l'air au-dessus du volcan
 function voKaboum(V) {
   const kb = makePlayer(1, null, 'Kaboum'); kb.npc = true; kb.cs = [0, 0, 0, 0, 0, 0]; kb.skin = NPC_SKIN;
   resetPlayer(kb); npcReset(kb);
-  const S = kb.st; S.u = V.cx; S.raged = true; S.vo = 'enter';
-  S.enter = { t: 0, dur: 0.8, x0: V.cx, y0: V.cy - 1.2 }; kb.x = V.cx; kb.y = V.cy - 1.2; kb.rx = kb.x; kb.ry = kb.y;
+  const S = kb.st; S.raged = true; S.vo = 'enter'; S.t = 0; S.alt = 0;
+  kb.x = V.cx; kb.y = V.cy - 1; kb.rx = kb.x; kb.ry = kb.y;
   G.players.push(kb); G.camp.npc = 'Kaboum'; V.kab = kb;
   G.rageMsg = ['Kaboum sort du volcan !', 'Gare à sa marée de bombes !']; G.rageFlash = 2.2; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 10);
   for (let i = 0; i < 40; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 160 + Math.random() * 320; addP({ kind: 'spark', x: (V.cx + 0.5) * T, y: (V.cy - 1) * T + 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9, max: 0.9, size: 3.2, color: i % 3 ? '#ffb040' : '#ff4a20' }); }
@@ -13093,26 +13105,34 @@ function voKabLob(p) {
   let pool = free;
   if (me && me.alive && Math.random() < VO_KAB_NEAR) { const near = free.filter(k => Math.abs(k % COLS - me.x) + Math.abs(((k / COLS) | 0) - me.y) <= 3); if (near.length) pool = near; }
   const k = pool[(Math.random() * pool.length) | 0];
-  G.lobs.push({ k, sx: p.x, sy: p.y, t: 0, dur: 0.8, fuse: VO_KAB_FUSE, owner: p, range: 2 });
+  G.lobs.push({ k, sx: p.x, sy: p.y - (p.st.alt || 0) / T - 0.4, t: 0, dur: 0.8, fuse: VO_KAB_FUSE, owner: p, range: 2 });   // lancée depuis ses mains, en l'air
   p.st.look = [k % COLS - p.x, ((k / COLS) | 0) - p.y]; p.st.arm = 1; Sfx.play('throw');
 }
-// Kaboum dans le volcan : saut, marée de bombes, fuite (à la place de son comportement habituel ; il n'explose pas)
+// Kaboum dans le volcan (à la place de son comportement habituel ; il n'explose pas) : il jaillit, plane au-dessus du cratère
+// en lançant sa marée de bombes ; le défi fini, il atterrit devant le volcan, nargue, et s'enfuit en courant par le bas
 function voKabTick(p, dt) {
-  const S = p.st; S.arm = Math.max(0, S.arm - dt * 3);
+  const S = p.st, V = G.vo, H = VO_KAB_ALT * T; S.arm = Math.max(0, S.arm - dt * 3); S.t += dt;
+  if (V.done && (S.vo === 'enter' || S.vo === 'tide' || S.vo === 'hover')) { S.vo = 'land'; S.t = 0; S.alt0 = S.alt; }
   if (S.vo === 'enter') {
-    const E = S.enter; E.t += dt; const q = Math.min(1, E.t / E.dur), [ex, ey] = ringPos(S.u);
-    p.x = E.x0 + (ex - E.x0) * q; p.y = E.y0 + (ey - E.y0) * q; p.rx = p.x; p.ry = p.y; S.moving = false;
-    if (q >= 1) { S.enter = null; S.vo = 'tide'; S.tideN = VO_KAB_TIDE; S.tideT = 0.3; if (!reduceMotion) G.shake = Math.max(G.shake, 5); Sfx.play('kick'); }
-  } else if (S.vo === 'tide') {
-    S.tideT -= dt;
-    if (S.tideN > 0 && S.tideT <= 0) { voKabLob(p); S.tideN--; S.tideT = 0.12; }
-    if (S.tideN <= 0 && S.tideT <= -0.3) {
-      S.vo = 'flee'; S.look4 = 'up'; G.rageMsg = ['Kaboum s\'enfuit !', 'Tu le retrouveras plus tard…']; G.rageFlash = 1.6;
-      addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 30, vx: 0, vy: -20, life: 1.4, max: 1.4, size: 17, color: '#ffd0a0', text: 'On se reverra !' });
+    const q = Math.min(1, S.t / 0.7); S.alt = H * (1 - (1 - q) * (1 - q)); S.moving = false;
+    if (q >= 1) { S.vo = 'tide'; S.tideN = VO_KAB_TIDE; S.tideT = 0.15; }
+  } else if (S.vo === 'tide' || S.vo === 'hover') {
+    S.alt = H + Math.sin(S.t * 5) * 5;
+    if (S.vo === 'tide') { S.tideT -= dt; if (S.tideN > 0 && S.tideT <= 0) { voKabLob(p); S.tideN--; S.tideT = VO_KAB_EVERY; } if (S.tideN <= 0) S.vo = 'hover'; }
+  } else if (S.vo === 'land') {   // il retombe devant le volcan
+    const q = Math.min(1, S.t / 0.55);
+    p.y = (V.cy - 1) + 3 * q; p.ry = p.y; S.alt = (S.alt0 || H) * (1 - q) + Math.sin(Math.PI * q) * T * 0.9; S.look4 = 'down';
+    if (q >= 1) {
+      S.vo = 'taunt'; S.t = 0; S.alt = 0; if (!reduceMotion) G.shake = Math.max(G.shake, 6); Sfx.play('kick');
+      for (let i = 0; i < 10; i++) addP({ kind: 'smoke', x: (p.x + 0.5) * T + (Math.random() - 0.5) * 40, y: (p.y + 0.5) * T + 20, vx: (Math.random() - 0.5) * 80, vy: -20 - Math.random() * 30, life: 0.6, max: 0.6, size: 6, color: '160,140,110' });
+      addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 50, vx: 0, vy: -18, life: 1.6, max: 1.6, size: 18, color: '#ffd0a0', text: 'On se reverra !' });
     }
-  } else if (S.vo === 'flee') {
-    p.y -= dt * 5; p.ry = p.y; S.moving = true; S.look4 = 'up'; S.phase = (S.phase || 0) + dt * 9;
-    if (p.y < -2.5) { S.vo = 'gone'; p.alive = false; p.deathT = 9; }
+  } else if (S.vo === 'taunt') {
+    S.moving = false; S.look = [0, 1]; S.arm = S.t < 0.5 ? 1 : 0;
+    if (S.t > 0.9) { S.vo = 'flee'; S.t = 0; G.rageMsg = ['Kaboum s\'enfuit !', 'Tu le retrouveras plus tard…']; G.rageFlash = 1.6; }
+  } else if (S.vo === 'flee') {   // en courant, par le bas de l'arène
+    p.y += dt * 6.5; p.ry = p.y; S.moving = true; S.look4 = 'down'; S.phase = (S.phase || 0) + dt * 10;
+    if (p.y > ROWS + 1.5) { S.vo = 'gone'; p.alive = false; p.deathT = 9; }
   }
 }
 function voThrow(V) {
