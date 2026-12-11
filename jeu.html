@@ -13048,7 +13048,7 @@ const VO_LAVA_EVERY = [8, 6, 4.5], VO_LAVA_LEN = [[3, 4], [4, 5], [4, 6]], VO_LA
 // Kaboum (2026-12-11) : à 5 s de la fin, il jaillit du cratère et, en l'air au-dessus du volcan, lance une marée de bombes ;
 // le défi fini, une petite scène : il atterrit devant le volcan et s'enfuit en courant hors de l'arène (il ne meurt pas : on le
 // retrouve dans la campagne 2). Pendant qu'il est là, le volcan ne lance plus rien
-const VO_KAB_AT = 5, VO_KAB_TIDE = 9, VO_KAB_EVERY = 0.2, VO_KAB_NEAR = 0.4, VO_KAB_FUSE = 1.6, VO_KAB_ALT = 2.6;   // VO_KAB_ALT : hauteur en cases
+const VO_KAB_AT = 5, VO_KAB_TIDE = 9, VO_KAB_EVERY = 0.2, VO_KAB_NEAR = 0.4, VO_KAB_FUSE = 1.6, VO_KAB_ALT = 1.35;   // VO_KAB_ALT : hauteur en cases (juste au-dessus du cratère)
 function voInit() {
   const cx = (COLS - 1) / 2 | 0, cy = (ROWS - 1) / 2 | 0, cells = new Set();
   for (const [dx, dy] of [[0, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) { const k = idx(cx + dx, cy + dy); cells.add(k); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; }
