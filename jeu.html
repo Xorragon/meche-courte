@@ -10896,12 +10896,15 @@ function makeSprite(w, h, ox, oy, fn) {
 // la 2e variante est retournée gauche-droite pour varier ; tant qu'elles ne sont pas chargées, le décor dessiné par le code
 const DECOR = { ok: 0 };
 for (const n of ['crate', 'pillar', 'wall', 'rock']) { const im = new Image(); im.onload = () => { if (++DECOR.ok === 4 && mapV2()) buildSprites(); }; im.src = `assets/decor/${n}.png`; DECOR[n] = im; }
+// largeur visée et hauteur maximale au-dessus de la case, proches des blocs de base : on voit l'herbe entre les blocs
+const DECOR_BOX = { wall: [46, 8], pillar: [41, 9], crate: [39, 7], rock: [41, 7] };
 function decorImg(n, flip) {
   return c => {
-    const im = DECOR[n], h = Math.min(60, 48 * im.naturalHeight / im.naturalWidth);
+    const im = DECOR[n], [bw, up] = DECOR_BOX[n], ratio = im.naturalHeight / im.naturalWidth;
+    let w = bw, h = w * ratio; if (h > 47.5 + up) { h = 47.5 + up; w = h / ratio; }
     shadowBelow2(c);
     if (flip) { c.save(); c.translate(48, 0); c.scale(-1, 1); }
-    c.drawImage(im, 0, 48 - h, 48, h);
+    c.drawImage(im, 24 - w / 2, 47.5 - h, w, h);
     if (flip) c.restore();
   };
 }
@@ -17649,7 +17652,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { AI_STYLES, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { AI_STYLES, sprites, buildSprites, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
