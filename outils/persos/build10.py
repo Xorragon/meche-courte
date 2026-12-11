@@ -1,5 +1,6 @@
 # Astral refait (2026-12-11) : planche corrigée du joueur, aura moins volumineuse en marchant (détourage doux, voir matte_soft)
 # Haut et bas : 2 premiers pas ; droite : les 3 pas
+# Images de marche : l'aura est effacée selon la distance au corps bleu et au soleil (core_falloff) : il ne reste qu'une fine lueur (le grand portrait garde toute son aura)
 import numpy as np, json, sys, pickle
 from PIL import Image
 from scipy import ndimage as ndi
@@ -32,6 +33,16 @@ def matte_soft(im):   # perso lumineux : on garde le halo
     col = np.where(a[..., None] > 1e-3, (imf - (1 - a[..., None]) * 255) / np.maximum(a[..., None], 1e-3), 0)
     rgba = np.dstack([np.clip(col, 0, 255), a * 255]).astype(np.uint8)
     return rgba, a > 0.06
+def core_falloff(im, near=3, far=11):
+    f = im.astype(int); R, G, B = f[..., 0], f[..., 1], f[..., 2]; mn = f.min(2)
+    body = (B - R > 80) & (mn < 170)   # corps bleu et violet saturé (pas l'aura pastel)
+    body = ndi.binary_closing(body, iterations=2); body = ndi.binary_fill_holes(body)
+    lab, n = ndi.label(body); sz = ndi.sum(body, lab, range(1, n + 1)); body = np.isin(lab, [i + 1 for i, s in enumerate(sz) if s > 300])
+    sun = (R > 205) & (R - B > 130) & (G < 200)   # cœur orange du soleil au-dessus de la tête
+    lab, n = ndi.label(sun); sz = ndi.sum(sun, lab, range(1, n + 1)); sun = np.isin(lab, [i + 1 for i, s in enumerate(sz) if s > 6])
+    sun = ndi.binary_dilation(sun, iterations=6)
+    d = ndi.distance_transform_edt(~(body | sun))
+    return np.clip(1 - (d - near) / (far - near), 0, 1)
 def crop(rgba, fg, x0, x1, y0, y1, feather=0):
     sub = fg[y0:y1, x0:x1]; ys, xs = np.nonzero(sub)
     # on ne garde que les gros morceaux (pas les miettes du texte voisin)
@@ -51,7 +62,8 @@ for key, f in CH:
     im = np.array(Image.open(U + f + '-image.png').convert('RGB'))
     soft = key == 'astral'
     rgba, fg = (matte_soft if soft else matte_hard)(im)
-    big = [crop(rgba, fg, q * 256, (q + 1) * 256, 40, 380) for q in range(4)]
+    big = [crop(rgba, fg, q * 256, (q + 1) * 256, 40, 380) for q in range(4)]   # grandes poses : aura complète
+    k = core_falloff(im); rgba = rgba.copy(); rgba[..., 3] = (rgba[..., 3] * k).astype(np.uint8); fg = rgba[..., 3] > 15
     walk = []; Y0, Y1 = 400, 595; band = fg[Y0:Y1]
     for q in range(4):
         cols = band[:, q * 256:(q + 1) * 256].sum(0).astype(float)

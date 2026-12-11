@@ -5,7 +5,7 @@ meta = pickle.load(open(f'outils/persos/v{V}/meta{V}.pkl', 'rb'))
 out = {}; checks = []
 for key, m in meta.items():
     walk, big = m['walk'], m['big']
-    H = 150 if key == 'astral' else 128
+    H = 138 if key == 'astral' else 128   # Astral : soleil au-dessus de la tête compris
     s = H / float(np.median([fr.height for g in walk for fr in g]))
     def sc(im, f): return im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS)
     # haut et bas : seulement les 2 premiers pas de la bande de marche (cycle 1er, 2e, 1er, 2e ; à l'arrêt le 2e).
