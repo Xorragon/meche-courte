@@ -8288,7 +8288,7 @@ function update(dt) {
     // campagne 1, défi 4 : gagné si tu tiens jusqu'au bout du temps ; perdu si tu es soufflé
     voTick(dt);
     const me = G.players[0];
-    if (G.vo.done) { G.vo.endT += dt; if (G.vo.endT > (G.vo.kab ? 2.6 : 1.6)) bossEnd(true); }
+    if (G.vo.done) { G.vo.endT += dt; if (G.vo.endT > 1.6) bossEnd(true); }
     else if (!me.alive) { G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.hd) {
     // campagne 1, défi 2 : gagné au 10e Glouboum soufflé ; perdu si tu es soufflé (par un Glouboum qui explose ou ta bombe) ou au bout du temps
@@ -10804,7 +10804,7 @@ function render() {
   } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
     const why = G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papy est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à la Momie' : G.vo ? (G.vo.kab ? 'Kaboum a explosé de rage' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papy est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à la Momie' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -11974,12 +11974,7 @@ function npcReset(p) {
 const npcRage = () => { const c = G.camp; return c && G.time <= c.rageAt ? 1 : 0; };
 function npcTick(p, dt) {
   const S = p.st || (npcReset(p), p.st), rage = npcRage();
-  if (S.enter) {   // le volcan (campagne 1, défi 4) : il jaillit du cratère et retombe sur le mur du haut
-    const E = S.enter; E.t += dt; const q = Math.min(1, E.t / E.dur), [ex, ey] = ringPos(S.u);
-    p.x = E.x0 + (ex - E.x0) * q; p.y = E.y0 + (ey - E.y0) * q; p.rx = p.x; p.ry = p.y; S.moving = false;
-    if (q >= 1) { S.enter = null; if (!reduceMotion) G.shake = Math.max(G.shake, 5); Sfx.play('kick'); }
-    return;
-  }
+  if (S.vo) { voKabTick(p, dt); return; }   // le volcan (campagne 1, défi 4) : saut, marée de bombes, fuite
   if (rage && !S.raged) { S.raged = true; G.rageFlash = 2.2; G.rageMsg = ['Kaboum enrage !', G.cn ? 'Il court plus vite, lance plus vite et allume tous les canons' : 'Ses bombes volent et explosent plus vite']; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 8); }
   // fin du chrono : il gonfle, devient écarlate, puis explose tout seul (ses bombes au sol s'éteignent)
   if (G.time <= 0) {
@@ -12129,7 +12124,7 @@ function drawLobs(c, t) {
 function drawNpcs(c, t) {
   const npc = G.players.find(o => o.npc); if (!npc || !npc.st || !npc.alive) return;
   const S = npc.st, [x, y0] = npcDrawPos(npc), rg = S.blow ? 1 : npcRage() ? 0.75 + 0.25 * Math.sin(t * 6) : 0;
-  const y = S.enter ? y0 - Math.sin(Math.PI * Math.min(1, S.enter.t / S.enter.dur)) * T * 1.8 : y0;   // saut hors du volcan
+  const y = S.vo === 'enter' && S.enter ? y0 - Math.sin(Math.PI * Math.min(1, S.enter.t / S.enter.dur)) * T * 1.8 : y0;   // saut hors du volcan
   const swell = S.blow ? 1 + S.blow * 0.4 : 1;
   if (sheetReady(KAB_IMG)) {
     // design du joueur : marche dans 4 directions, pose de lancer (bombe en main) tournée vers la case visée ; rage = teinte rouge
@@ -13039,8 +13034,9 @@ const VO_NEAR = [0.35, 0.45, 0.5], VO_CAP = [7, 9, 12], VO_DOUBLE = [0, 0.25, 0.
 // coulées de lave (2026-12-11) : le volcan en déverse une de temps en temps, droit devant depuis sa base ; annoncée 0,9 s,
 // elle avance de 5 cases/s et chaque case brûle 4 s (mortelle, elle fait sauter les bombes posées dessus)
 const VO_LAVA_EVERY = [8, 6, 4.5], VO_LAVA_LEN = [[3, 4], [4, 5], [4, 6]], VO_LAVA_V = 5, VO_LAVA_BURN = 4, VO_LAVA_WARN = 0.9, VO_LAVA_AIM = 0.5;
-// Kaboum (2026-12-11) : à 10 s de la fin, il jaillit du cratère et court sur le mur en lançant ses bombes, puis explose à la fin
-const VO_KAB_AT = 10;
+// Kaboum (2026-12-11) : à 5 s de la fin, il jaillit du cratère, lance une marée de bombes, puis s'enfuit en courant hors de
+// l'arène (il ne meurt pas : on le retrouve dans la campagne 2). Pendant ce temps, le volcan ne lance plus rien
+const VO_KAB_AT = 5, VO_KAB_TIDE = 9, VO_KAB_NEAR = 0.4, VO_KAB_FUSE = 1.8;
 function voInit() {
   const cx = (COLS - 1) / 2 | 0, cy = (ROWS - 1) / 2 | 0, cells = new Set();
   for (const [dx, dy] of [[0, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) { const k = idx(cx + dx, cy + dy); cells.add(k); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; }
@@ -13080,15 +13076,44 @@ function voLavaTick(V, dt) {
   }
   if (me.alive && !(me.shield > 0)) { const o = V.lava.get(idx(Math.round(me.x), Math.round(me.y))); if (o && o.t > 0.25) { V.why = 'lava'; kill(me, BOSS_ID); } }
 }
-// Kaboum jaillit du cratère : un saut jusqu'au mur du haut, puis il court sur le mur comme dans ses propres défis
+// Kaboum jaillit du cratère : un saut jusqu'au mur du haut, une marée de bombes, puis il s'enfuit par le haut de l'arène
 function voKaboum(V) {
   const kb = makePlayer(1, null, 'Kaboum'); kb.npc = true; kb.cs = [0, 0, 0, 0, 0, 0]; kb.skin = NPC_SKIN;
   resetPlayer(kb); npcReset(kb);
-  const S = kb.st; S.u = V.cx; S.raged = true; S.throwT = 1.2; S.dir = Math.random() < 0.5 ? 1 : -1;
-  S.enter = { t: 0, dur: 1.0, x0: V.cx, y0: V.cy - 1.2 }; kb.x = V.cx; kb.y = V.cy - 1.2; kb.rx = kb.x; kb.ry = kb.y;
+  const S = kb.st; S.u = V.cx; S.raged = true; S.vo = 'enter';
+  S.enter = { t: 0, dur: 0.8, x0: V.cx, y0: V.cy - 1.2 }; kb.x = V.cx; kb.y = V.cy - 1.2; kb.rx = kb.x; kb.ry = kb.y;
   G.players.push(kb); G.camp.npc = 'Kaboum'; V.kab = kb;
-  G.rageMsg = ['Kaboum sort du volcan !', `Encore ${VO_KAB_AT} secondes : tiens bon !`]; G.rageFlash = 2.2; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 10);
+  G.rageMsg = ['Kaboum sort du volcan !', 'Gare à sa marée de bombes !']; G.rageFlash = 2.2; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 10);
   for (let i = 0; i < 40; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 160 + Math.random() * 320; addP({ kind: 'spark', x: (V.cx + 0.5) * T, y: (V.cy - 1) * T + 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9, max: 0.9, size: 3.2, color: i % 3 ? '#ffb040' : '#ff4a20' }); }
+}
+function voKabLob(p) {
+  const me = G.players[0], V = G.vo, free = [];
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) { const k = idx(x, y); if (G.grid[k] === EMPTY && !G.bombAt[k] && !V.lava.has(k) && !G.lobs.some(l => l.k === k)) free.push(k); }
+  if (!free.length) return;
+  let pool = free;
+  if (me && me.alive && Math.random() < VO_KAB_NEAR) { const near = free.filter(k => Math.abs(k % COLS - me.x) + Math.abs(((k / COLS) | 0) - me.y) <= 3); if (near.length) pool = near; }
+  const k = pool[(Math.random() * pool.length) | 0];
+  G.lobs.push({ k, sx: p.x, sy: p.y, t: 0, dur: 0.8, fuse: VO_KAB_FUSE, owner: p, range: 2 });
+  p.st.look = [k % COLS - p.x, ((k / COLS) | 0) - p.y]; p.st.arm = 1; Sfx.play('throw');
+}
+// Kaboum dans le volcan : saut, marée de bombes, fuite (à la place de son comportement habituel ; il n'explose pas)
+function voKabTick(p, dt) {
+  const S = p.st; S.arm = Math.max(0, S.arm - dt * 3);
+  if (S.vo === 'enter') {
+    const E = S.enter; E.t += dt; const q = Math.min(1, E.t / E.dur), [ex, ey] = ringPos(S.u);
+    p.x = E.x0 + (ex - E.x0) * q; p.y = E.y0 + (ey - E.y0) * q; p.rx = p.x; p.ry = p.y; S.moving = false;
+    if (q >= 1) { S.enter = null; S.vo = 'tide'; S.tideN = VO_KAB_TIDE; S.tideT = 0.3; if (!reduceMotion) G.shake = Math.max(G.shake, 5); Sfx.play('kick'); }
+  } else if (S.vo === 'tide') {
+    S.tideT -= dt;
+    if (S.tideN > 0 && S.tideT <= 0) { voKabLob(p); S.tideN--; S.tideT = 0.12; }
+    if (S.tideN <= 0 && S.tideT <= -0.3) {
+      S.vo = 'flee'; S.look4 = 'up'; G.rageMsg = ['Kaboum s\'enfuit !', 'Tu le retrouveras plus tard…']; G.rageFlash = 1.6;
+      addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 30, vx: 0, vy: -20, life: 1.4, max: 1.4, size: 17, color: '#ffd0a0', text: 'On se reverra !' });
+    }
+  } else if (S.vo === 'flee') {
+    p.y -= dt * 5; p.ry = p.y; S.moving = true; S.look4 = 'up'; S.phase = (S.phase || 0) + dt * 9;
+    if (p.y < -2.5) { S.vo = 'gone'; p.alive = false; p.deathT = 9; }
+  }
 }
 function voThrow(V) {
   const st = V.stage;
@@ -13113,7 +13138,7 @@ function voTick(dt) {
   }
   V.shoot = Math.max(0, V.shoot - dt * 3);
   voLavaTick(V, dt);
-  V.lavaT -= dt; if (V.lavaT <= 0 && G.time > 0) { voFlow(V); V.lavaT = VO_LAVA_EVERY[V.stage] * (0.8 + Math.random() * 0.4); }
+  V.lavaT -= dt; if (V.lavaT <= 0 && G.time > 0 && !V.kab) { voFlow(V); V.lavaT = VO_LAVA_EVERY[V.stage] * (0.8 + Math.random() * 0.4); }
   if (!V.kab && G.time <= VO_KAB_AT && G.time > 0) voKaboum(V);
   V.smoke -= dt;
   if (V.smoke <= 0) { V.smoke = [0.35, 0.22, 0.12][V.stage]; addP({ kind: 'smoke', x: (V.cx + 0.5) * T + (Math.random() - 0.5) * 20, y: (V.cy - 1) * T + 6, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 40, life: 1.1, max: 1.1, size: 7 + V.stage * 2, color: V.stage === 2 ? '120,60,50' : '90,85,80' }); }
@@ -13122,13 +13147,13 @@ function voTick(dt) {
     for (const b of G.bombs) for (let i = 0; i < 5; i++) addP({ kind: 'smoke', x: (b.x + 0.5) * T + (Math.random() - 0.5) * 20, y: (b.y + 0.5) * T, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.6, max: 0.6, size: 6, color: '200,200,200' });
     G.bombs.length = 0; G.lobs.length = 0; V.owner.active = 0; rebuildBombAt(); V.flows.length = 0;
     for (const o of V.lava.values()) o.t = Math.min(o.t, 0.8);   // la lave refroidit
-    G.rageMsg = ['Le volcan se calme', V.kab ? 'Et Kaboum explose de rage !' : 'Tu as tenu une minute !']; G.rageFlash = 1.6; Sfx.play('win');
+    G.rageMsg = ['Le volcan se calme', 'Tu as tenu une minute !']; G.rageFlash = 1.6; Sfx.play('win');
     return;
   }
   V.throwT -= dt;
-  if (V.throwT <= 0) {
+  if (V.throwT <= 0 && !V.kab) {   // Kaboum dehors : le volcan se tait, place à sa marée de bombes
     voThrow(V); if (Math.random() < VO_DOUBLE[V.stage]) voThrow(V);
-    V.throwT = VO_EVERY[V.kab ? 1 : V.stage] * (0.75 + Math.random() * 0.5);
+    V.throwT = VO_EVERY[V.stage] * (0.75 + Math.random() * 0.5);
   }
 }
 // la lave au sol : annonce (pointillés rouges), coulée brûlante qui bouillonne, puis croûte qui refroidit
@@ -14374,7 +14399,7 @@ function showEndCamp() {
     : c.duo ? (won ? 'Les jeunes mariés sont partis en voyage de noces !' : `Il restait ${G.duo ? G.duo.list.filter(o => o.alive).map(duoName).join(' et ') || 'personne' : '?'}.`)
     : c.duelist === 'arcane' ? (won ? 'L\'Arcaniste est à court de magie !' : `L'Arcaniste avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Le Cow-boy mord la poussière !' : `Le Cow-boy avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
-    : c.volcano ? (won ? 'Le volcan s\'est calmé : tu as tenu une minute !' : G.vo && G.vo.why === 'lava' ? `Brûlé par la lave au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : quand des pointillés rouges partent du volcan, écarte-toi de leur chemin.` : `Soufflé au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : cache-toi derrière les piliers et ne reste pas sous les ombres.`)
+    : c.volcano ? (won ? 'Le volcan s\'est calmé, et Kaboum a pris la fuite : tu as tenu une minute !' : G.vo && G.vo.why === 'lava' ? `Brûlé par la lave au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : quand des pointillés rouges partent du volcan, écarte-toi de leur chemin.` : `Soufflé au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : cache-toi derrière les piliers et ne reste pas sous les ombres.`)
     : c.horde ? (won ? `Tu as soufflé ${HD_GOAL} Glouboums en ${Math.floor((G.hd ? G.hd.t : 0) / 60)} min ${String(Math.round((G.hd ? G.hd.t : 0) % 60)).padStart(2, '0')} !` : (G.hd && G.hd.why === 'boom' ? 'Un Glouboum t\'a explosé dessus : souffle-les de loin, et méfie-toi, soufflés, ils explosent aussi.' : G.hd && G.hd.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé.') + (G.hd ? ` ${G.hd.killed} Glouboum${G.hd.killed > 1 ? 's' : ''} soufflé${G.hd.killed > 1 ? 's' : ''} sur ${HD_GOAL}.` : ''))
     : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.stuns ? ` La Momie a été assommée ${G.lab.stuns} fois.` : '') + (G.lab && G.lab.caught ? ` Attrapé ${G.lab.caught} fois.` : '') : (G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : (G.lab && G.lab.caught ? 'Le temps est écoulé : quand la Momie arrive, pose une bombe, elle s\'arrête devant et l\'explosion l\'assomme 5 s.' : 'Le temps est écoulé.')) + (G.lab ? ` ${G.lab.got} clé${G.lab.got > 1 ? 's' : ''} sur ${LAB_KEYS}.` : ''))
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
