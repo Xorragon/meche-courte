@@ -1824,7 +1824,7 @@ const CHARS = [
   { key: 'orc', name: 'Orc', shop: 2 },
   { key: 'ondine', name: 'Ondine', soon: true },
   { key: 'papy', name: 'Papy', camp: 22, campHow: 'en réussissant l\'escorte' },   // débloqué au défi 2 de la campagne 3
-  { key: 'cocorico', name: 'Cocorico', camp: 5, campBy: 'le Cocorico' },   // campagne 1, boss du défi 5 (à créer)
+  { key: 'cocorico', name: 'Cocorico', camp: 5, campBy: 'le Cocorico' },   // campagne 1, boss du défi 5
   { key: 'peintre', name: 'Peintre', shop: 1 },
   { key: 'phenix', name: 'Phénix', camp: 10, campBy: 'le Phénix' },   // campagne 1, boss final (à créer)
   { key: 'pompiere', name: 'Pompière', camp: 7, campBy: 'la Pompière' },   // campagne 1 (défi à créer)
@@ -1969,7 +1969,10 @@ const CAMP = [
   // défi 4 (2026-12-11) : le volcan, survie (remplace le labyrinthe ; son moteur reste, inutilisé)
   { name: 'Le volcan', desc: 'Le volcan se réveille : il crache des bombes de lave et des coulées brûlantes ! Cache-toi derrière les piliers et tiens une minute… mais méfie-toi, quelque chose dort au fond du cratère.',
     foe: VOL_SKIN, dname: 'Le volcan', volcano: true, wins: 1, noCrates: true, inset: 0, time: 60 },
-  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  // défi 5 (2026-12-11) : le Cocorico, boss (le battre le débloque)
+  { name: 'Le Cocorico', desc: 'Le Cocorico, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le six fois, et pousse-lui tes bombes dessus : double dégât !',
+    foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Cocorico', boss: true, coq: true, hp: 6, allies: 0, wins: 1, crates: 0.4, time: 240 },
+  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
   { name: 'Premier duel', desc: 'Un ordi débutant t\'attend sur une petite arène. Idéal pour se faire la main.', foe: 4, lv: 2, inset: 2, wins: 2 },
   // le stand de tir est le défi 2 depuis le 2026-12-10 (il était le 4e ; la pluie de bombes et le deux contre deux passent 3e et 4e)
@@ -6038,6 +6041,11 @@ function drawCnBar(c, t) {
 const BF_V = [1.5, 1.9], BF_CHARGE_V = 9, BF_STUN = 1.4, BF_CAST = [3.6, 2.5];
 const NB_V = [2.2, 2.6], NB_CAST = [3.2, 2.2], NB_HEAL = 4, NB_HEAL_T = 2, NB_HEAL_CD = 9, NB_BLINK_CD = [5, 3.5];
 function makeBosses(c) {
+  if (c.coq) {   // campagne 1, défi 5 : le Cocorico (place dégagée autour de lui au départ)
+    const B = Object.assign(makeBoss(c), { kind: 'coq', name: 'Cocorico', pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, dive: null, dir: 'down' });
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
+    return [B];
+  }
   if (!c.duoBoss) return [makeBoss(c)];
   const cy = (ROWS / 2) | 0, cx = (COLS / 2) | 0;
   const A = Object.assign(makeBoss(c), { kind: 'colosse', name: 'Brisefer', x: cx - 4, y: cy, tx: cx - 4, ty: cy, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#4a515c', ui: '#ff8a3d' }, stun: 0, chg: null, rocks: [], castT: 2.5 });
@@ -6067,11 +6075,133 @@ function bossFrameTick(dt) {
       if (hit && !bombBlocked(b.x + dx, b.y + dy, b, true)) { doKick(b.x, b.y, dx, dy, p); p.kickCd = 1.2; break; }
     }
   }
-  for (const B of G.bosses) (B.kind === 'colosse' ? bfTick : B.kind === 'sorciere' ? nbTick : bossTick)(B, dt, team);
+  for (const B of G.bosses) (B.kind === 'colosse' ? bfTick : B.kind === 'sorciere' ? nbTick : B.kind === 'coq' ? coqTick : bossTick)(B, dt, team);
 }
 const bossNearest = (B, team) => team.slice().sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
 function bossCrush(B) { for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - B.x) < 0.8 && Math.abs(p.y - B.y) < 0.8) kill(p, BOSS_ID); }
 function bossWarn(B, cells, dur, fire, delay, bolt, move) { if (cells.length) G.warn.push({ cells, t: -(delay || 0), dur, fire, by: B, bolt: !!bolt, move }); }
+/* ---------- Campagne 1, défi 5 : le Cocorico, coq de feu (2026-12-11). Un boss (G.bosses, kind 'coq') sur l'arène classique,
+   seul contre toi, 6 PV, dessiné avec la planche du perso Cocorico en grand (×1,6 ; débloqué, on le joue à taille normale).
+   Il marche sur toi en écrasant les caisses ; ses coups, lents et annoncés :
+   - plumes de feu : 3 plumes en éventail (5 quand il se déchaîne), annoncées par des pointillés ;
+   - piqué : il s'envole et fond en ligne droite sur toi, la ligne est annoncée, il laisse une traînée de feu ;
+   - pluie de braises : des cases rouges autour de toi, qui s'embrasent.
+   À la moitié de ses PV, il se déchaîne (plus rapide). Tes explosions le touchent, une bombe poussée contre lui : double dégât. ---------- */
+const CQ_V = [1.7, 2.2], CQ_CAST = [3.2, 2.3], CQ_FEATHER_V = 5.5, CQ_DIVE_V = 11, CQ_SCALE = 1.6;
+const coqSkin = () => CHARS.findIndex(ch => ch.key === 'cocorico');
+function coqTick(B, dt, team) {
+  B.hitT = Math.max(0, B.hitT - dt);
+  if (!B.alive) { B.deadT += dt; return; }
+  if (B.dive) { coqDiveStep(B, dt); return; }
+  bossCrush(B);
+  B.moving = false;
+  if (B.cast > 0) { B.cast -= dt; if (B.cast <= 0) B.pose = ''; return; }
+  B.castT -= dt;
+  if (B.castT <= 0 && team.length) { coqCast(B, team); B.castT = CQ_CAST[B.rage ? 1 : 0] * (0.85 + Math.random() * 0.3); return; }
+  B.pathT -= dt;
+  if (B.pathT <= 0 || !B.path.length) { B.path = bossPath(B); B.pathT = 0.6; }
+  const sp = CQ_V[B.rage ? 1 : 0] * dt;
+  if (B.path.length) {
+    const k = B.path[0], nx = k % COLS, ny = (k / COLS) | 0;
+    if (G.grid[k] === CRATE) { if (G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', nx, ny); B.cast = 0.35; } }   // il écrase la caisse
+    else if (!bossFree(k)) { B.path = []; B.stuck += dt; }
+    else {
+      const dx = nx - B.x, dy = ny - B.y, d = Math.hypot(dx, dy);
+      if (d <= sp) { B.x = nx; B.y = ny; B.path.shift(); } else { B.x += dx / d * sp; B.y += dy / d * sp; }
+      if (Math.abs(dx) > 0.01) B.face = Math.sign(dx);
+      if (d > 0.01) B.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      B.phase += dt * 7; B.stuck = 0; B.moving = true;
+    }
+  } else B.stuck += dt;
+  if (B.stuck > 2.5) { B.stuck = 0; coqCast(B, team, 'braises'); }
+}
+function coqCast(B, team, force) {
+  const bx = Math.round(B.x), by = Math.round(B.y); B.x = bx; B.y = by; B.path = [];
+  const tg = bossNearest(B, team), tx = Math.round(tg.x), ty = Math.round(tg.y), dist = Math.max(Math.abs(tx - bx), Math.abs(ty - by));
+  const aligned = (tx === bx || ty === by) && dist >= 2;
+  const opts = [['plumes', 2.2], ['braises', 1.6], ['pique', aligned ? 3 : 0.8]];
+  let kind = force;
+  if (!kind) { let r = Math.random() * opts.reduce((a, o) => a + o[1], 0); for (const [n, w] of opts) { r -= w; if (r <= 0) { kind = n; break; } } kind = kind || 'plumes'; }
+  B.face = tx >= bx ? 1 : -1; B.spell = kind; B.spellT = G.t;
+  const R = B.rage;
+  if (kind === 'plumes') {
+    // un éventail de plumes de feu vers toi (annoncé par des pointillés pendant qu'il se prépare)
+    const a0 = Math.round(Math.atan2(ty - by, tx - bx) / (Math.PI / 4)) * (Math.PI / 4), wait = 0.7;
+    const angs = R ? [0, -1, 1, -2, 2] : [0, -1, 1];
+    for (const j of angs) { const a = a0 + j * Math.PI / 4; G.shur.push({ x: bx, y: by, dx: Math.cos(a), dy: Math.sin(a), by: BOSS_ID, a: 0, kind: 'plume', v: CQ_FEATHER_V, wait, ang: a }); }
+    B.cast = wait; B.castDur = wait; B.dir = Math.abs(tx - bx) >= Math.abs(ty - by) ? (tx > bx ? 'right' : 'left') : (ty > by ? 'down' : 'up');
+    njText(B, 'Plumes de feu !', '#ffd27a', 16); Sfx.play('throw');
+  } else if (kind === 'pique') {
+    // il s'envole et fond en ligne droite sur toi, en laissant une traînée de feu
+    const ax = Math.abs(tx - bx) >= Math.abs(ty - by), dx = ax ? Math.sign(tx - bx) || 1 : 0, dy = ax ? 0 : Math.sign(ty - by) || 1;
+    const cells = bossLine(bx, by, dx, dy, 16, true); if (!cells.length) { coqCast(B, team, 'braises'); return; }
+    B.dir = ax ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    B.cast = R ? 0.8 : 1.0; B.castDur = B.cast;
+    bossWarn(B, cells, B.cast, () => { if (B.alive) { B.dive = { dx, dy, cells, i: 0, acc: 0 }; B.cast = 0; } }, 0, false, [dx, dy]);
+    njText(B, 'Piqué !', '#ffd27a', 16); Sfx.play('halt');
+  } else {
+    // pluie de braises : des cases autour de toi (et de lui) qui s'embrasent
+    const n = R ? 8 : 5, cand = [];
+    for (let y = ty - 3; y <= ty + 3; y++) for (let x = tx - 3; x <= tx + 3; x++) {
+      if (x < 1 || y < 1 || x >= COLS - 1 || y >= ROWS - 1) continue;
+      const g = G.grid[idx(x, y)]; if (g === EMPTY || g === CRATE) cand.push(idx(x, y));
+    }
+    const cells = shuffled(cand).slice(0, n);
+    if (Math.random() < 0.6 && G.grid[idx(tx, ty)] === EMPTY && !cells.includes(idx(tx, ty))) cells[0] = idx(tx, ty);   // souvent ta case
+    B.cast = 0.6; B.castDur = 0.6;
+    bossWarn(B, cells, 1.25, () => {
+      for (const k of cells) { bossBurn(k); for (let i = 0; i < 4; i++) addP({ kind: 'spark', x: (k % COLS + 0.5) * T + (Math.random() - 0.5) * 20, y: ((k / COLS) | 0) * T + 4, vx: (Math.random() - 0.5) * 60, vy: 120 + Math.random() * 120, life: 0.4, max: 0.4, size: 3, color: '#ffb040' }); }
+      Sfx.boom('classic', 0.6, earVol(tx, ty)); if (!reduceMotion) G.shake = Math.max(G.shake, 4);
+    });
+    njText(B, 'Pluie de braises !', '#ffd27a', 16);
+  }
+}
+function coqDiveStep(B, dt) {
+  const D = B.dive; B.moving = true; B.phase += dt * 14;
+  D.acc += dt * CQ_DIVE_V;
+  while (D.acc >= 1 && D.i < D.cells.length) {
+    const k = D.cells[D.i]; bossBurn(k); B.x = k % COLS; B.y = (k / COLS) | 0; D.i++; D.acc -= 1;
+    addP({ kind: 'spark', x: (B.x + 0.5) * T, y: (B.y + 0.5) * T, vx: -D.dx * 80 + (Math.random() - 0.5) * 60, vy: -D.dy * 80 - 40, life: 0.5, max: 0.5, size: 3.2, color: '#ff8a2a' });
+  }
+  bossCrush(B);
+  if (D.i >= D.cells.length) { B.dive = null; B.cast = 0.6; B.castDur = 0.6; B.spell = 'land'; if (!reduceMotion) G.shake = Math.max(G.shake, 6); Sfx.play('thud'); }   // atterrissage : il reste un instant sur place
+}
+function drawCoq(c, B, t) {
+  if (!B.alive && B.deadT > 0.25) return;
+  const x = (B.x + 0.5) * T, y = (B.y + 0.5) * T;
+  let alt = 0;
+  if (B.dive) alt = T * 0.55;
+  else if (B.cast > 0 && B.spell === 'pique') alt = T * 0.9 * (1 - B.cast / (B.castDur || 1));
+  c.save(); if (!B.alive) c.globalAlpha = 1 - B.deadT * 4;
+  c.fillStyle = `rgba(0,0,0,${(0.3 - alt / T * 0.12).toFixed(3)})`; ell(c, x, y + 15, T * 0.55, T * 0.17); c.fill();
+  if (B.cast > 0 && B.spell !== 'land') {   // il se prépare : un cercle de feu à ses pieds
+    const q = 1 - B.cast / (B.castDur || 1);
+    c.strokeStyle = `rgba(255,170,60,${(0.4 + 0.4 * q).toFixed(3)})`; c.lineWidth = 3; ell(c, x, y + 15, T * (0.5 + 0.25 * q), T * (0.16 + 0.08 * q)); c.stroke();
+  }
+  if (B.hitT > 0) c.filter = 'brightness(2.4)';
+  else if (B.rage) c.filter = `drop-shadow(0 0 ${(6 + 4 * Math.sin(t * 8)).toFixed(1)}px rgba(255,80,20,.95))`;
+  drawChar(c, x, y - alt, coqSkin(), B.pal, B.dir, B.phase, B.moving, t, { scale: CQ_SCALE, noShadow: true });
+  c.restore();
+}
+// plumes de feu : pointillés pendant la préparation, puis la plume qui file
+function drawCoqTop(c, t) {
+  for (const s of G.shur) {
+    if (s.kind !== 'plume') continue;
+    if (s.wait > 0) {   // annonce : les cases que la plume va traverser (comme les autres projectiles qui arrivent)
+      const cells = [], sx = Math.round(s.dx), sy = Math.round(s.dy);
+      for (let i = 1; i <= 6; i++) { const x = Math.round(s.x + sx * i), y = Math.round(s.y + sy * i); if (x < 0 || y < 0 || x >= COLS || y >= ROWS || G.grid[idx(x, y)] !== EMPTY) break; cells.push(idx(x, y)); }
+      drawIncomingCells(c, cells, s.dx, s.dy, t, 1);
+      continue;
+    }
+    const x = (s.x + 0.5) * T, y = (s.y + 0.5) * T - 10;
+    c.save(); c.translate(x, y); c.rotate(s.ang || 0);
+    c.shadowColor = 'rgba(255,120,30,.9)'; c.shadowBlur = 10;
+    const g = c.createLinearGradient(-16, 0, 14, 0); g.addColorStop(0, 'rgba(255,60,20,0)'); g.addColorStop(0.4, '#ff6a1a'); g.addColorStop(1, '#ffe08a');
+    c.fillStyle = g; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(2, -7, -16, -2); c.quadraticCurveTo(-6, 0, -16, 2); c.quadraticCurveTo(2, 7, 14, 0); c.fill();
+    c.strokeStyle = 'rgba(120,30,10,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(13, 0); c.lineTo(-12, 0); c.stroke();
+    c.restore();
+  }
+}
 // ----- Brisefer -----
 function bfTick(B, dt, team) {
   B.hitT = Math.max(0, B.hitT - dt);
@@ -13140,8 +13270,10 @@ function drawBoss(c, t) {
   for (const B of [...G.bosses].sort((a, b) => a.y - b.y)) {
     if (B.kind === 'colosse') { if (B.alive || B.deadT <= 0.25) { c.save(); if (!B.alive) c.globalAlpha = 1 - B.deadT * 4; drawBrisefer(c, B, t); c.restore(); } continue; }
     if (B.kind === 'sorciere') { if (B.alive || B.deadT <= 0.25) { c.save(); if (!B.alive) c.globalAlpha = 1 - B.deadT * 4; drawNimbra(c, B, t); c.restore(); } continue; }
+    if (B.kind === 'coq') { drawCoq(c, B, t); continue; }
     drawGrondor(c, B, t);
   }
+  if (G.bosses.some(B => B.kind === 'coq')) drawCoqTop(c, t);
 }
 function drawGrondor(c, B, t) {
   if (!B || (!B.alive && B.deadT > 0.25)) return;
@@ -14263,7 +14395,7 @@ function startCamp(i, note) {
     + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · la Momie' : c.volcano ? 'Survie · 1 minute' : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
-  if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : `Toi + ${c.allies} alliés`;
+  if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : c.allies ? `Toi + ${c.allies} allié${c.allies > 1 ? 's' : ''}` : 'Toi';
   const cvs = vsEl.querySelectorAll('canvas'), bs = vsEl.querySelectorAll('.vs-side b');
   if (c.team) {
     // deux portraits de chaque côté
