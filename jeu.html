@@ -411,6 +411,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .acc-form .cta{margin-top:4px}
 .acc-who{font-size:18px;margin:14px 0 4px}.acc-who b{color:var(--gold)}
 .admin-pill{border-color:#ff6b5a!important;color:#ffb3a8!important;background:rgba(120,20,10,.45)!important}
+.admin-pill.off{border-color:rgba(255,255,255,.25)!important;color:#c9c2b4!important;background:rgba(0,0,0,.25)!important}
 .acc-btn.on{border-color:rgba(255,214,110,.5);color:var(--gold)}
 .secret-form{display:flex;gap:10px;justify-content:center;margin:14px 0 6px}
 .secret-form input{width:min(240px,60vw);padding:10px 14px;border-radius:12px;border:1px solid rgba(243,229,192,.35);background:rgba(10,16,10,.55);color:var(--parchment);font:800 20px/1 var(--font-body);letter-spacing:.18em;text-align:center;text-transform:uppercase}
@@ -15597,11 +15598,11 @@ function codeUnlock(key) {
   return `Code accepté : ${nm} rejoint tes artificiers !`;
 }
 function setAdmin(on) {
-  settings.admin = !!on;
+  settings.admin = !!on; if (on) settings.adminKnown = true;   // une fois le code entré, le bouton reste pour passer d'un mode à l'autre
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -15755,7 +15756,7 @@ function drawCosPreviews(now) {
   const big = $('#cos-card');
   if (!big.hidden) { const c = big.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 380, 112); drawVictimCard(c, me, settings.name, 190, 56, 1, '', t, me.cs); }
 }
-$('#admin-pill').addEventListener('click', () => setAdmin(false));
+$('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
 $('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 === false; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
