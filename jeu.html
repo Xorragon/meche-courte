@@ -14238,8 +14238,10 @@ function runSplitBest(i, sec) {
   const ms = Math.max(1, Math.round(sec * 1000)); settings.srb = settings.srb || {};
   if (!(settings.srb[i] > 0) || ms < settings.srb[i]) { settings.srb[i] = ms; saveSettings(); }
 }
-const defiBest = i => { const ch = campCh(i), r = runBest(ch), a = settings.srb && settings.srb[i] > 0 ? settings.srb[i] : 0, b = r ? r.sp[i - ch * CAMP_N] | 0 : 0;
-  return a && b ? Math.min(a, b) : a || b; };
+// temps affiché sous un défi, sur le sentier : seulement celui de ta meilleure course complète (les 10 défis d'une traite) ;
+// plus les passages des courses pas finies (settings.srb), qui de plus n'avaient pas suivi le changement de numéro des campagnes
+// du 2026-12-02 (2026-12-11, demande du joueur : « je devrais en avoir seulement si je fais la campagne en entier en chrono »)
+const defiBest = i => { const ch = campCh(i), r = runBest(ch); return r ? r.sp[i - ch * CAMP_N] | 0 : 0; };
 // les campagnes ont changé de numéro le 2026-12-02 (une nouvelle campagne 1 devant) : les records de l'ancienne 1 passent à la 2, ceux de l'ancienne 2 à la 3
 if (!settings.srv2) { const o = settings.sr || {}; settings.sr = {}; if (o[1]) settings.sr[2] = o[1]; if (o[2]) settings.sr[3] = o[2]; settings.srv2 = 1; saveSettings(); }
 // 2026-12-10 : le stand de tir (défi 4 de la campagne 2) passe 2e, les défis 2 et 3 deviennent 3 et 4 : on remet les temps dans le nouvel ordre
