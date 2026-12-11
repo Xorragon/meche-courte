@@ -13136,14 +13136,21 @@ function drawLabBar(c, t) {
    à débloquer : de simples monstres (G.hd.mobs), planche assets/perso-glouboum.png (outils/persos/build9.py). ---------- */
 const GLB_IMG = loadSheet(`assets/perso-glouboum.png?v=${SPR_V}`);
 const GLB_RECTS = {"down": [[0, 0, 78, 132, 40.0, 132], [80, 0, 78, 134, 40.0, 134], [0, 0, 78, 132, 40.0, 132]], "up": [[160, 0, 76, 123, 38.0, 123], [238, 0, 74, 127, 36.0, 127], [160, 0, 76, 123, 38.0, 123]], "right": [[314, 0, 78, 124, 40.0, 124], [394, 0, 80, 123, 42.0, 123], [476, 0, 80, 134, 40.0, 134]], "bomb": [[558, 0, 48, 72, 24.0, 72]], "big": [[608, 0, 149, 220, 78.0, 220]]};
-const HD_BOOM_R = 1, HD_CHAIN = 0.12, HD_TOUCH = 0.75;   // portée de leur explosion ; délai d'un Glouboum soufflé ; distance de contact
+const HD_BOOM_R = 1, HD_CHAIN = 0.12, HD_TOUCH = 0.75;
+const HD_OPEN = 2;   // le départ est au centre d'un carré vide de 5 × 5 cases   // portée de leur explosion ; délai d'un Glouboum soufflé ; distance de contact
 const HD_GOAL = 10, HD_ALIVE = 5, HD_SPEED = [1.5, 2.0], HD_CHASE = 0.65, HD_SEE = 7, HD_PLOP = 0.8, HD_RESPAWN = 1.5, HD_NEAR = [7, 14], HD_SIZE = 1.05;
 function hdInit() {
-  // départ : une case dégagée, au plus près du centre de la carte
-  const me = G.players[0], cx = (COLS - 1) / 2, cy = (ROWS - 1) / 2, cells = [];
-  for (let y = 2; y < ROWS - 2; y++) for (let x = 2; x < COLS - 2; x++) if (G.grid[idx(x, y)] === EMPTY) cells.push([x, y, Math.abs(x - cx) + Math.abs(y - cy)]);
-  cells.sort((a, b) => a[2] - b[2]);
-  const start = cells.find(([x, y]) => { let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (G.grid[idx(x + dx, y + dy)] === EMPTY) n++; return n >= 7; }) || cells[0];
+  // départ : toujours au milieu d'un espace ouvert (2026-12-11, demande du joueur). On prend la case dont le carré 5 × 5 autour
+  // est le plus dégagé (une des places de la carte), la plus proche du centre à égalité, puis on vide ce carré
+  const me = G.players[0], cx = (COLS - 1) / 2, cy = (ROWS - 1) / 2, R = HD_OPEN;
+  let start = null, bestS = -1;
+  for (let y = R + 1; y < ROWS - R - 1; y++) for (let x = R + 1; x < COLS - R - 1; x++) {
+    if (G.grid[idx(x, y)] !== EMPTY) continue;
+    let n = 0; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (G.grid[idx(x + dx, y + dy)] === EMPTY) n++;
+    const sc = n * 1000 - (Math.abs(x - cx) + Math.abs(y - cy));
+    if (sc > bestS) { bestS = sc; start = [x, y]; }
+  }
+  if (start) for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const k = idx(start[0] + dx, start[1] + dy); if (G.grid[k] !== WALL) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
   if (me && start) { me.x = start[0]; me.y = start[1]; me.face = 'down'; G.camSnap = true; }
   return { mobs: [], booms: [], owner: { id: BOSS_ID, active: 9, pal: palFor(3), keg: true }, spawnT: 1.2, killed: 0, done: false, endT: 0, why: '', flash: 0, t: 0 };
 }
