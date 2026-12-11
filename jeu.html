@@ -10762,12 +10762,25 @@ function makeSprite(w, h, ox, oy, fn) {
   const c = cv.getContext('2d'); c.scale(K, K); c.translate(-ox, -oy); fn(c);
   return { c: cv, w, h, ox, oy };
 }
+// décor test : images dessinées par le joueur (assets/decor), posées sur le bas de la case, sans déformation ;
+// la 2e variante est retournée gauche-droite pour varier ; tant qu'elles ne sont pas chargées, le décor dessiné par le code
+const DECOR = { ok: 0 };
+for (const n of ['crate', 'pillar', 'wall', 'rock']) { const im = new Image(); im.onload = () => { if (++DECOR.ok === 4 && mapV2()) buildSprites(); }; im.src = `assets/decor/${n}.png`; DECOR[n] = im; }
+function decorImg(n, flip) {
+  return c => {
+    const im = DECOR[n], h = Math.min(60, 48 * im.naturalHeight / im.naturalWidth);
+    shadowBelow2(c);
+    if (flip) { c.save(); c.translate(48, 0); c.scale(-1, 1); }
+    c.drawImage(im, 0, 48 - h, 48, h);
+    if (flip) c.restore();
+  };
+}
 function buildSprites() {
-  const v2 = mapV2();   // décor test (mode admin)
-  sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
-  sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
-  sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
-  sprites.stone = [makeSprite(48, 70, 0, -12, c => (v2 ? drawStone2 : drawStone)(c, mulberry(401)))];
+  const v2 = mapV2(), img = v2 && DECOR.ok === 4;   // décor test (mode admin)
+  sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('wall', i === 1) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
+  sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('pillar', i === 1) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
+  sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('crate', i === 1) : c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
+  sprites.stone = [makeSprite(48, 70, 0, -12, img ? decorImg('rock', false) : c => (v2 ? drawStone2 : drawStone)(c, mulberry(401)))];
   sprites.vignette = makeSprite(W, H, 0, 0, c => {
     const g = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85);
     g.addColorStop(0, 'rgba(10,20,8,0)'); g.addColorStop(1, 'rgba(10,20,8,.38)');
