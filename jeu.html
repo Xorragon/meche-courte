@@ -1218,6 +1218,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
+      <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Décor de test (mode admin seulement) : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
   </div>
@@ -9755,6 +9756,186 @@ function afterRound() {
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function ell(c, x, y, rx, ry) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); }
 function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+/* ---------- Test de décor « v2 » (2026-12-11), seulement en mode admin : blocs plus détaillés et plus en relief (biseaux,
+   briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
+   et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
+const mapV2 = () => !!settings.admin && settings.mapV2 !== false;
+// un biseau : face du dessus d'un bloc, avec arête claire en haut et à gauche, sombre en bas et à droite
+function bevelTop(c, x, y, w, h, rad, base, hi, lo, inset = 4) {
+  rr(c, x, y, w, h, rad); c.fillStyle = base; c.fill();
+  c.save(); rr(c, x, y, w, h, rad); c.clip();
+  let g = c.createLinearGradient(x, y, x + inset * 1.6, y + inset * 1.6); g.addColorStop(0, hi); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(x, y, w, inset * 1.6); c.fillRect(x, y, inset * 1.6, h);
+  g = c.createLinearGradient(x + w, y + h, x + w - inset * 1.6, y + h - inset * 1.6); g.addColorStop(0, lo); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(x, y + h - inset * 1.6, w, inset * 1.6); c.fillRect(x + w - inset * 1.6, y, inset * 1.6, h);
+  c.restore();
+}
+function shadowBelow2(c) {
+  const g = c.createRadialGradient(26, 50, 4, 26, 50, 28); g.addColorStop(0, 'rgba(8,20,4,.42)'); g.addColorStop(1, 'rgba(8,20,4,0)');
+  c.fillStyle = g; c.fillRect(-2, 40, 54, 18);
+}
+function mossClump(c, r, x, y, s) {
+  c.fillStyle = '#2f5a1c'; c.beginPath(); c.arc(x + 0.6, y + 1.8, s, 0, TAU); c.fill();
+  c.fillStyle = '#4f8a2c'; c.beginPath(); c.arc(x, y, s * 0.92, 0, TAU); c.fill();
+  c.fillStyle = '#76b443'; c.beginPath(); c.arc(x - s * 0.22, y - s * 0.25, s * 0.6, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(210,250,150,.55)'; c.beginPath(); c.arc(x - s * 0.38, y - s * 0.42, s * 0.22, 0, TAU); c.fill();
+}
+// pilier : bloc de pierre taillée, biseauté, avec une dalle gravée sur le dessus et de la mousse qui retombe sur la face avant
+function drawPillar2(c, r) {
+  shadowBelow2(c);
+  // face avant : pierres verticales, plus sombres vers le bas
+  const fg = c.createLinearGradient(0, 30, 0, 48); fg.addColorStop(0, '#6f7a84'); fg.addColorStop(1, '#3e464e');
+  rr(c, 2, 18, 44, 30, 8); c.fillStyle = fg; c.fill();
+  c.strokeStyle = 'rgba(20,24,30,.55)'; c.lineWidth = 1.2; for (const x of [13, 25, 36]) line(c, x + (r() - 0.5) * 3, 35, x, 47);
+  c.fillStyle = 'rgba(255,255,255,.08)'; for (const x of [3, 14, 26, 37]) c.fillRect(x, 36, 1.4, 10);
+  // dessus biseauté
+  bevelTop(c, 2, -9, 44, 44, 9, '#a9b2ba', 'rgba(255,255,255,.55)', 'rgba(30,36,44,.55)', 4);
+  // dalle gravée au centre
+  const ig = c.createLinearGradient(10, -1, 38, 27); ig.addColorStop(0, '#bcc4cb'); ig.addColorStop(1, '#929ba4');
+  rr(c, 10, -1, 28, 28, 5); c.fillStyle = ig; c.fill();
+  c.strokeStyle = 'rgba(40,46,54,.45)'; c.lineWidth = 1.2; rr(c, 10, -1, 28, 28, 5); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(11, 25); c.lineTo(11, 1); c.quadraticCurveTo(11, 0, 13, 0); c.lineTo(36, 0); c.stroke();
+  // motif gravé : losange
+  c.strokeStyle = 'rgba(60,68,78,.5)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(24, 5); c.lineTo(32, 13); c.lineTo(24, 21); c.lineTo(16, 13); c.closePath(); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.moveTo(24, 6.5); c.lineTo(16.8, 13.5); c.stroke();
+  // fissure et grain
+  c.strokeStyle = 'rgba(55,62,70,.6)'; c.lineWidth = 1.1; const fx = 30 + r() * 10; c.beginPath(); c.moveTo(fx, 34); c.lineTo(fx - 2, 29); c.lineTo(fx + 1.5, 25); c.stroke();
+  for (let i = 0; i < 18; i++) { c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.1)'; c.fillRect(4 + r() * 40, -6 + r() * 39, 1.3, 1.3); }
+  // mousse sur un coin, qui retombe sur la face avant
+  const side = r() < 0.5, mx = side ? 9 : 39;
+  for (let i = 0; i < 5; i++) mossClump(c, r, mx + (side ? 1 : -1) * r() * 10, -5 + r() * 8, 3 + r() * 3);
+  c.strokeStyle = '#3d6b22'; c.lineWidth = 1.6; c.lineCap = 'round';
+  for (let j = 0; j < 3; j++) { const x0 = mx + (side ? 1 : -1) * j * 4 + (side ? -4 : 4); c.beginPath(); c.moveTo(x0, 30); c.quadraticCurveTo(x0 + (side ? -2 : 2), 36, x0, 40 + j * 2.5); c.stroke(); c.fillStyle = '#5c9a33'; ell(c, x0, 40 + j * 2.5, 2.2, 1.6); c.fill(); }
+}
+// mur du bord : briques une à une (chacune avec son dégradé et son liseré clair), pierres de couronnement, lierre
+function drawWallBlock2(c, r) {
+  shadowBelow2(c);
+  rr(c, 0, 18, 48, 30, 5); c.fillStyle = '#2f353b'; c.fill();
+  // face avant : 2 rangs de briques
+  for (let row = 0; row < 2; row++) {
+    const y = 35 + row * 6.5, off = row ? -8 : 0;
+    for (let x = off; x < 48; x += 16) {
+      const bx = Math.max(1, x + 1), bw = Math.min(47, x + 15) - bx; if (bw < 3) continue;
+      const g = c.createLinearGradient(0, y, 0, y + 5.5); g.addColorStop(0, '#68717a'); g.addColorStop(1, '#474f57');
+      c.fillStyle = g; rr(c, bx, y, bw, 5.5, 1.5); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(bx + 1, y + 0.5, bw - 2, 1);
+    }
+  }
+  // dessus : couronnement de 2 grosses pierres biseautées
+  rr(c, 0, -10, 48, 46, 6); c.fillStyle = '#3a4148'; c.fill();
+  const o = (r() - 0.5) * 8;
+  for (const [x, w] of [[1, 22 + o], [24 + o, 23 - o]]) {
+    bevelTop(c, x, -9, w, 20, 4, '#8a949d', 'rgba(255,255,255,.45)', 'rgba(20,24,30,.55)', 3);
+  }
+  for (const [x, w] of [[1, 14 + o * 0.5], [16 + o * 0.5, 16], [33 + o * 0.5, 14 - o * 0.5]]) {
+    bevelTop(c, x, 12.5, w, 21, 4, '#79838c', 'rgba(255,255,255,.35)', 'rgba(20,24,30,.55)', 3);
+  }
+  for (let i = 0; i < 20; i++) { c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'; c.fillRect(2 + r() * 44, -8 + r() * 42, 1.4, 1.4); }
+  for (let i = 0; i < 4; i++) mossClump(c, r, 4 + r() * 40, -8 + r() * 6, 2.5 + r() * 3);
+  if (r() < 0.6) {   // lierre qui pend
+    const x0 = 6 + r() * 34; c.strokeStyle = '#2f5a1c'; c.lineWidth = 1.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0, 10); c.bezierCurveTo(x0 + 5, 20, x0 - 4, 32, x0 + 2, 46); c.stroke();
+    for (let j = 0; j < 7; j++) { const yy = 13 + j * 4.8, xx = x0 + Math.sin(j * 1.3) * 3; c.fillStyle = j % 2 ? '#5a9a32' : '#467f26'; c.beginPath(); c.ellipse(xx + (j % 2 ? 3 : -3), yy, 3, 2, j % 2 ? 0.5 : -0.5, 0, TAU); c.fill(); }
+  }
+}
+// caisse : planches de bois veinées, cerclage de fer riveté, coins en métal
+function drawCrate2(c, r) {
+  shadowBelow2(c);
+  // face avant : planches verticales
+  rr(c, 3, 20, 42, 28, 4); c.fillStyle = '#6e3f1c'; c.fill();
+  for (let i = 0; i < 4; i++) {
+    const x = 4 + i * 10, g = c.createLinearGradient(x, 0, x + 9, 0); g.addColorStop(0, '#9a5d2c'); g.addColorStop(1, '#7a4420');
+    c.fillStyle = g; c.fillRect(x, 35, 9.2, 12);
+  }
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(4, 44, 40, 3);
+  // dessus : 3 planches
+  rr(c, 3, -8, 42, 43, 5); c.fillStyle = '#5e3414'; c.fill();
+  for (let i = 0; i < 3; i++) {
+    const y = -7 + i * 14, g = c.createLinearGradient(0, y, 0, y + 13); g.addColorStop(0, i === 0 ? '#e7b06a' : '#d9a05c'); g.addColorStop(1, '#b67a3e');
+    c.fillStyle = g; rr(c, 4, y, 40, 13, 2.5); c.fill();
+    c.strokeStyle = 'rgba(120,70,30,.35)'; c.lineWidth = 0.9;
+    for (let k = 0; k < 3; k++) { const yy = y + 3 + k * 3.4 + r(); c.beginPath(); c.moveTo(6, yy); c.bezierCurveTo(16, yy - 1.5 + r(), 28, yy + 1.5, 42, yy - 0.5); c.stroke(); }
+    if (r() < 0.6) { c.fillStyle = 'rgba(90,50,20,.5)'; ell(c, 10 + r() * 28, y + 4 + r() * 5, 2.2, 1.3); c.fill(); }
+    c.fillStyle = 'rgba(255,240,200,.35)'; c.fillRect(5, y + 0.6, 38, 1);
+  }
+  // cerclage de fer (2 bandes) et rivets
+  for (const y of [1.5, 22]) {
+    const g = c.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, '#9aa3ab'); g.addColorStop(0.5, '#5e666e'); g.addColorStop(1, '#3d444a');
+    c.fillStyle = g; c.fillRect(3, y, 42, 5);
+    for (const x of [8, 24, 40]) { c.fillStyle = '#2c3237'; c.beginPath(); c.arc(x, y + 2.5, 1.6, 0, TAU); c.fill(); c.fillStyle = '#dfe5ea'; c.beginPath(); c.arc(x - 0.5, y + 2, 0.7, 0, TAU); c.fill(); }
+  }
+  for (const y of [37, 43]) { c.fillStyle = '#4b5258'; c.fillRect(3, y, 42, 2.4); }
+  // coins
+  for (const [x, y] of [[2, -9], [38, -9], [2, 29], [38, 29]]) {
+    const g = c.createLinearGradient(x, y, x + 8, y + 8); g.addColorStop(0, '#b9c1c8'); g.addColorStop(1, '#5d656c');
+    c.fillStyle = g; rr(c, x, y, 8, 8, 2); c.fill();
+  }
+  c.strokeStyle = 'rgba(255,240,200,.4)'; c.lineWidth = 1.2; line(c, 11, -7.5, 37, -7.5);
+}
+// pierre (défis) : roche volcanique biseautée, veines de braise
+function drawStone2(c, r) {
+  shadowBelow2(c);
+  const fg = c.createLinearGradient(0, 30, 0, 48); fg.addColorStop(0, '#4a3833'); fg.addColorStop(1, '#2a1f1c');
+  rr(c, 2, 18, 44, 30, 8); c.fillStyle = fg; c.fill();
+  bevelTop(c, 2, -9, 44, 44, 9, '#7d655c', 'rgba(255,220,200,.35)', 'rgba(20,10,8,.6)', 4);
+  c.strokeStyle = 'rgba(255,120,40,.75)'; c.lineWidth = 1.5; c.shadowColor = 'rgba(255,120,40,.8)'; c.shadowBlur = 4;
+  c.beginPath(); c.moveTo(10, 30); c.lineTo(16, 20); c.lineTo(13, 12); c.lineTo(22, 4); c.stroke();
+  c.beginPath(); c.moveTo(40, 26); c.lineTo(32, 18); c.lineTo(35, 8); c.stroke(); c.shadowBlur = 0;
+  for (let i = 0; i < 18; i++) { c.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.15)'; c.beginPath(); c.arc(5 + r() * 38, -5 + r() * 38, 0.8 + r(), 0, TAU); c.fill(); }
+}
+// sol : dalles d'herbe biseautées (arête claire en haut à gauche, sombre en bas à droite), touffes ombrées, trèfles,
+// cailloux, et ombres portées des murs et des piliers (sur l'arène classique)
+function drawGround2(c, seed, gc = COLS, gr = ROWS, spawns = true) {
+  const r = mulberry(seed ^ 0x2c1b3c6d), W = gc * T, H = gr * T;
+  for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++) {
+    const px = x * T, py = y * T, odd = (x + y) & 1;
+    const g = c.createLinearGradient(px, py, px + T, py + T); g.addColorStop(0, odd ? '#8fc663' : '#84bd58'); g.addColorStop(1, odd ? '#7bb551' : '#71ab48');
+    c.fillStyle = g; c.fillRect(px, py, T, T);
+    c.fillStyle = 'rgba(255,255,255,.10)'; c.fillRect(px, py, T, 1.5); c.fillRect(px, py, 1.5, T);
+    c.fillStyle = 'rgba(20,50,10,.16)'; c.fillRect(px, py + T - 1.5, T, 1.5); c.fillRect(px + T - 1.5, py, 1.5, T);
+  }
+  for (let i = 0; i < 20; i++) {
+    const x = r() * W, y = r() * H, rad = 50 + r() * 100, g = c.createRadialGradient(x, y, 0, x, y, rad);
+    const light = r() < 0.5; g.addColorStop(0, light ? 'rgba(220,240,140,.14)' : 'rgba(30,70,25,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  if (spawns) for (const [sx, sy] of [0, 1, 2, 3].map(spawnOf)) {   // départs : terre battue
+    const x = (sx + 0.5) * T, y = (sy + 0.5) * T, g = c.createRadialGradient(x, y, 4, x, y, 56);
+    g.addColorStop(0, 'rgba(160,115,70,.6)'); g.addColorStop(0.6, 'rgba(150,105,60,.25)'); g.addColorStop(1, 'rgba(150,105,60,0)');
+    c.fillStyle = g; c.fillRect(x - 60, y - 60, 120, 120);
+  }
+  // ombres portées des blocs fixes (vers le bas à droite) : seulement sur l'arène classique, dont la grille est connue
+  if (gc === COLS && gr === ROWS && G.grid && G.grid.length === COLS * ROWS) {
+    c.save(); c.filter = 'blur(5px)'; c.fillStyle = 'rgba(10,30,5,.30)';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL) c.fillRect(x * T + 8, y * T + 10, T, T); }
+    c.restore();
+  }
+  c.lineCap = 'round';
+  for (let i = 0; i < 620; i++) {   // touffes d'herbe : un trait sombre, un trait clair
+    const x = r() * W, y = r() * H, h = 3 + r() * 3;
+    c.strokeStyle = 'rgba(48,96,30,.55)'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(x - 2.4, y + 2.5); c.lineTo(x - 3.4, y - h * 0.6); c.moveTo(x, y + 2.5); c.lineTo(x + 0.4, y - h); c.moveTo(x + 2.4, y + 2.5); c.lineTo(x + 3.8, y - h * 0.5); c.stroke();
+    c.strokeStyle = 'rgba(200,236,140,.5)'; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(x - 0.4, y + 2); c.lineTo(x, y - h + 1); c.stroke();
+  }
+  for (let i = 0; i < 18; i++) {   // trèfles
+    const x = r() * W, y = r() * H;
+    for (let j = 0; j < 3; j++) { const a = j * TAU / 3 - Math.PI / 2; c.fillStyle = j ? '#5c9e38' : '#6db446'; c.beginPath(); c.arc(x + Math.cos(a) * 2.4, y + Math.sin(a) * 2.4, 2.3, 0, TAU); c.fill(); }
+  }
+  const petals = ['#fff7e6', '#ffd166', '#ffb3c1', '#c9b6ff'];
+  for (let i = 0; i < 46; i++) {
+    const x = r() * W, y = r() * H; c.fillStyle = 'rgba(20,50,10,.25)'; ell(c, x + 1, y + 2.4, 3.6, 1.6); c.fill();
+    c.fillStyle = petals[(r() * petals.length) | 0];
+    for (let j = 0; j < 5; j++) { const a = j * TAU / 5 + 0.4; c.beginPath(); c.arc(x + Math.cos(a) * 2.2, y + Math.sin(a) * 2.2, 1.6, 0, TAU); c.fill(); }
+    c.fillStyle = '#e8a33c'; c.beginPath(); c.arc(x, y, 1.2, 0, TAU); c.fill();
+  }
+  for (let i = 0; i < 30; i++) {   // cailloux en relief
+    const x = r() * W, y = r() * H, s = 1.6 + r() * 2.8;
+    c.fillStyle = 'rgba(30,45,25,.4)'; ell(c, x + 1, y + 1.4, s * 1.25, s * 0.8); c.fill();
+    const g = c.createLinearGradient(x - s, y - s, x + s, y + s); g.addColorStop(0, '#d7d5c6'); g.addColorStop(1, '#8f8d80');
+    c.fillStyle = g; ell(c, x, y, s * 1.2, s * 0.8); c.fill();
+  }
+}
 function shadowBelow(c) { const g = c.createLinearGradient(0, 46, 0, 58); g.addColorStop(0, 'rgba(10,25,5,.32)'); g.addColorStop(1, 'rgba(10,25,5,0)'); c.fillStyle = g; c.fillRect(2, 46, 44, 12); }
 function drawSpark(c, x, y) {
   const r = 2.2 + Math.random() * 1.6;
@@ -10581,10 +10762,11 @@ function makeSprite(w, h, ox, oy, fn) {
   return { c: cv, w, h, ox, oy };
 }
 function buildSprites() {
-  sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => drawWallBlock(c, mulberry(101 + i))));
-  sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => drawPillar(c, mulberry(211 + i))));
-  sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => drawCrate(c, mulberry(307 + i))));
-  sprites.stone = [makeSprite(48, 70, 0, -12, c => drawStone(c, mulberry(401)))];
+  const v2 = mapV2();   // décor test (mode admin)
+  sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
+  sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
+  sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
+  sprites.stone = [makeSprite(48, 70, 0, -12, c => (v2 ? drawStone2 : drawStone)(c, mulberry(401)))];
   sprites.vignette = makeSprite(W, H, 0, 0, c => {
     const g = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85);
     g.addColorStop(0, 'rgba(10,20,8,0)'); g.addColorStop(1, 'rgba(10,20,8,.38)');
@@ -10598,7 +10780,7 @@ const RENDER_DEFER = [], RROWS = { n: 0, b: [], h: [] };
 const BIG_MAP = () => COLS > VCOLS || ROWS > VROWS;
 function render() {
   const big = BIG_MAP(), GW = big ? 16 * T : W, GH = big ? 14 * T : H;
-  if (groundDirty || !groundSpr) { groundSpr = makeSprite(GW, GH, 0, 0, c => big ? drawGround(c, G.seed, 16, 14, false) : drawGround(c, G.seed)); groundDirty = false; }
+  if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; }
   const c = ctx, t = G.t;
   c.setTransform(1, 0, 0, 1, 0, 0);
   let sx = 0, sy = 0;
@@ -15417,9 +15599,9 @@ function codeUnlock(key) {
 function setAdmin(on) {
   settings.admin = !!on;
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
-  saveSettings(); syncCharPicker(); renderAdminPill();
+  saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (b) b.hidden = !settings.admin; const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -15574,6 +15756,7 @@ function drawCosPreviews(now) {
   if (!big.hidden) { const c = big.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 380, 112); drawVictimCard(c, me, settings.name, 190, 56, 1, '', t, me.cs); }
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(false));
+$('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 === false; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
