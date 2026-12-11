@@ -11657,6 +11657,7 @@ function renderShop() {
 function shopBuy(i) {
   const ch = CHARS[i], price = shopPrice(ch), msg = $('#shop-msg');
   if (!ch.shop || !charLockedReal(i) || !shopWeek().includes(i)) return;
+  if (settings.admin) { msg.textContent = 'Mode admin : pas d\'achat, ta vraie progression ne change pas.'; return; }
   if (coins() < price) { msg.textContent = `Il te manque ${fmtN(price - coins())} pièces pour ${artName(ch)}. Joue des parties pour en gagner !`; shopSure = -1; renderShop(); return; }
   if (shopSure !== i || Date.now() - shopSureT > 4000) { shopSure = i; shopSureT = Date.now(); msg.textContent = `Clique encore pour acheter ${artName(ch)} (${fmtN(price)} pièces).`; renderShop(); try { $('#buy-' + ch.key).focus({ preventScroll: true }); } catch (e) {} return; }
   shopSure = -1;
@@ -14649,6 +14650,7 @@ function guestCampEnd(d) {
 function campUnlock(i, all) {   // all : tous les persos des défis déjà réussis jusqu'à i (rattrapage au chargement)
   const fresh = CHARS.filter(ch => (all ? ch.camp && campIsDone(ch.camp - 1) : ch.camp === i + 1) && !settings.unl[ch.key]);
   if (!fresh.length) return;
+  if (settings.admin) { if (!all) showUnlock(fresh); return; }   // mode admin : on montre la fenêtre, mais la vraie progression ne bouge pas
   for (const ch of fresh) settings.unl[ch.key] = true;
   saveSettings();   // saveSettings → progChanged : les persos débloqués sont aussi gardés sur le compte
   syncCharPicker(); showUnlock(fresh);
