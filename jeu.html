@@ -3245,7 +3245,7 @@ function placeBomb(p) {
   fx('drop', cx, cy);
   return true;
 }
-function igniteCell(k, bits, who) { if (G.dkHitSet) G.dkHitSet.add(k); G.flameBits[k] |= bits; G.flameT[k] = FLAME_DUR; G.flameOwner[k] = who; if (G.bossHit) G.bossHit.add(k); if (G.burnTag) { const m = G.dk ? G.dk.burn : G.cn ? G.cn.fire : null; if (m) m.set(k, G.burnTag); } }   // burnTag : bombe de soufre (Brasimir), bombe brûlante (Kaboum, campagne 2) (défi 10)
+function igniteCell(k, bits, who) { if (G.sv) G.sv.trailF[k] = 0; /* vraie flamme : elle fait sauter les bombes, même sur la traînée de feu */ if (G.dkHitSet) G.dkHitSet.add(k); G.flameBits[k] |= bits; G.flameT[k] = FLAME_DUR; G.flameOwner[k] = who; if (G.bossHit) G.bossHit.add(k); if (G.burnTag) { const m = G.dk ? G.dk.burn : G.cn ? G.cn.fire : null; if (m) m.set(k, G.burnTag); } }   // burnTag : bombe de soufre (Brasimir), bombe brûlante (Kaboum, campagne 2) (défi 10)
 function explode(b) {
   const i = G.bombs.indexOf(b); if (i < 0) return;
   G.bombs.splice(i, 1);
@@ -3346,7 +3346,7 @@ function updateBombs(dt) {
   }
   rebuildBombAt();
   // une bombe (poussée ou non) qui se trouve dans une explosion encore active saute aussitôt
-  for (const b of G.bombs) { const [cx, cy] = bombCell(b); if (G.flameT[idx(cx, cy)] > 0) b.timer = Math.min(b.timer, 0); }
+  for (const b of G.bombs) { const [cx, cy] = bombCell(b), k = idx(cx, cy); if (G.flameT[k] > 0 && !(G.sv && G.sv.trailF[k])) b.timer = Math.min(b.timer, 0); }   // la traînée de feu ne fait pas sauter les bombes
   for (let guard = 0; guard < 60; guard++) {
     const b = G.bombs.find(o => o.timer <= 0);
     if (!b) break;
@@ -11930,7 +11930,7 @@ function svInit() {
     mobs: [], drops: [], bolts: [], t: 0, kills: 0, dmg: 1, lv: 1, xp: 0, hp: SV_HP, hpMax: SV_HP, w: {}, p: {},   // aucune arme au départ : tu les choisis aux niveaux
     evo: {}, rr: 2, pend: 0, chest: 0,
     own: { id: 0, active: 0, pal: me.pal, skin: me.skin, cs: me.cs }, boomOwn: H.owner,
-    dist: new Int16Array(COLS * ROWS).fill(-1), occ: new Uint16Array(COLS * ROWS), flowT: 0, flowK: -1, spawnT: 0.6, cd: {}, regenT: 0, ang: 0,
+    dist: new Int16Array(COLS * ROWS).fill(-1), occ: new Uint16Array(COLS * ROWS), trailF: new Uint8Array(COLS * ROWS), flowT: 0, flowK: -1, spawnT: 0.6, cd: {}, regenT: 0, ang: 0,
     lastK: idx(Math.round(me.x), Math.round(me.y)), nextElite: 60, nextRing: 120, king: false, dark: false, won: false, endT: 0, ended: false, vac: 0, sndT: 0, rowsM: null,
   };
 }
@@ -12133,7 +12133,7 @@ function svWeapons(dt) {
     const lv = S.w.trail, ev = !!S.evo.trail, dur = ev ? 2.4 : [0.7, 1.1, 1.5, 1.5, 2][lv - 1], k0 = S.lastK;
     const cells = [k0]; const px = k0 % COLS, py = (k0 / COLS) | 0;
     if (ev || lv >= 4) { const dx = mx - px, dy = my - py; cells.push(idx(px + dy, py + dx), idx(px - dy, py - dx)); }
-    for (const k of cells) if (G.grid[k] === EMPTY && !G.bombAt[k]) { igniteCell(k, 16, 0); G.flameT[k] = Math.max(G.flameT[k], dur); }
+    for (const k of cells) if (G.grid[k] === EMPTY && !G.bombAt[k] && !(G.flameT[k] > 0 && !S.trailF[k])) { igniteCell(k, 16, 0); S.trailF[k] = 1; G.flameT[k] = Math.max(G.flameT[k], dur); }
   }
   S.lastK = mk;
 }
