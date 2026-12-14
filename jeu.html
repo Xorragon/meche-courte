@@ -2910,7 +2910,7 @@ function newRound() {
   G.bombs.length = 0; G.particles.length = 0; G.falling.length = 0; G.flying.length = 0; G.thrown.length = 0; G.bombAt.fill(null);
   G.time = campFlag('survive') || campFlag('time') || ROUND_TIME; G.sudden = false; G.sdIdx = 0; G.sdTimer = 0; G.suddenFlash = 0; G.rainT = 0; G.sdT = 0;
   G.phase = 'intro'; G.phaseT = 1.7; G.endTimer = 0; G.lastWinner = -2; G.introBeep = false;
-  if (G.round === 1 && NET.role === 'host' && NET.started && rankedOnline()) G.phaseT += 2.6;   // partie classée : les cartes des joueurs d'abord (rkvTick)
+  if (G.round === 1 && NET.role === 'host' && NET.started && rankedOnline()) G.phaseT = 2.6 + 3;   // partie classée : les cartes des joueurs (rkvTick), puis 3 s pour voir la carte, sans bandeau
   G.lobs = []; G.rageFlash = 0; G.campT = 0; G.warn = []; G.tombs = [];
   G.bosses = campFlag('boss') ? makeBosses(G.camp) : []; G.boss = G.bosses[0] || null;   // campagne 2, défi 8 : deux boss
   G.tg = campFlag('targets') ? tgtInit(G.camp) : null;
@@ -11098,8 +11098,8 @@ function render() {
   drawMatchCard(c, t); drawReplayMark(c, t);
   if (inGame() && G.specN > 0) { c.save(); c.font = '800 13px "Alegreya Sans", sans-serif'; const tx = `👁 ${G.specN} spectateur${G.specN > 1 ? 's' : ''}`, w = c.measureText(tx).width + 16; c.fillStyle = 'rgba(10,16,10,.6)'; rr(c, 8, H - 30, w, 22, 11); c.fill(); c.fillStyle = 'rgba(243,229,192,.9)'; c.textBaseline = 'middle'; c.fillText(tx, 16, H - 19); c.restore(); }
 
-  // bandeaux
-  if (G.phase === 'intro') {
+  // bandeaux (pas au début d'une partie classée : les cartes des joueurs remplacent « Manche 1 », puis on regarde la carte)
+  if (G.phase === 'intro' && !(G.round === 1 && NET.started && rankedOnline())) {
     const tt = G.phaseT;
     if (tt > 0.55 && campFlag('abyss')) drawBanner(c, `Étage ${AB.floor}`, G.camp.name, '#d9c8ff', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', `Entre dans un coin : ${CD_INVU} s d'invulnérabilité, puis il recharge ${CD_CORNER_CD} s`, '#ffe9b0', (1.7 - tt) * 6);
@@ -11802,7 +11802,7 @@ function drawCardLevel(c, L, tr) {
 // partie classée : pendant l'intro de la 1re manche (allongée de 2,6 s par l'hôte), les cartes de tous les joueurs,
 // avec le cadre de leur aura, le niveau de leur perso et leur rang (emblème et nom, sans l'Elo en chiffres) ; un clic les cache
 const rkvEl = $('#rkv'), rkvCards = [];
-const rkvOn = () => G.phase === 'intro' && G.round === 1 && G.phaseT > 1.75 && NET.started && rankedOnline() && !rkvEl.dataset.skip;
+const rkvOn = () => G.phase === 'intro' && G.round === 1 && G.phaseT > 3.05 && NET.started && rankedOnline() && !rkvEl.dataset.skip;
 function rkvData(p, n) {
   const me = n === localIdx(), bot = !!(p.ai || p.isBot), sk = p.skin | 0;
   const L = me ? levelOf(sk) : bot ? 0 : p.cl | 0, au = me ? auraOf(sk) : bot ? 0 : p.aura | 0, elo = me ? (ELO.me ? ELO.me.elo | 0 : 0) : bot ? 0 : p.elo | 0;
