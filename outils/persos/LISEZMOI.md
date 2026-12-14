@@ -8,3 +8,4 @@ Scripts à lancer depuis la racine du dépôt. Les planches envoyées par le jou
 4. `unl_atlas.py <clé> [r,g,b du centre] [r,g,b du bord]` : image de déblocage faite depuis la planche du jeu (pose « big » de `CHAR_RECTS`), quand la planche d'origine n'est plus là (ex. Faucheur, campagne 3).
 
 Couleurs de perso : voir `outils/couleurs/`.
+5. `mirror_legs.py <clé>:<pose> …` : quand toutes les images de marche d'une direction ont la même jambe en avant, ajoute une image aux jambes retournées et fait alterner la marche (Rapace bas, Grizzli bas et haut, Astral bas, 2026-12-14). Changer `SPR_V` ensuite.
