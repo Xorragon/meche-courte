@@ -1234,7 +1234,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Décor de test (mode admin seulement) : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
+      <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Nouveau décor : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
   </div>
@@ -9944,7 +9944,7 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
 /* ---------- Test de décor « v2 » (2026-12-11), seulement en mode admin : blocs plus détaillés et plus en relief (biseaux,
    briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
    et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
-const mapV2 = () => !!settings.admin && settings.mapV2 !== false;
+const mapV2 = () => settings.mapV2 !== false;   // 2026-12-14 : pour tout le monde (le bouton admin sert encore à comparer avec l'ancien)
 // un biseau : face du dessus d'un bloc, avec arête claire en haut et à gauche, sombre en bas et à droite
 function bevelTop(c, x, y, w, h, rad, base, hi, lo, inset = 4) {
   rr(c, x, y, w, h, rad); c.fillStyle = base; c.fill();
@@ -10994,7 +10994,7 @@ function decorImg(n, flip) {
   };
 }
 function buildSprites() {
-  const v2 = mapV2(), img = v2 && DECOR.ok === 4;   // décor test (mode admin)
+  const v2 = mapV2(), img = v2 && DECOR.ok === 4;   // nouveau décor (textures)
   sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('wall', i === 1) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
   sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('pillar', i === 1) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
   sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('crate', i === 1) : c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
