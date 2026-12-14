@@ -3241,6 +3241,7 @@ function placeBomb(p) {
   if (G.train && p === G.players[0]) { G.train.bombs++; trainStatsSoon(); }
   const b = { x: cx, y: cy, owner: p, range: p.range, timer: (campFlag('fuse') || (G.train && G.train.fuse) || FUSE) * (campFlag('abyss') && p.id !== 0 && abN('slow') ? 1.35 : 1), mdx: 0, mdy: 0, prog: 0, passers: new Set() };
   for (const o of G.players) if (o.alive && Math.abs(o.x - cx) < 0.98 && Math.abs(o.y - cy) < 0.98) b.passers.add(o.id);
+  if (G.sv && G.flameT[k] > 0) b.fireSafe = G.t + G.flameT[k] + 0.05;   // Survivor : posée dans le feu, elle attend sa mèche (sinon on enchaîne des bombes instantanées dans ses propres souffles)
   G.bombs.push(b); p.active++;
   rebuildBombAt();
   fx('drop', cx, cy);
@@ -3347,7 +3348,7 @@ function updateBombs(dt) {
   }
   rebuildBombAt();
   // une bombe (poussée ou non) qui se trouve dans une explosion encore active saute aussitôt
-  for (const b of G.bombs) { const [cx, cy] = bombCell(b), k = idx(cx, cy); if (G.flameT[k] > 0 && !(G.sv && G.sv.trailF[k])) b.timer = Math.min(b.timer, 0); }   // la traînée de feu ne fait pas sauter les bombes
+  for (const b of G.bombs) { const [cx, cy] = bombCell(b), k = idx(cx, cy); if (G.flameT[k] > 0 && !(G.sv && (G.sv.trailF[k] || b.fireSafe > G.t))) b.timer = Math.min(b.timer, 0); }   // la traînée de feu ne fait pas sauter les bombes
   for (let guard = 0; guard < 60; guard++) {
     const b = G.bombs.find(o => o.timer <= 0);
     if (!b) break;
@@ -11956,7 +11957,7 @@ function svFlow(src) {
   const S = G.sv, d = S.dist; d.fill(-1); d[src] = 0; const q = [src];
   for (let i = 0; i < q.length; i++) {
     const k = q[i], x = k % COLS, y = (k / COLS) | 0;
-    for (const [dx, dy] of NB) { const n = idx(x + dx, y + dy); if (d[n] >= 0 || G.grid[n] !== EMPTY || G.bombAt[n]) continue; d[n] = d[k] + 1; q.push(n); }
+    for (const [dx, dy] of NB) { const n = idx(x + dx, y + dy); if (d[n] >= 0 || G.grid[n] !== EMPTY) continue; d[n] = d[k] + 1; q.push(n); }   // les bombes ne bloquent pas : un ennemi qui en touche une la fait exploser
   }
 }
 const svFree = k => G.grid[k] === EMPTY && !G.bombAt[k] && !(G.flameT[k] > 0) && !G.sv.occ[k];
@@ -12077,7 +12078,7 @@ function svMove(m, dt) {
       let best = null, bs = 1e9; const lim = here < 0 ? 1e9 : here;
       for (const [dx, dy] of NB) {
         const nk = idx(m.tx + dx, m.ty + dy), nd = S.dist[nk];
-        if (nd < 0 || G.bombAt[nk] || nd >= lim) continue;
+        if (nd < 0 || nd >= lim) continue;
         const sc = nd + 0.45 * Math.min(S.occ[nk], 3) + Math.random() * 0.3; if (sc < bs) { bs = sc; best = [dx, dy]; }
       }
       if (!best && here < 0) { const o = NB.filter(([dx, dy]) => svFree(idx(m.tx + dx, m.ty + dy))); if (o.length) best = o[(Math.random() * o.length) | 0]; }
@@ -12085,18 +12086,14 @@ function svMove(m, dt) {
       S.occ[k0] = Math.max(0, S.occ[k0] - 1); m.dx = best[0]; m.dy = best[1]; m.tx += m.dx; m.ty += m.dy; S.occ[idx(m.tx, m.ty)]++;
       continue;
     }
-    if (d > 0.5 && G.bombAt[idx(m.tx, m.ty)]) {   // une bombe vient d'être posée devant lui : demi-tour
-      S.occ[idx(m.tx, m.ty)] = Math.max(0, S.occ[idx(m.tx, m.ty)] - 1); m.tx -= m.dx; m.ty -= m.dy; S.occ[idx(m.tx, m.ty)]++; m.dx = -m.dx; m.dy = -m.dy;
-      continue;
-    }
     const s0 = Math.min(step, d); m.x += Math.sign(ddx) * s0; m.y += Math.sign(ddy) * s0; step -= s0;
   }
 }
 function svMobsTick(dt) {
   const S = G.sv, me = G.players[0];
-  // une bombe poussée qui touche un ennemi explose aussitôt
+  // une bombe (posée ou poussée) qui touche un ennemi explose aussitôt
   for (const b of G.bombs) {
-    if (!(b.mdx || b.mdy) || b.timer <= 0) continue;
+    if (b.timer <= 0) continue;
     const bx = b.x + b.mdx * b.prog, by = b.y + b.mdy * b.prog;
     if (S.mobs.some(m => m.plop <= 0 && !SV_MOB[m.type].dark && Math.abs(m.x - bx) < 0.75 && Math.abs(m.y - by) < 0.75)) b.timer = 0;
   }
