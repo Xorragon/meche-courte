@@ -11898,7 +11898,7 @@ const SV_ITEMS = [
   { id: 'lob', w: 1, ico: '🧤', n: 'Lancer', ev: 'dmg', evn: 'Pluie de bombes', evd: '5 bombes lancées à la fois, toutes les 1,2 s',
     d: ['Lance une bombe sur le Glouboum le plus proche toutes les 3 s', 'Une bombe toutes les 2,5 s', 'Deux bombes à la fois', '+1 portée', 'Trois bombes à la fois'] },
   { id: 'orb', w: 1, ico: '✨', n: 'Étincelles', ev: 'speed', evn: 'Couronne de feu', evd: '8 grosses étincelles, qui tournent plus loin',
-    d: ['2 étincelles tournent autour de toi', '+1 étincelle', 'Elles tournent plus vite et plus loin', '+1 étincelle', '+1 étincelle et +1 dégât'] },
+    d: ['Une étincelle tourne autour de toi', '+1 étincelle', '+1 étincelle, qui tournent plus vite et plus loin', '+1 étincelle', '+1 étincelle et +1 dégât'] },
   { id: 'trail', w: 1, ico: '🔥', n: 'Traînée de feu', ev: 'regen', evn: 'Sillage du Phénix', evd: 'Une traînée de 3 cases de large qui brûle longtemps',
     d: ['Tes pas laissent des flammes', 'Les flammes durent plus longtemps', 'Elles durent encore plus longtemps', 'Des flammes aussi sur les côtés', 'Elles durent très longtemps'] },
   { id: 'zap', w: 1, ico: '⚡', n: 'Éclair', ev: 'range', evn: 'Orage', evd: '6 éclairs par seconde, qui rebondissent',
@@ -11990,8 +11990,11 @@ function svRemove(i) { const S = G.sv, m = S.mobs[i]; S.occ[idx(m.tx, m.ty)] = M
 // un ennemi touché ; vrai = il est soufflé (et retiré)
 function svHurtMob(m, d) {
   if (SV_MOB[m.type].dark) return false;
-  m.hp -= d; m.flash = 0.14;
-  if (m.hp > 0) return false;
+  m.hp -= d;
+  if (m.hp > 0) {   // touché sans être soufflé : il recule à peine (juste à l'image), à l'opposé de toi
+    const me = G.players[0], ax = m.x - me.x, ay = m.y - me.y, l = Math.hypot(ax, ay) || 1;
+    m.kbx = ax / l * 0.16; m.kby = ay / l * 0.16; return false;
+  }
   const S = G.sv, i = S.mobs.indexOf(m); if (i < 0) return true;
   const D = SV_MOB[m.type]; svRemove(i); S.kills++; G.players[0].kills = S.kills;
   hdSplat(m.x, m.y);
@@ -12055,10 +12058,15 @@ function svMobsTick(dt) {
   }
   for (let i = S.mobs.length - 1; i >= 0; i--) {
     const m = S.mobs[i]; if (!m) continue;
-    const D = SV_MOB[m.type]; m.ph += dt; if (m.flash > 0) m.flash -= dt; if (m.burn > 0) m.burn -= dt; if (m.orbT > 0) m.orbT -= dt;
+    const D = SV_MOB[m.type]; m.ph += dt; if (m.kbx || m.kby) { const f = Math.max(0, 1 - dt * 9); m.kbx *= f; m.kby *= f; if (Math.abs(m.kbx) + Math.abs(m.kby) < 0.005) m.kbx = m.kby = 0; } if (m.burn > 0) m.burn -= dt; if (m.orbT > 0) m.orbT -= dt;
     if (m.plop > 0) { m.plop -= dt; continue; }
-    const ck = idx(Math.round(m.x), Math.round(m.y));
-    if (G.flameT[ck] > 0 && m.burn <= 0 && !D.dark) { m.burn = 0.45; if (svHurtMob(m, G.flameOwner[ck] === 0 ? S.dmg : 1)) continue; }
+    // touché dès qu'une flamme couvre une des cases qu'il chevauche (pas seulement la plus proche)
+    if (m.burn <= 0 && !D.dark) {
+      const x0 = Math.floor(m.x + 0.15), x1 = Math.ceil(m.x - 0.15), y0 = Math.floor(m.y + 0.15), y1 = Math.ceil(m.y - 0.15);
+      let fk = -1;
+      for (let yy = y0; yy <= y1 && fk < 0; yy++) for (let xx = x0; xx <= x1; xx++) { const k = idx(xx, yy); if (G.flameT[k] > 0) { fk = k; break; } }
+      if (fk >= 0) { m.burn = 0.45; if (svHurtMob(m, G.flameOwner[fk] === 0 ? S.dmg : 1)) continue; }
+    }
     if (me.alive && Math.abs(m.x - me.x) < 0.72 && Math.abs(m.y - me.y) < 0.72) {
       if (D.dark) { S.hp = 0; me.shield = 0; kill(me, BOSS_ID); return; }
       if (!(me.shield > 0)) {
@@ -12120,7 +12128,7 @@ function svWeapons(dt) {
   }
   // étincelles qui tournent
   if (S.w.orb) {
-    const lv = S.w.orb, ev = !!S.evo.orb, n = ev ? 8 : [2, 3, 3, 4, 5][lv - 1], r = ev ? 2.4 : lv >= 3 ? 1.8 : 1.4, sp = ev ? 3.8 : lv >= 3 ? 3.4 : 2.6;
+    const lv = S.w.orb, ev = !!S.evo.orb, n = ev ? 8 : [1, 2, 3, 4, 5][lv - 1], r = ev ? 2.4 : lv >= 3 ? 1.8 : 1.4, sp = ev ? 3.8 : lv >= 3 ? 3.4 : 2.6;
     S.ang += sp * dt; S.orbs = [];
     const dmg = S.dmg + (ev || lv >= 5 ? 1 : 0);
     for (let j = 0; j < n; j++) {
@@ -12302,9 +12310,8 @@ function svDrawRow(c, y, t, first, last) {   // first / last : 1re et dernière 
     }
   }
   for (const m of S.rowsM[y]) {
-    const D = SV_MOB[m.type], hx = (m.x + 0.5) * T, hy = (m.y + 0.5) * T;
+    const D = SV_MOB[m.type], hx = (m.x + (m.kbx || 0) + 0.5) * T, hy = (m.y + (m.kby || 0) + 0.5) * T;
     if (m.plop > 0) { const q = 1 - m.plop / 0.5; c.save(); c.globalAlpha = 0.4 + 0.6 * q; c.translate(hx, hy + 15); c.scale(q, q); c.translate(-hx, -(hy + 15)); drawGlb(c, hx, hy, 'down', 0, false, t, { scale: D.s, noShadow: true }); c.restore(); continue; }
-    if (m.flash > 0 && ((t * 40) | 0) % 2) continue;   // touché : il clignote
     if (D.gold) { c.fillStyle = `rgba(255,200,60,${0.35 + 0.15 * Math.sin(t * 6)})`; ell(c, hx, hy + 15, 24, 9); c.fill(); }
     if (D.dark) { c.fillStyle = `rgba(120,40,200,${0.35 + 0.2 * Math.sin(t * 7)})`; ell(c, hx, hy + 15, 38, 14); c.fill(); c.save(); c.filter = 'grayscale(1) brightness(.3)'; }
     drawGlb(c, hx, hy, faceOf(m.dx, m.dy), (m.ph * 9) % TAU, m.wait <= 0, t, { scale: D.s });
