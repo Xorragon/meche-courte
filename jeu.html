@@ -8270,6 +8270,9 @@ function freeKickOwn(p, vx, vy) {
   for (const b of G.bombs) {
     if (b.mdx || b.mdy || !b.passers.has(p.id)) continue;
     const gap = dx ? (b.x - p.x) * dx : (b.y - p.y) * dy, side = dx ? Math.abs(p.y - b.y) : Math.abs(p.x - b.x);
+    // il faut avoir d'abord reculé (la bombe derrière soi) : sinon, en courant, une bombe posée juste devant (case arrondie) partait aussitôt
+    if (gap < -0.05) { (b.backBy || (b.backBy = new Set())).add(p.id); continue; }
+    if (!b.backBy || !b.backBy.has(p.id)) continue;
     if (gap >= 0.45 && gap < 0.98 && side < 0.5) { if (canThrow(p, b)) requestThrow(b.x, b.y, dx, dy, p); else if (p.kick) requestKick(b.x, b.y, dx, dy, p); return; }
   }
 }
