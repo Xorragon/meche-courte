@@ -973,6 +973,17 @@ body.pad-nav .camp-node:focus{outline:none}
 .ab-mine span{padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(201,179,255,.35);font:800 13px/1 var(--font-body);color:#e6d6ff}
 #ab-hud{position:fixed;z-index:25;left:50%;top:104px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(10,4,22,.72);border:1px solid rgba(201,179,255,.4);color:#e6d6ff;font:800 13px/1 var(--font-body);pointer-events:none;white-space:nowrap}
 #ab-hud[hidden],#ab-acts[hidden]{display:none}
+.sv-box .kicker{color:#9fe6ff}
+.sv-card{border-color:#ffb35a;background:radial-gradient(110% 70% at 50% 25%,rgba(255,170,80,.35),transparent 60%),linear-gradient(170deg,#4a2a0c,#140802 80%)}
+.sv-card:not(.def) em{color:#ffc98a}
+.sv-card.evo{border-color:#ffd86e;background:radial-gradient(110% 70% at 50% 25%,rgba(255,220,110,.55),transparent 60%),linear-gradient(170deg,#5a4208,#1a1002 80%);box-shadow:0 0 30px rgba(255,210,90,.45)}
+.sv-card.evo em{color:#ffe9a8}
+.sv-card[disabled]{cursor:default;opacity:1}
+.sv-chest{grid-column:1/-1;display:flex;justify-content:center;padding:26px 0}
+.sv-chest span{font-size:90px;line-height:1;animation:svShake .13s ease-in-out infinite alternate;filter:drop-shadow(0 0 26px rgba(255,210,90,.8))}
+@keyframes svShake{from{transform:rotate(-7deg) scale(1)}to{transform:rotate(7deg) scale(1.08)}}
+#svp-ok[hidden],#svp-reroll[hidden]{display:none}
+.sv-box .ab-mine b{font-weight:800}
 .camp-padhint{display:none;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 body.pad-in .camp-padhint{display:block}
 kbd[hidden]{display:none}
@@ -1219,6 +1230,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
+      <button class="ghost tiny admin-pill" type="button" id="sv-pill" hidden title="Mode test (admin) : survivors">🌊 La Grande Marée</button>
       <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Décor de test (mode admin seulement) : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
@@ -1495,6 +1507,24 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="ab-cards" id="ab-cards" role="group" aria-label="Boosts au choix"></div>
     <div class="ab-mine" id="ab-mine" aria-label="Tes boosts"></div>
     <div class="row" id="ab-acts"><button class="cta" id="ab-again" type="button">Redescendre <kbd>Entrée</kbd></button><button class="ghost" id="ab-back" type="button">Retour <kbd>Échap</kbd></button></div>
+  </div>
+</div>
+<div id="sv-pick" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="svp-title">
+  <div class="box ab-box sv-box">
+    <p class="kicker" id="svp-kick">Niveau 2</p>
+    <h2 id="svp-title">Choisis une carte</h2>
+    <div class="ab-cards" id="svp-cards" role="group" aria-label="Cartes au choix"></div>
+    <div class="ab-mine" id="svp-mine" aria-label="Tes armes et boosts"></div>
+    <div class="row"><button class="ghost" id="svp-reroll" type="button">Relancer (2)</button><button class="cta" id="svp-ok" type="button" hidden>Super !</button></div>
+  </div>
+</div>
+<div id="sv-end" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sve-title">
+  <div class="box ab-box sv-box">
+    <p class="kicker">La Grande Marée</p>
+    <h2 id="sve-title">Tu as tenu 05:00</h2>
+    <p class="ab-sub" id="sve-sub"></p>
+    <div class="ab-mine" id="sve-mine"></div>
+    <div class="row"><button class="cta" id="sve-again" type="button">Rejouer <kbd>Entrée</kbd></button><button class="ghost" id="sve-back" type="button">Retour <kbd>Échap</kbd></button></div>
   </div>
 </div>
 <div id="ab-hud" hidden aria-live="polite"></div>
@@ -2700,7 +2730,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.vo = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
@@ -2930,6 +2960,7 @@ function newRound() {
   G.race = campFlag('race') ? raceInit() : null;   // campagne 1, défi 2
   G.lab = campFlag('maze') ? labInit() : null;   // campagne 1, défi 4
   G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
+  G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
   groundDirty = true;
 }
@@ -2950,6 +2981,7 @@ function blockedFor(p, x, y) {
   if (solidAt(x, y) && !abCrateOk(p, x, y)) return true;   // l'Abîme : Passe-caisse
   if (G.tg && (tgtAt(x, y) || kegAt(x, y))) return true;   // stand de tir : on ne traverse pas les cibles ni les barils
   const b = G.bombAt[y * COLS + x];
+  if (b && b.sv && p.id === 0) return false;   // la Grande Marée : tu traverses les bombes de tes armes
   return !!(b && !b.passers.has(p.id) && !abBombOk(p, b));   // l'Abîme : Saute-bombe
 }
 function bombCell(b) { return b.prog >= 0.5 ? [b.x + b.mdx, b.y + b.mdy] : [b.x, b.y]; }
@@ -3369,6 +3401,7 @@ function kill(p, by) {
   if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Papy (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
   if (p.alive && cdSafe(p)) { G.cd.bubble = 0.45; return; }   // campagne 2, défi 10 : les coins sont des abris
   if (G.camp && G.camp.abyss && p.alive && !p.god && !(p.shield > 0) && abHit(p, by)) return;
+  if (G.sv && p.alive && !p.god && svHit(p, by)) return;   // la Grande Marée : PV, et tes bombes ne te blessent pas
   if (G.race && p.alive && !p.god && !(p.shield > 0) && !(G.phase === 'roundEnd')) { raceKnock(p); return; }   // la course aux bonus : retour au coin   // l'Abîme : bouclier, vie de secours, PV des ennemis
   if (!p.alive || p.shield > 0 || p.god) return;
   if (p.clone) { cloneGone(p); return; }   // défi 7 : le clone d'ombre s'évanouit au premier coup
@@ -8339,7 +8372,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde') && !campFlag('volcano')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde') && !campFlag('volcano') && !campFlag('surv')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -8406,6 +8439,8 @@ function update(dt) {
     else G.endTimer = 0;   // quelqu'un a été relevé entre-temps
   } else if (G.phase === 'play' && G.train) {
     trainTick(dt);   // entraînement : pas de fin de manche, on réapparaît
+  } else if (G.phase === 'play' && G.sv) {
+    svTick(dt);   // la Grande Marée : fin quand tu es soufflé
   } else if (G.phase === 'play' && G.tg) {
     tgtTick(dt);
     // défi 4 : gagné quand la dernière cible tombe ; perdu si tu es soufflé, si le temps est écoulé, ou s'il n'y a plus de bombes
@@ -11012,6 +11047,7 @@ function render() {
     if (G.dk && y === 1) drawDkBack(c, t);
     if (G.asc && G.asc.kegs.size) ascDrawRow(c, y, t);
     if (G.hd && G.hd.mobs.length) hdDrawRow(c, y, t);
+    if (G.sv) svDrawRow(c, y, t, y === vy0, y === vy1);
     if (G.lab) labDrawRow(c, y, t);
     if (G.vo && y === G.vo.cy + 1) drawVolcano(c, t);
     for (const b of bombRows[y]) { const bx = b.x + b.mdx * b.prog, by = b.y + b.mdy * b.prog; if (bx >= vx0 - 1 && bx <= vx1 + 1) drawBomb(c, (bx + 0.5) * T, (by + 0.5) * T, b, t); }
@@ -11107,6 +11143,7 @@ function render() {
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('volcano')) drawBanner(c, 'Le volcan se réveille !', 'Tiens 1 minute sous la pluie de lave', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('surv')) drawBanner(c, 'La Grande Marée', 'Tiens le plus longtemps possible : tes bombes ne te blessent pas', '#9fe6ff', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('horde')) drawBanner(c, 'La marée de Glouboums', `Souffles-en ${HD_GOAL} : s'ils te touchent, ils explosent !`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve les 3 clés, puis la sortie. Gare à la Momie !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
@@ -11161,6 +11198,7 @@ function render() {
   if (G.cd && inGame()) drawCdBar(c, t);
   if (G.race && inGame()) drawRaceBar(c, t);
   if (G.hd && inGame()) drawHdBar(c, t);
+  if (G.sv && inGame()) svDrawHud(c);
   if (G.lab && inGame()) drawLabBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
   if (G.paused) { c.fillStyle = 'rgba(8,14,10,.35)'; c.fillRect(0, 0, W, H); }
@@ -11848,6 +11886,458 @@ function rkvTick(t) {
   }
 }
 rkvEl.addEventListener('click', () => { rkvEl.dataset.skip = '1'; rkvEl.hidden = true; });
+/* ---------- La Grande Marée : survivors (mode admin pour l'instant, 2026-12-14). Des Glouboums arrivent de partout, de plus en plus
+   nombreux, rapides et résistants. Tes armes tirent toutes seules (et tu poses toujours tes bombes) ; tes bombes ne te blessent pas.
+   Chaque Glouboum soufflé lâche un orbe d'XP ; à chaque niveau, 1 carte parmi 3. Les élites dorés lâchent un coffre : une évolution
+   si une arme au niveau max a son boost compagnon. À 15:00, le Glouboum noir arrive. État : G.sv (svInit, dans newRound). ---------- */
+const SV_END = 900, SV_HP = 3, SV_SLOTS = 4;
+const SV_ITEMS = [
+  // armes : niveaux 1 à 5 (d : ce que donne chaque niveau), évolution avec le boost compagnon (ev)
+  { id: 'drop', w: 1, ico: '💣', n: 'Mèche automatique', ev: 'fuse', evn: 'Tapis de bombes', evd: '5 bombes en croix, souvent, et plus loin',
+    d: ['Une bombe tombe à tes pieds toutes les 2,4 s', 'Une bombe toutes les 2 s', '+1 portée', 'Deux bombes à la fois', 'Une bombe toutes les 1,4 s'] },
+  { id: 'lob', w: 1, ico: '🧤', n: 'Lancer', ev: 'dmg', evn: 'Pluie de bombes', evd: '5 bombes lancées à la fois, toutes les 1,2 s',
+    d: ['Lance une bombe sur le Glouboum le plus proche toutes les 3 s', 'Une bombe toutes les 2,5 s', 'Deux bombes à la fois', '+1 portée', 'Trois bombes à la fois'] },
+  { id: 'orb', w: 1, ico: '✨', n: 'Étincelles', ev: 'speed', evn: 'Couronne de feu', evd: '8 grosses étincelles, qui tournent plus loin',
+    d: ['2 étincelles tournent autour de toi', '+1 étincelle', 'Elles tournent plus vite et plus loin', '+1 étincelle', '+1 étincelle et +1 dégât'] },
+  { id: 'trail', w: 1, ico: '🔥', n: 'Traînée de feu', ev: 'regen', evn: 'Sillage du Phénix', evd: 'Une traînée de 3 cases de large qui brûle longtemps',
+    d: ['Tes pas laissent des flammes', 'Les flammes durent plus longtemps', 'Elles durent encore plus longtemps', 'Des flammes aussi sur les côtés', 'Elles durent très longtemps'] },
+  { id: 'zap', w: 1, ico: '⚡', n: 'Éclair', ev: 'range', evn: 'Orage', evd: '6 éclairs par seconde, qui rebondissent',
+    d: ['Un éclair frappe un Glouboum toutes les 2,6 s', 'Deux éclairs', 'Toutes les 2 s', 'Trois éclairs', 'Quatre éclairs, toutes les 1,5 s'] },
+  // boosts
+  { id: 'hp', ico: '❤️', n: 'Cœur', d: '+1 PV max, et 1 PV soigné' },
+  { id: 'regen', ico: '💚', n: 'Régénération', d: 'Tu regagnes 1 PV de temps en temps' },
+  { id: 'speed', ico: '👟', n: 'Bottes', d: 'Tu cours plus vite', max: 4 },
+  { id: 'range', ico: '🧨', n: 'Poudre vive', d: '+1 portée pour toutes tes bombes' },
+  { id: 'dmg', ico: '💥', n: 'Poudre noire', d: '+1 dégât pour toutes tes armes' },
+  { id: 'fuse', ico: '⏱️', n: 'Mèche courte', d: 'Tes bombes sautent plus vite, tes armes rechargent plus vite' },
+  { id: 'magnet', ico: '🧲', n: 'Aimant', d: 'Tu attires les orbes de plus loin' },
+  { id: 'xp', ico: '📖', n: 'Savoir', d: '+15 % d\'XP' },
+];
+const SV_IT = Object.fromEntries(SV_ITEMS.map(o => [o.id, o]));
+// ennemis : PV, vitesse (cases/s), taille, XP lâchée
+const SV_MOB = {
+  g: { hp: 1, v: 1.45, s: 1.05, xp: 1 }, fast: { hp: 1, v: 2.45, s: 0.85, xp: 1 }, big: { hp: 5, v: 1.05, s: 1.55, xp: 4 },
+  elite: { hp: 22, v: 1.55, s: 1.5, xp: 10, gold: true }, king: { hp: 260, v: 1.2, s: 2.6, xp: 60, boss: true }, dark: { hp: 1e9, v: 3.4, s: 2.1, dark: true },
+};
+const svNeed = lv => Math.round(5 + (lv - 1) * 6 + Math.pow(lv - 1, 1.6));
+const svMin = () => G.sv.t / 60;
+const svDmgIn = () => (G.sv.t >= 420 ? 2 : 1);
+function svInit() {
+  // carte plus ouverte : on enlève 70 % des caisses (il faut de la place pour tourner autour de la foule)
+  for (let k = 0; k < G.grid.length; k++) if (G.grid[k] === CRATE && Math.random() < 0.7) { G.grid[k] = EMPTY; G.hidden[k] = -1; }
+  const H = hdInit(), me = G.players[0];   // même départ que la marée de Glouboums : au milieu d'un espace dégagé
+  return {
+    mobs: [], drops: [], bolts: [], t: 0, kills: 0, dmg: 1, lv: 1, xp: 0, hp: SV_HP, hpMax: SV_HP, w: { drop: 1 }, p: {}, evo: {}, rr: 2, pend: 0, chest: 0,
+    own: { id: 0, active: 0, pal: me.pal, skin: me.skin, cs: me.cs }, boomOwn: H.owner,
+    dist: new Int16Array(COLS * ROWS).fill(-1), occ: new Uint16Array(COLS * ROWS), flowT: 0, flowK: -1, spawnT: 0.6, cd: {}, regenT: 0, ang: 0,
+    lastK: idx(Math.round(me.x), Math.round(me.y)), nextElite: 60, nextRing: 120, king: false, dark: false, won: false, endT: 0, ended: false, vac: 0, sndT: 0, rowsM: null,
+  };
+}
+function svStart() {
+  Sfx.init(); RUN.on = false; AB.on = false;
+  G.mode = 'match'; G.paused = false;
+  G.camp = { i: -1, surv: true, name: 'La Grande Marée', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
+  const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
+  setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+  newRound(); setupHud();
+  for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, abEl, svPickEl, svEndEl]) el.hidden = true;
+  blurActive();
+}
+// ---- carte des distances jusqu'à toi (en marchant ; les bombes et les caisses bloquent), refaite 5 fois par seconde
+function svFlow(src) {
+  const S = G.sv, d = S.dist; d.fill(-1); d[src] = 0; const q = [src];
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], x = k % COLS, y = (k / COLS) | 0;
+    for (const [dx, dy] of NB) { const n = idx(x + dx, y + dy); if (d[n] >= 0 || G.grid[n] !== EMPTY || G.bombAt[n]) continue; d[n] = d[k] + 1; q.push(n); }
+  }
+}
+const svFree = k => G.grid[k] === EMPTY && !G.bombAt[k] && !(G.flameT[k] > 0) && !G.sv.occ[k];
+function svSpawn(type, d0, d1, at) {
+  const S = G.sv, me = G.players[0], px = Math.round(me.x), py = Math.round(me.y);
+  let x = 0, y = 0, ok = false;
+  if (at) { [x, y] = at; ok = x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && svFree(idx(x, y)); }
+  for (let i = 0; i < 40 && !ok && !at; i++) {
+    const a = Math.random() * TAU, r = d0 + Math.random() * (d1 - d0);
+    x = Math.round(px + Math.cos(a) * r); y = Math.round(py + Math.sin(a) * r);
+    if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) continue;
+    const k = idx(x, y); if (svFree(k) && (S.dist[k] >= 0 || i > 30)) ok = true;
+  }
+  if (!ok) return null;
+  const D = SV_MOB[type], min = svMin();
+  const hp = D.dark ? D.hp : Math.ceil(D.hp * (1 + 0.28 * min + (min > 10 ? 0.6 * (min - 10) : 0)));
+  const m = { type, x, y, tx: x, ty: y, dx: 0, dy: 1, hp, max: hp, v: D.v * Math.min(1.7, 1 + 0.035 * min) * (0.92 + Math.random() * 0.16), plop: 0.5, ph: Math.random() * 6, wait: 0, burn: 0, orbT: 0, flash: 0 };
+  S.occ[idx(x, y)]++; S.mobs.push(m); return m;
+}
+// toutes les 2 minutes : un cercle de Glouboums se referme sur toi
+function svRing() {
+  const me = G.players[0], n = 22, r = 7.5;
+  for (let j = 0; j < n; j++) { const a = j / n * TAU; svSpawn(svMin() >= 6 && j % 3 === 0 ? 'big' : 'g', 0, 0, [Math.round(me.x + Math.cos(a) * r), Math.round(me.y + Math.sin(a) * r)]); }
+  G.rageMsg = ['Encerclé !', 'Ouvre-toi un passage']; G.rageFlash = 1.2;
+}
+const svPickType = min => { const r = Math.random(); if (min >= 4 && r < Math.min(0.3, 0.12 + 0.02 * (min - 4))) return 'big'; if (min >= 2.5 && r > 0.72) return 'fast'; return 'g'; };
+function svSpawnTick(dt) {
+  const S = G.sv, min = svMin();
+  if (S.t >= S.nextElite) { S.nextElite += 60; if (S.t < SV_END && Math.abs(S.t - 600) > 2) svSpawn('elite', 10, 13); }
+  if (S.t >= S.nextRing) { S.nextRing += 120; if (S.t < SV_END) svRing(); }
+  if (!S.king && S.t >= 600) { S.king = true; svSpawn('king', 10, 13); G.rageMsg = ['Le Roi Glouboum !', 'Il garde un gros coffre']; G.rageFlash = 1.8; Sfx.play('sudden'); }
+  if (!S.dark && S.t >= SV_END) { S.dark = true; S.won = true; svSpawn('dark', 12, 14); G.rageMsg = ['15:00 !', 'Le Glouboum noir arrive…']; G.rageFlash = 2; Sfx.play('sudden'); }
+  const want = Math.min(230, 12 + 15 * min);
+  S.spawnT -= dt;
+  while (S.spawnT <= 0) { S.spawnT += Math.max(0.05, 0.55 / (1 + 0.45 * min)); if (S.mobs.length < want) svSpawn(svPickType(min), 9, 14); }
+}
+function svRemove(i) { const S = G.sv, m = S.mobs[i]; S.occ[idx(m.tx, m.ty)] = Math.max(0, S.occ[idx(m.tx, m.ty)] - 1); S.mobs.splice(i, 1); }
+// un ennemi touché ; vrai = il est soufflé (et retiré)
+function svHurtMob(m, d) {
+  if (SV_MOB[m.type].dark) return false;
+  m.hp -= d; m.flash = 0.14;
+  if (m.hp > 0) return false;
+  const S = G.sv, i = S.mobs.indexOf(m); if (i < 0) return true;
+  const D = SV_MOB[m.type]; svRemove(i); S.kills++; G.players[0].kills = S.kills;
+  hdSplat(m.x, m.y);
+  if (S.sndT <= 0) { Sfx.play('poof'); S.sndT = 0.07; }
+  svDrop(m.x, m.y, 'xp', D.xp);
+  if (D.gold || D.boss) { svDrop(m.x, m.y, 'chest', D.boss ? 2 : 1); if (Math.random() < 0.6) svDrop(m.x + 0.6, m.y, 'heart', 1); if (Math.random() < 0.35 || D.boss) svDrop(m.x - 0.6, m.y, 'magnet', 1); }
+  else if (Math.random() < 0.006) svDrop(m.x, m.y, 'heart', 1);
+  return true;
+}
+// un Glouboum t'explose dessus : vraie explosion (portée 1), elle souffle aussi ses voisins
+function svBoom(x, y) {
+  const S = G.sv, b = { x, y, owner: S.boomOwn, range: 1, timer: 0, mdx: 0, mdy: 0, prog: 0, passers: new Set(), keg: true };
+  S.boomOwn.active++; G.bombs.push(b); explode(b);
+  if (!reduceMotion) G.shake = Math.max(G.shake, 4);
+}
+// un coup qui te touche (appelé par kill) ; vrai = encaissé, tu restes debout
+function svHit(p, by) {
+  const S = G.sv; if (p !== G.players[0] || S.hp <= 0) return false;
+  if (by === 0 || p.shield > 0) return true;   // tes propres bombes et flammes ne te blessent pas
+  svHurtMe(svDmgIn(), true); return S.hp > 0;
+}
+function svHurtMe(d, fromKill) {
+  const S = G.sv, me = G.players[0];
+  S.hp = Math.max(0, S.hp - d); me.shield = 1.1; njText(me, `−${d}`, '#ff8a7a', 18); Sfx.play('thud'); if (!reduceMotion) G.shake = Math.max(G.shake, 6);
+  if (S.hp <= 0) { me.shield = 0; if (!fromKill) kill(me, BOSS_ID); }
+}
+// ---- déplacement d'un ennemi, de case en case, vers toi (une seule bête par case : la foule fait la queue)
+function svMove(m, dt) {
+  const S = G.sv; if (m.wait > 0) { m.wait -= dt; return; }
+  let step = m.v * dt;
+  while (step > 0) {
+    const ddx = m.tx - m.x, ddy = m.ty - m.y, d = Math.abs(ddx) + Math.abs(ddy);
+    if (d <= 1e-4) {
+      m.x = m.tx; m.y = m.ty;
+      const k0 = idx(m.tx, m.ty), here = S.dist[k0];
+      let best = null, bd = here < 0 ? 1e9 : here;
+      for (const [dx, dy] of NB) {
+        const nk = idx(m.tx + dx, m.ty + dy), nd = S.dist[nk];
+        if (nd < 0 || S.occ[nk] || G.bombAt[nk]) continue;
+        if (nd < bd || (nd === bd && !best && here >= 0 && Math.random() < 0.25)) { bd = nd; best = [dx, dy]; }
+      }
+      if (!best && here < 0) { const o = NB.filter(([dx, dy]) => svFree(idx(m.tx + dx, m.ty + dy))); if (o.length) best = o[(Math.random() * o.length) | 0]; }
+      if (!best) { m.wait = 0.1 + Math.random() * 0.12; break; }
+      S.occ[k0] = Math.max(0, S.occ[k0] - 1); m.dx = best[0]; m.dy = best[1]; m.tx += m.dx; m.ty += m.dy; S.occ[idx(m.tx, m.ty)]++;
+      continue;
+    }
+    if (d > 0.5 && G.bombAt[idx(m.tx, m.ty)]) {   // une bombe vient d'être posée devant lui : demi-tour
+      S.occ[idx(m.tx, m.ty)] = Math.max(0, S.occ[idx(m.tx, m.ty)] - 1); m.tx -= m.dx; m.ty -= m.dy; S.occ[idx(m.tx, m.ty)]++; m.dx = -m.dx; m.dy = -m.dy;
+      continue;
+    }
+    const s0 = Math.min(step, d); m.x += Math.sign(ddx) * s0; m.y += Math.sign(ddy) * s0; step -= s0;
+  }
+}
+function svMobsTick(dt) {
+  const S = G.sv, me = G.players[0];
+  for (let i = S.mobs.length - 1; i >= 0; i--) {
+    const m = S.mobs[i]; if (!m) continue;
+    const D = SV_MOB[m.type]; m.ph += dt; if (m.flash > 0) m.flash -= dt; if (m.burn > 0) m.burn -= dt; if (m.orbT > 0) m.orbT -= dt;
+    if (m.plop > 0) { m.plop -= dt; continue; }
+    const ck = idx(Math.round(m.x), Math.round(m.y));
+    if (G.flameT[ck] > 0 && m.burn <= 0 && !D.dark) { m.burn = 0.45; if (svHurtMob(m, G.flameOwner[ck] === 0 ? S.dmg : 1)) continue; }
+    if (me.alive && Math.abs(m.x - me.x) < 0.72 && Math.abs(m.y - me.y) < 0.72) {
+      if (D.dark) { S.hp = 0; me.shield = 0; kill(me, BOSS_ID); return; }
+      if (!(me.shield > 0)) {
+        if (D.gold || D.boss) svHurtMe(D.boss ? 2 : svDmgIn());
+        else { svRemove(i); svBoom(Math.round(m.x), Math.round(m.y)); continue; }
+      }
+    }
+    if (!D.gold && !D.boss && !D.dark && Math.abs(m.x - me.x) + Math.abs(m.y - me.y) > 30) { svRemove(i); continue; }   // trop loin : un autre arrivera plus près
+    svMove(m, dt);
+  }
+}
+// ---- armes automatiques
+function svBomb(x, y, range, timer) {
+  const k = idx(x, y); if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2 || G.grid[k] !== EMPTY || G.bombAt[k]) return false;
+  const S = G.sv, b = { x, y, owner: S.own, range, timer, mdx: 0, mdy: 0, prog: 0, passers: new Set([0]), sv: true };
+  S.own.active++; G.bombs.push(b); rebuildBombAt(); return true;
+}
+function svNearest(n, maxD) {
+  const me = G.players[0];
+  return G.sv.mobs.filter(m => m.plop <= 0 && !SV_MOB[m.type].dark && Math.abs(m.x - me.x) + Math.abs(m.y - me.y) <= maxD)
+    .sort((a, b) => (Math.abs(a.x - me.x) + Math.abs(a.y - me.y)) - (Math.abs(b.x - me.x) + Math.abs(b.y - me.y))).slice(0, n);
+}
+function svWeapons(dt) {
+  const S = G.sv, me = G.players[0], fz = S.p.fuse || 0, cdm = Math.pow(0.93, fz), fuse = 2.2 * Math.pow(0.9, fz);
+  const mx = Math.round(me.x), my = Math.round(me.y), mk = idx(mx, my);
+  for (const id in S.w) {
+    const lv = S.w[id], ev = !!S.evo[id];
+    if (id === 'orb' || id === 'trail') continue;
+    S.cd[id] = (S.cd[id] || 0) - dt; if (S.cd[id] > 0) continue;
+    if (id === 'drop') {
+      S.cd.drop = (ev ? 1.2 : [2.4, 2, 2, 2, 1.4][lv - 1]) * cdm;
+      const r = me.range + (ev ? 2 : lv >= 3 ? 1 : 0);
+      svBomb(mx, my, r, fuse);
+      if (ev) for (const [dx, dy] of NB) svBomb(mx + dx * 2, my + dy * 2, r, fuse);
+      else if (lv >= 4) { const o = NB.filter(([dx, dy]) => G.grid[idx(mx + dx, my + dy)] === EMPTY && !G.bombAt[idx(mx + dx, my + dy)]); if (o.length) { const [dx, dy] = o[(Math.random() * o.length) | 0]; svBomb(mx + dx, my + dy, r, fuse); } }
+      fx('drop', mx, my);
+    } else if (id === 'lob') {
+      const n = ev ? 5 : [1, 1, 2, 2, 3][lv - 1], ts = svNearest(n, 9);
+      if (!ts.length) { S.cd.lob = 0.3; continue; }
+      S.cd.lob = (ev ? 1.2 : [3, 2.5, 2.5, 2.5, 2.2][lv - 1]) * cdm;
+      const r = Math.max(1, me.range - 1) + (ev || lv >= 4 ? 1 : 0);
+      for (const m of ts) {
+        if (!svBomb(m.tx, m.ty, r, 0.9 * Math.pow(0.9, fz))) continue;
+        const a = Math.atan2(m.ty - me.y, m.tx - me.x);
+        for (let j = 0; j < 3; j++) addP({ kind: 'spark', x: (me.x + 0.5) * T, y: (me.y + 0.5) * T - 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 40, life: 0.22, max: 0.22, size: 3, color: '#ffd27a' });
+      }
+      Sfx.play('throw');
+    } else if (id === 'zap') {
+      const n = ev ? 6 : [1, 2, 2, 3, 4][lv - 1], ts = svNearest(ev ? 12 : 8, 9).sort(() => Math.random() - 0.5).slice(0, n);
+      if (!ts.length) { S.cd.zap = 0.3; continue; }
+      S.cd.zap = (ev ? 1 : [2.6, 2.6, 2, 2, 1.5][lv - 1]) * cdm;
+      for (const m of ts) {
+        S.bolts.push({ x: m.x, y: m.y, t: 0.25 }); const mx2 = m.x, my2 = m.y;
+        svHurtMob(m, 2 * S.dmg);
+        if (ev) for (const o of S.mobs.filter(o => o !== m && Math.abs(o.x - mx2) + Math.abs(o.y - my2) <= 2.5).slice(0, 2)) { S.bolts.push({ x: o.x, y: o.y, t: 0.2, fx: mx2, fy: my2 }); svHurtMob(o, S.dmg); }
+      }
+      Sfx.play('tink');
+    }
+  }
+  // étincelles qui tournent
+  if (S.w.orb) {
+    const lv = S.w.orb, ev = !!S.evo.orb, n = ev ? 8 : [2, 3, 3, 4, 5][lv - 1], r = ev ? 2.4 : lv >= 3 ? 1.8 : 1.4, sp = ev ? 3.8 : lv >= 3 ? 3.4 : 2.6;
+    S.ang += sp * dt; S.orbs = [];
+    const dmg = S.dmg + (ev || lv >= 5 ? 1 : 0);
+    for (let j = 0; j < n; j++) {
+      const a = S.ang + j / n * TAU, ox = me.x + Math.cos(a) * r, oy = me.y + Math.sin(a) * r; S.orbs.push([ox, oy]);
+      for (const m of S.mobs) if (m.orbT <= 0 && m.plop <= 0 && Math.abs(m.x - ox) < 0.62 && Math.abs(m.y - oy) < 0.62) { m.orbT = 0.45; if (svHurtMob(m, dmg)) break; }
+    }
+  } else S.orbs = null;
+  // traînée de feu : la case que tu quittes s'enflamme
+  if (S.w.trail && mk !== S.lastK) {
+    const lv = S.w.trail, ev = !!S.evo.trail, dur = ev ? 2.4 : [0.7, 1.1, 1.5, 1.5, 2][lv - 1], k0 = S.lastK;
+    const cells = [k0]; const px = k0 % COLS, py = (k0 / COLS) | 0;
+    if (ev || lv >= 4) { const dx = mx - px, dy = my - py; cells.push(idx(px + dy, py + dx), idx(px - dy, py - dx)); }
+    for (const k of cells) if (G.grid[k] === EMPTY && !G.bombAt[k]) { igniteCell(k, 16, 0); G.flameT[k] = Math.max(G.flameT[k], dur); }
+  }
+  S.lastK = mk;
+}
+// ---- orbes, cœurs, aimants, coffres
+function svDrop(x, y, kind, v) {
+  const S = G.sv; S.drops.push({ x, y, kind, v, fly: false, t: 0 });
+  if (S.drops.length > 450) {   // trop d'orbes : les plus vieux fusionnent en un gros
+    let sum = 0, n = 0; for (let i = 0; i < S.drops.length && n < 120; i++) if (S.drops[i].kind === 'xp' && !S.drops[i].fly) { sum += S.drops[i].v; S.drops.splice(i--, 1); n++; }
+    if (sum) S.drops.push({ x: G.players[0].x + 3, y: G.players[0].y, kind: 'xp', v: sum, fly: false, t: 0 });
+  }
+}
+function svDropsTick(dt) {
+  const S = G.sv, me = G.players[0], R = 1.5 + 0.75 * (S.p.magnet || 0);
+  if (S.vac > 0) S.vac -= dt;
+  for (let i = S.drops.length - 1; i >= 0; i--) {
+    const o = S.drops[i]; o.t += dt;
+    const dx = me.x - o.x, dy = me.y - o.y, d = Math.hypot(dx, dy) || 0.001;
+    if (o.kind === 'xp' && (d < R || S.vac > 0)) o.fly = true;
+    if (o.fly) { const sp = Math.min(d, (7 + o.t * 3) * dt); o.x += dx / d * sp; o.y += dy / d * sp; }
+    if (d > 0.5 && !(o.kind !== 'xp' && d < 0.75)) continue;
+    S.drops.splice(i, 1);
+    if (o.kind === 'xp') svGainXp(o.v);
+    else if (o.kind === 'heart') { S.hp = Math.min(S.hpMax, S.hp + 1); njText(me, '+1 PV', '#ff9ab0', 16); Sfx.play('item'); }
+    else if (o.kind === 'magnet') { S.vac = 2.5; njText(me, 'Aimant !', '#9fe0ff', 16); Sfx.play('item'); }
+    else if (o.kind === 'chest') { S.chest += o.v; Sfx.play('win'); }
+  }
+}
+function svGainXp(v) {
+  const S = G.sv; S.xp += v * (1 + 0.15 * (S.p.xp || 0));
+  if (S.sndT <= 0) { Sfx.play('tink'); S.sndT = 0.06; }
+  while (S.xp >= svNeed(S.lv)) { S.xp -= svNeed(S.lv); S.lv++; S.pend++; }
+}
+function svTick(dt) {
+  const S = G.sv, me = G.players[0]; if (!S || !me) return;
+  if (!me.alive) { S.endT += dt; if (S.endT > 1.4 && !S.ended) { S.ended = true; svEnd(); } return; }
+  S.t += dt; G.time = S.t; if (S.sndT > 0) S.sndT -= dt;
+  const mk = idx(Math.round(me.x), Math.round(me.y));
+  S.flowT -= dt; if (S.flowT <= 0 || mk !== S.flowK) { S.flowT = 0.2; S.flowK = mk; svFlow(mk); }
+  svSpawnTick(dt); svMobsTick(dt); if (!me.alive) return;
+  svWeapons(dt); svDropsTick(dt);
+  if (S.p.regen) { S.regenT += dt; const per = [40, 32, 25, 20, 15][S.p.regen - 1]; if (S.regenT >= per) { S.regenT = 0; if (S.hp < S.hpMax) { S.hp++; njText(me, '+1 PV', '#8ef0a0', 15); } } }
+  for (let i = S.bolts.length - 1; i >= 0; i--) if ((S.bolts[i].t -= dt) <= 0) S.bolts.splice(i, 1);
+  if (S.chest > 0 && svPickEl.hidden) svOpenChest();
+  else if (S.pend > 0 && svPickEl.hidden) svOpenPick();
+}
+// ---- cartes : niveau gagné (1 parmi 3), coffre (évolution ou boost au hasard)
+const svPickEl = $('#sv-pick'), svEndEl = $('#sv-end');
+const svLv = id => (SV_IT[id].w ? G.sv.w[id] : G.sv.p[id]) || 0;
+const svMax = id => SV_IT[id].max || 5;
+function svPool() {
+  const S = G.sv, nw = Object.keys(S.w).length, np = Object.keys(S.p).length;
+  return SV_ITEMS.filter(o => { const lv = svLv(o.id); if (lv >= svMax(o.id) || (o.w && S.evo[o.id])) return false; if (!lv) return o.w ? nw < SV_SLOTS : np < SV_SLOTS; return true; });
+}
+function svCardHtml(o, kind) {
+  const lv = svLv(o.id);
+  if (kind === 'evo') return `<button type="button" class="ab-card sv-card evo" data-id="${o.id}" data-k="evo"><i>Évolution</i><span class="ab-ico">${o.ico}</span><em>Arme légendaire</em><b>${o.evn}</b><span>${o.evd}</span></button>`;
+  if (kind === 'heal') return `<button type="button" class="ab-card sv-card def" data-id="heal" data-k="heal"><span class="ab-ico">🍖</span><em>Soin</em><b>Festin</b><span>Soigne 2 PV</span></button>`;
+  const desc = o.w ? o.d[lv] : o.d, tag = lv ? `Niv. ${lv + 1}` : 'Nouveau';
+  return `<button type="button" class="ab-card sv-card${o.w ? '' : ' def'}" data-id="${o.id}" data-k="up"><i>${tag}</i><span class="ab-ico">${o.ico}</span><em>${o.w ? 'Arme' : 'Boost'}</em><b>${o.n}</b><span>${desc}</span></button>`;
+}
+function svMine() {
+  const S = G.sv, list = [];
+  for (const id in S.w) list.push(`<span>${SV_IT[id].ico} <b>${S.evo[id] ? SV_IT[id].evn : SV_IT[id].n}</b> ${S.evo[id] ? '★' : S.w[id]}</span>`);
+  for (const id in S.p) list.push(`<span>${SV_IT[id].ico} <b>${SV_IT[id].n}</b> ${S.p[id]}</span>`);
+  return list.join('');
+}
+function svDeal() {
+  const pool = svPool().sort(() => Math.random() - 0.5);
+  // les armes et boosts déjà pris reviennent plus souvent
+  pool.sort((a, b) => (svLv(b.id) ? 1 : 0) - (svLv(a.id) ? 1 : 0) + (Math.random() - 0.5) * 1.6);
+  const pick = pool.slice(0, 3);
+  $('#svp-cards').innerHTML = pick.length ? pick.map(o => svCardHtml(o, 'up')).join('') : svCardHtml(null, 'heal');
+}
+function svOpenPick() {
+  const S = G.sv; S.pend--; S.mode = 'pick';
+  $('#svp-kick').textContent = `Niveau ${S.lv - S.pend}`; $('#svp-title').textContent = 'Choisis une carte';
+  svDeal(); $('#svp-mine').innerHTML = svMine();
+  const rr = $('#svp-reroll'); rr.hidden = S.rr <= 0; rr.textContent = `Relancer (${S.rr})`; $('#svp-ok').hidden = true;
+  svPickEl.hidden = false; Sfx.play('item'); svFocus();
+}
+function svOpenChest() {
+  const S = G.sv, n = S.chest; S.chest = 0; S.mode = 'chest';
+  $('#svp-kick').textContent = 'Coffre !'; $('#svp-title').textContent = n > 1 ? 'Gros coffre' : 'Coffre';
+  $('#svp-reroll').hidden = true; $('#svp-ok').hidden = true;
+  const box = $('#svp-cards'); box.innerHTML = '<div class="sv-chest"><span>🎁</span></div>';
+  svPickEl.hidden = false; Sfx.play('drop');
+  setTimeout(() => {
+    if (svPickEl.hidden) return;
+    const got = [];
+    for (let j = 0; j < n; j++) {
+      const evo = SV_ITEMS.find(o => o.w && S.w[o.id] >= 5 && !S.evo[o.id] && S.p[o.ev]);
+      if (evo) { S.evo[evo.id] = true; got.push(svCardHtml(evo, 'evo')); continue; }
+      const pool = svPool().filter(o => svLv(o.id));
+      const o = pool.length ? pool[(Math.random() * pool.length) | 0] : null;
+      if (o) { got.push(svCardHtml(o, 'up')); svApply(o.id); } else { S.hp = Math.min(S.hpMax, S.hp + 2); got.push(svCardHtml(null, 'heal')); }
+    }
+    box.innerHTML = got.join('').replace(/<button /g, '<button disabled ');
+    $('#svp-mine').innerHTML = svMine(); $('#svp-ok').hidden = false; Sfx.play('win'); svFocus();
+  }, 1300);
+}
+function svApply(id) {
+  const S = G.sv, me = G.players[0], o = SV_IT[id];
+  if (o.w) { S.w[id] = (S.w[id] || 0) + 1; return; }
+  S.p[id] = (S.p[id] || 0) + 1;
+  if (id === 'dmg') S.dmg = 1 + S.p.dmg;
+  if (id === 'hp') { S.hpMax++; S.hp = Math.min(S.hpMax, S.hp + 1); }
+  if (id === 'speed') me.speedLv = Math.min(MAX_SPEED_LV, me.speedLv + 1);
+  if (id === 'range') me.range++;
+}
+function svChoose(btn) {
+  const S = G.sv; if (!S || !btn || btn.disabled) return;
+  const id = btn.dataset.id, k = btn.dataset.k;
+  if (k === 'heal') S.hp = Math.min(S.hpMax, S.hp + 2); else if (k === 'up') svApply(id);
+  svClose();
+}
+function svClose() { svPickEl.hidden = true; blurActive(); }
+function svFocus() { const b = svPickEl.querySelector('.sv-card:not([disabled])') || (!$('#svp-ok').hidden && $('#svp-ok')); try { if (b) b.focus({ preventScroll: true }); } catch (e) {} }
+$('#svp-cards').addEventListener('click', e => { const b = e.target.closest('.sv-card'); if (b && G.sv && G.sv.mode === 'pick') svChoose(b); });
+$('#svp-reroll').addEventListener('click', () => { const S = G.sv; if (!S || S.rr <= 0) return; S.rr--; svDeal(); const rr = $('#svp-reroll'); rr.textContent = `Relancer (${S.rr})`; rr.hidden = S.rr <= 0; svFocus(); });
+$('#svp-ok').addEventListener('click', svClose);
+addEventListener('keydown', e => {
+  if (!svPickEl.hidden) {
+    if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+    if (n !== undefined && G.sv && G.sv.mode === 'pick') { e.preventDefault(); e.stopImmediatePropagation(); svChoose(svPickEl.querySelectorAll('.sv-card')[n]); }
+    return;
+  }
+  if (!svEndEl.hidden) {
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); svStart(); }
+    else if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); svEndEl.hidden = true; toMenu(); }
+  }
+}, true);
+// ---- fin de partie
+function svEnd() {
+  const S = G.sv, t = Math.min(S.t, SV_END), mm = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const best = settings.svBest || { t: 0, k: 0, lv: 0 }, rec = t > best.t;
+  if (rec) { settings.svBest = { t, k: S.kills, lv: S.lv }; saveSettings(); }
+  $('#sve-title').textContent = S.won ? 'Tu as tenu 15 minutes !' : `Tu as tenu ${mm}`;
+  $('#sve-sub').textContent = `Niveau ${S.lv} · ${fmtN(S.kills)} Glouboums soufflés · ${rec ? 'nouveau record !' : `record : ${String(Math.floor(best.t / 60)).padStart(2, '0')}:${String(Math.floor(best.t % 60)).padStart(2, '0')}`}`;
+  $('#sve-mine').innerHTML = svMine();
+  svEndEl.hidden = false; Sfx.play(S.won ? 'win' : 'death');
+  try { $('#sve-again').focus({ preventScroll: true }); } catch (e) {}
+}
+$('#sve-again').addEventListener('click', svStart);
+$('#sve-back').addEventListener('click', () => { svEndEl.hidden = true; toMenu(); });
+// ---- dessin : orbes et ennemis rangée par rangée (comme les persos), étincelles et éclairs par-dessus
+function svDrawRow(c, y, t, first, last) {   // first / last : 1re et dernière rangée visibles à l'écran
+  const S = G.sv;
+  if (first) {   // une fois par image : ennemis et objets rangés par rangée
+    S.rowsM = Array.from({ length: ROWS }, () => []); S.rowsD = Array.from({ length: ROWS }, () => []);
+    for (const m of S.mobs) { const r = clamp(Math.round(m.y), 0, ROWS - 1); S.rowsM[r].push(m); }
+    for (const o of S.drops) { const r = clamp(Math.round(o.y), 0, ROWS - 1); S.rowsD[r].push(o); }
+  }
+  if (!S.rowsM) return;
+  for (const o of S.rowsD[y]) {
+    const x = (o.x + 0.5) * T, yy = (o.y + 0.5) * T + 6, bob = Math.sin(t * 4 + o.x) * 2;
+    if (o.kind === 'xp') {
+      const col = o.v >= 20 ? '#ff5a6e' : o.v >= 4 ? '#5de07a' : '#4cc3ff', s = o.v >= 20 ? 7 : o.v >= 4 ? 5.5 : 4.5;
+      c.fillStyle = 'rgba(0,0,0,.22)'; ell(c, x, yy + 8, s, s * 0.35); c.fill();
+      c.fillStyle = col; c.beginPath(); c.moveTo(x, yy - s * 1.3 + bob); c.lineTo(x + s, yy + bob); c.lineTo(x, yy + s * 1.3 + bob); c.lineTo(x - s, yy + bob); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x - s * 0.3, yy - s * 0.6 + bob, s * 0.35, s * 0.5);
+    } else {
+      c.font = `${o.kind === 'chest' ? 30 : 22}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (o.kind === 'chest') { c.fillStyle = `rgba(255,210,90,${0.25 + 0.15 * Math.sin(t * 5)})`; ell(c, x, yy, 26, 14); c.fill(); }
+      c.fillText(o.kind === 'chest' ? '🎁' : o.kind === 'heart' ? '❤️' : '🧲', x, yy - 6 + bob);
+    }
+  }
+  for (const m of S.rowsM[y]) {
+    const D = SV_MOB[m.type], hx = (m.x + 0.5) * T, hy = (m.y + 0.5) * T;
+    if (m.plop > 0) { const q = 1 - m.plop / 0.5; c.save(); c.globalAlpha = 0.4 + 0.6 * q; c.translate(hx, hy + 15); c.scale(q, q); c.translate(-hx, -(hy + 15)); drawGlb(c, hx, hy, 'down', 0, false, t, { scale: D.s, noShadow: true }); c.restore(); continue; }
+    if (m.flash > 0 && ((t * 40) | 0) % 2) continue;   // touché : il clignote
+    if (D.gold) { c.fillStyle = `rgba(255,200,60,${0.35 + 0.15 * Math.sin(t * 6)})`; ell(c, hx, hy + 15, 24, 9); c.fill(); }
+    if (D.dark) { c.fillStyle = `rgba(120,40,200,${0.35 + 0.2 * Math.sin(t * 7)})`; ell(c, hx, hy + 15, 38, 14); c.fill(); c.save(); c.filter = 'grayscale(1) brightness(.3)'; }
+    drawGlb(c, hx, hy, faceOf(m.dx, m.dy), (m.ph * 9) % TAU, m.wait <= 0, t, { scale: D.s });
+    if (D.dark) c.restore();
+    if (D.boss) {   // couronne
+      const cy = hy - 58 * D.s / 1.6; c.fillStyle = '#ffd86e'; c.strokeStyle = 'rgba(60,30,0,.8)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(hx - 16, cy + 10); c.lineTo(hx - 16, cy); c.lineTo(hx - 8, cy + 6); c.lineTo(hx, cy - 4); c.lineTo(hx + 8, cy + 6); c.lineTo(hx + 16, cy); c.lineTo(hx + 16, cy + 10); c.closePath(); c.fill(); c.stroke();
+    }
+    if ((D.gold || D.boss) && m.hp < m.max) { const w = D.boss ? 70 : 40, by = hy - 40 * D.s; c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, hx - w / 2 - 1, by - 1, w + 2, 7, 3); c.fill(); c.fillStyle = D.boss ? '#ff5a4e' : '#ffcf5a'; rr(c, hx - w / 2, by, w * m.hp / m.max, 5, 2.5); c.fill(); }
+  }
+  if (last) {   // par-dessus tout : étincelles et éclairs
+    if (S.orbs) for (const [ox, oy] of S.orbs) {
+      const x = (ox + 0.5) * T, yy = (oy + 0.5) * T, big = !!S.evo.orb;
+      const g = c.createRadialGradient(x, yy, 0, x, yy, big ? 16 : 12); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.4, big ? '#ff9a3c' : '#ffd25a'); g.addColorStop(1, 'rgba(255,140,40,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, yy, big ? 16 : 12, 0, TAU); c.fill();
+    }
+    for (const b of S.bolts) {
+      const x = (b.x + 0.5) * T, yy = (b.y + 0.5) * T, x0 = b.fx !== undefined ? (b.fx + 0.5) * T : x + 30, y0 = b.fy !== undefined ? (b.fy + 0.5) * T : yy - 260;
+      c.strokeStyle = `rgba(180,230,255,${Math.min(1, b.t * 5)})`; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x0, y0);
+      for (let j = 1; j < 7; j++) { const q = j / 7; c.lineTo(x0 + (x - x0) * q + (Math.random() - 0.5) * 18, y0 + (yy - y0) * q); }
+      c.lineTo(x, yy); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.4; c.stroke();
+    }
+  }
+}
+// ---- en haut de l'écran : barre d'XP, niveau, chrono, PV, victimes
+function svDrawHud(c) {
+  const S = G.sv; if (!S) return;
+  const w = Math.min(W - 40, 760), x = (W - w) / 2, y = 8, q = clamp(S.xp / svNeed(S.lv), 0, 1);
+  c.fillStyle = 'rgba(6,14,24,.78)'; rr(c, x, y, w, 16, 8); c.fill();
+  const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#2f8cff'); g.addColorStop(1, '#6fe0ff');
+  c.fillStyle = g; rr(c, x + 2, y + 2, Math.max(0, (w - 4) * q), 12, 6); c.fill();
+  c.font = '800 12px system-ui, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText(`Niv. ${S.lv}`, x + w - 8, y + 8.5);
+  const t = Math.min(S.t, 5999), mm = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  c.textAlign = 'center'; c.font = '900 24px system-ui, sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(mm, W / 2, y + 36); c.fillStyle = S.t >= 600 ? '#ffd27a' : '#fff'; c.fillText(mm, W / 2, y + 36);
+  // PV (cœurs) à gauche, victimes à droite
+  c.textAlign = 'left'; c.font = '18px system-ui, sans-serif';
+  if (S.hpMax <= 10) for (let j = 0; j < S.hpMax; j++) { c.globalAlpha = j < S.hp ? 1 : 0.25; c.fillText('❤️', x + 2 + j * 22, y + 34); }
+  else { c.fillText('❤️', x + 2, y + 34); c.font = '800 16px system-ui, sans-serif'; c.fillStyle = '#fff'; c.fillText(`${S.hp} / ${S.hpMax}`, x + 28, y + 34); }
+  c.globalAlpha = 1; c.textAlign = 'right'; c.font = '800 16px system-ui, sans-serif'; c.strokeText(`💀 ${fmtN(S.kills)}`, x + w - 6, y + 34); c.fillStyle = '#fff'; c.fillText(`💀 ${fmtN(S.kills)}`, x + w - 6, y + 34);
+}
 /* ---------- Mode entraînement : seul au milieu de l'arène, avec un panneau de réglages ---------- */
 const TR_MAX_BOTS = 3;
 function startTraining() {
@@ -12015,7 +12505,7 @@ function startMatch() {
   blurActive(); saveSettings();
 }
 function toMenu(keepNet) {
-  trainHide(); RUN.on = false; AB.on = false; $('#ab-hud').hidden = true; abEl.hidden = true;
+  trainHide(); RUN.on = false; AB.on = false; $('#ab-hud').hidden = true; abEl.hidden = true; svPickEl.hidden = true; svEndEl.hidden = true;
   if (keepNet !== true) leaveOnline();   // strictement true : un événement de clic passé par erreur ne garde pas la connexion G.camp = null; G.tg = null; $('#btn-tip').hidden = true; tipEl.hidden = true; $('#end-fr').hidden = true; $('#end-group').hidden = true; $('#end-camp').hidden = true;
   onlineEl.hidden = true; $('#again').hidden = false; $('#end-note').textContent = '';
   G.mode = 'demo'; G.paused = false; $('#br-ui').hidden = true;
@@ -12231,8 +12721,8 @@ function pause() {
     return;
   }
   syncCamBtn();
-  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.abyss ? `L'Abîme · étage ${AB.floor}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
-  $('#pause-retry').hidden = !G.camp || !!G.camp.abyss;   // campagne : on peut recommencer le défi tout de suite
+  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.surv ? 'La Grande Marée' : G.camp && G.camp.abyss ? `L'Abîme · étage ${AB.floor}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
+  $('#pause-retry').hidden = !G.camp || !!G.camp.abyss || !!G.camp.surv;   // campagne : on peut recommencer le défi tout de suite
   $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : G.camp && G.camp.abyss ? 'Abandonner la descente' : 'Quitter la partie';
   G.paused = true; pauseEl.hidden = false;
   for (const p of G.players) { p.dirStack.length = 0; if (p.hold) p.hold.clear(); }
@@ -15752,7 +16242,7 @@ function setAdmin(on) {
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const sp = document.getElementById('sv-pill'); if (sp) sp.hidden = !settings.admin; const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -15907,6 +16397,7 @@ function drawCosPreviews(now) {
   if (!big.hidden) { const c = big.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 380, 112); drawVictimCard(c, me, settings.name, 190, 56, 1, '', t, me.cs); }
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
+$('#sv-pill').addEventListener('click', () => svStart());
 $('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 === false; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
@@ -17610,7 +18101,7 @@ function loop(now) {
   }
   // écran des campagnes (sur la partie de démo de l'accueil) ou choix des boosts de l'Abîme : le jeu derrière reste figé, sinon
   // le flou de l'écran se recalcule à chaque image (2026-12-09, « y'a du lag »)
-  const still = (!campEl.hidden && G.mode === 'demo') || !abEl.hidden;
+  const still = (!campEl.hidden && G.mode === 'demo') || !abEl.hidden || !svPickEl.hidden || !svEndEl.hidden;
   const fz0 = performance.now(); let fzU = fz0, fzX = fz0, fzR = fz0;
   pollPads(); if (!still) { update(dt); runTick(dt); fzU = performance.now(); recTick(dt); xpTick(dt); fzX = performance.now(); updateCamera(dt); render(); fzR = performance.now(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now);
   syncBg(); Music.tick(); freezeLog(now, fz0, fzU, fzX, fzR); requestAnimationFrame(loop);
@@ -17654,7 +18145,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { AI_STYLES, sprites, buildSprites, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { AI_STYLES, sprites, buildSprites, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
