@@ -11995,7 +11995,7 @@ function svHurtMob(m, d) {
   m.hp -= d;
   if (m.hp > 0) {   // touché sans être soufflé : il recule à peine (juste à l'image), à l'opposé de toi
     const me = G.players[0], ax = m.x - me.x, ay = m.y - me.y, l = Math.hypot(ax, ay) || 1;
-    m.kbx = ax / l * 0.16; m.kby = ay / l * 0.16; return false;
+    m.kbx = ax / l * 0.4; m.kby = ay / l * 0.4; return false;
   }
   const S = G.sv, i = S.mobs.indexOf(m); if (i < 0) return true;
   const D = SV_MOB[m.type]; svRemove(i); S.kills++; G.players[0].kills = S.kills;
@@ -12060,7 +12060,7 @@ function svMobsTick(dt) {
   }
   for (let i = S.mobs.length - 1; i >= 0; i--) {
     const m = S.mobs[i]; if (!m) continue;
-    const D = SV_MOB[m.type]; m.ph += dt; if (m.kbx || m.kby) { const f = Math.max(0, 1 - dt * 9); m.kbx *= f; m.kby *= f; if (Math.abs(m.kbx) + Math.abs(m.kby) < 0.005) m.kbx = m.kby = 0; } if (m.burn > 0) m.burn -= dt; if (m.orbT > 0) m.orbT -= dt;
+    const D = SV_MOB[m.type]; m.ph += dt; if (m.kbx || m.kby) { const f = Math.max(0, 1 - dt * 6); m.kbx *= f; m.kby *= f; if (Math.abs(m.kbx) + Math.abs(m.kby) < 0.005) m.kbx = m.kby = 0; } if (m.burn > 0) m.burn -= dt; if (m.orbT > 0) m.orbT -= dt;
     if (m.plop > 0) { m.plop -= dt; continue; }
     // touché dès qu'une flamme couvre une des cases qu'il chevauche (pas seulement la plus proche)
     if (m.burn <= 0 && !D.dark) {
