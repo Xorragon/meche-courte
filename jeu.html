@@ -674,6 +674,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .home-play .mbtn.sm3{grid-column:span 2;padding:13px 16px 12px}
 .home-play .mbtn.sm3 b{font-size:20px}
 .home-play .mbtn.sm3 span{font-size:13.5px}
+.mbtn.sv-btn{border-color:rgba(90,200,230,.55);background:linear-gradient(135deg,rgba(60,170,220,.18),rgba(12,18,12,.55))}
 .mbtn.train-btn{border-color:rgba(140,220,140,.5);background:linear-gradient(135deg,rgba(90,200,110,.16),rgba(12,18,12,.55))}
 @media (max-width:640px){.home-play .mbtns{grid-template-columns:1fr}.home-play .mbtn,.home-play .mbtn.sm3{grid-column:1/-1}}
 @media (max-width:640px){.mbtns{grid-template-columns:1fr}}
@@ -1196,9 +1197,9 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="mbtn main" id="btn-search" type="button"><b>Classé</b></button>
       <button class="mbtn br" id="btn-br" type="button"><b>Battle royale</b></button>
       <button class="mbtn camp" id="btn-camp" type="button"><span class="ci" aria-hidden="true"></span><b>Campagne</b><span id="camp-sub" hidden></span></button>
+      <button class="mbtn sm3 sv-btn" id="btn-sv" type="button"><b>Survivor</b></button>
       <button class="mbtn sm3" id="btn-solo" type="button"><b>Jouer en solo</b></button>
       <button class="mbtn sm3 train-btn" id="btn-train" type="button"><b>Entraînement</b></button>
-      <button class="mbtn sm3" id="btn-create" type="button"><b>Créer un groupe</b></button>
     </div>
     </section>
     <section class="home-me" aria-labelledby="home-me-h">
@@ -1223,6 +1224,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     </div>
     <div class="mlinks">
       <button class="ghost tiny cos-btn" type="button" id="btn-custom">Personnaliser<i class="cos-dot" hidden></i></button>
+      <button class="ghost tiny" type="button" id="btn-create">Créer un groupe</button>
       <button class="ghost tiny" type="button" id="btn-join">Rejoindre avec un code</button>
       <button class="ghost tiny" type="button" id="btn-keys">Touches et manette</button>
       <button class="ghost tiny" type="button" id="btn-ranks">Classement</button>
@@ -1230,7 +1232,6 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny admin-pill" type="button" id="sv-pill" hidden title="Mode test (admin)">🌊 Survivor</button>
       <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Décor de test (mode admin seulement) : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
@@ -1350,7 +1351,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div class="box ranksbox">
     <p class="kicker" id="ranks-kick">En ligne</p>
     <h2 id="ranks-title">Classement Elo</h2>
-    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button><button type="button" role="tab" data-rk="sv" id="rk-tab-sv" hidden>🌊 Survivor</button></div>
+    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button><button type="button" role="tab" data-rk="sv" id="rk-tab-sv">🌊 Survivor</button></div>
     <p class="rule" id="ranks-status" role="status"></p>
     <div id="ranks-main">
     <table class="ranktable">
@@ -2198,6 +2199,7 @@ settings.name2 = cleanNick(settings.name2, 'Joueur 2');
 if (!Number.isInteger(settings.skin) || settings.skin < 0 || settings.skin >= CHARS.length || CHARS[settings.skin].gone) settings.skin = DEF_SKIN;
 // Persos à débloquer : une fois l'Elo requis atteint, le perso reste débloqué dans ce navigateur (settings.unl)
 if (!settings.unl || typeof settings.unl !== 'object') settings.unl = {};
+if (settings.svV !== 1) { delete settings.svBest; settings.svV = 1; }   // Survivor ouvert à tous (2026-12-14) : les records faits pendant les essais en mode admin repartent de zéro
 const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && (ch.gone || !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop))); };
 if (!settings.cvar || typeof settings.cvar !== 'object') settings.cvar = {};
 const varOf = i => { const ch = CHARS[i], L = ch && hasVars(ch.key) && CHAR_VARS[ch.key]; if (!L) return 0; const v = settings.cvar[ch.key] | 0; return v > 0 && v < L.length ? v : 0; };
@@ -12337,7 +12339,7 @@ addEventListener('keydown', e => {
 // ---- fin de partie
 function svEnd() {
   const S = G.sv, t = Math.min(S.t, SV_END), mm = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  const best = settings.svBest || { t: 0, k: 0, lv: 0 }, rec = t > best.t;
+  const best = settings.svBest || { t: 0, k: 0, lv: 0 }, rec = !settings.admin && t > best.t;
   if (rec) { settings.svBest = { t, k: S.kills, lv: S.lv }; saveSettings(); }
   $('#sve-title').textContent = S.won ? 'Tu as tenu 15 minutes !' : `Tu as tenu ${mm}`;
   $('#sve-sub').textContent = `Niveau ${S.lv} · ${fmtN(S.kills)} Glouboums soufflés · ${rec ? 'nouveau record !' : `record : ${String(Math.floor(best.t / 60)).padStart(2, '0')}:${String(Math.floor(best.t % 60)).padStart(2, '0')}`}`;
@@ -12351,6 +12353,7 @@ $('#sve-board').addEventListener('click', () => { svEndEl.hidden = true; toMenu(
 // classement Survivor : meilleur temps tenu, puis victimes (mc_surv_put / mc_surv_board)
 async function svSubmit(ms, kills, lv) {
   const st = $('#sve-rank'); st.textContent = '';
+  if (settings.admin) { st.textContent = 'Mode admin : ce temps n\'est ni gardé ni classé.'; return; }
   if (settings.fresh || ms < 1000) return;
   st.textContent = 'Classement : envoi…';
   try {
@@ -15782,7 +15785,6 @@ const RUN_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope=
 const SV_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps tenu</th><th scope="col">Victimes</th><th scope="col">Niveau</th><th scope="col"><span class="sr">Ami</span></th>';
 function openRanks(tab, from) {
   ranksTab = Number.isInteger(tab) || tab === 'sv' ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
-  $('#rk-tab-sv').hidden = !settings.admin && ranksTab !== 'sv';   // Survivor : en test, mode admin
   ranksFrom = from || 'menu'; ranksEl.dataset.from = ranksFrom; if (Number.isInteger(tab)) ranksCh = tab;   // la musique de la campagne continue
   RB = null; rsShow(false);
   menuEl.hidden = true; campEl.hidden = true; ranksEl.hidden = false;
@@ -16354,7 +16356,7 @@ function setAdmin(on) {
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const sp = document.getElementById('sv-pill'); if (sp) sp.hidden = !settings.admin; const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -16509,7 +16511,7 @@ function drawCosPreviews(now) {
   if (!big.hidden) { const c = big.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 380, 112); drawVictimCard(c, me, settings.name, 190, 56, 1, '', t, me.cs); }
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
-$('#sv-pill').addEventListener('click', () => svStart());
+$('#btn-sv').addEventListener('click', () => svStart());
 $('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 === false; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
