@@ -12068,7 +12068,7 @@ function svMobsTick(dt) {
       const x0 = Math.floor(m.x + 0.15), x1 = Math.ceil(m.x - 0.15), y0 = Math.floor(m.y + 0.15), y1 = Math.ceil(m.y - 0.15);
       let fk = -1;
       for (let yy = y0; yy <= y1 && fk < 0; yy++) for (let xx = x0; xx <= x1; xx++) { const k = idx(xx, yy); if (G.flameT[k] > 0) { fk = k; break; } }
-      if (fk >= 0) { m.burn = Math.max(G.flameT[fk], 0.3) + 0.05; if (svHurtMob(m, G.flameOwner[fk] === 0 ? 2 * S.dmg : 1)) continue; }   // une explosion frappe une seule fois, tout de suite, avec tous ses dégâts (2 × Poudre noire)
+      if (fk >= 0) { m.burn = Math.max(G.flameT[fk], 0.3) + 0.05; if (svHurtMob(m, G.flameOwner[fk] === 0 ? 4 * S.dmg : 1)) continue; }   // une explosion frappe une seule fois, tout de suite, avec tous ses dégâts (4 × Poudre noire)
     }
     if (me.alive && Math.abs(m.x - me.x) < 0.72 && Math.abs(m.y - me.y) < 0.72) {
       if (D.dark) { S.hp = 0; me.shield = 0; kill(me, BOSS_ID); return; }
