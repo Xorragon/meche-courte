@@ -11925,6 +11925,8 @@ const svDmgIn = () => (G.sv.t >= 420 ? 2 : 1);
 function svInit() {
   // carte plus ouverte : on enlève 85 % des caisses (il faut de la place pour tourner autour de la foule)
   for (let k = 0; k < G.grid.length; k++) if (G.grid[k] === CRATE && Math.random() < 0.85) { G.grid[k] = EMPTY; G.hidden[k] = -1; }
+  // et la moitié des blocs de pierre (piliers et rochers) à l'intérieur ; les murs du tour restent
+  for (let k = 0; k < G.grid.length; k++) if ((G.grid[k] === PILLAR || G.grid[k] === STONE) && Math.random() < 0.5) G.grid[k] = EMPTY;
   const H = hdInit(), me = G.players[0];   // même départ que la marée de Glouboums : au milieu d'un espace dégagé
   return {
     mobs: [], drops: [], bolts: [], t: 0, kills: 0, dmg: 1, lv: 1, xp: 0, hp: SV_HP, hpMax: SV_HP, w: {}, p: {},   // aucune arme au départ : tu les choisis aux niveaux
