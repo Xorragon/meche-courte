@@ -11943,7 +11943,7 @@ function svStart() {
   G.camp = { i: -1, surv: true, name: 'Survivor', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-  newRound(); setupHud(); me.kick = true;
+  newRound(); setupHud(); me.kick = true; me.maxBombs = 2;
   for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, abEl, svPickEl, svEndEl]) el.hidden = true;
   blurActive();
 }
