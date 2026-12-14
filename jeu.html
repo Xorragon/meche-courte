@@ -117,6 +117,7 @@ body.hudmany .pts{font-size:13px}
 /* ---------- Arène ---------- */
 #br-ui{position:absolute;inset:6px;pointer-events:none;border-radius:12px;overflow:hidden}
 #br-ui[hidden]{display:none}
+#br-ui.sv .br-board{display:none}
 .br-board{position:absolute;top:8px;right:8px;width:178px;padding:7px 9px 6px;border-radius:10px;background:rgba(10,16,10,.36);text-shadow:0 1px 2px rgba(0,0,0,.9);color:var(--parchment);font-size:13px;line-height:1.25}
 .br-title{margin:0 0 4px;font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 #br-list{list-style:none;margin:0;padding:0}
@@ -674,6 +675,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .home-play .mbtn.sm3{grid-column:span 2;padding:13px 16px 12px}
 .home-play .mbtn.sm3 b{font-size:20px}
 .home-play .mbtn.sm3 span{font-size:13.5px}
+.home-play .mbtn.sv-btn span{white-space:nowrap;font-size:12px;opacity:.8}
 .mbtn.sv-btn{border-color:rgba(90,200,230,.55);background:linear-gradient(135deg,rgba(60,170,220,.18),rgba(12,18,12,.55))}
 .mbtn.train-btn{border-color:rgba(140,220,140,.5);background:linear-gradient(135deg,rgba(90,200,110,.16),rgba(12,18,12,.55))}
 @media (max-width:640px){.home-play .mbtns{grid-template-columns:1fr}.home-play .mbtn,.home-play .mbtn.sm3{grid-column:1/-1}}
@@ -1197,7 +1199,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="mbtn main" id="btn-search" type="button"><b>Classé</b></button>
       <button class="mbtn br" id="btn-br" type="button"><b>Battle royale</b></button>
       <button class="mbtn camp" id="btn-camp" type="button"><span class="ci" aria-hidden="true"></span><b>Campagne</b><span id="camp-sub" hidden></span></button>
-      <button class="mbtn sm3 sv-btn" id="btn-sv" type="button"><b>Survivor</b></button>
+      <button class="mbtn sm3 sv-btn" id="btn-sv" type="button"><b>Survivor</b><span>(en développement)</span></button>
       <button class="mbtn sm3" id="btn-solo" type="button"><b>Jouer en solo</b></button>
       <button class="mbtn sm3 train-btn" id="btn-train" type="button"><b>Entraînement</b></button>
     </div>
@@ -9220,7 +9222,7 @@ function brWorld() {
   G.brWinner = -1; G.brEndShown = false; G.megaOn = false; G.megaBoom = false; G.megaRing = null; G.megaFx = null;
   G.chestK = -1; G.chestHp = 0; G.chestT = CHEST_EVERY; for (const p of G.players) { p.ct = null; p.ctNext = undefined; }
   G.camSnap = true; groundDirty = true;
-  setupHud(); $('#br-ui').hidden = false; brHudTick(0, true);
+  setupHud(); $('#br-ui').classList.remove('sv'); $('#br-ui').hidden = false; brHudTick(0, true);
 }
 // Caméra douce : une zone morte au centre (le perso bouge un peu sans que l'écran bouge),
 // puis un amorti « ressort critique » (vitesse continue : pas d'à-coups d'accélération).
@@ -9611,11 +9613,13 @@ function drawBrMini() {
   for (let k = 0; k < N; k++) if (G.grid[k] === CRATE) c.fillRect((k % COLS) * S + 0.5, ((k / COLS) | 0) * S + 0.5, S - 1, S - 1);
   const me = G.players[viewIdx()];
   for (const p of G.players) {
-    if (!p.alive || p === me) continue;
+    if (!p.alive || p === me || (G.sv && p.clone)) continue;
     c.fillStyle = p.pal.ui; c.beginPath(); c.arc((p.x + 0.5) * S, (p.y + 0.5) * S, (!p.ai && !p.isBot) ? 2.6 : 1.9, 0, TAU); c.fill();
   }
   if (G.chestK >= 0 && Math.sin(performance.now() / 160) > -0.4) { const x = (G.chestK % COLS) * S, y = ((G.chestK / COLS) | 0) * S; c.fillStyle = '#ffd36e'; c.fillRect(x - 2, y - 2, S + 4, S + 4); c.strokeStyle = '#5a2e0e'; c.lineWidth = 1; c.strokeRect(x - 2, y - 2, S + 4, S + 4); }
-  if (G.phase === 'play') for (const [id, r] of brTop3()) { const p = G.players[id]; c.strokeStyle = TOP_COL[r]; c.lineWidth = 1.5; c.beginPath(); c.arc((p.x + 0.5) * S, (p.y + 0.5) * S, 4.5, 0, TAU); c.stroke(); }
+  if (G.sv && G.nj && G.nj.p.alive) { const p = G.nj.p, x = (p.x + 0.5) * S, y = (p.y + 0.5) * S, pu = 1 + 0.25 * Math.sin(performance.now() / 140);   // Survivor : le boss, cercle doré comme le 1er du battle royale
+    c.fillStyle = TOP_COL[1]; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); c.strokeStyle = TOP_COL[1]; c.lineWidth = 1.8; c.beginPath(); c.arc(x, y, 5.5 * pu, 0, TAU); c.stroke(); }
+  if (G.mode === 'br' && G.phase === 'play') for (const [id, r] of brTop3()) { const p = G.players[id]; c.strokeStyle = TOP_COL[r]; c.lineWidth = 1.5; c.beginPath(); c.arc((p.x + 0.5) * S, (p.y + 0.5) * S, 4.5, 0, TAU); c.stroke(); }
   if (me && me.ct && G.players[me.ct.tg] && G.players[me.ct.tg].alive) { const tg = G.players[me.ct.tg]; c.strokeStyle = '#ff4f4f'; c.lineWidth = 1.5; c.beginPath(); c.arc((tg.x + 0.5) * S, (tg.y + 0.5) * S, 5, 0, TAU); c.stroke(); }
   c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1;
   c.strokeRect(G.cam.x / T * S + 0.5, G.cam.y / T * S + 0.5, W / T * S - 1, H / T * S - 1);
@@ -11396,7 +11400,7 @@ const hudPlayer = i => G.mode === 'br' ? (i === 0 ? G.players[viewIdx()] : null)
   : G.camp && G.camp.split && G.mode === 'match' ? (i === 0 ? G.players[0] : i === 1 ? G.players.find(o => o.team === 1 && o.alive) || G.players[1] : null) : G.players[i];
 function setupHud() {
   document.body.classList.toggle('hudmany', G.mode !== 'br' && G.players.length > 2 && !(G.camp && (G.camp.split || G.camp.ninja)));
-  if (G.mode !== 'br') $('#br-ui').hidden = true;
+  if (G.mode !== 'br' && !G.sv) $('#br-ui').hidden = true;
   for (let i = 0; i < 4; i++) {
     const p = hudPlayer(i), card = cards[i];
     card.hidden = !p; if (!p) continue;
@@ -11918,7 +11922,7 @@ rkvEl.addEventListener('click', () => { rkvEl.dataset.skip = '1'; rkvEl.hidden =
 const SV_END = 900, SV_HP = 3, SV_SLOTS = 4;
 const SV_ITEMS = [
   // armes : niveaux 1 à 5 (d : ce que donne chaque niveau), évolution avec le boost compagnon (ev)
-  { id: 'drop', w: 1, ico: '💣', n: 'Mèche automatique', ev: 'fuse', evn: 'Tapis de bombes', evd: '5 bombes en croix, souvent, et plus loin',
+  { id: 'drop', w: 1, ico: '💣', n: 'Mèche automatique', ev: 'hp', evn: 'Tapis de bombes', evd: '5 bombes en croix, souvent, et plus loin',
     d: ['Une bombe tombe à tes pieds toutes les 2,4 s', 'Une bombe toutes les 2 s', '+1 portée', 'Deux bombes à la fois', 'Une bombe toutes les 1,4 s'] },
   { id: 'lob', w: 1, ico: '🧤', n: 'Lancer', ev: 'dmg', evn: 'Pluie de bombes', evd: '5 bombes lancées à la fois, toutes les 1,2 s',
     d: ['Lance une bombe sur le Glouboum le plus proche toutes les 3 s', 'Une bombe toutes les 2,5 s', 'Deux bombes à la fois', '+1 portée', 'Trois bombes à la fois'] },
@@ -11934,7 +11938,6 @@ const SV_ITEMS = [
   { id: 'speed', ico: '👟', n: 'Bottes', d: 'Tu cours plus vite', max: 4 },
   { id: 'range', ico: '🧨', n: 'Poudre vive', d: '+1 portée pour toutes tes bombes' },
   { id: 'dmg', ico: '💥', n: 'Poudre noire', d: '+1 dégât pour toutes tes armes' },
-  { id: 'fuse', ico: '⏱️', n: 'Mèche courte', d: 'Tes bombes sautent plus vite, tes armes rechargent plus vite' },
   { id: 'magnet', ico: '🧲', n: 'Aimant', d: 'Tu attires les orbes de plus loin' },
   { id: 'xp', ico: '📖', n: 'Savoir', d: '+15 % d\'XP' },
 ];
@@ -11968,6 +11971,7 @@ function svStart() {
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
   newRound(); setupHud(); me.kick = true; me.maxBombs = 2;
+  const bu = $('#br-ui'); bu.classList.add('sv'); bu.hidden = false; brMiniT = 0;   // mini-carte du battle royale (demande du joueur)
   for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, abEl, svPickEl, svEndEl]) el.hidden = true;
   blurActive();
 }
@@ -12150,7 +12154,7 @@ function svNearest(n, maxD) {
     .sort((a, b) => (Math.abs(a.x - me.x) + Math.abs(a.y - me.y)) - (Math.abs(b.x - me.x) + Math.abs(b.y - me.y))).slice(0, n);
 }
 function svWeapons(dt) {
-  const S = G.sv, me = G.players[0], fz = S.p.fuse || 0, cdm = Math.pow(0.93, fz), fuse = 2.2 * Math.pow(0.9, fz);
+  const S = G.sv, me = G.players[0], cdm = 1, fuse = 2.2;   // plus de boost « Mèche courte » (retiré à la demande du joueur, 2026-12-14)
   const mx = Math.round(me.x), my = Math.round(me.y), mk = idx(mx, my);
   for (const id in S.w) {
     const lv = S.w[id], ev = !!S.evo[id];
@@ -12169,7 +12173,7 @@ function svWeapons(dt) {
       S.cd.lob = (ev ? 1.2 : [3, 2.5, 2.5, 2.5, 2.2][lv - 1]) * cdm;
       const r = Math.max(1, me.range - 1) + (ev || lv >= 4 ? 1 : 0);
       for (const m of ts) {
-        if (!svBomb(m.tx, m.ty, r, 0.9 * Math.pow(0.9, fz))) continue;
+        if (!svBomb(m.tx, m.ty, r, 0.9)) continue;
         const a = Math.atan2(m.ty - me.y, m.tx - me.x);
         for (let j = 0; j < 3; j++) addP({ kind: 'spark', x: (me.x + 0.5) * T, y: (me.y + 0.5) * T - 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 40, life: 0.22, max: 0.22, size: 3, color: '#ffd27a' });
       }
@@ -17535,7 +17539,7 @@ function decodeSnap(s) {
     // battle royale : grande carte, jusqu'à 30 joueurs
     const c = clamp(num(s.cols) | 0, 15, 99), r = clamp(num(s.rows) | 0, 13, 99);
     if (c !== COLS || r !== ROWS) { setMapSize(c, r); G.brMini = null; gridNew = true; }
-    if (G.mode !== 'br') { G.mode = 'br'; G.camSnap = true; $('#br-ui').hidden = false; }
+    if (G.mode !== 'br') { G.mode = 'br'; G.camSnap = true; $('#br-ui').classList.remove('sv'); $('#br-ui').hidden = false; }
   }
   const cp = !br && s.cp && typeof s.cp === 'object' && CAMP[num(s.cp.i) | 0] && CAMP[num(s.cp.i) | 0].name ? s.cp : null;
   if (cp) {
@@ -18220,7 +18224,7 @@ function loop(now) {
   // le flou de l'écran se recalcule à chaque image (2026-12-09, « y'a du lag »)
   const still = (!campEl.hidden && G.mode === 'demo') || !abEl.hidden || !svPickEl.hidden || !svEndEl.hidden;
   const fz0 = performance.now(); let fzU = fz0, fzX = fz0, fzR = fz0;
-  pollPads(); if (!still) { update(dt); runTick(dt); fzU = performance.now(); recTick(dt); xpTick(dt); fzX = performance.now(); updateCamera(dt); render(); fzR = performance.now(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now);
+  pollPads(); if (!still) { update(dt); runTick(dt); fzU = performance.now(); recTick(dt); xpTick(dt); fzX = performance.now(); updateCamera(dt); render(); fzR = performance.now(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now); else if (G.sv && !$('#br-ui').hidden && now - brMiniT > 200) { brMiniT = now; drawBrMini(); }
   syncBg(); Music.tick(); freezeLog(now, fz0, fzU, fzX, fzR); requestAnimationFrame(loop);
 }
 // Onglet caché pendant une partie en ligne : le navigateur arrête requestAnimationFrame (et ralentit les minuteries).
