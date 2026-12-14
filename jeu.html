@@ -10675,7 +10675,7 @@ function drawAura(c, x, y, tier, t, front, seed) {
       break;
     }
     case 8: { // Cosmos : nébuleuse, étoiles scintillantes (comme sur les cartes) qui montent autour du perso, devant et derrière
-      if (!front) { auraGlow(c, 0, -10, 30, 36, '120,50,230', 0.42 + 0.1 * pulse, false); auraGlow(c, 0, -6, 18, 22, '230,90,210', 0.3 + 0.1 * pulse, false); }
+      if (!front) { auraGlow(c, 0, -10, 28, 36, '125,55,235', 0.55 + 0.1 * pulse, false); auraGlow(c, 0, -10, 24, 32, '205,95,255', 0.32 + 0.1 * pulse); auraGlow(c, 0, -6, 16, 20, '255,110,225', 0.22 + 0.08 * pulse); }
       const cols = ['222,190,255', '238,182,255', '205,190,255', '250,195,242'];   // lilas pâles : entre le blanc et le violet
       for (let i = 0; i < 10; i++) {
         if ((i % 2 === 0) !== front) continue;   // une sur deux devant le perso
@@ -10688,6 +10688,10 @@ function drawAura(c, x, y, tier, t, front, seed) {
     }
     case 9: { // Prisme : deux traînées arc-en-ciel qui tournent autour du perso, en diagonale et en sens contraires (en X) : devant, elles passent au ventre et à la poitrine, pas devant le visage, tête blanche qui scintille ; anneau arc-en-ciel aux pieds
       const hue = t * 90 + seed * 40;
+      if (!front) {   // lueur aux couleurs changeantes autour du perso (comme les auras 6 et 7)
+        const hs = (h, l) => { const k = n => (n + h / 30) % 12, a = l * 0.9 * Math.min(1, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return `${Math.round(f(0) * 255)},${Math.round(f(8) * 255)},${Math.round(f(4) * 255)}`; };
+        auraGlow(c, 0, -10, 28, 36, hs(hue % 360, 0.55), 0.5, false); auraGlow(c, 0, -10, 24, 32, hs((hue + 60) % 360, 0.62), 0.36);
+      }
       if (!front) for (let i = 0; i < 24; i++) { c.strokeStyle = `hsla(${(hue + i * 15) % 360},100%,65%,.45)`; c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 15, 19, 6.5, 0, i * TAU / 24, (i + 1.1) * TAU / 24); c.stroke(); }
       c.lineCap = 'round';
       for (let k = 0; k < 2; k++) {
