@@ -11917,8 +11917,8 @@ const SV_ITEMS = [
 const SV_IT = Object.fromEntries(SV_ITEMS.map(o => [o.id, o]));
 // ennemis : PV, vitesse (cases/s), taille, XP lâchée
 const SV_MOB = {
-  g: { hp: 1, v: 1.45, s: 1.05, xp: 1 }, fast: { hp: 1, v: 2.45, s: 0.85, xp: 1 }, big: { hp: 5, v: 1.05, s: 1.55, xp: 4 },
-  elite: { hp: 22, v: 1.55, s: 1.5, xp: 10, gold: true }, king: { hp: 260, v: 1.2, s: 2.6, xp: 60, boss: true }, dark: { hp: 1e9, v: 3.4, s: 2.1, dark: true },
+  g: { hp: 1, v: 2, s: 1.05, xp: 1 }, fast: { hp: 1, v: 3, s: 0.85, xp: 1 }, big: { hp: 5, v: 1.45, s: 1.55, xp: 4 },   // moins nombreux mais plus vifs
+  elite: { hp: 22, v: 2, s: 1.5, xp: 10, gold: true }, king: { hp: 260, v: 1.6, s: 2.6, xp: 60, boss: true }, dark: { hp: 1e9, v: 3.4, s: 2.1, dark: true },
 };
 const svNeed = lv => Math.round(5 + (lv - 1) * 6 + Math.pow(lv - 1, 1.6));
 const svMin = () => G.sv.t / 60;
@@ -11969,12 +11969,12 @@ function svSpawn(type, d0, d1, at) {
   if (!ok) return null;
   const D = SV_MOB[type], min = svMin();
   const hp = D.dark ? D.hp : Math.ceil(D.hp * (1 + 0.28 * min + (min > 10 ? 0.6 * (min - 10) : 0)));
-  const m = { type, x, y, tx: x, ty: y, dx: 0, dy: 1, hp, max: hp, v: D.v * Math.min(1.7, 1 + 0.035 * min) * (0.92 + Math.random() * 0.16), plop: 0.5, ph: Math.random() * 6, wait: 0, burn: 0, orbT: 0, flash: 0 };
+  const m = { type, x, y, tx: x, ty: y, dx: 0, dy: 1, hp, max: hp, v: D.v * Math.min(1.45, 1 + 0.03 * min) * (0.92 + Math.random() * 0.16), plop: 0.5, ph: Math.random() * 6, wait: 0, burn: 0, orbT: 0, flash: 0 };
   S.occ[idx(x, y)]++; S.mobs.push(m); return m;
 }
 // toutes les 2 minutes : un cercle de Glouboums se referme sur toi
 function svRing() {
-  const me = G.players[0], n = 22, r = 7.5;
+  const me = G.players[0], n = 16, r = 7.5;
   for (let j = 0; j < n; j++) { const a = j / n * TAU; svSpawn(svMin() >= 6 && j % 3 === 0 ? 'big' : 'g', 0, 0, [Math.round(me.x + Math.cos(a) * r), Math.round(me.y + Math.sin(a) * r)]); }
   G.rageMsg = ['Encerclé !', 'Ouvre-toi un passage']; G.rageFlash = 1.2;
 }
@@ -11985,7 +11985,7 @@ function svSpawnTick(dt) {
   if (S.t >= S.nextRing) { S.nextRing += 120; if (S.t < SV_END) svRing(); }
   if (!S.king && S.t >= 600) { S.king = true; svSpawn('king', 10, 13); G.rageMsg = ['Le Roi Glouboum !', 'Il garde un gros coffre']; G.rageFlash = 1.8; Sfx.play('sudden'); }
   if (!S.dark && S.t >= SV_END) { S.dark = true; S.won = true; svSpawn('dark', 12, 14); G.rageMsg = ['15:00 !', 'Le Glouboum noir arrive…']; G.rageFlash = 2; Sfx.play('sudden'); }
-  const want = Math.min(230, 12 + 15 * min);
+  const want = Math.min(120, 8 + 7 * min);
   S.spawnT -= dt;
   while (S.spawnT <= 0) { S.spawnT += Math.max(0.05, 0.55 / (1 + 0.45 * min)); if (S.mobs.length < want) svSpawn(svPickType(min), 9, 14); }
 }
