@@ -3396,7 +3396,7 @@ function land(k) {
   fx('land', x, y);
 }
 function kill(p, by) {
-  if (p.ninja && G.nj && p.alive && p.god) { if (by >= 0 && by !== p.id) njFlame(p, by); return; }
+  if (p.ninja && G.nj && p.alive && p.god) { if (by >= 0 && by !== p.id && (!G.sv || svBossHit(p, by))) njFlame(p, by); return; }
   if (p.mirror && G.rf && p.alive && p.god) { rfFlame(p, by); return; }
   if (p.duo && G.duo && p.alive && p.god) { if (by !== p.id) duoHurt(p, by); return; }   // campagne 2, défi 6 : les mariés (2 PV chacun)
   if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Papy (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
@@ -5205,10 +5205,10 @@ function drawKunai(c, x, y, b, t) {
   c.restore();
 }
 function drawNjBar(c, t) {
-  const nj = G.nj, w = Math.min(320, W - 180), x = (W - w) / 2, y = 12, cs = nj.p.alive && nj.p.njCast;
+  const nj = G.nj, w = Math.min(320, W - 180), x = (W - w) / 2, y = G.sv ? 64 : 12, cs = nj.p.alive && nj.p.njCast;
   c.save();
   // quelqu'un en haut de l'arène : la barre s'efface pour ne rien cacher
-  if (G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
+  if (!G.sv && G.players.some(o => o.alive && o.y < 2.2 && Math.abs((o.x + 0.5) * T - W / 2) < w / 2 + T)) c.globalAlpha = 0.3;
   c.fillStyle = 'rgba(10,14,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#e6d6ff';
   const NM = njNames();
@@ -5216,6 +5216,10 @@ function drawNjBar(c, t) {
   c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${Math.max(0, nj.hp)} / ${nj.max} PV`, x + w, y + 1); c.textAlign = 'left';
   const gw = (w - 4 * (nj.max - 1)) / nj.max;
   for (let i = 0; i < nj.max; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : nj.kind === 'cowboy' ? '#e0a050' : nj.kind === 'arcane' ? '#d48bff' : nj.kind === 'reaper' ? '#7ff0dc' : nj.kind === 'roller' ? '#ff8ad0' : nj.kind === 'karate' ? '#ffb14a' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
+  if (G.sv && nj.svMax && nj.hp > 0) {   // Survivor : la jauge qui protège le PV en cours
+    const i = nj.hp - 1, q = clamp(nj.sv / nj.svMax, 0, 1); c.fillStyle = '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill();
+    if (q > 0) { c.fillStyle = nj.hitT > 0 ? '#ffffff' : '#ffd166'; rr(c, x + i * (gw + 4), y + 19, Math.max(11, gw * q), 11, 5.5); c.fill(); }
+  }
   c.restore();
 }
 /* ---------- Campagne 2, défi 1 : Ton reflet. Trois reflets de ton perso (1 PV chacun) copient tes gestes en miroir :
@@ -11934,7 +11938,7 @@ function svInit() {
     evo: {}, rr: 2, pend: 0, chest: 0,
     own: { id: 0, active: 0, pal: me.pal, skin: me.skin, cs: me.cs }, boomOwn: H.owner,
     dist: new Int16Array(COLS * ROWS).fill(-1), occ: new Uint16Array(COLS * ROWS), trailF: new Uint8Array(COLS * ROWS), flowT: 0, flowK: -1, spawnT: 0.6, cd: {}, regenT: 0, ang: 0,
-    lastK: idx(Math.round(me.x), Math.round(me.y)), nextElite: 60, nextRing: 120, king: false, dark: false, won: false, endT: 0, ended: false, vac: 0, sndT: 0, rowsM: null,
+    lastK: idx(Math.round(me.x), Math.round(me.y)), nextElite: 60, nextRing: 120, nextBoss: SV_BOSS_T, bossN: 0, king: false, dark: false, won: false, endT: 0, ended: false, vac: 0, sndT: 0, rowsM: null,
   };
 }
 function svStart() {
@@ -11969,7 +11973,7 @@ function svSpawn(type, d0, d1, at) {
   if (!ok) return null;
   const D = SV_MOB[type], min = svMin();
   const hp = D.dark ? D.hp : Math.ceil(D.hp * (1 + 0.28 * min + (min > 10 ? 0.6 * (min - 10) : 0)));
-  const m = { type, x, y, tx: x, ty: y, dx: 0, dy: 1, hp, max: hp, v: D.v * Math.min(1.45, 1 + 0.03 * min) * (0.92 + Math.random() * 0.16), plop: 0.5, ph: Math.random() * 6, wait: 0, burn: 0, orbT: 0, flash: 0 };
+  const m = { type, x, y, tx: x, ty: y, dx: 0, dy: 1, hp, max: hp, v: D.v * Math.min(1.45, 1 + 0.03 * min) * (0.92 + Math.random() * 0.16), plop: 0.5, ph: Math.random() * 6, wait: 0, burn: 0, orbT: 0, flash: 0, ox: (Math.random() - 0.5) * 0.36, oy: (Math.random() - 0.5) * 0.3 };
   S.occ[idx(x, y)]++; S.mobs.push(m); return m;
 }
 // toutes les 2 minutes : un cercle de Glouboums se referme sur toi
@@ -11983,11 +11987,46 @@ function svSpawnTick(dt) {
   const S = G.sv, min = svMin();
   if (S.t >= S.nextElite) { S.nextElite += 60; if (S.t < SV_END && Math.abs(S.t - 600) > 2) svSpawn('elite', 10, 13); }
   if (S.t >= S.nextRing) { S.nextRing += 120; if (S.t < SV_END) svRing(); }
+  if (S.t >= S.nextBoss) { S.nextBoss += SV_BOSS_T; if (S.t < SV_END && !(G.nj && G.nj.p.alive)) svBossSpawn(); }
   if (!S.king && S.t >= 600) { S.king = true; svSpawn('king', 10, 13); G.rageMsg = ['Le Roi Glouboum !', 'Il garde un gros coffre']; G.rageFlash = 1.8; Sfx.play('sudden'); }
   if (!S.dark && S.t >= SV_END) { S.dark = true; S.won = true; svSpawn('dark', 12, 14); G.rageMsg = ['15:00 !', 'Le Glouboum noir arrive…']; G.rageFlash = 2; Sfx.play('sudden'); }
   const want = Math.min(120, 8 + 7 * min);
   S.spawnT -= dt;
   while (S.spawnT <= 0) { S.spawnT += Math.max(0.05, 0.55 / (1 + 0.45 * min)); if (S.mobs.length < want) svSpawn(svPickType(min), 9, 14); }
+}
+// ---- toutes les 3 minutes, un boss de la campagne (moteur du Ninja : ses sorts, ses PV) ; chaque PV est protégé par une jauge
+const SV_BOSS_T = 180, SV_BOSSES = [['roller', 'rockeuse', 3], ['karate', 'karateka', 3], ['ninja', 'ninja', 6], ['cowboy', 'cowboy', 6]];
+function svBossSpawn() {
+  const S = G.sv, me = G.players[0], px = Math.round(me.x), py = Math.round(me.y);
+  let at = null;
+  for (let i = 0; i < 80 && !at; i++) {
+    const a = Math.random() * TAU, r = 7 + Math.random() * 3, x = Math.round(px + Math.cos(a) * r), y = Math.round(py + Math.sin(a) * r);
+    if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) continue;
+    const k = idx(x, y); if (G.grid[k] === EMPTY && !G.bombAt[k] && !(G.flameT[k] > 0) && S.dist[k] >= 0) at = [x, y];
+  }
+  if (!at) { S.nextBoss = S.t + 2; return; }   // pas de place : on réessaie dans 2 s
+  const n = S.bossN++, [kind, key, lv] = SV_BOSSES[n % SV_BOSSES.length], sk = Math.max(0, CHARS.findIndex(ch => ch.key === key));
+  const o = makePlayer(1, AI_LV[Math.min(9, lv + 2 * Math.floor(n / SV_BOSSES.length))], CHARS[sk].name); o.skin = sk;
+  Object.assign(o, { team: 1, x: at[0], y: at[1], kick: false });
+  if (G.players[1]) G.players[1] = o; else { G.players.push(o); G.scores.push(0); G.firsts.push(0); }
+  const nj = G.nj = njInit(o, kind); nj.intro = true; nj.svMax = nj.sv = 18 + 6 * n; nj.svT = 0;
+  njPuff(at[0], at[1], 16); Sfx.play('sudden');
+  G.rageMsg = [njName(), 'Un gros coffre à la clé']; G.rageFlash = 2.2;
+}
+// une flamme le touche (seules les tiennes comptent) : la jauge baisse ; vide = il perd 1 PV (vrai)
+function svBossHit(p, by) {
+  const nj = G.nj, S = G.sv; if (by !== 0 || nj.salto || nj.invT > 0 || nj.svT > 0 || G.phase !== 'play') return false;
+  const d = 4 * S.dmg; nj.svT = 0.35; nj.sv -= d; nj.hitT = 0.12;
+  if (nj.sv > 0) { njText(p, `−${d}`, '#ffd166', 15); return false; }
+  nj.sv = nj.svMax; return true;
+}
+function svBossDown() {
+  const S = G.sv, p = G.nj.p, x = Math.round(p.x), y = Math.round(p.y);
+  for (const o of G.players) if (o.clone && o.alive) cloneGone(o);
+  G.shur.length = 0; G.nj = null;
+  S.kills++; G.players[0].kills = S.kills;
+  svDrop(x, y, 'chest', 2); svDrop(x + 0.6, y, 'heart', 1); svDrop(x - 0.6, y, 'magnet', 1); svDrop(x, y + 0.5, 'xp', 30);
+  G.rageMsg = ['Boss vaincu !', 'Va chercher son coffre']; G.rageFlash = 1.6;
 }
 function svRemove(i) { const S = G.sv, m = S.mobs[i]; S.occ[idx(m.tx, m.ty)] = Math.max(0, S.occ[idx(m.tx, m.ty)] - 1); S.mobs.splice(i, 1); }
 // un ennemi touché ; vrai = il est soufflé (et retiré)
@@ -12033,11 +12072,13 @@ function svMove(m, dt) {
     if (d <= 1e-4) {
       m.x = m.tx; m.y = m.ty;
       const k0 = idx(m.tx, m.ty), here = S.dist[k0];
-      let best = null, bd = here < 0 ? 1e9 : here;
+      // les ennemis se traversent (comme les joueurs en battle royale) : pas de file d'attente ;
+      // entre deux cases qui rapprochent autant, il prend la moins chargée, pour que la foule s'étale
+      let best = null, bs = 1e9; const lim = here < 0 ? 1e9 : here;
       for (const [dx, dy] of NB) {
         const nk = idx(m.tx + dx, m.ty + dy), nd = S.dist[nk];
-        if (nd < 0 || S.occ[nk] || G.bombAt[nk]) continue;
-        if (nd < bd || (nd === bd && !best && here >= 0 && Math.random() < 0.25)) { bd = nd; best = [dx, dy]; }
+        if (nd < 0 || G.bombAt[nk] || nd >= lim) continue;
+        const sc = nd + 0.45 * Math.min(S.occ[nk], 3) + Math.random() * 0.3; if (sc < bs) { bs = sc; best = [dx, dy]; }
       }
       if (!best && here < 0) { const o = NB.filter(([dx, dy]) => svFree(idx(m.tx + dx, m.ty + dy))); if (o.length) best = o[(Math.random() * o.length) | 0]; }
       if (!best) { m.wait = 0.1 + Math.random() * 0.12; break; }
@@ -12184,6 +12225,7 @@ function svTick(dt) {
   const mk = idx(Math.round(me.x), Math.round(me.y));
   S.flowT -= dt; if (S.flowT <= 0 || mk !== S.flowK) { S.flowT = 0.2; S.flowK = mk; svFlow(mk); }
   svSpawnTick(dt); svMobsTick(dt); if (!me.alive) return;
+  if (G.nj) { G.nj.svT = Math.max(0, (G.nj.svT || 0) - dt); if (!G.nj.p.alive) svBossDown(); }
   svWeapons(dt); svDropsTick(dt);
   if (S.p.regen) { S.regenT += dt; const per = [40, 32, 25, 20, 15][S.p.regen - 1]; if (S.regenT >= per) { S.regenT = 0; if (S.hp < S.hpMax) { S.hp++; njText(me, '+1 PV', '#8ef0a0', 15); } } }
   for (let i = S.bolts.length - 1; i >= 0; i--) if ((S.bolts[i].t -= dt) <= 0) S.bolts.splice(i, 1);
@@ -12349,7 +12391,7 @@ function svDrawRow(c, y, t, first, last) {   // first / last : 1re et dernière 
     }
   }
   for (const m of S.rowsM[y]) {
-    const D = SV_MOB[m.type], hx = (m.x + (m.kbx || 0) + 0.5) * T, hy = (m.y + (m.kby || 0) + 0.5) * T;
+    const D = SV_MOB[m.type], hx = (m.x + (m.kbx || 0) + (m.ox || 0) + 0.5) * T, hy = (m.y + (m.kby || 0) + (m.oy || 0) + 0.5) * T;
     if (m.plop > 0) { const q = 1 - m.plop / 0.5; c.save(); c.globalAlpha = 0.4 + 0.6 * q; c.translate(hx, hy + 15); c.scale(q, q); c.translate(-hx, -(hy + 15)); drawGlb(c, hx, hy, 'down', 0, false, t, { scale: D.s, noShadow: true }); c.restore(); continue; }
     if (D.gold) { c.fillStyle = `rgba(255,200,60,${0.35 + 0.15 * Math.sin(t * 6)})`; ell(c, hx, hy + 15, 24, 9); c.fill(); }
     if (D.dark) { c.fillStyle = `rgba(120,40,200,${0.35 + 0.2 * Math.sin(t * 7)})`; ell(c, hx, hy + 15, 38, 14); c.fill(); c.save(); c.filter = 'grayscale(1) brightness(.3)'; }

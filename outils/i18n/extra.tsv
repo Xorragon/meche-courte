@@ -83,7 +83,7 @@ Soigne 2 PV	Heals 2 HP
 Encerclé !	Surrounded!
 Ouvre-toi un passage	Break through
 Le Roi Glouboum !	The Glouboum King!
-Il garde un gros coffre	He guards a big chest
+Un gros coffre à la clé	A big chest is up for grabs
 Le Glouboum noir arrive…	The black Glouboum is coming…
 Aimant !	Magnet!
 +1 PV	+1 HP
@@ -151,3 +151,6 @@ Classement : ton meilleur reste {0} ({1} sur {2})	Ranking: your best stays {0} (
 Le classement n'est pas joignable pour l'instant.	The ranking can't be reached right now.
 Temps tenu	Time survived
 Personne n'a encore de score.	Nobody has a score yet.
+Un gros coffre à la clé	A big chest is up for grabs
+Boss vaincu !	Boss defeated!
+Va chercher son coffre	Go grab its chest
