@@ -12131,7 +12131,7 @@ function svWeapons(dt) {
   // étincelles qui tournent
   if (S.w.orb) {
     const lv = S.w.orb, ev = !!S.evo.orb, n = ev ? 8 : [1, 2, 3, 4, 5][lv - 1], r = ev ? 2.4 : lv >= 3 ? 1.8 : 1.4, sp = ev ? 3.8 : lv >= 3 ? 3.4 : 2.6;
-    S.ang += sp * dt; S.orbs = [];
+    S.ang -= sp * dt; S.orbs = [];   // sens inverse des aiguilles d'une montre (à l'écran)
     const dmg = S.dmg + (ev || lv >= 5 ? 1 : 0);
     for (let j = 0; j < n; j++) {
       const a = S.ang + j / n * TAU, ox = me.x + Math.cos(a) * r, oy = me.y + Math.sin(a) * r; S.orbs.push([ox, oy]);
