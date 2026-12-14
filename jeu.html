@@ -10682,19 +10682,19 @@ function drawAura(c, x, y, tier, t, front, seed) {
       if (!front) {
         c.save(); c.translate(0, -12); c.rotate(t * 0.35);
         for (let i = 0; i < 14; i++) {
-          c.rotate(TAU / 14); const L = 40 + 8 * Math.sin(t * 2 + i * 1.7);
-          const g = c.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, 'rgba(255,225,120,.55)'); g.addColorStop(1, 'rgba(255,225,120,0)');
-          c.fillStyle = g; c.beginPath(); c.moveTo(-3, 0); c.lineTo(0, -L); c.lineTo(3, 0); c.closePath(); c.fill();
+          c.rotate(TAU / 14); const L = 32 + 6 * Math.sin(t * 2 + i * 1.7);
+          const g = c.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, 'rgba(255,225,120,.4)'); g.addColorStop(1, 'rgba(255,225,120,0)');
+          c.fillStyle = g; c.beginPath(); c.moveTo(-2.6, 0); c.lineTo(0, -L); c.lineTo(2.6, 0); c.closePath(); c.fill();
         }
         c.restore();
-        auraGlow(c, 0, -10, 32, 38, '255,235,180', 0.6 + 0.12 * pulse); auraGlow(c, 0, 12, 30, 11, '255,210,100', 0.6);
+        auraGlow(c, 0, -10, 28, 34, '255,235,180', 0.45 + 0.1 * pulse); auraGlow(c, 0, 12, 26, 10, '255,210,100', 0.5);
         auraRing(c, 21, 7.5, 15, '255,225,140', 0.9, 1.6); auraRing(c, 14 + pulse * 2, 5, 15, '255,250,220', 0.7, 1.1);
         auraOrbit(c, 3, t, 1.8, 22, 7, -14, '255,245,210', 2, false);
       } else {
         auraOrbit(c, 3, t, 1.8, 22, 7, -14, '255,245,210', 2, true);
         c.strokeStyle = 'rgba(255,215,110,.45)'; c.lineWidth = 4.5; ell(c, 0, -45 + Math.sin(t * 2.2) * 1.2, 10, 3.2); c.stroke();
         c.strokeStyle = 'rgba(255,248,215,.95)'; c.lineWidth = 1.8; ell(c, 0, -45 + Math.sin(t * 2.2) * 1.2, 10, 3.2); c.stroke();
-        auraMotes(c, 8, t, '255,235,170', 0.45, 16, 62, 1.4, seed, true);
+        auraMotes(c, 5, t, '255,235,170', 0.4, 16, 56, 1.3, seed, true);
       }
       break;
     }
