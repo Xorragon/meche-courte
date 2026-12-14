@@ -11916,8 +11916,8 @@ const SV_ITEMS = [
 const SV_IT = Object.fromEntries(SV_ITEMS.map(o => [o.id, o]));
 // ennemis : PV, vitesse (cases/s), taille, XP lâchée
 const SV_MOB = {
-  g: { hp: 1, v: 1.45, s: 1.05, xp: 1 }, fast: { hp: 1, v: 2.45, s: 0.85, xp: 1 }, big: { hp: 5, v: 1.05, s: 1.55, xp: 4 },
-  elite: { hp: 22, v: 1.55, s: 1.5, xp: 10, gold: true }, king: { hp: 260, v: 1.2, s: 2.6, xp: 60, boss: true }, dark: { hp: 1e9, v: 3.4, s: 2.1, dark: true },
+  g: { hp: 1, v: 1.45, s: 1.05, xp: 1 }, fast: { hp: 1, v: 2.45, s: 0.85, xp: 1 }, big: { hp: 3, v: 1.05, s: 1.55, xp: 4, tough: true },
+  elite: { hp: 12, tough: true, v: 1.55, s: 1.5, xp: 10, gold: true }, king: { hp: 260, v: 1.2, s: 2.6, xp: 60, boss: true }, dark: { hp: 1e9, v: 3.4, s: 2.1, dark: true },
 };
 const svNeed = lv => Math.round(5 + (lv - 1) * 6 + Math.pow(lv - 1, 1.6));
 const svMin = () => G.sv.t / 60;
@@ -11967,7 +11967,8 @@ function svSpawn(type, d0, d1, at) {
   }
   if (!ok) return null;
   const D = SV_MOB[type], min = svMin();
-  const hp = D.dark ? D.hp : Math.ceil(D.hp * (1 + 0.28 * min + (min > 10 ? 0.6 * (min - 10) : 0)));
+  // les Glouboums normaux et vifs gardent 1 PV (une bombe les souffle net) ; seuls les gros et les dorés deviennent plus résistants
+  const hp = D.tough ? Math.ceil(D.hp * (1 + 0.1 * min + (min > 10 ? 0.25 * (min - 10) : 0))) : D.hp;
   const m = { type, x, y, tx: x, ty: y, dx: 0, dy: 1, hp, max: hp, v: D.v * Math.min(1.7, 1 + 0.035 * min) * (0.92 + Math.random() * 0.16), plop: 0.5, ph: Math.random() * 6, wait: 0, burn: 0, orbT: 0, flash: 0 };
   S.occ[idx(x, y)]++; S.mobs.push(m); return m;
 }
@@ -12067,7 +12068,7 @@ function svMobsTick(dt) {
       const x0 = Math.floor(m.x + 0.15), x1 = Math.ceil(m.x - 0.15), y0 = Math.floor(m.y + 0.15), y1 = Math.ceil(m.y - 0.15);
       let fk = -1;
       for (let yy = y0; yy <= y1 && fk < 0; yy++) for (let xx = x0; xx <= x1; xx++) { const k = idx(xx, yy); if (G.flameT[k] > 0) { fk = k; break; } }
-      if (fk >= 0) { m.burn = 0.45; if (svHurtMob(m, G.flameOwner[fk] === 0 ? S.dmg : 1)) continue; }
+      if (fk >= 0) { m.burn = 0.3; if (svHurtMob(m, G.flameOwner[fk] === 0 ? 2 * S.dmg : 1)) continue; }   // tes explosions : 2 dégâts (× Poudre noire)
     }
     if (me.alive && Math.abs(m.x - me.x) < 0.72 && Math.abs(m.y - me.y) < 0.72) {
       if (D.dark) { S.hp = 0; me.shield = 0; kill(me, BOSS_ID); return; }
