@@ -1234,7 +1234,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Nouveau décor : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
+      <button class="ghost tiny" type="button" id="mapv2-pill" title="Essayer le nouveau décor (cliquer pour passer de l'un à l'autre)">🗺️ Décor test</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
   </div>
@@ -9944,7 +9944,7 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
 /* ---------- Test de décor « v2 » (2026-12-11), seulement en mode admin : blocs plus détaillés et plus en relief (biseaux,
    briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
    et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
-const mapV2 = () => settings.mapV2 !== false;   // 2026-12-14 : pour tout le monde (le bouton admin sert encore à comparer avec l'ancien)
+const mapV2 = () => settings.mapV2 === true;   // 2026-12-14 : décor de base par défaut ; chacun peut essayer le nouveau avec le bouton « Décor test »
 // un biseau : face du dessus d'un bloc, avec arête claire en haut et à gauche, sombre en bas et à droite
 function bevelTop(c, x, y, w, h, rad, base, hi, lo, inset = 4) {
   rr(c, x, y, w, h, rad); c.fillStyle = base; c.fill();
@@ -16391,7 +16391,7 @@ function setAdmin(on) {
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = !settings.admin; m.textContent = settings.mapV2 !== false ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = false; m.textContent = settings.mapV2 === true ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -16547,7 +16547,7 @@ function drawCosPreviews(now) {
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
 $('#btn-sv').addEventListener('click', () => svStart());
-$('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 === false; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
+$('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 !== true; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
