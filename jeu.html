@@ -12303,7 +12303,8 @@ function svChoose(btn) {
   svClose();
 }
 function svClose() { svPickEl.hidden = true; blurActive(); }
-function svFocus() { const b = svPickEl.querySelector('.sv-card:not([disabled])') || (!$('#svp-ok').hidden && $('#svp-ok')); try { if (b) b.focus({ preventScroll: true }); } catch (e) {} }
+let svPadT = 0;   // ouverture d'un écran Survivor : la manette attend un peu (A martelé pour poser des bombes ne choisit pas une carte au hasard)
+function svFocus() { svPadT = performance.now(); const b = svPickEl.querySelector('.sv-card:not([disabled])') || (!$('#svp-ok').hidden && $('#svp-ok')); try { if (b) b.focus({ preventScroll: true }); } catch (e) {} }
 $('#svp-cards').addEventListener('click', e => { const b = e.target.closest('.sv-card'); if (b && G.sv && G.sv.mode === 'pick') svChoose(b); });
 $('#svp-reroll').addEventListener('click', () => { const S = G.sv; if (!S || S.rr <= 0) return; S.rr--; svDeal(); const rr = $('#svp-reroll'); rr.textContent = `Relancer (${S.rr})`; rr.hidden = S.rr <= 0; svFocus(); });
 $('#svp-ok').addEventListener('click', svClose);
@@ -12329,7 +12330,7 @@ function svEnd() {
   $('#sve-mine').innerHTML = svMine();
   svSubmit(Math.round(t * 1000), S.kills, S.lv);
   svEndEl.hidden = false; Sfx.play(S.won ? 'win' : 'death');
-  try { $('#sve-again').focus({ preventScroll: true }); } catch (e) {}
+  svPadT = performance.now(); try { $('#sve-again').focus({ preventScroll: true }); } catch (e) {}
 }
 $('#sve-again').addEventListener('click', svStart);
 $('#sve-board').addEventListener('click', () => { svEndEl.hidden = true; toMenu(); openRanks('sv'); });
@@ -17813,7 +17814,7 @@ function releasePad(code, st) {
 }
 // Fenêtre au premier plan (menus) : la manette y navigue comme un curseur
 function activeRoot() {
-  for (const el of [keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, abEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
+  for (const el of [keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, abEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
   return null;
 }
 function focusables(root) {
@@ -17846,6 +17847,7 @@ function navBack(root) {
   if (root === keysEl) closeKeys();
   else if (root === onlineEl || root === endEl) toMenu();
   else if (root === pauseEl) resume();
+  else if (root === svEndEl) { svEndEl.hidden = true; toMenu(); }   // Survivor : B = Retour (sur le choix des cartes, B ne fait rien)
   else if (root === soloEl) closeSolo();
   else if (root === helpEl) closeHelp();
   else if (root === ranksEl) closeRanks();
@@ -17921,6 +17923,8 @@ function pollPads() {
     } else if (root === vsEl) {
       releasePad(code, st);
       if (hit(0) || hit(1) || hit(pb.pause)) vsSkip();   // écran VS : n'importe quel bouton le passe
+    } else if (root && (root === svPickEl || root === svEndEl) && now - svPadT < 450) {
+      releasePad(code, st);
     } else if (root) {
       releasePad(code, st);
       // croix ou stick : déplacer la sélection (avec répétition si on maintient)
@@ -17934,7 +17938,7 @@ function pollPads() {
         if (el && root.contains(el) && el !== document.body) el.click();
         else navMove(root, 'down');
       } else if (hit(1)) navBack(root);
-      else if (hit(pb.pause)) { if (root === menuEl) menuSearch(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) { if (campEl.classList.contains('hub')) { const el = document.activeElement; if (el && el.tagName === 'BUTTON' && campEl.contains(el)) el.click(); else campOpenCh(campCur()); } else startCamp(campSel); } else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); }
+      else if (hit(pb.pause)) { if (root === menuEl) menuSearch(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) { if (campEl.classList.contains('hub')) { const el = document.activeElement; if (el && el.tagName === 'BUTTON' && campEl.contains(el)) el.click(); else campOpenCh(campCur()); } else startCamp(campSel); } else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); else if (root === svEndEl) svStart(); }
       // campagne : LB / RB passent au défi précédent / suivant
       else if (root === scrollEl && (hit(4) || hit(5))) scrStep(hit(4) ? -1 : 1);
       else if (root === campEl && !campEl.classList.contains('hub') && (hit(4) || hit(5))) { document.body.classList.add('pad-nav'); campPick(campSel + (hit(4) ? -1 : 1), true); }
