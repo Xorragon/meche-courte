@@ -2933,7 +2933,7 @@ function resetPlayer(p) {
   p.alive = true; p.deathT = 0; p.deadTick = 0; p.phase = 0; p.moving = false; p.bombQueued = false;
   if (p.ai) { p.ai.path = []; p.ai.cd = 0.25 + p.id * 0.1 + Math.random() * 0.1; p.ai.sig = -1; p.ai.stuck = 0; p.ai.goal = -1; p.ai.nb = shuffled(NB); p.ai.plan = null; p.ai.combo = null; p.ai.stopB = null; p.ai.seen = new WeakMap(); p.ai.pend = false; p.ai.deep = false; }
 }
-const speedOf = p => (BASE_SPEED + SPEED_STEP * p.speedLv) * (p.spMul || 1);
+const speedOf = p => (BASE_SPEED + SPEED_STEP * p.speedLv) * (p.spMul || 1) * (p.svRun || 1);   // svRun : boss de Survivor qui te rattrape
 
 function newRound() {
   warmSprites();
@@ -4885,6 +4885,8 @@ function njPuff(x, y, n = 10) {
 function njText(p, text, color = '#e6d6ff', size = 17) { addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 44, vx: 0, vy: -32, life: 1, max: 1, size, color, text }); }
 // déplacement : il garde ses distances et cherche à s'aligner avec le joueur (pour ses shurikens)
 function njThink(p, near, far) {
+  if (G.sv) { near = Math.max(1, near - 1); far = Math.max(near + 1, far - 1); }   // Survivor : les boss te collent davantage (demande du joueur : « qu'ils essaient de nous suivre »)
+  const reach = G.sv ? 20 : 12;
   const ai = p.ai, sx = Math.round(p.x), sy = Math.round(p.y), sk = idx(sx, sy), step = 1 / speedOf(p), off = Math.abs(p.x - sx) + Math.abs(p.y - sy);
   const me = G.players[0], D = computeDanger(null);
   if (D.S[sk] !== Infinity) {
@@ -4903,7 +4905,7 @@ function njThink(p, near, far) {
     if (press && (press.mdx ? y === press.y : x === press.x)) sc -= 2.5;   // pas dans l'axe de la bombe qui le pousse
     if (k === sk) sc += press ? -6 : 0.4;
     if (sc > bs) { bs = sc; best = k; }
-    if (dist[k] >= 12) continue;
+    if (dist[k] >= reach) continue;
     for (const [dx, dy] of ai.nb) {
       const nx = x + dx, ny = y + dy, nk = idx(nx, ny);
       if (prev[nk] !== -2 || !passableAI(nk, -1) || D.S[nk] !== Infinity) continue;
@@ -12239,7 +12241,7 @@ function svTick(dt) {
   const mk = idx(Math.round(me.x), Math.round(me.y));
   S.flowT -= dt; if (S.flowT <= 0 || mk !== S.flowK) { S.flowT = 0.2; S.flowK = mk; svFlow(mk); }
   svSpawnTick(dt); svMobsTick(dt); if (!me.alive) return;
-  if (G.nj) { G.nj.svT = Math.max(0, (G.nj.svT || 0) - dt); if (!G.nj.p.alive) svBossDown(); }
+  if (G.nj) { G.nj.svT = Math.max(0, (G.nj.svT || 0) - dt); if (!G.nj.p.alive) svBossDown(); else { const o = G.nj.p, d = Math.abs(o.x - me.x) + Math.abs(o.y - me.y); o.svRun = d > 5 ? 1.35 : 1; } }   // loin de toi : le boss presse le pas
   svWeapons(dt); svDropsTick(dt);
   if (S.p.regen) { S.regenT += dt; const per = [40, 32, 25, 20, 15][S.p.regen - 1]; if (S.regenT >= per) { S.regenT = 0; if (S.hp < S.hpMax) { S.hp++; njText(me, '+1 PV', '#8ef0a0', 15); } } }
   for (let i = S.bolts.length - 1; i >= 0; i--) if ((S.bolts[i].t -= dt) <= 0) S.bolts.splice(i, 1);
