@@ -2237,6 +2237,8 @@ const FRAMES = [
   { lv: 60, name: 'Flamme', c: '#ffa060' }, { lv: 70, name: 'Orage', c: '#9ad8ff' }, { lv: 80, name: 'Brasier', c: '#ffb46a' },
   { lv: 90, name: 'Galaxie', c: '#a8c4ff' }, { lv: 100, name: 'Légende', c: '#ffe08a' }];
 // Galaxie (niveau 90) : une galaxie en spirale et un ciel d'étoiles placées au hasard, dessinés une fois (variables CSS --fr-gal, --fr-stars)
+// Aura Prisme : version à l'essai, choisie dans l'adresse (jeu.html?prisme=e) ; c par défaut
+const PRISME_V = (() => { try { return (new URLSearchParams(location.search).get('prisme') || 'c').toLowerCase(); } catch (e) { return 'c'; } })();
 let FLAME_SHEET = null;   // planche de 8 images de flamme (32 × 48), aussi utilisée par l'aura Brasier en jeu
 (function frameArt() {
   try {
@@ -10657,25 +10659,32 @@ function drawAura(c, x, y, tier, t, front, seed) {
         auraOrbit(c, 7, t, 1.5, 24, 8, -8, '255,235,255', 2, false, true);
       } else { auraOrbit(c, 7, t, 1.5, 24, 8, -8, '255,235,255', 2, true, true); auraMotes(c, 6, t, '215,190,255', 0.3, 18, 58, 1.3, seed, true); }
       break;
-    case 9: { // Prisme : anneau arc-en-ciel et éclats colorés
-      const hue = t * 90 + seed * 40;
-      if (!front) {
-        for (let i = 0; i < 24; i++) {
-          c.strokeStyle = `hsla(${(hue + i * 15) % 360},100%,65%,.85)`; c.lineWidth = 2.4;
-          c.beginPath(); c.ellipse(0, 15, 20, 7, 0, i * TAU / 24, (i + 1.15) * TAU / 24); c.stroke();
+    case 9: { // Prisme : essai de 2 versions (2026-12-14) : C = deux rubans arc-en-ciel qui s'enroulent en montant (par défaut), E = anneau de verre arc-en-ciel incliné qui tourne (jeu.html?prisme=e)
+      const hue = t * 90 + seed * 40, star = (x, y, r, a) => { if (r <= 0.05 || a <= 0) return; c.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * .22, y - r * .22); c.lineTo(x + r, y); c.lineTo(x + r * .22, y + r * .22); c.lineTo(x, y + r); c.lineTo(x - r * .22, y + r * .22); c.lineTo(x - r, y); c.lineTo(x - r * .22, y - r * .22); c.closePath(); c.fill(); };
+      if (!front) for (let i = 0; i < 24; i++) { c.strokeStyle = `hsla(${(hue + i * 15) % 360},100%,65%,.45)`; c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 15, 19, 6.5, 0, i * TAU / 24, (i + 1.1) * TAU / 24); c.stroke(); }
+      if (PRISME_V === 'e') {
+        const rx = 23, ry = 8, cy = -10, tilt = 0.25 * Math.sin(t * .8 + seed);
+        if (!front) auraGlow(c, 0, -10, 24, 30, '210,190,255', 0.2);
+        c.save(); c.translate(0, cy); c.rotate(tilt);
+        for (let i = 0; i < 48; i++) {
+          const a0 = i * TAU / 48 + t * 1.2, z = Math.sin(a0); if ((z > 0) !== front) continue;
+          c.strokeStyle = `hsla(${(i * 7.5 + hue * 1.3) % 360},100%,${front ? 70 : 60}%,${front ? .95 : .55})`; c.lineWidth = front ? 2.4 : 1.8;
+          c.beginPath(); c.ellipse(0, 0, rx, ry, 0, a0, a0 + TAU / 48 * 1.15); c.stroke();
         }
-        const h0 = hue % 360;
-        c.save(); c.translate(0, -10); c.scale(1, 32 / 26);
-        const g = c.createRadialGradient(0, 0, 0, 0, 0, 26); g.addColorStop(0, `hsla(${h0},100%,60%,.55)`); g.addColorStop(1, `hsla(${(h0 + 120) % 360},100%,60%,0)`);
-        c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(-26, -26, 52, 52); c.restore();
+        if (front) { const k = Math.floor(t * 1.5); for (let i = 0; i < 2; i++) { const ph = (t * 1.5 + i * .5) % 1, aa = (k + i) * 2.3 + seed; star(Math.cos(aa) * rx, Math.sin(aa) * ry, 3.5 * Math.sin(ph * Math.PI), .95 * Math.sin(ph * Math.PI)); } }
+        c.restore();
+      } else {
+        c.lineCap = 'round';
+        for (let k = 0; k < 2; k++) {
+          let px = 0, py = 0;
+          for (let j = 0; j <= 40; j++) {
+            const s2 = j / 40, a = t * 2.4 + seed + s2 * TAU * 1.1 + k * Math.PI, z = Math.sin(a), x = Math.cos(a) * (20 - s2 * 5), y = 14 - s2 * 48 + z * 6;
+            if (j && (z > 0) === front) { c.strokeStyle = `hsla(${(hue * 1.3 + s2 * 300 + k * 180) % 360},100%,66%,${(Math.sin(s2 * Math.PI) * .95).toFixed(3)})`; c.lineWidth = 2.8 * (1 - s2 * .6); c.beginPath(); c.moveTo(px, py); c.lineTo(x, y); c.stroke(); }
+            px = x; py = y;
+          }
+        }
+        if (front) for (let i = 0; i < 4; i++) { const ph = (t * .7 + i / 4 + seed) % 1; star(Math.cos(i * 2.3 + t) * 18, 12 - ph * 50, 2.2, .8 * Math.sin(ph * Math.PI)); }
       }
-      for (let i = 0; i < 5; i++) {
-        const a = t * 2 + i * TAU / 5, z = Math.sin(a); if ((z > 0) !== front) continue;
-        const px = Math.cos(a) * 21, py = -10 + z * 7 + Math.sin(t * 3 + i) * 3;
-        c.fillStyle = `hsla(${(hue + i * 72) % 360},100%,70%,.95)`;
-        c.beginPath(); c.moveTo(px, py - 4.5); c.lineTo(px + 2.6, py + 2.2); c.lineTo(px - 2.6, py + 2.2); c.closePath(); c.fill();
-      }
-      if (front) for (let i = 0; i < 6; i++) { const ph = (t * 0.6 + i / 6 + seed) % 1; c.fillStyle = `hsla(${(hue + i * 60) % 360},100%,75%,${(Math.sin(ph * Math.PI) * 0.9).toFixed(3)})`; c.beginPath(); c.arc(Math.sin(i * 9.3 + seed) * 15, 14 - ph * 58, 1.3, 0, TAU); c.fill(); }
       break;
     }
     case 10: { // Divine : rayons dorés, auréole, lumière blanche
