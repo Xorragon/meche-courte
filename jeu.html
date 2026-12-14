@@ -11927,7 +11927,8 @@ function svInit() {
   for (let k = 0; k < G.grid.length; k++) if (G.grid[k] === CRATE && Math.random() < 0.7) { G.grid[k] = EMPTY; G.hidden[k] = -1; }
   const H = hdInit(), me = G.players[0];   // même départ que la marée de Glouboums : au milieu d'un espace dégagé
   return {
-    mobs: [], drops: [], bolts: [], t: 0, kills: 0, dmg: 1, lv: 1, xp: 0, hp: SV_HP, hpMax: SV_HP, w: { drop: 1 }, p: {}, evo: {}, rr: 2, pend: 0, chest: 0,
+    mobs: [], drops: [], bolts: [], t: 0, kills: 0, dmg: 1, lv: 1, xp: 0, hp: SV_HP, hpMax: SV_HP, w: {}, p: {},   // aucune arme au départ : tu les choisis aux niveaux
+    evo: {}, rr: 2, pend: 0, chest: 0,
     own: { id: 0, active: 0, pal: me.pal, skin: me.skin, cs: me.cs }, boomOwn: H.owner,
     dist: new Int16Array(COLS * ROWS).fill(-1), occ: new Uint16Array(COLS * ROWS), flowT: 0, flowK: -1, spawnT: 0.6, cd: {}, regenT: 0, ang: 0,
     lastK: idx(Math.round(me.x), Math.round(me.y)), nextElite: 60, nextRing: 120, king: false, dark: false, won: false, endT: 0, ended: false, vac: 0, sndT: 0, rowsM: null,
@@ -11939,7 +11940,7 @@ function svStart() {
   G.camp = { i: -1, surv: true, name: 'La Grande Marée', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-  newRound(); setupHud();
+  newRound(); setupHud(); me.kick = true;
   for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, abEl, svPickEl, svEndEl]) el.hidden = true;
   blurActive();
 }
@@ -12046,6 +12047,12 @@ function svMove(m, dt) {
 }
 function svMobsTick(dt) {
   const S = G.sv, me = G.players[0];
+  // une bombe poussée qui touche un ennemi explose aussitôt
+  for (const b of G.bombs) {
+    if (!(b.mdx || b.mdy) || b.timer <= 0) continue;
+    const bx = b.x + b.mdx * b.prog, by = b.y + b.mdy * b.prog;
+    if (S.mobs.some(m => m.plop <= 0 && !SV_MOB[m.type].dark && Math.abs(m.x - bx) < 0.75 && Math.abs(m.y - by) < 0.75)) b.timer = 0;
+  }
   for (let i = S.mobs.length - 1; i >= 0; i--) {
     const m = S.mobs[i]; if (!m) continue;
     const D = SV_MOB[m.type]; m.ph += dt; if (m.flash > 0) m.flash -= dt; if (m.burn > 0) m.burn -= dt; if (m.orbT > 0) m.orbT -= dt;
