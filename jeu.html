@@ -10835,13 +10835,15 @@ function flameCol(li, k) {
   const h = Math.round(((G.t * 140 + (k % COLS) * 30 + ((k / COLS) | 0) * 30) % 360) / 15) * 15;
   return li ? `hsl(${h + 30},100%,70%)` : `hsla(${h},100%,55%,.95)`;
 }
-function drawFlames(c) {
+function drawFlames(c, sel) {   // sel (Survivor) : 1 = seulement la traînée de feu (sous les persos), 2 = tout sauf elle
+  const TF = sel && G.sv ? G.sv.trailF : null;
   for (let li = 0; li < FLAME_LAYERS.length; li++) {
     const lw = FLAME_LAYERS[li][0]; let cur = '';
     const V = G.view;
     for (let k = 0; k < N; k++) {
       const ft = G.flameT[k]; if (ft <= 0) continue;
       const bits = G.flameBits[k]; if (!bits) continue;
+      if (TF && (sel === 1) !== !!TF[k]) continue;
       if (V) { const fx_ = k % COLS, fy_ = (k / COLS) | 0; if (fx_ < V.x0 || fx_ > V.x1 || fy_ < V.y0 || fy_ > V.y1) continue; }
       const col = flameCol(li, k); if (col !== cur) { c.fillStyle = col; cur = col; }
       // flammes longues (souffle de la giga bombe) : pleine taille jusqu'à leurs dernières 0,55 s
@@ -11031,6 +11033,7 @@ function render() {
   for (const p of G.players) { if (!p.npc && (p.alive || p.deathT < 1)) heroRows[clamp(Math.round(p.y), 0, ROWS - 1)].push(p); }
 
   const defer = RENDER_DEFER;
+  if (G.sv) drawFlames(c, 1);   // Survivor : la traînée de feu passe derrière les persos et les ennemis
   for (let y = vy0; y <= vy1; y++) {
     // blocs de la rangée : copiés pixel pour pixel (transformation neutre), le reste est remis à après
     c.setTransform(1, 0, 0, 1, 0, 0); defer.length = 0;
@@ -11097,7 +11100,7 @@ function render() {
     if (G.dk && y === DK_Y1) drawDk(c, t);
   }
 
-  drawFlames(c);
+  drawFlames(c, G.sv ? 2 : 0);
   if (G.asc) ascDrawTop(c, t);
   if (G.lab) drawLabTop(c, t);
   if (G.mode === 'br') {
