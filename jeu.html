@@ -1230,7 +1230,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny admin-pill" type="button" id="sv-pill" hidden title="Mode test (admin) : survivors">🌊 La Grande Marée</button>
+      <button class="ghost tiny admin-pill" type="button" id="sv-pill" hidden title="Mode test (admin)">🌊 Survivor</button>
       <button class="ghost tiny admin-pill" type="button" id="mapv2-pill" hidden title="Décor de test (mode admin seulement) : cliquer pour comparer avec l'ancien">🗺️ Décor test</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
@@ -1350,7 +1350,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div class="box ranksbox">
     <p class="kicker" id="ranks-kick">En ligne</p>
     <h2 id="ranks-title">Classement Elo</h2>
-    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button></div>
+    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button><button type="button" role="tab" data-rk="sv" id="rk-tab-sv" hidden>🌊 Survivor</button></div>
     <p class="rule" id="ranks-status" role="status"></p>
     <div id="ranks-main">
     <table class="ranktable">
@@ -1520,11 +1520,12 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 </div>
 <div id="sv-end" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sve-title">
   <div class="box ab-box sv-box">
-    <p class="kicker">La Grande Marée</p>
+    <p class="kicker">Survivor</p>
     <h2 id="sve-title">Tu as tenu 05:00</h2>
     <p class="ab-sub" id="sve-sub"></p>
+    <p class="ab-sub" id="sve-rank" role="status"></p>
     <div class="ab-mine" id="sve-mine"></div>
-    <div class="row"><button class="cta" id="sve-again" type="button">Rejouer <kbd>Entrée</kbd></button><button class="ghost" id="sve-back" type="button">Retour <kbd>Échap</kbd></button></div>
+    <div class="row"><button class="cta" id="sve-again" type="button">Rejouer <kbd>Entrée</kbd></button><button class="ghost" id="sve-board" type="button">🏆 Classement</button><button class="ghost" id="sve-back" type="button">Retour <kbd>Échap</kbd></button></div>
   </div>
 </div>
 <div id="ab-hud" hidden aria-live="polite"></div>
@@ -11143,7 +11144,7 @@ function render() {
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('volcano')) drawBanner(c, 'Le volcan se réveille !', 'Tiens 1 minute sous la pluie de lave', '#f3e5c0', (1.7 - tt) * 6);
-    else if (tt > 0.55 && campFlag('surv')) drawBanner(c, 'La Grande Marée', 'Tiens le plus longtemps possible : tes bombes ne te blessent pas', '#9fe6ff', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('surv')) drawBanner(c, 'Survivor', 'Tiens le plus longtemps possible : tes bombes ne te blessent pas', '#9fe6ff', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('horde')) drawBanner(c, 'La marée de Glouboums', `Souffles-en ${HD_GOAL} : s'ils te touchent, ils explosent !`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve les 3 clés, puis la sortie. Gare à la Momie !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
@@ -11939,7 +11940,7 @@ function svInit() {
 function svStart() {
   Sfx.init(); RUN.on = false; AB.on = false;
   G.mode = 'match'; G.paused = false;
-  G.camp = { i: -1, surv: true, name: 'La Grande Marée', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
+  G.camp = { i: -1, surv: true, name: 'Survivor', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
   newRound(); setupHud(); me.kick = true;
@@ -12284,10 +12285,43 @@ function svEnd() {
   $('#sve-title').textContent = S.won ? 'Tu as tenu 15 minutes !' : `Tu as tenu ${mm}`;
   $('#sve-sub').textContent = `Niveau ${S.lv} · ${fmtN(S.kills)} Glouboums soufflés · ${rec ? 'nouveau record !' : `record : ${String(Math.floor(best.t / 60)).padStart(2, '0')}:${String(Math.floor(best.t % 60)).padStart(2, '0')}`}`;
   $('#sve-mine').innerHTML = svMine();
+  svSubmit(Math.round(t * 1000), S.kills, S.lv);
   svEndEl.hidden = false; Sfx.play(S.won ? 'win' : 'death');
   try { $('#sve-again').focus({ preventScroll: true }); } catch (e) {}
 }
 $('#sve-again').addEventListener('click', svStart);
+$('#sve-board').addEventListener('click', () => { svEndEl.hidden = true; toMenu(); openRanks('sv'); });
+// classement Survivor : meilleur temps tenu, puis victimes (mc_surv_put / mc_surv_board)
+async function svSubmit(ms, kills, lv) {
+  const st = $('#sve-rank'); st.textContent = '';
+  if (settings.fresh || ms < 1000) return;
+  st.textContent = 'Classement : envoi…';
+  try {
+    if (!settings.account) await ensureAccount().catch(() => {});
+    const a = settings.account; if (!a) throw new Error('compte');
+    const r = await rpc('mc_surv_put', { p_id: a.id, p_secret: a.secret, p_ms: ms, p_kills: kills, p_lv: lv, p_skin: CHARS[settings.skin] ? CHARS[settings.skin].key : null });
+    if (!r || r.error) throw new Error('refus');
+    st.textContent = r.better ? `Classement : ${ordinal(r.rank)} sur ${r.total}` : `Classement : ton meilleur reste ${svFmt(r.ms)} (${ordinal(r.rank)} sur ${r.total})`;
+  } catch (e) { st.textContent = "Le classement n'est pas joignable pour l'instant."; }
+}
+const svFmt = ms => { const t = Math.floor(ms / 1000); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+async function loadSvBoard(st, body, tok) {
+  try {
+    if (!settings.account) await ensureAccount().catch(() => {});
+    const d = await rpc('mc_surv_board', { p_id: myAid() || null });
+    if (tok !== ranksTok) return;
+    if (!d || d.error) throw new Error('board');
+    const row = (p, me) => rankRow(body, p, me, [p.rank ? ordinal(p.rank) : '–', p.name, svFmt(p.ms), fmtN(p.kills), p.lv]);
+    d.top.forEach((p, n) => row({ ...p, rank: n + 1 }, p.id === myAid()));
+    if (d.me && !d.top.some(p => p.id === d.me.id)) {
+      const gap = document.createElement('tr'); gap.className = 'gap'; gap.innerHTML = '<td colspan="6">⋯</td>'; body.appendChild(gap);
+      row(d.me, true);
+    }
+    st.textContent = d.total ? '' : "Personne n'a encore de score.";
+  } catch (e) {
+    if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
+  }
+}
 $('#sve-back').addEventListener('click', () => { svEndEl.hidden = true; toMenu(); });
 // ---- dessin : orbes et ennemis rangée par rangée (comme les persos), étincelles et éclairs par-dessus
 function svDrawRow(c, y, t, first, last) {   // first / last : 1re et dernière rangée visibles à l'écran
@@ -12737,7 +12771,7 @@ function pause() {
     return;
   }
   syncCamBtn();
-  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.surv ? 'La Grande Marée' : G.camp && G.camp.abyss ? `L'Abîme · étage ${AB.floor}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
+  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.surv ? 'Survivor' : G.camp && G.camp.abyss ? `L'Abîme · étage ${AB.floor}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
   $('#pause-retry').hidden = !G.camp || !!G.camp.abyss || !!G.camp.surv;   // campagne : on peut recommencer le défi tout de suite
   $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : G.camp && G.camp.abyss ? 'Abandonner la descente' : 'Quitter la partie';
   G.paused = true; pauseEl.hidden = false;
@@ -15685,8 +15719,10 @@ function renderEloBadge() {
 let ranksTab = 'elo', ranksFrom = 'menu', ranksTok = 0, ranksCh = 0;
 const ELO_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Elo</th><th scope="col">Parties</th><th scope="col">Victoires</th><th scope="col"><span class="sr">Ami</span></th>';
 const RUN_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps</th><th scope="col">Ratés</th><th scope="col">Le</th><th scope="col"><span class="sr">Ami</span></th>';
+const SV_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps tenu</th><th scope="col">Victimes</th><th scope="col">Niveau</th><th scope="col"><span class="sr">Ami</span></th>';
 function openRanks(tab, from) {
-  ranksTab = Number.isInteger(tab) ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
+  ranksTab = Number.isInteger(tab) || tab === 'sv' ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
+  $('#rk-tab-sv').hidden = !settings.admin && ranksTab !== 'sv';   // Survivor : en test, mode admin
   ranksFrom = from || 'menu'; ranksEl.dataset.from = ranksFrom; if (Number.isInteger(tab)) ranksCh = tab;   // la musique de la campagne continue
   RB = null; rsShow(false);
   menuEl.hidden = true; campEl.hidden = true; ranksEl.hidden = false;
@@ -15694,14 +15730,14 @@ function openRanks(tab, from) {
   loadRanks();
 }
 function loadRanks() {
-  const tok = ++ranksTok, st = $('#ranks-status'), body = $('#ranks-body'), run = ranksTab !== 'elo';
+  const tok = ++ranksTok, st = $('#ranks-status'), body = $('#ranks-body'), run = Number.isInteger(ranksTab), sv = ranksTab === 'sv';
   $('#ranks-tabs').querySelectorAll('button').forEach(t => t.setAttribute('aria-selected', String(t.dataset.rk === String(ranksTab))));
-  $('#ranks-kick').textContent = run ? 'Classement du contre-la-montre' : 'En ligne';
-  $('#ranks-title').textContent = run ? `Campagne ${ranksTab + 1}` : 'Classement Elo';
-  $('#ranks-head').innerHTML = run ? RUN_HEAD : ELO_HEAD;
+  $('#ranks-kick').textContent = run ? 'Classement du contre-la-montre' : sv ? 'Classement' : 'En ligne';
+  $('#ranks-title').textContent = run ? `Campagne ${ranksTab + 1}` : sv ? 'Survivor' : 'Classement Elo';
+  $('#ranks-head').innerHTML = run ? RUN_HEAD : sv ? SV_HEAD : ELO_HEAD;
   st.textContent = 'Chargement…'; body.innerHTML = '';
   if (!RB || RB.ch !== ranksTab) { RB = null; rsShow(false); } $('#ranks-stats-btn').hidden = !RB;
-  return run ? loadRunBoard(ranksTab, st, body, tok) : loadEloBoard(st, body, tok);
+  return run ? loadRunBoard(ranksTab, st, body, tok) : sv ? loadSvBoard(st, body, tok) : loadEloBoard(st, body, tok);
 }
 // une ligne du classement : portrait de son perso favori dans le cadre de son rang, clic = son profil
 function rankRow(body, p, me, cells) {
@@ -15826,7 +15862,7 @@ function closeRanks() {
   if (ranksFrom === 'camp') { campEl.hidden = false; if (campEl.classList.contains('hub')) campShowHub(ranksCh, true); else renderCamp(); return; }
   menuEl.hidden = false; try { $('#btn-ranks').focus({ preventScroll: true }); } catch (e) {}
 }
-$('#ranks-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => { ranksTab = t.dataset.rk === 'elo' ? 'elo' : +t.dataset.rk; loadRanks(); }));
+$('#ranks-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => { const v = t.dataset.rk; ranksTab = v === 'elo' || v === 'sv' ? v : +v; loadRanks(); }));
 /* ---------- Profil public : publié par chaque joueur (sans texte libre), visible depuis le classement ---------- */
 var pubT = 0;   // var : saveSettings peut l'appeler très tôt
 function pubOf() {
