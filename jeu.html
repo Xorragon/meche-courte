@@ -2237,6 +2237,7 @@ const FRAMES = [
   { lv: 60, name: 'Flamme', c: '#ffa060' }, { lv: 70, name: 'Orage', c: '#9ad8ff' }, { lv: 80, name: 'Brasier', c: '#ffb46a' },
   { lv: 90, name: 'Galaxie', c: '#a8c4ff' }, { lv: 100, name: 'Légende', c: '#ffe08a' }];
 // Galaxie (niveau 90) : une galaxie en spirale et un ciel d'étoiles placées au hasard, dessinés une fois (variables CSS --fr-gal, --fr-stars)
+let FLAME_SHEET = null;   // planche de 8 images de flamme (32 × 48), aussi utilisée par l'aura Brasier en jeu
 (function frameArt() {
   try {
     const rnd = (a => () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; })(90);
@@ -2334,6 +2335,7 @@ const FRAMES = [
     };
     bolt(15, -4, 88, 1.7, 0);
     const root = document.documentElement.style;
+    FLAME_SHEET = fl;
     root.setProperty('--fr-crys', `url(${cr.toDataURL()})`); root.setProperty('--fr-flame', `url(${fl.toDataURL()})`); root.setProperty('--fr-bolt', `url(${bo.toDataURL()})`);
     root.setProperty('--fr-gal', `url(${g.toDataURL()})`); root.setProperty('--fr-stars', `url(${st.toDataURL()})`);
     root.setProperty('--fr-rays', `url(${sun.toDataURL()})`); root.setProperty('--fr-dust', `url(${du.toDataURL()})`);
@@ -10580,6 +10582,12 @@ function auraFlames(c, t, n, rx, ry, hMax, front, seed) {
   for (let i = 0; i < n; i++) {
     const a = i * TAU / n + seed, z = Math.sin(a);
     if ((z > 0) !== front) continue;
+    if (FLAME_SHEET) {   // vraies flammes animées image par image (les mêmes que le cadre Flamme de la Collection), chacune à son rythme
+      const bx = Math.cos(a) * rx, by = 15 + z * ry + 1.5, h = hMax * (0.82 + 0.18 * Math.sin(t * 5.3 + i * 1.9)), w = h * 32 / 48;
+      const fr = Math.floor(t * (10 + (i % 3) * 1.5) + i * 2.37) & 7;
+      c.drawImage(FLAME_SHEET, fr * 32, 0, 32, 48, bx - w / 2, by - h, w, h);
+      continue;
+    }
     const bx = Math.cos(a) * rx, by = 15 + z * ry, f = 0.6 + 0.4 * Math.sin(t * 13 + i * 2.7) * Math.sin(t * 7.3 + i), h = hMax * f;
     const g = c.createLinearGradient(0, by, 0, by - h); g.addColorStop(0, 'rgba(235,60,10,.9)'); g.addColorStop(0.5, 'rgba(255,140,20,.8)'); g.addColorStop(1, 'rgba(255,230,120,0)');
     c.fillStyle = g; c.beginPath(); c.moveTo(bx - 5, by);
