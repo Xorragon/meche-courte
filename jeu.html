@@ -1234,7 +1234,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny" type="button" id="mapv2-pill" title="Essayer le nouveau décor (cliquer pour passer de l'un à l'autre)">🗺️ Décor test</button>
+      <button class="ghost tiny" type="button" id="mapv2-pill" title="Changer de décor : Base, Forêt, Canyon, Ruines">🗺️ Décor : Base</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
   </div>
@@ -9944,7 +9944,10 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
 /* ---------- Test de décor « v2 » (2026-12-11), seulement en mode admin : blocs plus détaillés et plus en relief (biseaux,
    briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
    et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
-const mapV2 = () => settings.mapV2 === true;   // 2026-12-14 : décor de base par défaut ; chacun peut essayer le nouveau avec le bouton « Décor test »
+// 2026-12-15 : décors au choix (bouton « 🗺️ Décor » de l'accueil, pour tout le monde) ; le décor de base reste celui par défaut
+const DECOR_THEMES = ['', 'foret', 'canyon', 'ruines'], DECOR_NAMES = { '': 'Base', foret: 'Forêt', canyon: 'Canyon', ruines: 'Ruines' };
+const decorTheme = () => DECOR_THEMES.includes(settings.decor) ? settings.decor : settings.mapV2 === true ? 'foret' : '';
+const mapV2 = () => decorTheme() !== '';
 // un biseau : face du dessus d'un bloc, avec arête claire en haut et à gauche, sombre en bas et à droite
 function bevelTop(c, x, y, w, h, rad, base, hi, lo, inset = 4) {
   rr(c, x, y, w, h, rad); c.fillStyle = base; c.fill();
@@ -10070,18 +10073,23 @@ function drawStone2(c, r) {
 }
 // sol : dalles d'herbe biseautées (arête claire en haut à gauche, sombre en bas à droite), touffes ombrées, trèfles,
 // cailloux, et ombres portées des murs et des piliers (sur l'arène classique)
+// couleurs du sol selon le décor (le Canyon a un sol de sable)
+const GROUND_PAL = {
+  foret: { t: ['#8fc663', '#84bd58', '#7bb551', '#71ab48'], edge: 'rgba(20,50,10,.16)', lit: 'rgba(220,240,140,.14)', dim: 'rgba(30,70,25,.14)', shade: 'rgba(10,30,5,.30)', tuft: ['rgba(48,96,30,.55)', 'rgba(200,236,140,.5)'], clover: 18, flowers: 46 },
+  canyon: { t: ['#e2c08a', '#d8b47c', '#d3ad73', '#c9a066'], edge: 'rgba(110,70,25,.16)', lit: 'rgba(255,240,200,.16)', dim: 'rgba(130,80,30,.14)', shade: 'rgba(80,45,10,.28)', tuft: ['rgba(140,110,50,.55)', 'rgba(245,225,170,.5)'], clover: 0, flowers: 6 },
+};
 function drawGround2(c, seed, gc = COLS, gr = ROWS, spawns = true) {
-  const r = mulberry(seed ^ 0x2c1b3c6d), W = gc * T, H = gr * T;
+  const r = mulberry(seed ^ 0x2c1b3c6d), W = gc * T, H = gr * T, P = GROUND_PAL[decorTheme()] || GROUND_PAL.foret;
   for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++) {
     const px = x * T, py = y * T, odd = (x + y) & 1;
-    const g = c.createLinearGradient(px, py, px + T, py + T); g.addColorStop(0, odd ? '#8fc663' : '#84bd58'); g.addColorStop(1, odd ? '#7bb551' : '#71ab48');
+    const g = c.createLinearGradient(px, py, px + T, py + T); g.addColorStop(0, odd ? P.t[0] : P.t[1]); g.addColorStop(1, odd ? P.t[2] : P.t[3]);
     c.fillStyle = g; c.fillRect(px, py, T, T);
     c.fillStyle = 'rgba(255,255,255,.10)'; c.fillRect(px, py, T, 1.5); c.fillRect(px, py, 1.5, T);
-    c.fillStyle = 'rgba(20,50,10,.16)'; c.fillRect(px, py + T - 1.5, T, 1.5); c.fillRect(px + T - 1.5, py, 1.5, T);
+    c.fillStyle = P.edge; c.fillRect(px, py + T - 1.5, T, 1.5); c.fillRect(px + T - 1.5, py, 1.5, T);
   }
   for (let i = 0; i < 20; i++) {
     const x = r() * W, y = r() * H, rad = 50 + r() * 100, g = c.createRadialGradient(x, y, 0, x, y, rad);
-    const light = r() < 0.5; g.addColorStop(0, light ? 'rgba(220,240,140,.14)' : 'rgba(30,70,25,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    const light = r() < 0.5; g.addColorStop(0, light ? P.lit : P.dim); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
   if (spawns) for (const [sx, sy] of [0, 1, 2, 3].map(spawnOf)) {   // départs : terre battue
@@ -10091,24 +10099,24 @@ function drawGround2(c, seed, gc = COLS, gr = ROWS, spawns = true) {
   }
   // ombres portées des blocs fixes (vers le bas à droite) : seulement sur l'arène classique, dont la grille est connue
   if (gc === COLS && gr === ROWS && G.grid && G.grid.length === COLS * ROWS) {
-    c.save(); c.filter = 'blur(5px)'; c.fillStyle = 'rgba(10,30,5,.30)';
+    c.save(); c.filter = 'blur(5px)'; c.fillStyle = P.shade;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL) c.fillRect(x * T + 8, y * T + 10, T, T); }
     c.restore();
   }
   c.lineCap = 'round';
   for (let i = 0; i < 620; i++) {   // touffes d'herbe : un trait sombre, un trait clair
     const x = r() * W, y = r() * H, h = 3 + r() * 3;
-    c.strokeStyle = 'rgba(48,96,30,.55)'; c.lineWidth = 1.4;
+    c.strokeStyle = P.tuft[0]; c.lineWidth = 1.4;
     c.beginPath(); c.moveTo(x - 2.4, y + 2.5); c.lineTo(x - 3.4, y - h * 0.6); c.moveTo(x, y + 2.5); c.lineTo(x + 0.4, y - h); c.moveTo(x + 2.4, y + 2.5); c.lineTo(x + 3.8, y - h * 0.5); c.stroke();
-    c.strokeStyle = 'rgba(200,236,140,.5)'; c.lineWidth = 0.8;
+    c.strokeStyle = P.tuft[1]; c.lineWidth = 0.8;
     c.beginPath(); c.moveTo(x - 0.4, y + 2); c.lineTo(x, y - h + 1); c.stroke();
   }
-  for (let i = 0; i < 18; i++) {   // trèfles
+  for (let i = 0; i < P.clover; i++) {   // trèfles
     const x = r() * W, y = r() * H;
     for (let j = 0; j < 3; j++) { const a = j * TAU / 3 - Math.PI / 2; c.fillStyle = j ? '#5c9e38' : '#6db446'; c.beginPath(); c.arc(x + Math.cos(a) * 2.4, y + Math.sin(a) * 2.4, 2.3, 0, TAU); c.fill(); }
   }
   const petals = ['#fff7e6', '#ffd166', '#ffb3c1', '#c9b6ff'];
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < P.flowers; i++) {
     const x = r() * W, y = r() * H; c.fillStyle = 'rgba(20,50,10,.25)'; ell(c, x + 1, y + 2.4, 3.6, 1.6); c.fill();
     c.fillStyle = petals[(r() * petals.length) | 0];
     for (let j = 0; j < 5; j++) { const a = j * TAU / 5 + 0.4; c.beginPath(); c.arc(x + Math.cos(a) * 2.2, y + Math.sin(a) * 2.2, 1.6, 0, TAU); c.fill(); }
@@ -10988,13 +10996,27 @@ function makeSprite(w, h, ox, oy, fn) {
 }
 // décor test : images dessinées par le joueur (assets/decor), posées sur le bas de la case, sans déformation ;
 // la 2e variante est retournée gauche-droite pour varier ; tant qu'elles ne sont pas chargées, le décor dessiné par le code
-const DECOR = { ok: 0 };
-for (const n of ['crate', 'pillar', 'wall', 'rock']) { const im = new Image(); im.onload = () => { if (++DECOR.ok === 4 && mapV2()) buildSprites(); }; im.src = `assets/decor/${n}.png`; DECOR[n] = im; }
+// textures de chaque décor (assets/decor/) ; plusieurs fichiers = variantes. Seules celles du décor choisi sont chargées.
+const DECOR_SETS = {
+  foret: { wall: ['wall'], pillar: ['pillar'], crate: ['crate'], rock: ['rock'] },
+  canyon: { wall: ['canyon-wall'], pillar: ['canyon-pillar', 'canyon-pillar2'], crate: ['canyon-crate'], rock: ['canyon-rock'] },
+  ruines: { wall: ['ruines-wall'], pillar: ['ruines-pillar', 'ruines-pillar2'], crate: ['ruines-crate', 'ruines-crate2', 'ruines-crate3'], rock: ['ruines-rock'] },
+};
+const DECOR = {};
+function decorReady(th) {   // lance le chargement des images du décor ; vrai quand elles sont toutes là
+  const S = DECOR_SETS[th]; if (!S) return false; let ok = true;
+  for (const k in S) for (const n of S[k]) {
+    let im = DECOR[n];
+    if (!im) { im = DECOR[n] = new Image(); im.onload = () => { if (decorTheme() === th && decorReady(th)) { buildSprites(); groundDirty = true; } }; im.src = `assets/decor/${n}.png`; }
+    if (!im.complete || !im.naturalWidth) ok = false;
+  }
+  return ok;
+}
 // largeur visée et hauteur maximale au-dessus de la case, proches des blocs de base : on voit l'herbe entre les blocs
 const DECOR_BOX = { wall: [46, 8], pillar: [41, 9], crate: [39, 7], rock: [41, 7] };
-function decorImg(n, flip) {
+function decorImg(n, file, flip) {
   return c => {
-    const im = DECOR[n], [bw, up] = DECOR_BOX[n], ratio = im.naturalHeight / im.naturalWidth;
+    const im = DECOR[file], [bw, up] = DECOR_BOX[n], ratio = im.naturalHeight / im.naturalWidth;
     let w = bw, h = w * ratio; if (h > 47.5 + up) { h = 47.5 + up; w = h / ratio; }
     shadowBelow2(c);
     if (flip) { c.save(); c.translate(48, 0); c.scale(-1, 1); }
@@ -11003,11 +11025,12 @@ function decorImg(n, flip) {
   };
 }
 function buildSprites() {
-  const v2 = mapV2(), img = v2 && DECOR.ok === 4;   // nouveau décor (textures)
-  sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('wall', i === 1) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
-  sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('pillar', i === 1) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
-  sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? decorImg('crate', i === 1) : c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
-  sprites.stone = [makeSprite(48, 70, 0, -12, img ? decorImg('rock', false) : c => (v2 ? drawStone2 : drawStone)(c, mulberry(401)))];
+  const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th];   // décor à textures ; en attendant les images, le décor dessiné « v2 »
+  const tex = (n, i) => { const L = S[n]; return decorImg(n, L[i % L.length], Math.floor(i / L.length) % 2 === 1); };   // variante i : fichier suivant, puis retourné
+  sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('wall', i) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
+  sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('pillar', i) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
+  sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('crate', i) : c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
+  sprites.stone = [makeSprite(48, 70, 0, -12, img ? tex('rock', 0) : c => (v2 ? drawStone2 : drawStone)(c, mulberry(401)))];
   sprites.vignette = makeSprite(W, H, 0, 0, c => {
     const g = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85);
     g.addColorStop(0, 'rgba(10,20,8,0)'); g.addColorStop(1, 'rgba(10,20,8,.38)');
@@ -16391,7 +16414,7 @@ function setAdmin(on) {
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = false; m.textContent = settings.mapV2 === true ? '🗺️ Décor test ✓' : '🗺️ Décor test ✗'; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = false; m.textContent = `🗺️ Décor : ${DECOR_NAMES[decorTheme()]}`; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -16547,7 +16570,7 @@ function drawCosPreviews(now) {
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
 $('#btn-sv').addEventListener('click', () => svStart());
-$('#mapv2-pill').addEventListener('click', () => { settings.mapV2 = settings.mapV2 !== true; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
+$('#mapv2-pill').addEventListener('click', () => { const th = DECOR_THEMES[(DECOR_THEMES.indexOf(decorTheme()) + 1) % DECOR_THEMES.length]; settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
