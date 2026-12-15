@@ -14214,7 +14214,7 @@ function voTick(dt) {
   V.lavaT -= dt; if (V.lavaT <= 0 && G.time > 0 && !V.kab) { voFlow(V); V.lavaT = VO_LAVA_EVERY[V.stage] * (0.8 + Math.random() * 0.4); }
   if (!V.kab && G.time <= VO_KAB_AT && G.time > 0) voKaboum(V);
   V.smoke -= dt;
-  if (V.smoke <= 0) { V.smoke = [0.35, 0.22, 0.12][V.stage]; addP({ kind: 'smoke', x: (V.cx + 0.5) * T + (Math.random() - 0.5) * 20, y: voCrater(V)[1] - 4, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 40, life: 1.1, max: 1.1, size: 7 + V.stage * 2, color: V.stage === 2 ? '120,60,50' : '90,85,80' }); }
+  if (V.smoke <= 0) { V.smoke = [0.35, 0.22, 0.12][V.stage]; addP({ kind: 'smoke', x: (V.cx + 0.5) * T + (Math.random() - 0.5) * 20, y: voCrater(V)[1] - 18, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 40, life: 1.1, max: 1.1, size: 7 + V.stage * 2, color: V.stage === 2 ? '120,60,50' : '90,85,80' }); }
   if (G.time <= 0) {   // tenu jusqu'au bout : le volcan se calme, les bombes de lave s'éteignent
     V.done = true; me.shield = 9;
     for (const b of G.bombs) for (let i = 0; i < 5; i++) addP({ kind: 'smoke', x: (b.x + 0.5) * T + (Math.random() - 0.5) * 20, y: (b.y + 0.5) * T, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.6, max: 0.6, size: 6, color: '200,200,200' });
@@ -14286,7 +14286,10 @@ function drawVolcano(c, t) {
   const V = G.vo; if (!sheetReady(VO_IMG)) { drawVolcanoOld(c, t); return; }
   const x = (V.cx + 0.5) * T, [VW, VH] = voSize(), bottom = (V.cy + 2) * T + 2, st = V.stage, q = V.shoot, [crx, cry] = voCrater(V);
   c.save();
-  c.fillStyle = 'rgba(0,0,0,.28)'; ell(c, x, bottom - 10, VW * 0.47, 13); c.fill();
+  { // ombre douce, portée vers le bas à droite (lumière en haut à gauche, comme les blocs), presque toute cachée sous la base
+    const sx = x + T * 0.18, sy = bottom - T * 0.42, g = c.createRadialGradient(sx, sy, 4, sx, sy, VW * 0.52);
+    g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(0.6, 'rgba(0,0,0,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.save(); c.translate(sx, sy); c.scale(1, 0.42); c.translate(-sx, -sy); c.fillStyle = g; c.fillRect(sx - VW * 0.52, sy - VW * 0.52, VW * 1.04, VW * 1.04); c.restore(); }
   if (st) { const a = c.createRadialGradient(crx, cry, 4, crx, cry, T * 2.4); a.addColorStop(0, `rgba(255,90,30,${(st === 2 ? 0.45 + 0.15 * Math.sin(t * 8) : 0.22).toFixed(3)})`); a.addColorStop(1, 'rgba(255,60,20,0)'); c.fillStyle = a; c.fillRect(crx - T * 2.4, cry - T * 2.4, T * 4.8, T * 4.8); }
   c.save(); c.translate(x, bottom); c.scale(1 - 0.02 * q, 1 + 0.045 * q); c.drawImage(VO_IMG, -VW / 2, -VH, VW, VH); c.restore();
   c.globalCompositeOperation = 'lighter';
