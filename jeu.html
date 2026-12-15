@@ -1562,6 +1562,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="rw-scrolls" id="rw-scrolls" aria-hidden="true"></div>
     <p class="rw-big" id="rw-big"></p>
     <p class="rule" id="rw-text"></p>
+    <p class="rule" id="rw-decor" hidden></p>
     <div class="row">
       <button class="cta" id="rw-use" type="button">Utiliser maintenant <kbd>Entrée</kbd></button>
       <button class="ghost" id="rw-later" type="button">Plus tard <kbd>Échap</kbd></button>
@@ -9948,7 +9949,17 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
 const DECOR_THEMES = ['', 'foret', 'prairie', 'desert', 'volcan', 'neige', 'hopital'];
 const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital' };
 const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
-const decorTheme = () => { const d = DECOR_OLD[settings.decor] || settings.decor; return DECOR_THEMES.includes(d) ? d : settings.mapV2 === true ? 'foret' : ''; };
+// chaque décor se débloque en réussissant un défi de la campagne, qui se joue dans ce décor (la Neige n'a pas encore de défi : verrouillée)
+const DECOR_BY = { foret: 'L\'ombre du Ninja', prairie: 'L\'escorte', desert: 'Le Cow-boy', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };
+const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'] };   // autres défis joués dans ce décor (sans le débloquer)
+const decorUnlocked = d => { if (!d) return true; const n = DECOR_BY[d]; if (!n) return false; const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); };
+const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR_BY) if (DECOR_BY[d] === c.name || (DECOR_ALSO[d] || []).includes(c.name)) return d; return null; };
+const decorTheme = () => {
+  const dc = G.mode === 'match' && G.camp ? decorOfCamp(G.camp) : null; if (dc) return dc;   // défi de campagne : son décor
+  const d0 = DECOR_OLD[settings.decor] || settings.decor, d = DECOR_THEMES.includes(d0) ? d0 : settings.mapV2 === true ? 'foret' : '';
+  return decorUnlocked(d) ? d : '';
+};
+let decorBuilt = null;   // décor des sprites actuels : rebâtis quand il change (entrée ou sortie d'un défi)
 const mapV2 = () => decorTheme() !== '';
 // un biseau : face du dessus d'un bloc, avec arête claire en haut et à gauche, sombre en bas et à droite
 function bevelTop(c, x, y, w, h, rad, base, hi, lo, inset = 4) {
@@ -11014,10 +11025,11 @@ function makeSprite(w, h, ox, oy, fn) {
 // textures de chaque décor (assets/decor/) ; plusieurs fichiers = variantes. Seules celles du décor choisi sont chargées.
 const DECOR_SETS = {
   foret: { wall: ['wall'], pillar: ['pillar'], crate: ['crate'], rock: ['rock'] },
-  prairie: { wall: ['prairie-wall'], pillar: ['prairie-pillar', 'prairie-pillar2'], crate: ['prairie-crate'], rock: ['prairie-rock'], sol: 'sol-prairie' },
-  desert: { wall: ['desert-wall'], pillar: ['desert-pillar', 'desert-pillar2', 'desert-pillar3'], crate: ['desert-crate', 'desert-crate2', 'desert-crate3'], rock: ['desert-rock'], sol: 'sol-desert' },
-  volcan: { wall: ['volcan-wall'], pillar: ['volcan-pillar', 'volcan-pillar2'], crate: ['volcan-crate', 'volcan-crate2'], rock: ['volcan-rock'], sol: 'sol-volcan' },
-  neige: { wall: ['neige-wall'], pillar: ['neige-pillar', 'neige-pillar2'], crate: ['neige-crate'], rock: ['neige-rock'], sol: 'sol-neige' },
+  // un seul dessin par sorte de bloc (comme le décor de base) : on reconnaît d'un coup d'œil ce qui casse et ce qui ne casse pas
+  prairie: { wall: ['prairie-wall'], pillar: ['prairie-pillar'], crate: ['prairie-crate'], rock: ['prairie-rock'], sol: 'sol-prairie' },
+  desert: { wall: ['desert-wall'], pillar: ['desert-pillar'], crate: ['desert-crate'], rock: ['desert-rock'], sol: 'sol-desert' },
+  volcan: { wall: ['volcan-wall'], pillar: ['volcan-pillar'], crate: ['volcan-crate'], rock: ['volcan-rock'], sol: 'sol-volcan' },
+  neige: { wall: ['neige-wall'], pillar: ['neige-pillar'], crate: ['neige-crate'], rock: ['neige-rock'], sol: 'sol-neige' },
   hopital: { wall: ['hopital-wall'], pillar: ['hopital-pillar'], crate: ['hopital-crate'], rock: ['hopital-rock'], sol: 'sol-hopital' },
 };
 // sols en image (assets/decor/sol-*.jpg) : une arène dessinée en cases ; cw/ch = taille d'une case dans l'image, ox/oy = décalage
@@ -11045,7 +11057,7 @@ function decorImg(n, file, flip) {
   };
 }
 function buildSprites() {
-  const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th];   // décor à textures ; en attendant les images, le décor dessiné « v2 »
+  const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th]; decorBuilt = th;   // décor à textures ; en attendant les images, le décor dessiné « v2 »
   const tex = (n, i) => { const L = S[n]; return decorImg(n, L[i % L.length], Math.floor(i / L.length) % 2 === 1); };   // variante i : fichier suivant, puis retourné
   sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('wall', i) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
   sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('pillar', i) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
@@ -11064,6 +11076,7 @@ const RENDER_DEFER = [], RROWS = { n: 0, b: [], h: [] };
 const BIG_MAP = () => COLS > VCOLS || ROWS > VROWS;
 function render() {
   const big = BIG_MAP(), GW = big ? 16 * T : W, GH = big ? 14 * T : H;
+  if (decorBuilt !== decorTheme()) { buildSprites(); groundDirty = true; }
   if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; }
   const c = ctx, t = G.t;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -15365,6 +15378,8 @@ function campReward(i) {
   for (let j = 0; j < r[0]; j++, k++) { const e = document.createElement('i'); e.textContent = '📜'; e.style.animationDelay = (k * 0.12) + 's'; box.appendChild(e); }
   $('#rw-big').textContent = `${rewardTxt(r)} d'XP · ${rewardXp(r).toLocaleString('fr-FR')} XP`;
   $('#rw-text').textContent = `Utilise-${r[0] + r[1] > 1 ? 'les' : 'le'} sur le perso de ton choix, maintenant ou plus tard depuis l'accueil.`;
+  const dd = Object.keys(DECOR_BY).find(d => DECOR_BY[d] === CAMP[i].name), rd = $('#rw-decor');   // ce défi débloque un décor
+  rd.hidden = !dd; if (dd) rd.textContent = `🗺️ Nouveau décor débloqué : ${DECOR_NAMES[dd]}`; renderAdminPill();
   rewardEl.hidden = false; Sfx.init(); Sfx.play('pickup');
   try { $('#rw-use').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -16434,7 +16449,7 @@ function setAdmin(on) {
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = false; m.textContent = `🗺️ Décor : ${DECOR_NAMES[decorTheme()]}`; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = DECOR_THEMES.filter(decorUnlocked).length < 2; m.textContent = `🗺️ Décor : ${DECOR_NAMES[decorTheme()]}`; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
@@ -16590,7 +16605,7 @@ function drawCosPreviews(now) {
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
 $('#btn-sv').addEventListener('click', () => svStart());
-$('#mapv2-pill').addEventListener('click', () => { const th = DECOR_THEMES[(DECOR_THEMES.indexOf(decorTheme()) + 1) % DECOR_THEMES.length]; settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
+$('#mapv2-pill').addEventListener('click', () => { const L = DECOR_THEMES.filter(decorUnlocked), th = L[(L.indexOf(decorTheme()) + 1) % L.length]; settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
@@ -18340,7 +18355,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { AI_STYLES, sprites, buildSprites, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
