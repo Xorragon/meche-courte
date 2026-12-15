@@ -19,7 +19,7 @@
 719	Hold out {0}!
 720	Dodge Kaboum's bombs
 721	Blast {0} of them: if they touch you, they explode!
-722	Find the 3 keys, then the exit. Watch out for the Momie!
+722	Find the 3 keys, then the exit. Watch out for Amira!
 723	The bonus race
 724	the bot
 725	Grab {0} bonuses before {1}: golden ones count for 3
@@ -39,7 +39,7 @@
 739	Ready?
 740	Go!
 741	Pick your boost
-742	Fell into the Abyss
+742	Fell into the Rift
 743	You {0} – {1} the bots · {2} rounds to win
 744	You win the round!
 745	The bots win the round
@@ -71,7 +71,7 @@
 771	You reached Cadranor's clock face
 772	You reached Brasimir's lair
 773	You won the race
-774	You escaped the Momie
+774	You escaped Amira
 775	{0} Glouboums blasted
 776	Bull's-eye
 777	You held out
@@ -130,7 +130,7 @@
 830	Online game
 831	The game goes on
 832	Time trial · ⏱ {0} (stopped)
-833	The Abyss · floor {0}
+833	The Rift · floor {0}
 834	Abandon the time trial
 835	Abandon the descent
 836	Defeat
@@ -184,12 +184,12 @@
 884	Campaign {0} · {1}challenge {2} to take on
 885	Key {0}/{1}
 886	The exit is open!
-887	Hurry, the Momie is speeding up
+887	Hurry, Amira is speeding up
 888	Key {0} of {1}
-889	The Momie is speeding up…
+889	Amira is speeding up…
 890	Locked: {0} more key{1}
 891	The exit!
-892	The Momie wakes up!
+892	Amira wakes up!
 893	She stops in front of your bombs, and the explosion knocks her out
 894	Knocked out!
 895	Caught! Back to the start
@@ -226,7 +226,7 @@
 927	Defense
 928	Fell on floor {0}
 929	{0} floor{1} cleared · record: floor {3}
-930	The Phénix's nest
+930	Sacha's nest
 931	Brasimir's embers
 932	Cadranor's tower
 933	Finish the campaign first
@@ -241,7 +241,7 @@
 942	No time
 943	Your record
 944	Mystery character
-945	The Abyss, endless floors
+945	The Rift, endless floors
 946	Record: floor {0}
 947	How deep will you go?
 948	🔒 Finish campaigns 1 and 2 to open it
@@ -276,7 +276,7 @@
 977	Survive {0} s
 978	{0} targets · {1} bombs
 979	Race · {0} bonuses
-980	3 keys · the Momie
+980	3 keys · Amira
 981	{0} Glouboums to blast
 982	+ {0} all{1}
 983	You, {0}{1}
