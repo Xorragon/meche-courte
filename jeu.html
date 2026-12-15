@@ -10442,6 +10442,7 @@ function drawBomb(c, x, y, b, t) {
   if (b && b.kunai) { drawKunai(c, x, y, b, t); return; }
   if (b && b.kb) { drawKbBomb(c, x, y, b, t); return; }   // bombes spéciales de Kaboum (campagne 2, défi 7)
   if (b && b.owner && b.owner.demon && sheetReady(DK_BOMB)) { drawDkBomb(c, x, y, b, t); return; }
+  if (b && b.owner && G.vo && b.owner === G.vo.owner && sheetReady(VO_BOMB_IMG)) { drawVoBomb(c, x, y, b, t); return; }   // bombes de lave du volcan
   const o = b && b.owner, bs = o ? csOf(o)[0] : 1;
   if (o && o.skin && bs === 0) { const ch = CHARS[o.skin], im = ch && charImg[ch.key]; if (im) { drawCharBomb(c, x, y, b, t, im, CHAR_RECTS[ch.key].bomb[0]); return; } }
   const left = b ? Math.max(0, b.timer) : FUSE, u = 1 - left / FUSE;
@@ -11212,6 +11213,7 @@ function render() {
     c.save(); c.translate(gx, gy - h * T); c.rotate((f.dx || f.dy) * f.t * 9); drawBomb(c, 0, 0, f.b, t); c.restore();
   }
   if (G.cn) drawCnTop(c, t);   // canons et boulets, sous les bombes en vol et sous Kaboum
+  if (G.vo) drawVoLavaTop(c, t);   // le volcan : giclées de lave
   if (G.lobs && G.lobs.length) drawLobs(c, t);
   if (G.camp && G.camp.npc && !G.camp.boss) drawNpcs(c, t);
   if (G.boss) drawBoss(c, t);
@@ -13159,7 +13161,7 @@ function drawNpcs(c, t) {
     const name = S.blow ? 'castF' : S.arm > 0.15 ? (side ? 'castS' : 'castF') : S.moving ? (S.look4 || 'down') + (1 + (Math.floor(S.phase || 0) % 3)) : 'down0';
     const feet = y + T * 0.62, sk = 1 - Math.min(0.6, alt / (T * 5));
     if (G.vo && (S.vo === 'enter' || S.vo === 'tide' || S.vo === 'hover') && alt > 8) {   // porté par un jet de lave et de fumée qui sort du cratère
-      const top = (G.vo.cy - 1) * T + 12, bot = feet - 6;
+      const top = voCrater(G.vo)[1] + 4, bot = feet - 6;
       c.save(); c.globalCompositeOperation = 'lighter';
       const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(255,200,80,.85)'); g.addColorStop(1, 'rgba(255,90,30,.15)');
       c.fillStyle = g; c.beginPath();
@@ -14076,6 +14078,30 @@ const VO_LAVA_EVERY = [8, 6, 4.5], VO_LAVA_LEN = [[3, 4], [4, 5], [4, 6]], VO_LA
 // le défi fini, une petite scène : il atterrit devant le volcan et s'enfuit en courant hors de l'arène (il ne meurt pas : on le
 // retrouve dans la campagne 2). Pendant qu'il est là, le volcan ne lance plus rien
 const VO_KAB_AT = 5, VO_KAB_TIDE = 9, VO_KAB_EVERY = 0.2, VO_KAB_NEAR = 0.4, VO_KAB_FUSE = 1.6, VO_KAB_ALT = 1.35;   // VO_KAB_ALT : hauteur en cases (juste au-dessus du cratère)
+// dessins du joueur (2026-12-15) : le volcan, les bombes de lave (4 images qui tournent) et l'éclaboussure de lave (6 images :
+// flaque, giclée, éruption, gouttes, puis plus rien) ; découpés par outils/volcan/build.py
+const VO_IMG = loadSheet(`assets/volcan.png?v=${SPR_V}`), VO_BOMB_IMG = loadSheet(`assets/volcan-bombe.png?v=${SPR_V}`), VO_LAVA_IMG = loadSheet(`assets/volcan-lave.png?v=${SPR_V}`);
+const VO_IMG_FR = [340, 289], VO_BOMB_FR = [100, 135, 0.87], VO_LAVA_FR = [207, 194, 6];   // tailles des images (2×) ; rocher / largeur ; marge sous le sol
+const voSize = () => { const w = T * 3.4; return [w, w * VO_IMG_FR[1] / VO_IMG_FR[0]]; };
+// le cratère, en pixels (là où partent les bombes, la fumée et le jet de Kaboum)
+const voCrater = V => { const [, h] = voSize(); return [(V.cx + 0.5) * T, (V.cy + 2) * T + 2 - h * 0.72]; };
+// une image de l'éclaboussure : x au centre, base = ligne du sol, s = échelle
+function drawVoSplash(c, x, base, f, s = 1) {
+  if (!sheetReady(VO_LAVA_IMG)) return false;
+  const [fw, fh, m] = VO_LAVA_FR, w = fw / 2 * s, h = fh / 2 * s;
+  c.drawImage(VO_LAVA_IMG, f * fw, 0, fw, fh, x - w / 2, base - h + m / 2 * s, w, h); return true;
+}
+// bombe de lave : le rocher tourne (4 images), gonfle à l'approche de l'explosion, clignote rouge à la fin
+function drawVoBomb(c, x, y, b, t) {
+  const left = Math.max(0, b.timer), u = 1 - left / (b.fuse0 || FUSE), pulse = 1 + Math.sin(t * (7 + u * 22)) * (0.035 + u * 0.07);
+  const [fw, fh, dr] = VO_BOMB_FR, D = 32, Wd = D / dr, Hd = Wd * fh / fw, f = (Math.floor(t * 8 + (b.x || 0) * 3 + (b.y || 0) * 5) % 4 + 4) % 4;
+  c.save(); c.translate(x, y + 3);
+  c.fillStyle = 'rgba(15,25,10,.3)'; ell(c, 0, 12, 12, 4); c.fill();
+  c.scale(pulse, 2 - pulse);
+  c.drawImage(VO_BOMB_IMG, f * fw, 0, fw, fh, -Wd / 2, -(Hd - 0.56 * D), Wd, Hd);
+  if (u > 0.72 && Math.sin(t * 32) > 0) { c.fillStyle = 'rgba(255,70,40,.35)'; c.beginPath(); c.arc(0, 0, 16, 0, TAU); c.fill(); }
+  c.restore();
+}
 function voInit() {
   const cx = (COLS - 1) / 2 | 0, cy = (ROWS - 1) / 2 | 0, cells = new Set();
   for (const [dx, dy] of [[0, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) { const k = idx(cx + dx, cy + dy); cells.add(k); G.grid[k] = STONE; G.hidden[k] = -1; G.items[k] = -1; }
@@ -14123,7 +14149,7 @@ function voKaboum(V) {
   kb.x = V.cx; kb.y = V.cy - 1; kb.rx = kb.x; kb.ry = kb.y;
   G.players.push(kb); G.camp.npc = 'Kaboum'; V.kab = kb;
   G.rageMsg = ['Kaboum sort du volcan !', 'Gare à sa marée de bombes !']; G.rageFlash = 2.2; fx('snd', 'sudden'); if (!reduceMotion) G.shake = Math.max(G.shake, 10);
-  for (let i = 0; i < 40; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 160 + Math.random() * 320; addP({ kind: 'spark', x: (V.cx + 0.5) * T, y: (V.cy - 1) * T + 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9, max: 0.9, size: 3.2, color: i % 3 ? '#ffb040' : '#ff4a20' }); }
+  for (let i = 0; i < 40; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 160 + Math.random() * 320; addP({ kind: 'spark', x: (V.cx + 0.5) * T, y: voCrater(V)[1], vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9, max: 0.9, size: 3.2, color: i % 3 ? '#ffb040' : '#ff4a20' }); }
 }
 function voKabLob(p) {
   const me = G.players[0], V = G.vo, free = [];
@@ -14172,7 +14198,7 @@ function voThrow(V) {
   // une partie des bombes vise tes environs, le reste tombe n'importe où
   if (me && me.alive && Math.random() < VO_NEAR[st]) { const near = free.filter(k => Math.abs(k % COLS - me.x) + Math.abs(((k / COLS) | 0) - me.y) <= 2.5); if (near.length) pool = near; }
   const k = pool[(Math.random() * pool.length) | 0];
-  G.lobs.push({ k, sx: V.cx, sy: V.cy - 1.4, t: 0, dur: VO_FLY[st], fuse: VO_FUSE[st], owner: V.owner, range: 2 });
+  G.lobs.push({ k, sx: V.cx, sy: voCrater(V)[1] / T - 0.8, t: 0, dur: VO_FLY[st], fuse: VO_FUSE[st], owner: V.owner, range: 2 });
   V.shoot = 1; if (nearView(V.cx, V.cy)) Sfx.play('throw');
 }
 function voTick(dt) {
@@ -14188,7 +14214,7 @@ function voTick(dt) {
   V.lavaT -= dt; if (V.lavaT <= 0 && G.time > 0 && !V.kab) { voFlow(V); V.lavaT = VO_LAVA_EVERY[V.stage] * (0.8 + Math.random() * 0.4); }
   if (!V.kab && G.time <= VO_KAB_AT && G.time > 0) voKaboum(V);
   V.smoke -= dt;
-  if (V.smoke <= 0) { V.smoke = [0.35, 0.22, 0.12][V.stage]; addP({ kind: 'smoke', x: (V.cx + 0.5) * T + (Math.random() - 0.5) * 20, y: (V.cy - 1) * T + 6, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 40, life: 1.1, max: 1.1, size: 7 + V.stage * 2, color: V.stage === 2 ? '120,60,50' : '90,85,80' }); }
+  if (V.smoke <= 0) { V.smoke = [0.35, 0.22, 0.12][V.stage]; addP({ kind: 'smoke', x: (V.cx + 0.5) * T + (Math.random() - 0.5) * 20, y: voCrater(V)[1] - 4, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 40, life: 1.1, max: 1.1, size: 7 + V.stage * 2, color: V.stage === 2 ? '120,60,50' : '90,85,80' }); }
   if (G.time <= 0) {   // tenu jusqu'au bout : le volcan se calme, les bombes de lave s'éteignent
     V.done = true; me.shield = 9;
     for (const b of G.bombs) for (let i = 0; i < 5; i++) addP({ kind: 'smoke', x: (b.x + 0.5) * T + (Math.random() - 0.5) * 20, y: (b.y + 0.5) * T, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.6, max: 0.6, size: 6, color: '200,200,200' });
@@ -14213,6 +14239,36 @@ function drawVoLava(c, t) {
     for (const k of F.cells) c.strokeRect((k % COLS) * T + 5, ((k / COLS) | 0) * T + 5, T - 10, T - 10);
     c.setLineDash([]);
   }
+  if (!sheetReady(VO_LAVA_IMG)) { drawVoLavaOld(c, t); c.restore(); return; }
+  for (const [k, o] of V.lava) {
+    const cx = (k % COLS + 0.5) * T, cy = ((k / COLS) | 0) * T, cool = o.t < 0.6 ? 1 - o.t / 0.6 : 0;
+    // lueur au sol : la case brûle (elle s'éteint quand la lave refroidit)
+    const g = c.createRadialGradient(cx, cy + T * 0.6, 2, cx, cy + T * 0.6, T * 0.62);
+    g.addColorStop(0, `rgba(255,150,40,${(0.6 * (1 - cool)).toFixed(3)})`); g.addColorStop(0.6, `rgba(230,70,20,${(0.35 * (1 - cool)).toFixed(3)})`); g.addColorStop(1, 'rgba(200,40,10,0)');
+    c.fillStyle = g; c.fillRect(cx - T * 0.62, cy, T * 1.24, T * 1.2);
+    // la flaque qui bouillonne ; en refroidissant : les dernières gouttes (les giclées hautes sont dessinées par-dessus les blocs)
+    const f = o.age < 0.3 ? -1 : cool ? (cool < 0.33 ? -1 : cool < 0.66 ? 4 : 5) : 0;
+    if (f >= 0) drawVoSplash(c, cx, cy + T * 0.82, f, f === 0 ? 1 + 0.05 * Math.sin(t * 5 + k) : 1);
+  }
+  c.restore();
+}
+// les giclées de lave (hautes) : quand la coulée arrive sur une case, et la retombée en gouttes
+function drawVoLavaTop(c, t) {
+  const V = G.vo; if (!V.lava.size || !sheetReady(VO_LAVA_IMG)) return;
+  for (const [k, o] of V.lava) {
+    const cool = o.t < 0.6 ? 1 - o.t / 0.6 : 0, f = o.age < 0.12 ? 1 : o.age < 0.3 ? 2 : cool && cool < 0.33 ? 3 : -1;
+    if (f >= 0) drawVoSplash(c, (k % COLS + 0.5) * T, ((k / COLS) | 0) * T + T * 0.82, f);
+  }
+}
+function drawVoLavaOld(c, t) {   // dessin d'avant (tant que l'image n'est pas chargée)
+  const V = G.vo;
+  c.save();
+  for (const F of []) if (F.warn > 0) {
+    const a = 0.35 + 0.35 * Math.sin(t * 18);
+    c.strokeStyle = `rgba(255,80,30,${a.toFixed(3)})`; c.lineWidth = 3; c.setLineDash([6, 5]);
+    for (const k of F.cells) c.strokeRect((k % COLS) * T + 5, ((k / COLS) | 0) * T + 5, T - 10, T - 10);
+    c.setLineDash([]);
+  }
   for (const [k, o] of V.lava) {
     const x = (k % COLS) * T, y = ((k / COLS) | 0) * T, cool = Math.min(1, Math.max(0, 1 - o.t)), grow = Math.min(1, o.age * 6);
     const cx = x + T / 2, cy = y + T / 2, r = T * (0.36 + 0.2 * grow);
@@ -14224,8 +14280,24 @@ function drawVoLava(c, t) {
   }
   c.restore();
 }
-// le volcan, dessiné avec la rangée du bas de sa base (les persos derrière lui passent dessous)
+// le volcan, dessiné avec la rangée du bas de sa base (les persos derrière lui passent dessous) : l'image du joueur, qui se
+// tasse et s'étire un peu à chaque tir, un cratère qui respire, une giclée de lave quand il crache, un halo rouge à l'éruption
 function drawVolcano(c, t) {
+  const V = G.vo; if (!sheetReady(VO_IMG)) { drawVolcanoOld(c, t); return; }
+  const x = (V.cx + 0.5) * T, [VW, VH] = voSize(), bottom = (V.cy + 2) * T + 2, st = V.stage, q = V.shoot, [crx, cry] = voCrater(V);
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.28)'; ell(c, x, bottom - 10, VW * 0.47, 13); c.fill();
+  if (st) { const a = c.createRadialGradient(crx, cry, 4, crx, cry, T * 2.4); a.addColorStop(0, `rgba(255,90,30,${(st === 2 ? 0.45 + 0.15 * Math.sin(t * 8) : 0.22).toFixed(3)})`); a.addColorStop(1, 'rgba(255,60,20,0)'); c.fillStyle = a; c.fillRect(crx - T * 2.4, cry - T * 2.4, T * 4.8, T * 4.8); }
+  c.save(); c.translate(x, bottom); c.scale(1 - 0.02 * q, 1 + 0.045 * q); c.drawImage(VO_IMG, -VW / 2, -VH, VW, VH); c.restore();
+  c.globalCompositeOperation = 'lighter';
+  const r = T * (0.5 + 0.15 * q), gl = c.createRadialGradient(crx, cry, 1, crx, cry, r);
+  gl.addColorStop(0, `rgba(255,200,90,${Math.min(0.8, 0.22 + 0.1 * Math.sin(t * 3) + 0.1 * st + 0.4 * q).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,120,30,0)');
+  c.fillStyle = gl; c.fillRect(crx - r, cry - r, r * 2, r * 2);
+  c.globalCompositeOperation = 'source-over';
+  if (q > 0.08) drawVoSplash(c, crx, cry + 6, q > 0.7 ? 1 : q > 0.4 ? 2 : 3, 0.85);   // giclée au moment du tir
+  c.restore();
+}
+function drawVolcanoOld(c, t) {   // dessin d'avant (tant que l'image n'est pas chargée)
   const V = G.vo, x = (V.cx + 0.5) * T, base = (V.cy + 2) * T - 6, top = (V.cy - 1) * T + 12, hw = T * 1.55, tw = T * 0.6, st = V.stage;
   c.save();
   c.fillStyle = 'rgba(0,0,0,.28)'; ell(c, x, base - 2, hw + 6, 11); c.fill();
