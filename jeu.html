@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jouer · Bomzo</title>
+<title>Jouer · Bomzer</title>
 <script src="i18n.js"></script>
-<meta name="description" content="Bomzo, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Bomzer, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -221,7 +222,7 @@ body.train-on #hud-b{display:none}
 .kicker{margin:0 0 8px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--gold)}
 .title{font-family:var(--font-display);font-weight:400;font-size:clamp(60px,11vw,120px);line-height:.84;margin:0;color:var(--parchment);text-shadow:0 5px 0 #6d3410,0 14px 34px rgba(0,0,0,.6);text-wrap:balance}
 .title span{color:var(--ember)}
-.title.logo{line-height:0;text-shadow:none}.title.logo img{display:block;width:clamp(230px,27vw,360px);height:auto;margin:-6px 0 -4px -6px}
+.title.logo{line-height:0;text-shadow:none}.title.logo img{display:block;width:clamp(190px,19vw,250px);height:auto;margin:-8px 0 -6px -4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .fuse{position:relative;height:6px;width:100%;margin:20px 0 28px;border-radius:3px;background:repeating-linear-gradient(90deg,#a06e37 0 7px,#6b4521 7px 11px);animation:burn 10s linear infinite}
 .fuse::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0 22%,#ffb020 45%,rgba(255,122,47,0) 72%);box-shadow:0 0 18px 6px rgba(255,140,40,.5);animation:flick .14s steps(2) infinite}
 @keyframes burn{from{width:100%}to{width:4%}}
@@ -261,7 +262,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* grands écrans : le menu profite de la place (boutons plus grands, plus espacés) */
 @media (min-width:1100px) and (min-height:821px){
   .home-grid{grid-template-columns:minmax(0,546px) minmax(0,600px)}
-  .home .title.logo img{width:clamp(300px,30vw,460px)}
+  .home .title.logo img{width:clamp(220px,21vw,300px)}
   .home-play .mbtns{margin-top:30px;gap:18px}
   .home-play .mbtn{min-height:96px;padding:20px 28px;border-radius:20px}
   .home-play .mbtn b{font-size:34px}
@@ -1193,7 +1194,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
     <p class="kicker">Jusqu'à 4 artificiers</p>
-    <h1 class="title logo"><img src="assets/logo.svg" alt="Bomzo" width="470" height="180"></h1>
+    <h1 class="title logo"><img src="assets/logo.webp" alt="Bomzer" width="720" height="633"></h1>
     <div class="fusebox"><div class="fuse" aria-hidden="true"></div></div>
     <div class="mbtns">
       <button class="mbtn main" id="btn-search" type="button"><b>Classé</b></button>
@@ -2428,7 +2429,7 @@ const ACH = [
   { name: 'Tombeur de Sacha', desc: 'Finir la campagne 1', need: ['C1', 1] },
   { name: 'Tombeur de Brasimir', desc: 'Finir la campagne 2', need: ['C2', 1] },
   { name: 'Maître des horloges', desc: 'Finir la campagne 3', need: ['C3', 1] },
-  { name: 'Légende de Bomzo', desc: 'Finir les 3 campagnes', need: ['CA', 3] },
+  { name: 'Légende de Bomzer', desc: 'Finir les 3 campagnes', need: ['CA', 3] },
   { name: 'Sans faute', desc: 'Finir une campagne en contre-la-montre sans rater un défi', need: ['SF', 1] },
   { name: 'Roi du chrono', desc: 'Détenir le record d\'une campagne en contre-la-montre', need: ['sro', 1] },
   { name: 'Sur le podium', desc: 'Être dans le top 3 du classement Elo (10 parties classées au moins)', need: ['rtp', 1] },
@@ -9162,13 +9163,13 @@ function replayVideo() {
 function finishVideo() { const R = REPLAY, mr = R.rec; R.rec = null; R.paused = true; try { mr.stop(); } catch (e) {} syncReplayBar(true); }
 function offerVideo(blob, ext) {
   const R = REPLAY; if (!R.on) return;
-  const name = `bomzo-replay.${ext}`, url = URL.createObjectURL(blob), dl = $('#rp-dl');
+  const name = `bomzer-replay.${ext}`, url = URL.createObjectURL(blob), dl = $('#rp-dl');
   if (R.vidUrl) URL.revokeObjectURL(R.vidUrl); R.vidUrl = url;
   dl.href = url; dl.download = name; dl.hidden = false;
   $('#rp-msg').textContent = `Vidéo prête (${Math.max(1, Math.round(blob.size / 1e5) / 10)} Mo).`;
   let file = null; try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
   const sh = $('#rp-share'); sh.hidden = !(file && navigator.canShare && navigator.canShare({ files: [file] }));
-  sh.onclick = () => { navigator.share({ files: [file], title: 'Bomzo', text: 'Regarde cette action sur Bomzo !' }).catch(() => {}); };
+  sh.onclick = () => { navigator.share({ files: [file], title: 'Bomzer', text: 'Regarde cette action sur Bomzer !' }).catch(() => {}); };
   try { dl.click(); } catch (e) {}
 }
 function drawReplayMark(c, t) {
@@ -9178,7 +9179,7 @@ function drawReplayMark(c, t) {
   c.fillStyle = 'rgba(10,16,10,.65)'; rr(c, 10, 10, w, 26, 13); c.fill();
   c.fillStyle = Math.sin(t * 6) > -0.3 ? '#ff4f4f' : 'rgba(255,79,79,.35)'; c.beginPath(); c.arc(23, 23, 5, 0, TAU); c.fill();
   c.fillStyle = '#f3e5c0'; c.textBaseline = 'middle'; c.fillText(tx, 33, 24);
-  c.font = '14px "Bagel Fat One", sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.55)'; c.fillText('Bomzo', W - 12, H - 16);
+  c.font = '14px "Bagel Fat One", sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.55)'; c.fillText('Bomzer', W - 12, H - 16);
   c.restore();
 }
 function syncReplayBtn() {
@@ -18236,7 +18237,7 @@ function freezeLog(now, t0, tu, tx, tr) {
 }
 function freezeReport() {
   const cv = document.getElementById('game'), L = FREEZE.list;
-  const head = `Bomzo · saccades : ${L.length} sur ${FREEZE.frames} images de jeu · écran ${GFX.refresh ? Math.round(1000 / GFX.refresh) + ' Hz' : '?'} · graphismes ${settings.gfx || 'auto'} niveau ${GFX.lv} · canevas ${cv ? cv.width + '×' + cv.height : '?'} · ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110)}`;
+  const head = `Bomzer · saccades : ${L.length} sur ${FREEZE.frames} images de jeu · écran ${GFX.refresh ? Math.round(1000 / GFX.refresh) + ' Hz' : '?'} · graphismes ${settings.gfx || 'auto'} niveau ${GFX.lv} · canevas ${cv ? cv.width + '×' + cv.height : '?'} · ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110)}`;
   return head + '\n' + L.map(f => `${f.at}s · ${f.gap} ms entre 2 images · code ${f.js} (jeu ${f.upd}, xp ${f.xp}, dessin ${f.ren}, reste ${f.rest}) · ${f.mode} ${f.ph} · ${f.nb} bombes · ${f.np} en vie`).join('\n');
 }
 /* ---------- Boucle ---------- */
