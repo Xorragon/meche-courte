@@ -1234,7 +1234,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-secret">Secret</button>
       <button class="ghost tiny acc-btn" type="button" id="btn-account">Créer un compte</button>
       <button class="ghost tiny admin-pill" type="button" id="admin-pill" hidden title="Cliquer pour revenir à ta vraie progression">Mode admin ✕</button>
-      <button class="ghost tiny" type="button" id="mapv2-pill" title="Changer de décor : Base, Forêt, Canyon, Ruines">🗺️ Décor : Base</button>
+      <button class="ghost tiny" type="button" id="mapv2-pill" title="Changer de décor">🗺️ Décor : Base</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
   </div>
@@ -9945,8 +9945,10 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
    briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
    et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
 // 2026-12-15 : décors au choix (bouton « 🗺️ Décor » de l'accueil, pour tout le monde) ; le décor de base reste celui par défaut
-const DECOR_THEMES = ['', 'foret', 'canyon', 'ruines'], DECOR_NAMES = { '': 'Base', foret: 'Forêt', canyon: 'Canyon', ruines: 'Ruines' };
-const decorTheme = () => DECOR_THEMES.includes(settings.decor) ? settings.decor : settings.mapV2 === true ? 'foret' : '';
+const DECOR_THEMES = ['', 'foret', 'prairie', 'desert', 'volcan', 'neige', 'hopital'];
+const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital' };
+const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
+const decorTheme = () => { const d = DECOR_OLD[settings.decor] || settings.decor; return DECOR_THEMES.includes(d) ? d : settings.mapV2 === true ? 'foret' : ''; };
 const mapV2 = () => decorTheme() !== '';
 // un biseau : face du dessus d'un bloc, avec arête claire en haut et à gauche, sombre en bas et à droite
 function bevelTop(c, x, y, w, h, rad, base, hi, lo, inset = 4) {
@@ -10076,9 +10078,22 @@ function drawStone2(c, r) {
 // couleurs du sol selon le décor (le Canyon a un sol de sable)
 const GROUND_PAL = {
   foret: { t: ['#8fc663', '#84bd58', '#7bb551', '#71ab48'], edge: 'rgba(20,50,10,.16)', lit: 'rgba(220,240,140,.14)', dim: 'rgba(30,70,25,.14)', shade: 'rgba(10,30,5,.30)', tuft: ['rgba(48,96,30,.55)', 'rgba(200,236,140,.5)'], clover: 18, flowers: 46 },
-  canyon: { t: ['#e2c08a', '#d8b47c', '#d3ad73', '#c9a066'], edge: 'rgba(110,70,25,.16)', lit: 'rgba(255,240,200,.16)', dim: 'rgba(130,80,30,.14)', shade: 'rgba(80,45,10,.28)', tuft: ['rgba(140,110,50,.55)', 'rgba(245,225,170,.5)'], clover: 0, flowers: 6 },
+  desert: { t: ['#e2c08a', '#d8b47c', '#d3ad73', '#c9a066'], edge: 'rgba(110,70,25,.16)', lit: 'rgba(255,240,200,.16)', dim: 'rgba(130,80,30,.14)', shade: 'rgba(80,45,10,.28)', tuft: ['rgba(140,110,50,.55)', 'rgba(245,225,170,.5)'], clover: 0, flowers: 6 },
 };
+// sol en image : chaque case de la carte prend une case de l'image (même parité, pour garder le damier) ; ombres portées des blocs sur l'arène
+function drawGroundImg(c, im, sol, gc, gr) {
+  const g = SOL_GRID[sol] || { cw: im.naturalWidth / 15, ch: im.naturalHeight / 13, ox: 0, oy: 0 };
+  const nx = Math.floor((im.naturalWidth - g.ox) / g.cw), ny = Math.floor((im.naturalHeight - g.oy) / g.ch), px = nx - (nx & 1), py = ny - (ny & 1);
+  for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++) c.drawImage(im, g.ox + (x % px) * g.cw, g.oy + (y % py) * g.ch, g.cw, g.ch, x * T, y * T, T + 0.5, T + 0.5);
+  if (gc === COLS && gr === ROWS && G.grid && G.grid.length === COLS * ROWS) {
+    c.save(); c.filter = 'blur(5px)'; c.fillStyle = 'rgba(0,0,0,.22)';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL) c.fillRect(x * T + 8, y * T + 10, T, T); }
+    c.restore();
+  }
+}
 function drawGround2(c, seed, gc = COLS, gr = ROWS, spawns = true) {
+  const S = DECOR_SETS[decorTheme()], sim = S && S.sol && DECOR[S.sol];
+  if (sim && sim.complete && sim.naturalWidth) return drawGroundImg(c, sim, S.sol, gc, gr);
   const r = mulberry(seed ^ 0x2c1b3c6d), W = gc * T, H = gr * T, P = GROUND_PAL[decorTheme()] || GROUND_PAL.foret;
   for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++) {
     const px = x * T, py = y * T, odd = (x + y) & 1;
@@ -10999,15 +11014,20 @@ function makeSprite(w, h, ox, oy, fn) {
 // textures de chaque décor (assets/decor/) ; plusieurs fichiers = variantes. Seules celles du décor choisi sont chargées.
 const DECOR_SETS = {
   foret: { wall: ['wall'], pillar: ['pillar'], crate: ['crate'], rock: ['rock'] },
-  canyon: { wall: ['canyon-wall'], pillar: ['canyon-pillar', 'canyon-pillar2'], crate: ['canyon-crate'], rock: ['canyon-rock'] },
-  ruines: { wall: ['ruines-wall'], pillar: ['ruines-pillar', 'ruines-pillar2'], crate: ['ruines-crate', 'ruines-crate2', 'ruines-crate3'], rock: ['ruines-rock'] },
+  prairie: { wall: ['prairie-wall'], pillar: ['prairie-pillar', 'prairie-pillar2'], crate: ['prairie-crate'], rock: ['prairie-rock'], sol: 'sol-prairie' },
+  desert: { wall: ['desert-wall'], pillar: ['desert-pillar', 'desert-pillar2', 'desert-pillar3'], crate: ['desert-crate', 'desert-crate2', 'desert-crate3'], rock: ['desert-rock'], sol: 'sol-desert' },
+  volcan: { wall: ['volcan-wall'], pillar: ['volcan-pillar', 'volcan-pillar2'], crate: ['volcan-crate', 'volcan-crate2'], rock: ['volcan-rock'], sol: 'sol-volcan' },
+  neige: { wall: ['neige-wall'], pillar: ['neige-pillar', 'neige-pillar2'], crate: ['neige-crate'], rock: ['neige-rock'], sol: 'sol-neige' },
+  hopital: { wall: ['hopital-wall'], pillar: ['hopital-pillar'], crate: ['hopital-crate'], rock: ['hopital-rock'], sol: 'sol-hopital' },
 };
+// sols en image (assets/decor/sol-*.jpg) : une arène dessinée en cases ; cw/ch = taille d'une case dans l'image, ox/oy = décalage
+const SOL_GRID = { 'sol-hopital': { cw: 84.1, ch: 85.4, ox: 2, oy: 4 } };
 const DECOR = {};
 function decorReady(th) {   // lance le chargement des images du décor ; vrai quand elles sont toutes là
   const S = DECOR_SETS[th]; if (!S) return false; let ok = true;
-  for (const k in S) for (const n of S[k]) {
+  for (const k in S) for (const n of (k === 'sol' ? [S.sol] : S[k])) {
     let im = DECOR[n];
-    if (!im) { im = DECOR[n] = new Image(); im.onload = () => { if (decorTheme() === th && decorReady(th)) { buildSprites(); groundDirty = true; } }; im.src = `assets/decor/${n}.png`; }
+    if (!im) { im = DECOR[n] = new Image(); im.onload = () => { if (decorTheme() === th && decorReady(th)) { buildSprites(); groundDirty = true; } }; im.src = `assets/decor/${n}.${k === 'sol' ? 'jpg' : 'png'}`; }
     if (!im.complete || !im.naturalWidth) ok = false;
   }
   return ok;
