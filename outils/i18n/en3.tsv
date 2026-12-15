@@ -19,7 +19,7 @@
 719	Hold out {0}!
 720	Dodge Kaboum's bombs
 721	Blast {0} of them: if they touch you, they explode!
-722	Find the 3 keys, then the exit. Watch out for Amira!
+722	Find the 3 keys, then the exit. Watch out for Bandelia!
 723	The bonus race
 724	the bot
 725	Grab {0} bonuses before {1}: golden ones count for 3
@@ -71,7 +71,7 @@
 771	You reached Cadranor's clock face
 772	You reached Brasimir's lair
 773	You won the race
-774	You escaped Amira
+774	You escaped Bandelia
 775	{0} Glouboums blasted
 776	Bull's-eye
 777	You held out
@@ -184,12 +184,12 @@
 884	Campaign {0} · {1}challenge {2} to take on
 885	Key {0}/{1}
 886	The exit is open!
-887	Hurry, Amira is speeding up
+887	Hurry, Bandelia is speeding up
 888	Key {0} of {1}
-889	Amira is speeding up…
+889	Bandelia is speeding up…
 890	Locked: {0} more key{1}
 891	The exit!
-892	Amira wakes up!
+892	Bandelia wakes up!
 893	She stops in front of your bombs, and the explosion knocks her out
 894	Knocked out!
 895	Caught! Back to the start
@@ -226,7 +226,7 @@
 927	Defense
 928	Fell on floor {0}
 929	{0} floor{1} cleared · record: floor {3}
-930	Sacha's nest
+930	Tizzia's nest
 931	Brasimir's embers
 932	Cadranor's tower
 933	Finish the campaign first
@@ -276,7 +276,7 @@
 977	Survive {0} s
 978	{0} targets · {1} bombs
 979	Race · {0} bonuses
-980	3 keys · Amira
+980	3 keys · Bandelia
 981	{0} Glouboums to blast
 982	+ {0} all{1}
 983	You, {0}{1}

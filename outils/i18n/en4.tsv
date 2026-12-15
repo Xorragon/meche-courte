@@ -6,8 +6,8 @@
 1055	{0} reflection(s) left{1}.
 1056	The newlyweds have left on their honeymoon!
 1057	{0} left.
-1058	Octave is out of magic!
-1059	Octave still had {0} HP of {1}.
+1058	Ozymar is out of magic!
+1059	Ozymar still had {0} HP of {1}.
 1060	The Cow-boy bites the dust!
 1061	The Cow-boy still had {0} HP of {1}.
 1062	You blasted {0} Glouboums in {1} min {2}!
@@ -15,9 +15,9 @@
 1064	Blasted by your own bomb: step well away after placing it.
 1065	Time is up.
 1066	{0} Glouboum{1} blasted out of {3}.
-1067	Amira was knocked out {0} times.
+1067	Bandelia was knocked out {0} times.
 1068	Caught {0} times.
-1069	Time is up: when Amira comes, place a bomb, she stops in front of it and the explosion knocks her out for 5 s.
+1069	Time is up: when Bandelia comes, place a bomb, she stops in front of it and the explosion knocks her out for 5 s.
 1070	{0} key{1} of {2}.
 1071	You grabbed {0} bonuses before {1}!
 1072	Time's up: a draw, {0} bonuses each.
@@ -28,8 +28,8 @@
 1077	The Rockeuse still had {0} HP of {1}.
 1078	The Karatéka bows and salutes you!
 1079	The Karatéka still had {0} HP of {1}.
-1080	Silas returns to the shadows!
-1081	Silas still had {0} HP of {1}.
+1080	Ombrax returns to the shadows!
+1081	Ombrax still had {0} HP of {1}.
 1082	The Ninja is defeated!
 1083	The Ninja still had {0} HP of 3.
 1084	All 7 Gloops have burst!
