@@ -9952,7 +9952,8 @@ const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-
 // chaque décor se débloque en réussissant un défi de la campagne, qui se joue dans ce décor (la Neige n'a pas encore de défi : verrouillée)
 const DECOR_BY = { foret: 'L\'ombre du Ninja', prairie: 'L\'escorte', desert: 'Le Cow-boy', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };
 const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'] };   // autres défis joués dans ce décor (sans le débloquer)
-const decorUnlocked = d => { if (!d) return true; const n = DECOR_BY[d]; if (!n) return false; const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); };
+// la Neige, sans défi pour l'instant : ouverte à tous pour les tests
+const decorUnlocked = d => { if (!d || d === 'neige') return true; const n = DECOR_BY[d]; if (!n) return false; const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); };
 const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR_BY) if (DECOR_BY[d] === c.name || (DECOR_ALSO[d] || []).includes(c.name)) return d; return null; };
 const decorTheme = () => {
   const dc = G.mode === 'match' && G.camp ? decorOfCamp(G.camp) : null; if (dc) return dc;   // défi de campagne : son décor
