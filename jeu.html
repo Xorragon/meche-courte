@@ -222,7 +222,7 @@ body.train-on #hud-b{display:none}
 .kicker{margin:0 0 8px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--gold)}
 .title{font-family:var(--font-display);font-weight:400;font-size:clamp(60px,11vw,120px);line-height:.84;margin:0;color:var(--parchment);text-shadow:0 5px 0 #6d3410,0 14px 34px rgba(0,0,0,.6);text-wrap:balance}
 .title span{color:var(--ember)}
-.title.logo{line-height:0;text-shadow:none}.home .title.logo{align-self:stretch;display:flex;justify-content:center}.home .title.logo img{width:auto;height:auto;max-width:100%;max-height:44vh;margin:-8px auto -6px}.title.logo img{display:block;width:clamp(190px,19vw,250px);height:auto;margin:-8px 0 -6px -4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.title.logo{--lw:clamp(230px,27vw,360px);--lh:calc(var(--lw) * .383 + 14px);height:var(--lh);display:flex;align-items:flex-end;line-height:0;text-shadow:none}.title.logo img{display:block;flex:none;height:calc(var(--lh) * 1.55);width:auto;max-width:none;margin:0 0 -4px -6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}   /* logo Bomzer : il garde la place de l'ancien logo Bomzo (+ son petit titre) et déborde vers le haut, sans décaler l'accueil */
 .fuse{position:relative;height:6px;width:100%;margin:20px 0 28px;border-radius:3px;background:repeating-linear-gradient(90deg,#a06e37 0 7px,#6b4521 7px 11px);animation:burn 10s linear infinite}
 .fuse::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,#fff7d1 0 22%,#ffb020 45%,rgba(255,122,47,0) 72%);box-shadow:0 0 18px 6px rgba(255,140,40,.5);animation:flick .14s steps(2) infinite}
 @keyframes burn{from{width:100%}to{width:4%}}
@@ -262,7 +262,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* grands écrans : le menu profite de la place (boutons plus grands, plus espacés) */
 @media (min-width:1100px) and (min-height:821px){
   .home-grid{grid-template-columns:minmax(0,546px) minmax(0,600px)}
-  .home .title.logo img{width:auto;height:auto;max-width:100%;max-height:44vh}
+  .home .title.logo{--lw:clamp(300px,30vw,460px)}
   .home-play .mbtns{margin-top:30px;gap:18px}
   .home-play .mbtn{min-height:96px;padding:20px 28px;border-radius:20px}
   .home-play .mbtn b{font-size:34px}
