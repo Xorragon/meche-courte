@@ -25,7 +25,7 @@
 725	Grab {0} bonuses before {1}: golden ones count for 3
 726	Knock down the {0} targets!
 727	Kick your bombs to the other side of the rope
-728	Escort Papy!
+728	Escort Grisoli!
 729	Clear his way to his shelter, far to the right
 730	Each slab has 3 lives: a step, an explosion or waiting too long takes one away
 731	Climb to the lair!
@@ -55,7 +55,7 @@
 755	{0} was faster
 756	Out of bombs
 757	Caught by the embers
-758	Papy fell
+758	Grisoli fell
 759	Too late
 760	You got blasted
 761	Blasted a second time
@@ -65,7 +65,7 @@
 765	is defeated
 766	{0} is defeated
 767	Your reflections shattered
-768	Papy made it to his shelter
+768	Grisoli made it to his shelter
 769	Kaboum blew up!
 770	Cadranor is defeated
 771	You reached Cadranor's clock face
@@ -342,7 +342,7 @@
 1043	{0} is defeated! Campaign 2 is complete!
 1044	{0} still had {1} HP of {2}.
 1045	with {0} heart{1}
-1046	Papy made it to his shelter{0}!
+1046	Grisoli made it to his shelter{0}!
 1047	he fell
 1048	you got blasted
-1049	Papy made {0}% of the way · {1}.
+1049	Grisoli made {0}% of the way · {1}.
