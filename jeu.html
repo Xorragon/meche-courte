@@ -1861,7 +1861,7 @@ const CHARS = [
   { key: 'papy', name: 'Grisoli', camp: 22, campHow: 'en réussissant l\'escorte' },   // débloqué au défi 2 de la campagne 3
   { key: 'cocorico', name: 'Plumacho', camp: 5, campBy: 'Plumacho' },   // campagne 1, boss du défi 5
   { key: 'peintre', name: 'Gouachi', shop: 1 },
-  { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (à créer)
+  { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (défi 10, avec Plumacho)
   { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1 (défi à créer)
   // persos à code secret (code: true) : débloqués par un code de la fenêtre « Code secret » (empreinte dans SECRET_CODES)
   { key: 'sylve', name: 'Sylve', code: true, art: '' },
@@ -2007,7 +2007,10 @@ const CAMP = [
   // défi 5 (2026-12-11) : Plumacho, boss (le battre le débloque)
   { name: 'Plumacho', desc: 'Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le six fois, et pousse-lui tes bombes dessus : double dégât !',
     foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Plumacho', boss: true, coq: true, hp: 6, allies: 0, wins: 1, crates: 0.4, time: 240 },
-  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  // défi 10 (2026-12-16) : Plumacho et Tizzia ensemble, dans le désert (débloque Tizzia et le décor Désert)
+  { name: 'Plumacho et Tizzia', desc: 'Au bout du désert, le nid ! Plumacho et Tizzia, les deux phénix, t\'attendent ensemble. Souffle-les tous les deux… mais méfie-toi : Tizzia renaît une fois de ses cendres.',
+    foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Plumacho et Tizzia', dname: 'Plumacho et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 5, hp2: 4, allies: 0, wins: 1, crates: 0.35, time: 300 },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
   { name: 'Premier duel', desc: 'Un ordi débutant t\'attend sur une petite arène. Idéal pour se faire la main.', foe: 4, lv: 2, inset: 2, wins: 2 },
   // le stand de tir est le défi 2 depuis le 2026-12-10 (il était le 4e ; la pluie de bombes et le deux contre deux passent 3e et 4e)
@@ -6095,6 +6098,13 @@ function makeBosses(c) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
     return [B];
   }
+  if (c.phxDuo) {   // campagne 1, défi 10 : Plumacho et Tizzia (places dégagées autour d'eux au départ)
+    const cy = (ROWS / 2) | 0, cx = (COLS / 2) | 0;
+    const A = Object.assign(makeBoss(c), { kind: 'coq', name: 'Plumacho', x: cx - 2, y: cy, tx: cx - 2, ty: cy, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, castK: 1.35, dive: null, dir: 'down' });
+    const P = Object.assign(makeBoss(c), { kind: 'phx', name: 'Tizzia', x: cx + 2, y: cy, tx: cx + 2, ty: cy, hp: c.hp2, max: c.hp2, pal: { ...palFor(3), coat: '#e0402a', ui: '#ff7ab0' }, castT: 3.6, reborn: false, ash: 0, dir: 'down' });
+    for (const B of [A, P]) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
+    return [A, P];
+  }
   if (!c.duoBoss) return [makeBoss(c)];
   const cy = (ROWS / 2) | 0, cx = (COLS / 2) | 0;
   const A = Object.assign(makeBoss(c), { kind: 'colosse', name: 'Brisefer', x: cx - 4, y: cy, tx: cx - 4, ty: cy, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#4a515c', ui: '#ff8a3d' }, stun: 0, chg: null, rocks: [], castT: 2.5 });
@@ -6124,7 +6134,7 @@ function bossFrameTick(dt) {
       if (hit && !bombBlocked(b.x + dx, b.y + dy, b, true)) { doKick(b.x, b.y, dx, dy, p); p.kickCd = 1.2; break; }
     }
   }
-  for (const B of G.bosses) (B.kind === 'colosse' ? bfTick : B.kind === 'sorciere' ? nbTick : B.kind === 'coq' ? coqTick : bossTick)(B, dt, team);
+  for (const B of G.bosses) (B.kind === 'colosse' ? bfTick : B.kind === 'sorciere' ? nbTick : B.kind === 'coq' ? coqTick : B.kind === 'phx' ? phxTick : bossTick)(B, dt, team);
 }
 const bossNearest = (B, team) => team.slice().sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
 function bossCrush(B) { for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - B.x) < 0.8 && Math.abs(p.y - B.y) < 0.8) kill(p, BOSS_ID); }
@@ -6146,7 +6156,7 @@ function coqTick(B, dt, team) {
   B.moving = false;
   if (B.cast > 0) { B.cast -= dt; if (B.cast <= 0) B.pose = ''; return; }
   B.castT -= dt;
-  if (B.castT <= 0 && team.length) { coqCast(B, team); B.castT = CQ_CAST[B.rage ? 1 : 0] * (0.85 + Math.random() * 0.3); return; }
+  if (B.castT <= 0 && team.length) { coqCast(B, team); B.castT = CQ_CAST[B.rage ? 1 : 0] * (B.castK || 1) * (0.85 + Math.random() * 0.3); return; }
   B.pathT -= dt;
   if (B.pathT <= 0 || !B.path.length) { B.path = bossPath(B); B.pathT = 0.6; }
   const sp = CQ_V[B.rage ? 1 : 0] * dt;
@@ -6249,6 +6259,129 @@ function drawCoqTop(c, t) {
     c.fillStyle = g; c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(2, -7, -16, -2); c.quadraticCurveTo(-6, 0, -16, 2); c.quadraticCurveTo(2, 7, 14, 0); c.fill();
     c.strokeStyle = 'rgba(120,30,10,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(13, 0); c.lineTo(-12, 0); c.stroke();
     c.restore();
+  }
+}
+/* ---------- Campagne 1, défi 10 : Plumacho et Tizzia, les deux phénix (2026-12-16), dans le désert (le réussir débloque le décor
+   Désert et Tizzia). Deux boss ensemble : Plumacho (kind 'coq', ses coups un peu moins souvent qu'au défi 5) et Tizzia (kind 'phx').
+   Tizzia plane, garde ses distances (3 à 5 cases) et lance :
+   - anneau de feu : quand tu es près d'elle, les cases autour d'elle (2 de rayon) s'embrasent ;
+   - croix de soleil : une croix de feu centrée sur toi ;
+   - pluie de météores : 3 boules de feu (5 furieuse) qui tombent sur des croix de 5 cases près de toi.
+   À 0 PV la première fois, elle tombe en cendres (invulnérable, 2,6 s ; les cases autour d'elle sont annoncées), puis renaît
+   avec 3 PV, furieuse, dans une gerbe de feu. ---------- */
+const PX_V = [1.8, 2.2], PX_CAST = [3.6, 2.6], PX_ASH = 2.6, PX_REBORN_HP = 3, PX_SCALE = 1.6;
+const phxSkin = () => CHARS.findIndex(ch => ch.key === 'phenix');
+const phxRing = (x, y, r) => { const out = []; for (let yy = y - r; yy <= y + r; yy++) for (let xx = x - r; xx <= x + r; xx++) { if ((xx === x && yy === y) || xx < 1 || yy < 1 || xx >= COLS - 1 || yy >= ROWS - 1) continue; const g = G.grid[idx(xx, yy)]; if (g === EMPTY || g === CRATE) out.push(idx(xx, yy)); } return out; };
+function phxTick(B, dt, team) {
+  B.hitT = Math.max(0, B.hitT - dt); B.ph = (B.ph || 0) + dt;
+  if (!B.alive) { B.deadT += dt; return; }
+  if (B.ash > 0) { B.ash -= dt; if (B.ash <= 0) phxRebirth(B); return; }
+  bossCrush(B); B.moving = false;
+  if (B.cast > 0) { B.cast -= dt; return; }
+  B.castT -= dt;
+  if (B.castT <= 0 && team.length) { phxCast(B, team); B.castT = PX_CAST[B.rage ? 1 : 0] * (0.85 + Math.random() * 0.3); return; }
+  // elle garde ses distances : elle approche si tu es loin, recule si tu es trop près
+  const tg = team.length ? bossNearest(B, team) : null; if (!tg) return;
+  const d = Math.abs(tg.x - B.x) + Math.abs(tg.y - B.y);
+  B.pathT -= dt;
+  if (B.pathT <= 0 || !B.path.length) {
+    B.pathT = 0.5;
+    if (d > 5) B.path = bossPath(B);
+    else if (d < 3) { const bx = Math.round(B.x), by = Math.round(B.y); let best = null, bd = d; for (const [dx, dy] of NB) { const k = idx(bx + dx, by + dy); if (G.grid[k] !== EMPTY || !bossFree(k)) continue; const nd = Math.abs(tg.x - bx - dx) + Math.abs(tg.y - by - dy); if (nd > bd) { bd = nd; best = k; } } B.path = best !== null ? [best] : []; }
+    else B.path = [];
+  }
+  const sp = PX_V[B.rage ? 1 : 0] * dt;
+  if (B.path.length) {
+    const k = B.path[0], nx = k % COLS, ny = (k / COLS) | 0;
+    if (G.grid[k] === CRATE) { if (G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', nx, ny); B.cast = 0.35; } }
+    else if (!bossFree(k)) B.path = [];
+    else {
+      const dx = nx - B.x, dy = ny - B.y, dd = Math.hypot(dx, dy);
+      if (dd <= sp) { B.x = nx; B.y = ny; B.path.shift(); } else { B.x += dx / dd * sp; B.y += dy / dd * sp; }
+      if (dd > 0.01) B.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      B.phase += dt * 7; B.moving = true;
+    }
+  }
+}
+function phxCast(B, team) {
+  const bx = Math.round(B.x), by = Math.round(B.y); B.x = bx; B.y = by; B.path = [];
+  const tg = bossNearest(B, team), tx = Math.round(tg.x), ty = Math.round(tg.y), d = Math.max(Math.abs(tx - bx), Math.abs(ty - by)), R = B.rage;
+  const opts = [['anneau', d <= 3 ? 3 : 0.2], ['soleil', 2], ['meteores', 2]];
+  let r = Math.random() * opts.reduce((a, o) => a + o[1], 0), kind = 'soleil'; for (const [n, w] of opts) { r -= w; if (r <= 0) { kind = n; break; } }
+  B.spell = kind; B.dir = Math.abs(tx - bx) >= Math.abs(ty - by) ? (tx > bx ? 'right' : 'left') : (ty > by ? 'down' : 'up');
+  if (kind === 'anneau') {
+    const cells = phxRing(bx, by, 2); B.cast = 0.9; B.castDur = 0.9;
+    bossWarn(B, cells, 1.1, () => { for (const k of cells) bossBurn(k); Sfx.boom('classic', 0.7, earVol(bx, by)); if (!reduceMotion) G.shake = Math.max(G.shake, 5); });
+    njText(B, 'Anneau de feu !', '#ffb0d0', 16); Sfx.play('halt');
+  } else if (kind === 'soleil') {
+    const arm = R ? 3 : 2, cells = [idx(tx, ty)];
+    for (const [dx, dy] of NB) for (let i = 1; i <= arm; i++) { const x = tx + dx * i, y = ty + dy * i, g = G.grid[idx(x, y)]; if (g !== EMPTY && g !== CRATE) break; cells.push(idx(x, y)); }
+    B.cast = 0.6; B.castDur = 0.6;
+    bossWarn(B, cells, 1.2, () => { for (const k of cells) bossBurn(k); Sfx.boom('classic', 0.6, earVol(tx, ty)); });
+    njText(B, 'Croix de soleil !', '#ffb0d0', 16);
+  } else {
+    const n = R ? 5 : 3, cand = [];
+    for (let y = ty - 3; y <= ty + 3; y++) for (let x = tx - 3; x <= tx + 3; x++) if (x >= 1 && y >= 1 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === EMPTY) cand.push([x, y]);
+    const centers = [];
+    if (G.grid[idx(tx, ty)] === EMPTY && Math.random() < 0.6) centers.push([tx, ty]);
+    for (const [x, y] of shuffled(cand)) { if (centers.length >= n) break; if (centers.some(([cx, cy]) => Math.abs(cx - x) + Math.abs(cy - y) < 3)) continue; centers.push([x, y]); }
+    const cells = [];
+    for (const [x, y] of centers) { cells.push(idx(x, y)); for (const [dx, dy] of NB) { const g = G.grid[idx(x + dx, y + dy)]; if (g === EMPTY || g === CRATE) cells.push(idx(x + dx, y + dy)); } }
+    B.cast = 0.6; B.castDur = 0.6;
+    G.warn.push({ cells, t: 0, dur: 1.4, by: B, meteor: centers, fire: () => { for (const k of cells) bossBurn(k); Sfx.boom('classic', 0.8, earVol(tx, ty)); if (!reduceMotion) G.shake = Math.max(G.shake, 6); } });
+    njText(B, 'Pluie de météores !', '#ffb0d0', 16);
+  }
+}
+// première « mort » : elle tombe en cendres, puis renaît (les cases autour d'elle sont annoncées pendant ce temps)
+function phxAsh(B) {
+  B.reborn = true; B.ash = PX_ASH; B.hp = 0; B.cast = 0; B.path = []; B.rage = true;
+  G.warn = G.warn.filter(w => w.by !== B);
+  const bx = Math.round(B.x), by = Math.round(B.y), cells = phxRing(bx, by, 2);
+  bossWarn(B, cells, PX_ASH, () => { for (const k of cells) bossBurn(k); });
+  G.rageFlash = 2.4; G.rageMsg = [`${B.name} tombe en cendres…`, 'Attention : elle va renaître !'];
+  Sfx.boom('mega', 0.8); if (!reduceMotion) G.shake = 12;
+  for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, sp = 80 + Math.random() * 260; addP({ kind: 'spark', x: (bx + 0.5) * T, y: (by + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 0.9, max: 0.9, size: 3, color: i % 2 ? '#ff9a40' : '#ffe08a' }); }
+}
+function phxRebirth(B) {
+  B.hp = PX_REBORN_HP; B.hitT = 0; B.castT = 1.6;
+  G.rageFlash = 2.2; G.rageMsg = [`${B.name} renaît de ses cendres !`, 'Encore 3 coups pour en finir'];
+  fx('snd', 'sudden'); if (!reduceMotion) G.shake = 14;
+  for (let i = 0; i < 70; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.8, sp = 180 + Math.random() * 360; addP({ kind: 'spark', x: (B.x + 0.5) * T, y: (B.y + 0.5) * T, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, max: 1, size: 3.4, color: i % 3 ? '#ff7a30' : '#fff0a0' }); }
+}
+function drawPhx(c, B, t) {
+  if (!B.alive && B.deadT > 0.25) return;
+  const x = (B.x + 0.5) * T, y = (B.y + 0.5) * T;
+  c.save(); if (!B.alive) c.globalAlpha = 1 - B.deadT * 4;
+  if (B.ash > 0) {   // tas de cendres qui rougeoie, et la silhouette qui revient à la fin
+    const q = 1 - B.ash / PX_ASH;
+    c.fillStyle = '#3a3330'; ell(c, x, y + 12, T * 0.5, T * 0.2); c.fill();
+    c.fillStyle = '#5a504a'; ell(c, x - 4, y + 9, T * 0.32, T * 0.13); c.fill();
+    const g = c.createRadialGradient(x, y + 10, 1, x, y + 10, T * 0.5); g.addColorStop(0, `rgba(255,140,40,${(0.35 + 0.5 * q + 0.15 * Math.sin(t * 9)).toFixed(3)})`); g.addColorStop(1, 'rgba(255,80,20,0)');
+    c.fillStyle = g; c.fillRect(x - T * 0.6, y - T * 0.2, T * 1.2, T * 0.8);
+    if (q > 0.55) { c.globalAlpha = (q - 0.55) / 0.45 * 0.8; c.filter = 'brightness(3) saturate(0.4)'; drawChar(c, x, y - 6, phxSkin(), B.pal, 'down', 0, false, t, { scale: PX_SCALE * (0.6 + 0.4 * q), noShadow: true }); }
+    c.restore(); return;
+  }
+  const alt = 8 + Math.sin(B.ph * 3) * 4;   // elle plane
+  c.fillStyle = 'rgba(0,0,0,.26)'; ell(c, x, y + 15, T * 0.48, T * 0.15); c.fill();
+  if (B.cast > 0) { const q = 1 - B.cast / (B.castDur || 1); c.strokeStyle = `rgba(255,150,200,${(0.4 + 0.4 * q).toFixed(3)})`; c.lineWidth = 3; ell(c, x, y + 15, T * (0.5 + 0.25 * q), T * (0.16 + 0.08 * q)); c.stroke(); }
+  if (B.hitT > 0) c.filter = 'brightness(2.4)';
+  else if (B.rage) c.filter = `drop-shadow(0 0 ${(6 + 4 * Math.sin(t * 8)).toFixed(1)}px rgba(255,90,140,.95))`;
+  drawChar(c, x, y - alt, phxSkin(), B.pal, B.dir, B.phase, B.moving, t, { scale: PX_SCALE, noShadow: true });
+  c.restore();
+}
+// boules de feu qui tombent pendant l'annonce de la pluie de météores
+function drawPhxTop(c, t) {
+  for (const w of G.warn) {
+    if (!w.meteor || w.t < 0) continue;
+    const q = Math.min(1, w.t / w.dur);
+    for (const [mx, my] of w.meteor) {
+      const x = (mx + 0.5) * T + (1 - q) * T * 1.2, y = (my + 0.5) * T - (1 - q) * T * 5;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(x, y, 1, x, y, 16); g.addColorStop(0, 'rgba(255,250,210,1)'); g.addColorStop(0.4, 'rgba(255,160,50,.9)'); g.addColorStop(1, 'rgba(255,60,20,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(255,140,40,.55)'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + T * 0.5, y - T * 1.4); c.stroke();
+      c.restore();
+    }
   }
 }
 // ----- Brisefer -----
@@ -6534,7 +6667,7 @@ function drawDuoBossBar(c, t) {
   G.bosses.forEach((B, j) => {
     const bx = x + j * (half + 16);
     c.fillStyle = !B.alive ? 'rgba(243,229,192,.4)' : B.rage ? '#ff8a6a' : '#f3e5c0'; c.textAlign = 'left';
-    c.fillText(B.name + (B.alive && B.chan ? ' · soin' : B.alive && B.rage ? (B.kind === 'sorciere' ? ' · furieuse' : ' · furieux') : ''), bx, y + 1);
+    c.fillText(B.name + (B.alive && B.chan ? ' · soin' : B.alive && B.ash > 0 ? ' · en cendres' : B.alive && B.rage ? ((B.kind === 'sorciere' || B.kind === 'phx') ? ' · furieuse' : ' · furieux') : ''), bx, y + 1);
     c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${B.hp} / ${B.max}`, bx + half, y + 1);
     c.fillStyle = '#2a1512'; rr(c, bx, y + 19, half, 11, 5.5); c.fill();
     const fq = B.hp / B.max, gr = c.createLinearGradient(bx, 0, bx + half, 0);
@@ -9950,8 +10083,8 @@ const DECOR_THEMES = ['', 'foret', 'prairie', 'desert', 'volcan', 'neige', 'hopi
 const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital' };
 const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
 // chaque décor se débloque en réussissant un défi de la campagne, qui se joue dans ce décor (la Neige n'a pas encore de défi : verrouillée)
-const DECOR_BY = { foret: 'L\'ombre de Kagemi', prairie: 'L\'escorte', desert: 'Rawlin', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };
-const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'] };   // autres défis joués dans ce décor (sans le débloquer)
+const DECOR_BY = { foret: 'L\'ombre de Kagemi', prairie: 'L\'escorte', desert: 'Plumacho et Tizzia', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };   // désert : défi 10 de la campagne 1 (2026-12-16 ; avant, Rawlin)
+const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'], desert: ['Rawlin'] };   // autres défis joués dans ce décor (sans le débloquer)
 // la Neige, sans défi pour l'instant : ouverte à tous pour les tests
 const decorUnlocked = d => { if (!d || d === 'neige') return true; const n = DECOR_BY[d]; if (!n) return false; const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); };
 const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR_BY) if (DECOR_BY[d] === c.name || (DECOR_ALSO[d] || []).includes(c.name)) return d; return null; };
@@ -13240,19 +13373,20 @@ function makeBoss(c) {
 }
 const bossAt = (x, y) => !!(G.boss && (G.bosses || []).some(B => B.alive && Math.abs(B.x - x) < 0.95 && Math.abs(B.y - y) < 0.95));
 function bossDamage(n, by, B = G.boss) {
-  if (!B || !B.alive) return;
+  if (!B || !B.alive || B.ash > 0) return;   // Tizzia en cendres : invulnérable
   // alliés ordis : leurs coups ne comptent qu'en partie (sinon ils battent Grondor sans toi)
   const f = by && by.ai && G.camp && G.camp.allyDmg;
   if (f) { B.chip = (B.chip || 0) + n * f; n = Math.floor(B.chip + 1e-6); B.chip -= n; if (n <= 0) { B.hitT = 0.12; return; } }
   B.hp = Math.max(0, B.hp - n); bossHitFx(B, n);
   if (B.chan) { B.chan = null; njText(B, 'Interrompue !', '#ffd166', 16); }   // Nimbra : un coup coupe son soin
+  if (B.hp <= 0 && B.kind === 'phx' && !B.reborn) { phxAsh(B); return; }   // Tizzia : elle renaît une fois de ses cendres
   if (!B.rage && B.hp <= B.max / 2) { B.rage = true; bossRageFx(B); fx('snd', 'sudden'); }
   if (B.hp <= 0) {
     B.alive = false; B.deadT = 0; B.chg = null; G.bossBlock = null; bossDeathFx(B);
     if (G.bosses.length > 1) {   // deux boss : seuls ses sorts à lui s'arrêtent, et l'autre devient furieux
       G.warn = G.warn.filter(w => w.by !== B);
       const mate = bossMate(B);
-      if (mate) { mate.rage = true; G.rageFlash = 2.2; G.rageMsg = [`${mate.name} est ${mate.kind === 'sorciere' ? 'furieuse' : 'furieux'} !`, `${B.name} est tombé${B.kind === 'sorciere' ? 'e' : ''} : ses sorts s'enchaînent plus vite`]; fx('snd', 'sudden'); }
+      if (mate) { mate.rage = true; G.rageFlash = 2.2; G.rageMsg = [`${mate.name} est ${(mate.kind === 'sorciere' || mate.kind === 'phx') ? 'furieuse' : 'furieux'} !`, `${B.name} est tombé${(B.kind === 'sorciere' || B.kind === 'phx') ? 'e' : ''} : ses sorts s'enchaînent plus vite`]; fx('snd', 'sudden'); }
     } else G.warn.length = 0;
   }
 }
@@ -13974,9 +14108,11 @@ function drawBoss(c, t) {
     if (B.kind === 'colosse') { if (B.alive || B.deadT <= 0.25) { c.save(); if (!B.alive) c.globalAlpha = 1 - B.deadT * 4; drawBrisefer(c, B, t); c.restore(); } continue; }
     if (B.kind === 'sorciere') { if (B.alive || B.deadT <= 0.25) { c.save(); if (!B.alive) c.globalAlpha = 1 - B.deadT * 4; drawNimbra(c, B, t); c.restore(); } continue; }
     if (B.kind === 'coq') { drawCoq(c, B, t); continue; }
+    if (B.kind === 'phx') { drawPhx(c, B, t); continue; }
     drawGrondor(c, B, t);
   }
   if (G.bosses.some(B => B.kind === 'coq')) drawCoqTop(c, t);
+  if (G.bosses.some(B => B.kind === 'phx')) drawPhxTop(c, t);
 }
 function drawGrondor(c, B, t) {
   if (!B || (!B.alive && B.deadT > 0.25)) return;
