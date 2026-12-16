@@ -9570,9 +9570,8 @@ function drawBrGoal(now) {
   document.body.classList.toggle('br-mega', G.phase === 'brEnd' && !!G.megaOn);
   // taille à l'écran : de petite à énorme (toute la place sur le côté près des 1000 points), vite au début
   const side = document.body.classList.contains('hudside');
-  // sur le côté : près des 1000 points elle déborde même sur le bord de l'arène
-  const arenaW = parseFloat(document.documentElement.style.getPropertyValue('--arena-w')) || 0;
-  const maxS = side ? Math.round(Math.max(160, Math.min(box.clientWidth - 4 + arenaW * 0.22, window.innerHeight - 20))) : Math.round(Math.max(80, Math.min(window.innerWidth * 0.62, window.innerHeight * 0.22)));
+  // sur le côté : elle reste dans la bande noire à droite de l'arène, sans jamais déborder dessus (2026-12-16)
+  const maxS = side ? Math.round(Math.max(70, Math.min(box.clientWidth - 4, window.innerHeight - 20))) : Math.round(Math.max(80, Math.min(window.innerWidth * 0.62, window.innerHeight * 0.22)));
   // écran étroit : la bombe est sous l'arène ; on lui réserve d'avance sa hauteur maximale (l'arène ne bouge plus ensuite)
   const resv = side ? '' : maxS + 'px';
   if (box.style.height !== resv) { box.style.height = resv; resize(); }
