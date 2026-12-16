@@ -161,6 +161,52 @@ body.touch #touch{display:flex}
 #tbomb:active{transform:translateY(4px);box-shadow:0 2px 0 #a3410f}
 #tbomb canvas{width:56px;height:56px}
 
+/* ---------- Téléphone à l'horizontale (2026-12-16) : l'arène prend toute la hauteur ; joueurs et chrono dans la colonne de gauche,
+   joueurs du bas (ou bombe de score) dans celle de droite ; croix en bas à gauche, bombe et Stop en bas à droite, posés sur les côtés */
+body.tland #app{padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:0}
+body.tland #hud,body.tland #hud-b{position:fixed;z-index:3;top:max(6px,env(safe-area-inset-top));width:calc(var(--side-w,170px) - 16px);display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body.tland #hud{left:max(8px,env(safe-area-inset-left))}
+body.tland #hud-b{right:max(8px,env(safe-area-inset-right))}
+body.tland #hud-b[hidden]{display:none}
+body.tland #clock{order:-1;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px}
+body.tland #round-label{width:100%;text-align:center;font-size:10px}
+body.tland #time{font-size:24px}
+body.tland .hside{flex-direction:column;align-items:stretch;gap:6px}
+body.tland .pcard,body.tland.hudmany .pcard{gap:6px}
+body.tland #hud .pcard.right{flex-direction:row;text-align:left}
+body.tland #hud .right .pname{flex-direction:row}
+body.tland #hud .right .stats{justify-content:flex-start}
+body.tland #hud-b .pcard{flex-direction:row-reverse;text-align:right}
+body.tland #hud-b .pname{display:flex;flex-direction:row-reverse}
+body.tland #hud-b .stats{justify-content:flex-end}
+body.tland .portrait,body.tland.hudmany .portrait{width:30px;height:30px}
+body.tland .pname,body.tland.hudmany .pname{font-size:14px}
+body.tland .ptag,body.tland .ptitle{display:none}
+body.tland .pip,body.tland.hudmany .pip{width:7px;height:7px}
+body.tland .stats,body.tland.hudmany .stats{gap:3px;display:flex}
+body.tland .st,body.tland.hudmany .st{font-size:11px}
+body.tland .st canvas,body.tland.hudmany .st canvas{width:13px;height:13px}
+body.tland #br-goal{flex:none}
+body.tland #touch{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));width:auto;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none;z-index:4;align-items:flex-end}
+body.tland #touch>*{pointer-events:auto}
+body.tland #pad{width:min(136px,calc(var(--side-w,170px) - 18px));height:min(136px,calc(var(--side-w,170px) - 18px))}
+body.tland .tright{display:grid;grid-template-columns:auto auto;align-items:end;justify-items:center;gap:8px 10px}
+body.tland #temote{grid-column:1;grid-row:1}
+body.tland #tstop{grid-column:1;grid-row:2}
+body.tland #tbomb{grid-column:2;grid-row:1/span 2;width:88px;height:88px}
+/* battle royale à l'horizontale : classement et mini-carte sortent de l'arène, dans les colonnes */
+body.tland .br-board{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 98px);width:calc(var(--side-w,170px) - 16px);padding:5px 7px;font-size:11px;background:rgba(10,16,10,.55)}
+body.tland #br-list li:nth-child(n+6):not(.me),body.tland .br-meta{display:none}
+body.tland #br-mini{position:fixed;left:max(8px,env(safe-area-inset-left));right:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + min(136px,calc(var(--side-w,170px) - 18px)) + 10px);width:min(110px,calc(var(--side-w,170px) - 30px));opacity:.85}
+@media (max-width:720px){body.tland #tbomb{width:74px;height:74px}body.tland #tbomb canvas{width:44px;height:44px}body.tland #tstop{width:54px;height:54px;font-size:12px}body.tland #temote{width:40px;height:40px;font-size:18px}body.tland .tright{gap:6px 8px}}
+/* téléphone en hauteur : commandes plus grandes, et un conseil pour tourner l'écran */
+body.tport #touch{padding:0 4px 4px}
+body.tport #pad{width:148px;height:148px}
+body.tport #tbomb{width:104px;height:104px}
+body.tport #tstop{width:66px;height:66px}
+#rotate-tip{position:fixed;left:50%;top:calc(var(--arena-top,80px) + 8px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 10px 8px 12px;border-radius:12px;background:rgba(10,16,10,.9);border:1px solid rgba(243,229,192,.25);font-size:13px;line-height:1.3;color:var(--parchment)}
+#rotate-tip[hidden]{display:none}
+#rotate-tip button{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(243,229,192,.14);color:var(--parchment);font:800 15px/1 var(--font-body)}
 /* ---------- Surimpressions ---------- */
 .overlay.unlock{z-index:40}
 .ibtn.tip-btn{font-size:14px;line-height:1}
@@ -1100,6 +1146,27 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 @media (prefers-reduced-motion:reduce){
   .fuse,.fuse::after,#time.sudden{animation:none}
 }
+/* écrans des menus sur un téléphone à l'horizontale (peu de hauteur) : titres et marges resserrés */
+@media (max-height:520px){
+  .overlay{padding:10px 14px}
+  .title{font-size:clamp(34px,9vh,54px)}
+  .title.logo{--lw:clamp(150px,20vw,210px)}
+  .fuse{margin:10px 0 14px}
+  .kicker{margin-bottom:4px}
+  .opts{gap:10px}
+  .home .title.logo{--lw:clamp(150px,20vw,210px)}
+  .home-play .mbtns{margin-top:10px}
+  .mbtn{padding:10px 16px 9px}
+  .mbtn b{font-size:19px}
+}
+/* téléphone à l'horizontale : l'accueil sur deux colonnes (jouer à gauche, ton artificier à droite) */
+@media (max-height:520px) and (min-width:640px){
+  .home-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .home-me{padding:12px 14px 8px;border-radius:18px}
+  .home-play .mbtn.sm3{padding:9px 10px 8px}
+  .home-play .mbtn.sm3 b{font-size:16px}
+}
+
 </style>
 </head>
 <body>
@@ -1175,6 +1242,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       </div>
     </div>
   </footer>
+  <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
   <div id="touch" aria-hidden="true">
     <div id="pad"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span></div>
     <div class="tright">
@@ -17001,6 +17069,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !NE
 
 /* ---------- Tactile ---------- */
 const pad = $('#pad'), tbomb = $('#tbomb');
+// téléphone en hauteur : conseil de tourner l'écran, 8 s au début de chaque partie (✕ = plus de conseil jusqu'à la fermeture de l'onglet)
+let rotT = 0;
+setInterval(() => {
+  const el = document.getElementById('rotate-tip'); if (!el) return;
+  let off = false; try { off = !!sessionStorage.rotOff; } catch (e) {}
+  const want = document.body.classList.contains('tport') && inGame() && menuEl.hidden && !off;
+  if (!want) { el.hidden = true; rotT = 0; return; }
+  if (!rotT) rotT = Date.now(); el.hidden = Date.now() - rotT > 8000;
+}, 500);
+document.getElementById('rotate-x').addEventListener('click', () => { try { sessionStorage.rotOff = '1'; } catch (e) {} document.getElementById('rotate-tip').hidden = true; });
 function enableTouch() { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); resize(); } }
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 window.addEventListener('touchstart', enableTouch, { passive: true, once: true });
@@ -18414,9 +18492,14 @@ window.addEventListener('gamepaddisconnected', e => { const code = 'pad' + e.gam
 function resize() {
   const stage = $('#stage');
   // assez de place sur les côtés (et pas d'écran tactile) : joueurs dans les 4 coins autour de l'arène
-  const side = !document.body.classList.contains('touch') && window.innerWidth >= 1100 && window.innerHeight >= 520;
+  const touch = document.body.classList.contains('touch'), side = !touch && window.innerWidth >= 1100 && window.innerHeight >= 520;
   document.body.classList.toggle('hudside', side);
-  const aw = Math.min(stage.clientWidth - 14, side ? window.innerWidth - 2 * 245 : 1e9), ah = stage.clientHeight - 14;
+  // téléphone : à l'horizontale, l'arène prend toute la hauteur, avec une colonne de chaque côté (joueurs, chrono, commandes)
+  const land = touch && window.innerWidth > window.innerHeight && window.innerHeight < 700;
+  const sideW = land ? Math.round(clamp(window.innerWidth * 0.22, 160, 230)) : 0;
+  document.body.classList.toggle('tland', land); document.body.classList.toggle('tport', touch && !land && window.innerHeight > window.innerWidth);
+  document.documentElement.style.setProperty('--side-w', sideW + 'px');
+  const aw = Math.min(stage.clientWidth - 14, side ? window.innerWidth - 2 * 245 : land ? window.innerWidth - 2 * sideW : 1e9), ah = stage.clientHeight - 14;
   const s = Math.max(0.25, Math.min(aw / W, ah / H));
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
@@ -18569,7 +18652,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { startMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
