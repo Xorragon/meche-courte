@@ -6166,11 +6166,14 @@ function makeBosses(c) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
     return [B];
   }
-  if (c.phxDuo) {   // campagne 1, défi 10 : Plumacho et Tizzia (places dégagées autour d'eux au départ)
-    const cy = (ROWS / 2) | 0, cx = (COLS / 2) | 0;
-    const A = Object.assign(makeBoss(c), { kind: 'coq', name: 'Plumacho', x: cx - 2, y: cy, tx: cx - 2, ty: cy, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, castK: 1.35, dive: null, dir: 'down' });
-    const P = Object.assign(makeBoss(c), { kind: 'phx', name: 'Tizzia', x: cx + 2, y: cy, tx: cx + 2, ty: cy, hp: c.hp2, max: c.hp2, pal: { ...palFor(3), coat: '#e0402a', ui: '#ff7ab0' }, castT: 3.6, reborn: false, ash: 0, dir: 'down' });
+  if (c.phxDuo) {   // campagne 1, défi 10 : Plumacho et Tizzia, au coin opposé au joueur ; ils attendent PX_WAKE s avant d'attaquer
+    const [fx0, fy0] = spawnOf(1), ax = fx0 - 2, ay = fy0, px = fx0, py = fy0 - 2;
+    const A = Object.assign(makeBoss(c), { kind: 'coq', name: 'Plumacho', x: ax, y: ay, tx: ax, ty: ay, wake: PX_WAKE, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, castK: 1.35, dive: null, dir: 'down' });
+    const P = Object.assign(makeBoss(c), { kind: 'phx', name: 'Tizzia', x: px, y: py, tx: px, ty: py, wake: PX_WAKE + 0.6, hp: c.hp2, max: c.hp2, pal: { ...palFor(3), coat: '#e0402a', ui: '#ff7ab0' }, castT: 3.6, reborn: false, ash: 0, dir: 'down' });
     for (const B of [A, P]) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
+    // plus de place au départ du joueur : pas de caisse à 3 cases ou moins de son coin
+    const [sx, sy] = spawnOf(0);
+    for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) { const k = idx(x, y); if (Math.abs(x - sx) + Math.abs(y - sy) <= 3 && G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
     return [A, P];
   }
   if (!c.duoBoss) return [makeBoss(c)];
@@ -6222,6 +6225,7 @@ function coqTick(B, dt, team) {
   if (B.dive) { coqDiveStep(B, dt); return; }
   bossCrush(B);
   B.moving = false;
+  if (B.wake > 0) { B.wake -= dt; return; }   // défi 10 : il attend un peu avant de foncer
   if (B.cast > 0) { B.cast -= dt; if (B.cast <= 0) B.pose = ''; return; }
   B.castT -= dt;
   if (B.castT <= 0 && team.length) { coqCast(B, team); B.castT = CQ_CAST[B.rage ? 1 : 0] * (B.castK || 1) * (0.85 + Math.random() * 0.3); return; }
@@ -6337,7 +6341,7 @@ function drawCoqTop(c, t) {
    - pluie de météores : 3 boules de feu (5 furieuse) qui tombent sur des croix de 5 cases près de toi.
    À 0 PV la première fois, elle tombe en cendres (invulnérable, 2,6 s ; les cases autour d'elle sont annoncées), puis renaît
    avec 3 PV, furieuse, dans une gerbe de feu. ---------- */
-const PX_V = [1.8, 2.2], PX_CAST = [3.6, 2.6], PX_ASH = 2.6, PX_REBORN_HP = 3, PX_SCALE = 1.6;
+const PX_WAKE = 2.5, PX_V = [1.8, 2.2], PX_CAST = [3.6, 2.6], PX_ASH = 2.6, PX_REBORN_HP = 3, PX_SCALE = 1.6;
 const phxSkin = () => CHARS.findIndex(ch => ch.key === 'phenix');
 const phxRing = (x, y, r) => { const out = []; for (let yy = y - r; yy <= y + r; yy++) for (let xx = x - r; xx <= x + r; xx++) { if ((xx === x && yy === y) || xx < 1 || yy < 1 || xx >= COLS - 1 || yy >= ROWS - 1) continue; const g = G.grid[idx(xx, yy)]; if (g === EMPTY || g === CRATE) out.push(idx(xx, yy)); } return out; };
 function phxTick(B, dt, team) {
@@ -6345,6 +6349,7 @@ function phxTick(B, dt, team) {
   if (!B.alive) { B.deadT += dt; return; }
   if (B.ash > 0) { B.ash -= dt; if (B.ash <= 0) phxRebirth(B); return; }
   bossCrush(B); B.moving = false;
+  if (B.wake > 0) { B.wake -= dt; return; }
   if (B.cast > 0) { B.cast -= dt; return; }
   B.castT -= dt;
   if (B.castT <= 0 && team.length) { phxCast(B, team); B.castT = PX_CAST[B.rage ? 1 : 0] * (0.85 + Math.random() * 0.3); return; }
