@@ -204,6 +204,9 @@ body.tport #touch{padding:0 4px 4px}
 body.tport #pad{width:148px;height:148px}
 body.tport #tbomb{width:104px;height:104px}
 body.tport #tstop{width:66px;height:66px}
+#net-lost{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 22px;border-radius:16px;background:rgba(10,16,10,.92);border:1px solid rgba(255,207,90,.4);box-shadow:0 12px 30px rgba(0,0,0,.5);color:var(--parchment);font-size:15px;text-align:center}
+#net-lost[hidden]{display:none}
+#net-lost b{font-size:20px;color:var(--gold)}
 #rotate-tip{position:fixed;left:50%;top:calc(var(--arena-top,80px) + 8px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 10px 8px 12px;border-radius:12px;background:rgba(10,16,10,.9);border:1px solid rgba(243,229,192,.25);font-size:13px;line-height:1.3;color:var(--parchment)}
 #rotate-tip[hidden]{display:none}
 #rotate-tip button{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(243,229,192,.14);color:var(--parchment);font:800 15px/1 var(--font-body)}
@@ -1242,6 +1245,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       </div>
     </div>
   </footer>
+  <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
   <div id="touch" aria-hidden="true">
     <div id="pad"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span></div>
@@ -8560,6 +8564,7 @@ function updateHumanActions(p) {
    ========================================================= */
 function update(dt) {
   if (G.train && G.train.slow) dt *= 0.5;   // entraînement : ralenti
+  if (NET.lost) { updateParticles(dt); return; }   // liaison coupée avec l'autre joueur : tout est figé en attendant la reconnexion
   if (NET.role === 'guest') { updateGuest(dt); return; }
   G.t += dt;
   updateParticles(dt);
@@ -17241,7 +17246,7 @@ function failOnline(msg) {
   dropPeer();
   if (NET.seek) clearTimeout(NET.seek.timer);
   if (NET.wseek) clearTimeout(NET.wseek.timer);
-  Object.assign(NET, { role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
+  Object.assign(NET, { lost: null, role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
   G.specN = 0; syncSpecBar();
   setNetView(false); renderLobby(msg); syncMenu();
   try { (NET.view === 'join' ? $('#net-code-in') : $('#net-retry')).focus({ preventScroll: true }); } catch (e) {}
@@ -17320,7 +17325,7 @@ function hostGame(e, attempt = 0, pub = null) {
     if (NET.peer !== peer) return;
     if (conn.metadata && conn.metadata.spec) { addSpec(conn); return; }
     const refuse = t => conn.on('open', () => { try { conn.send({ t }); } catch (err) {} setTimeout(() => { try { conn.close(); } catch (err) {} }, 300); });
-    if (NET.started) { refuse('started'); return; }
+    if (NET.started) { if (conn.metadata && conn.metadata.mig) { hostOnConn(conn); return; } refuse('started'); return; }   // un joueur coupé qui revient sur sa place
     if (NET.links.length >= 3) { refuse('full'); return; }
     const L = { conn, gin: null, lastBomb: 0, lastKick: 0, lastStop: 0, lastThrow: 0, lastSeen: performance.now(), slot: -1 };
     NET.links.push(L);
@@ -17381,13 +17386,14 @@ function onHostData(L, d) {
       else if (!NET.started) refreshHostLobby();
     }
   }
-  else if (d.t === 'bye') dropLink(L);
+  else if (d.t === 'bye') { L.bye = true; dropLink(L); }
 }
 // Un pote s'en va : en salon il disparaît de la liste ; en partie, un ordi prend sa place.
 function dropLink(L) {
   const i = NET.links.indexOf(L); if (i < 0) return;
   NET.links.splice(i, 1);
   try { L.conn.close(); } catch (e) {}
+  if (!L.bye && L.slot >= 0 && netDuo()) { netLostStart(L.slot); return; }   // à deux : on attend qu'il revienne, pas d'ordi à sa place
   if (NET.started && L.slot >= 0) {
     const p = G.players[L.slot];
     if (p && p.remote) {
@@ -17432,6 +17438,45 @@ function peerIdList() {
   if (NET.peer && NET.peer.id) ids[localIdx()] = NET.peer.id;
   for (const L of NET.links) if (L.slot >= 0 && L.conn && L.conn.peer) ids[L.slot] = L.conn.peer;
   return ids;
+}
+/* ---------- Partie à deux vrais joueurs en ligne (classé ou entre amis) : liaison coupée (2026-12-17) ----------
+   Avant : chacun croyait que l'autre était parti (l'invité reprenait la partie, l'hôte mettait un ordi à sa place) ;
+   deux parties différentes continuaient, avec deux résultats. Maintenant la partie se fige des deux côtés, l'invité
+   essaie de se reconnecter à l'hôte ; au bout de 20 s sans retour : partie interrompue, non classée. */
+const LOST_AFTER = 3000, LOST_GIVEUP = 20000;
+const netDuo = () => (NET.role === 'guest' ? NET.gotSnap : NET.started) && G.mode === 'match' && !G.camp && !NET.spec && G.phase !== 'matchEnd' && G.players.filter(p => !p.isBot).length === 2;
+function netLostStart(slot) {
+  if (NET.lost) return;
+  NET.lost = { at: performance.now(), slot, tryT: 0 };
+  netLostUi(NET.lost.at);
+}
+function netLostUi(now) {
+  const el = document.getElementById('net-lost'); if (!el) return;
+  el.hidden = !NET.lost; if (!NET.lost) return;
+  $('#net-lost-who').textContent = nameOf(NET.lost.slot);
+  $('#net-lost-s').textContent = `${Math.max(0, Math.ceil((LOST_GIVEUP - ((now || performance.now()) - NET.lost.at)) / 1000))} s`;
+}
+function netLostEnd(ok) {
+  const L = NET.lost; NET.lost = null; netLostUi();
+  if (ok) { migToast('Connexion rétablie : la partie continue !'); return; }
+  opponentLeft(`La connexion avec ${nameOf(L.slot)} a été perdue. Partie non classée.`);
+}
+function guestLost() {
+  const old = NET.link; NET.link = null;
+  try { old && old.close(); } catch (e) {}
+  netLostStart(NET.hsSeen | 0);
+}
+function guestLostTick(now) {
+  if (now - NET.lost.at > LOST_GIVEUP) { netLostEnd(false); return; }
+  netLostUi(now);
+  if (now - NET.lost.tryT < 2500 || (NET.link && !NET.link.open && now - NET.lost.tryT < 6000)) return;
+  NET.lost.tryT = now;
+  const peer = NET.peer, id = (NET.peerIds && NET.peerIds[NET.hsSeen | 0]) || NET.hostId;
+  if (!peer || !id) return;
+  if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return; }
+  let conn; try { conn = peer.connect(id, { serialization: 'json', metadata: { mig: 1, slot: NET.me } }); } catch (e) { return; }
+  attachGuestConn(conn);
+  conn.on('open', () => { if (NET.link !== conn) return; NET.lastSeen = performance.now(); sendGuest(); if (NET.lost) netLostEnd(true); });
 }
 function migToast(msg) { if (G.mode === 'br') brToast(msg); else xpToast(msg, true); }
 function hostLost(voluntary) {
@@ -17550,7 +17595,7 @@ function hostOnConn(conn) {
   p.remote = true; p.moving = false; if (NET.migWait) delete NET.migWait[slot];
   const L = { conn, gin: null, lastBomb: 0, lastKick: 0, lastStop: 0, lastThrow: 0, lastSeen: now, slot, fresh: true };
   NET.links.push(L);
-  conn.on('open', () => { L.lastSeen = performance.now(); });
+  conn.on('open', () => { L.lastSeen = performance.now(); if (NET.lost && NET.lost.slot === slot) netLostEnd(true); });
   conn.on('data', d => onHostData(L, d)); conn.on('close', () => dropLink(L)); conn.on('error', () => dropLink(L));
   hudCache = {}; setupHud();
 }
@@ -17573,7 +17618,7 @@ function rejoinAsGuest(id) {
 }
 function guestInit(peer, code, pub) {
   G.camp = null;
-  Object.assign(NET, { campEndMi: 0, campCredit: false, spec: false, migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false, hostSlot: 0, role: 'guest', peer, link: null, stc: {}, gKey: '', gKeyQ: -1, clk: null, pend: [], dropMute: [], hostPv: 0, gq: 0, gSig: '', code, lastQ: -1, lastFx: 0, gotSnap: false, bombSeq: 0, kickSeq: 0, kickReq: null, pendKick: null, stopSeq: 0, throwSeq: 0, throwReq: null, throwT: -9, emSeq: 0, emN: 0, emAt: -9, mi: -1, lastSeen: 0, me: 1, kinds: '', pub: !!pub, seek: null });
+  Object.assign(NET, { lost: null, campEndMi: 0, campCredit: false, spec: false, migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false, hostSlot: 0, role: 'guest', peer, link: null, stc: {}, gKey: '', gKeyQ: -1, clk: null, pend: [], dropMute: [], hostPv: 0, gq: 0, gSig: '', code, lastQ: -1, lastFx: 0, gotSnap: false, bombSeq: 0, kickSeq: 0, kickReq: null, pendKick: null, stopSeq: 0, throwSeq: 0, throwReq: null, throwT: -9, emSeq: 0, emN: 0, emAt: -9, mi: -1, lastSeen: 0, me: 1, kinds: '', pub: !!pub, seek: null });
   Sfx.init();
   G.mode = 'match'; G.paused = false;
   setPlayers([makePlayer(0, null), makePlayer(1, null)]); G.players[0].remote = true;
@@ -17587,13 +17632,14 @@ function guestOpened(conn) {
   sendGuest();
 }
 function attachGuestConn(conn) {
-  NET.link = conn;
+  NET.link = conn; if (conn.peer) NET.hostId = conn.peer;
   conn.on('data', onGuestData);
-  conn.on('close', () => { if (NET.link !== conn) return; if (NET.gotSnap) { if (NET.migrating) return; hostLost(false); } else NET.pub ? pubResearch() : backToLobby("Le lobby s'est fermé avant le début de la partie."); });
+  conn.on('close', () => { if (NET.link !== conn) return; if (NET.gotSnap) { if (NET.migrating) return; if (netDuo() || NET.lost) { guestLost(); return; } hostLost(false); } else NET.pub ? pubResearch() : backToLobby("Le lobby s'est fermé avant le début de la partie."); });
   conn.on('error', () => { if (NET.link === conn && !NET.gotSnap) backToLobby(peerErrorText({ type: 'webrtc' })); });
 }
 function guestPeerError(peer, err) {
   if (NET.peer !== peer) return;
+  if (NET.lost && NET.role === 'guest') return;   // liaison coupée : on continue d'essayer jusqu'au bout des 20 s
   if (NET.role === 'seek') {
     const S = NET.seek, m = String((err && err.message) || '');
     if (err && err.type === 'peer-unavailable') { if (S && (!m || m.includes(S.idf(S.i)))) seekDone(true); return; }
@@ -17618,7 +17664,7 @@ function joinGame(raw) {
     conn.on('open', () => guestOpened(conn));
   });
   peer.on('error', err => guestPeerError(peer, err));
-  setTimeout(() => { if (NET.peer === peer && NET.role === 'guest' && !(NET.link && NET.link.open)) backToLobby(peerErrorText({ type: 'peer-unavailable' })); }, 15000);
+  setTimeout(() => { if (NET.peer === peer && NET.role === 'guest' && !NET.gotSnap && !(NET.link && NET.link.open)) backToLobby(peerErrorText({ type: 'peer-unavailable' })); }, 15000);
 }
 /* ---------- Partie publique : on essaie les créneaux pub-0 à pub-7, sinon on en ouvre un ---------- */
 function searchGame(attempt = 0) {
@@ -17790,7 +17836,7 @@ function leaveOnline() {
   else if (NET.link && NET.link.open) { try { NET.link.send({ t: 'bye' }); } catch (e) {} }
   if (NET.seek) clearTimeout(NET.seek.timer);
   dropPeer();
-  Object.assign(NET, { role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
+  Object.assign(NET, { lost: null, role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
   G.specN = 0; syncSpecBar();
 }
 function opponentLeft(msg) {
@@ -18177,12 +18223,15 @@ function netTick() {
       }
       if (now - NET.sendT > (NET.pub ? 1000 : 1500)) { NET.sendT = now; refreshHostLobby(); }
     }
-    for (const L of NET.links.slice()) if (now - L.lastSeen > 10000) dropLink(L);
+    if (NET.lost) { if (now - NET.lost.at > LOST_GIVEUP) netLostEnd(false); else netLostUi(now); }
+    for (const L of NET.links.slice()) if (now - L.lastSeen > (netDuo() ? LOST_AFTER : 10000)) dropLink(L);
     for (const S of (NET.specs || []).slice()) if (now - S.lastSeen > 15000) dropSpec(S);
     if (NET.migWait) for (const k of Object.keys(NET.migWait)) if (now > NET.migWait[k]) { delete NET.migWait[k]; const p = G.players[+k]; if (p && p.remote && !NET.links.some(L => L.slot === +k)) { migToBot(p); p.migGone = true; fx('left', +k); setupHud(); } }
   } else if (NET.role === 'guest') {
+    if (NET.lost) { guestLostTick(now); return; }
     const l = NET.link; if (!l || !l.open) return;
     if (!NET.gotSnap && NET.lastSeen && now - NET.lastSeen > 10000) { backToLobby("La connexion avec l'hôte a été perdue."); return; }
+    if (NET.gotSnap && NET.lastSeen && now - NET.lastSeen > LOST_AFTER && netDuo()) { guestLost(); return; }
     if (now - NET.sendT > 33) { NET.sendT = now; sendGuest(); }
     if (NET.lastSeen && now - NET.lastSeen > 4000 && NET.gotSnap && !NET.migrating) hostLost(false);
   }
@@ -18657,7 +18706,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { startMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { startMatch, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
