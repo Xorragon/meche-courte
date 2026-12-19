@@ -289,6 +289,16 @@ body.train-on #hud-b{display:none}
 .seg button[aria-pressed="true"]{background:var(--parchment);color:#2a1a0e;border-color:var(--parchment)}
 .opt.disabled{opacity:.35}
 .seg button:disabled{opacity:.3;cursor:not-allowed}
+.team-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.team-slots[hidden]{display:none}
+.team-chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid;background:rgba(243,229,192,.04);color:var(--parchment);font:700 15px/1.1 var(--font-body);cursor:pointer;text-align:left}
+.team-chip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-chip b{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.team-chip i{width:12px;height:12px;border-radius:50%;flex:none}
+.team-chip.tm0{border-color:#ff5a52}.team-chip.tm0 i{background:#ff5a52}.team-chip.tm0 b{color:#ff8a84}
+.team-chip.tm1{border-color:#4fa3ff}.team-chip.tm1 i{background:#4fa3ff}.team-chip.tm1 b{color:#8cc3ff}
+.pcard.tm0 .portrait{box-shadow:0 0 0 3px #ff5a52}.pcard.tm1 .portrait{box-shadow:0 0 0 3px #4fa3ff}
+.pcard.tm0 .ptag{color:#ff8a84}.pcard.tm1 .ptag{color:#8cc3ff}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cta{display:inline-flex;align-items:center;gap:14px;font-family:var(--font-display);font-size:28px;line-height:1;color:#2b1206;background:var(--ember);border:0;border-radius:14px;padding:15px 24px 17px;cursor:pointer;box-shadow:0 6px 0 #a3410f,0 16px 34px rgba(255,122,47,.22);transition:transform .08s,box-shadow .08s}
 .cta:hover{transform:translateY(-1px)}
@@ -1344,6 +1354,15 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
         </div>
         <p class="opt-note diff-note"></p>
       </div>
+      <div class="opt opt-teams" hidden>
+        <span class="opt-label" id="lbl-teams">Équipes</span>
+        <div class="seg" data-key="teams" role="group" aria-labelledby="lbl-teams">
+          <button type="button" data-v="0">Chacun pour soi</button>
+          <button type="button" data-v="1">En équipes</button>
+        </div>
+        <div class="team-slots" hidden></div>
+        <p class="opt-note team-note"></p>
+      </div>
       <div class="opt opt-wins">
         <span class="opt-label wins-lbl" id="lbl-wins">Manches pour gagner</span>
         <div class="seg" data-key="wins" role="group" aria-labelledby="lbl-wins">
@@ -1816,6 +1835,15 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
             </div>
             <p class="opt-note diff-note"></p>
           </div>
+          <div class="opt opt-teams" hidden>
+            <span class="opt-label" id="lbl-teams2">Équipes</span>
+            <div class="seg" data-key="teams" role="group" aria-labelledby="lbl-teams2">
+              <button type="button" data-v="0">Chacun pour soi</button>
+              <button type="button" data-v="1">En équipes</button>
+            </div>
+            <div class="team-slots" hidden></div>
+            <p class="opt-note team-note"></p>
+          </div>
           <div class="opt opt-wins">
             <span class="opt-label wins-lbl" id="lbl-wins2">Manches pour gagner</span>
             <div class="seg" data-key="wins" role="group" aria-labelledby="lbl-wins2">
@@ -2179,7 +2207,7 @@ const skinName = k => (SHEET_SKINS[k] && SHEET_SKINS[k].name) || (CHARS[k] && CH
 const foeName = c => c.dname || (c.targets ? 'les cibles' : c.npc || (c.foes ? c.foes.map(skinName).join(' et ') : skinName(c.foe)));
 const campFlag = k => G.mode === 'match' && G.camp ? G.camp[k] : undefined;
 // défis en équipes : 2 contre 2 (team) et Gloop qui se divise (split, tous les Gloop dans l'équipe 1)
-const sideMode = () => !!(G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort || G.camp.duo || G.camp.abyss));
+const sideMode = () => !!(G.teamsOn || G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort || G.camp.duo || G.camp.abyss));
 const GLOOP_SIZE = [1.32, 1, 0.72], GLOOP_SPEED = [0.82, 1.05, 1.35];
 const campInset = () => (G.mode === 'match' && G.camp && G.camp.inset) | 0;
 function spawnOf(i) {
@@ -2816,7 +2844,7 @@ function setPlayers(list) {
   G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
-  G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = [];
+  G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = []; G.teamsOn = false;
 }
 const joinFr = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a.join('');
 const nameOf = i => (G.players[i] && G.players[i].nick) || palFor(i).name;
@@ -8735,8 +8763,8 @@ function update(dt) {
     if (G.camp && G.camp.abyss) abTick(dt);
     const alive = G.players.filter(p => p.alive);
     // plus aucun joueur humain en vie (ordis seuls) : la manche s'arrête
-    const humansGone = G.mode === 'match' && G.players.length > 2 && G.players.some(p => !p.ai) && !alive.some(p => !p.ai);
-    if (alive.length <= 1 || humansGone) {
+    const humansGone = G.mode === 'match' && !G.teamsOn && G.players.length > 2 && G.players.some(p => !p.ai) && !alive.some(p => !p.ai);
+    if ((G.teamsOn ? new Set(alive.map(p => p.team)).size <= 1 : alive.length <= 1) || humansGone) {
       if (G.endTimer === 0) G.endTimer = 1.0;
       G.endTimer -= dt;
       if (G.endTimer <= 0) endRound();
@@ -10028,7 +10056,7 @@ function statTick(dt, me, i) {
   if (G.mode === 'match' && G.phase === 'intro' && stPrevPhase !== 'intro' && G.round === 1) stDeaths = 0;
   if (G.mode === 'match' && G.phase === 'matchEnd' && stPrevPhase && stPrevPhase !== 'matchEnd') {
     statAdd('g', 1); statAdd('ng', 1);
-    if (G.pointsMode ? (G.matchWin || []).includes(i) : G.lastWinner === i) { statAdd('w', 1); statAdd('nw', 1); if (!stDeaths) statAdd('fl', 1); }
+    if (G.pointsMode || G.teamsOn ? (G.matchWin || []).includes(i) : G.lastWinner === i) { statAdd('w', 1); statAdd('nw', 1); if (!stDeaths) statAdd('fl', 1); }
     stDeaths = 0;
   }
   if (G.mode === 'br') {
@@ -10126,6 +10154,14 @@ function endRound() {
     return;
   }
   let w = -1;
+  if (G.teamsOn) {   // équipes : toute l'équipe encore debout marque
+    if (alive.length) { const t0 = alive[0].team; w = alive[0].id; for (const o of G.players) if (o.team === t0) G.scores[o.id]++; }
+    G.lastWinner = w; G.phase = 'roundEnd'; G.phaseT = 2.8;
+    const done = G.mode === 'match' && w >= 0 && G.scores[w] >= G.winsNeeded;
+    if (done) G.matchWin = G.players.filter(o => o.team === G.players[w].team).map(o => o.id);
+    fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
+    return;
+  }
   if (G.camp && G.camp.vsBots) { w = G.players[0].alive ? (alive.length === 1 ? 0 : -1) : 1; if (w >= 0) G.scores[w]++; }   // bombe maudite : soufflé, la manche va aux ordis (score 1)
   else if (alive.length === 1) { w = alive[0].id; G.scores[w]++; }
   G.lastWinner = w; G.phase = 'roundEnd'; G.phaseT = 2.8;
@@ -11392,6 +11428,7 @@ function render() {
       const face = dz || ((!p.alive || o.hop) ? 'down' : p.face);
       const hx = ((p.rx ?? p.x) + 0.5) * T, hy = ((p.ry ?? p.y) + 0.5) * T, au = p.alive && !p.ai ? p.aura | 0 : 0;
       if (p.emote && G.t - p.emote.at < 2.6) emoB.push([hx, hy - (o.hop || 0), p]);
+      if (G.teamsOn && p.alive) { c.save(); c.strokeStyle = TEAM_COLS[p.team | 0]; c.globalAlpha = 0.85; c.lineWidth = 3; c.beginPath(); c.ellipse(hx, hy + T * 0.36, T * 0.34, T * 0.13, 0, 0, TAU); c.stroke(); c.restore(); }
       const tr = top3 && top3.get(p.id);
       if (tr) { drawTopRing(c, hx, hy, tr, t); topB.push([hx, hy - (o.hop || 0), tr]); }
       if (au) drawAura(c, hx, hy - (o.hop || 0), au, t, false, p.id);
@@ -11501,6 +11538,10 @@ function render() {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
     const why = G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Grisoli est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
     drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Grisoli est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+  } else if (G.phase === 'roundEnd' && G.teamsOn) {
+    const a = Math.min(1, (2.8 - G.phaseT) * 4), ts = teamScores(), sc = `${TEAM_NAMES[0]} ${ts[0]} – ${ts[1]} ${TEAM_NAMES[1]}`;
+    if (G.lastWinner >= 0) { const tw = G.players[G.lastWinner].team | 0; drawBanner(c, `L'équipe ${TEAM_NAMES[tw].toLowerCase()} gagne la manche`, sc, TEAM_COLS[tw], a); }
+    else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.pointsMode && G.places.length) {
     const a = Math.min(1, (3.2 - G.phaseT) * 4);
     const ids = G.players.map((_, i) => i).sort((x, y) => G.places[x] - G.places[y]);
@@ -11706,7 +11747,8 @@ function setupHud() {
     const p = hudPlayer(i), card = cards[i];
     card.hidden = !p; if (!p) continue;
     card.querySelector('.nm').textContent = nameOf(p.id); card.querySelector('.nm').title = nameOf(p.id);
-    card.querySelector('.ptag').textContent = p.npc ? 'Boss' : G.camp && (G.camp.boss || (G.camp.team && p.team === 0)) && (p.ai || p.isBot) ? 'Allié' : G.camp && NET.role && !p.ai && !p.isBot && i !== localIdx() ? 'Ami' : G.mode === 'br' ? (NET.spec ? 'Suivi' : 'Toi') : NET.role ? (i === localIdx() ? 'Toi' : (p.ai || p.isBot) ? 'Ordi' : 'Pote') : G.mode === 'demo' ? 'Démo' : p.ai ? 'Ordi' : (i === 0 ? 'J1' : 'J2');
+    card.classList.toggle('tm0', !!G.teamsOn && !(p.team | 0)); card.classList.toggle('tm1', !!G.teamsOn && (p.team | 0) === 1);
+    card.querySelector('.ptag').textContent = G.teamsOn ? TEAM_NAMES[p.team | 0] : p.npc ? 'Boss' : G.camp && (G.camp.boss || (G.camp.team && p.team === 0)) && (p.ai || p.isBot) ? 'Allié' : G.camp && NET.role && !p.ai && !p.isBot && i !== localIdx() ? 'Ami' : G.mode === 'br' ? (NET.spec ? 'Suivi' : 'Toi') : NET.role ? (i === localIdx() ? 'Toi' : (p.ai || p.isBot) ? 'Ordi' : 'Pote') : G.mode === 'demo' ? 'Démo' : p.ai ? 'Ordi' : (i === 0 ? 'J1' : 'J2');
     drawPortrait(card.querySelector('.portrait'), p.pal, p.skin, (p.cs && p.cs[7]) | 0);
     const pips = card.querySelector('.pips'); pips.innerHTML = '';
     if (G.pointsMode || G.mode === 'br') { const s = document.createElement('span'); s.className = 'pts'; s.textContent = '0 pt'; pips.appendChild(s); continue; }
@@ -11772,6 +11814,45 @@ function updateHud() {
   setTxt(roundEl, G.sudden ? 'Mort subite' : G.pointsMode ? `Manche ${G.round}/${POINT_ROUNDS}` : `Manche ${G.round}`, 'round');
   if (hudCache.sud !== G.sudden) { hudCache.sud = G.sudden; timeEl.classList.toggle('sudden', G.sudden); }
 }
+/* ---------- Équipes au choix (2026-12-19) : solo, à deux sur un clavier, groupe en ligne ; jamais en classé ----------
+   Deux équipes, Rouge et Bleue. Les flammes d'un coéquipier ne soufflent pas (les tiennes oui, comme toujours). La manche
+   se gagne quand il ne reste qu'une équipe debout ; chaque membre marque ; les manches se jouent en « manches pour gagner ». */
+const TEAM_NAMES = ['Rouge', 'Bleue'], TEAM_COLS = ['#ff5a52', '#4fa3ff'];
+const teamOf = i => { const a = Array.isArray(settings.teamOf) ? settings.teamOf : []; return a[i] === 0 || a[i] === 1 ? a[i] : (i < 2 ? 0 : 1); };
+function teamSlots() {   // noms des places, dans l'ordre de la partie (toi, joueur 2 ou potes, puis les ordis)
+  const online = settings.mode === 'online', L = [settings.name || 'Toi'];
+  if (online) for (const l of NET.links) L.push(l.nick || 'Pote'); else if (humansLocal() > 1) L.push(settings.name2 || 'Joueur 2');
+  for (let k = 1, nb = effBots(); k <= nb; k++) L.push(`Ordi ${k}`);
+  return L;
+}
+const teamsValid = n => { const t = Array.from({ length: n }, (_, i) => teamOf(i)); return n >= 3 && t.includes(0) && t.includes(1); };
+function applyTeams(list) {
+  G.teamsOn = false;
+  if (!settings.teams || !teamsValid(list.length)) return;
+  list.forEach((p, i) => { p.team = teamOf(i); });
+  G.teamsOn = true; G.pointsMode = false;
+}
+const teamScores = () => [0, 1].map(t => { const m = G.players.find(o => (o.team | 0) === t); return m ? G.scores[m.id] : 0; });
+function syncTeams() {
+  const names = teamSlots(), n = names.length, ok = teamsValid(n);
+  document.querySelectorAll('.opt-teams').forEach(o => {
+    o.hidden = n < 3;
+    const box = o.querySelector('.team-slots'); box.hidden = !settings.teams;
+    const key = names.join('|') + '#' + names.map((_, i) => teamOf(i)).join('');
+    if (box.dataset.k !== key) {
+      box.dataset.k = key; box.innerHTML = '';
+      names.forEach((nm, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'team-chip tm' + teamOf(i);
+        b.innerHTML = `<i></i><span></span><b>${TEAM_NAMES[teamOf(i)]}</b>`; b.querySelector('span').textContent = nm;
+        b.setAttribute('aria-label', `${nm} : équipe ${TEAM_NAMES[teamOf(i)].toLowerCase()}, toucher pour changer`);
+        b.addEventListener('click', () => { const a = Array.from({ length: 4 }, (_, j) => teamOf(j)); a[i] = 1 - a[i]; settings.teamOf = a; saveSettings(); syncMenu(); refreshHostLobby(); });
+        box.appendChild(b);
+      });
+    }
+    const c0 = names.filter((_, i) => !teamOf(i)).length;
+    o.querySelector('.team-note').textContent = !settings.teams ? '' : ok ? `${TEAM_NAMES[0]} ${c0} contre ${TEAM_NAMES[1]} ${n - c0} · les bombes ne soufflent pas les coéquipiers` : 'Mets au moins un artificier dans chaque équipe (sinon : chacun pour soi).';
+  });
+}
 function syncMenu() {
   document.querySelectorAll('.seg').forEach(seg => {
     const key = seg.dataset.key;
@@ -11790,7 +11871,10 @@ function syncMenu() {
   { const d = clamp(settings.diff | 0, 0, 9); document.querySelectorAll('.diff-note').forEach(n => { n.innerHTML = `<b>Niveau ${d + 1} · ${LV_NAMES[d]}</b> : ${LV_DESC[d]}.`; }); }
   // nombre d'artificiers : écran solo (clavier + ordis) ou lobby (hôte + potes + ordis)
   const online = settings.mode === 'online', total = online ? 1 + NET.links.length + eb : humansLocal() + eb, many = total >= 3;
+  syncTeams();
+  const teamed = settings.teams && teamsValid(total), many2 = many && !teamed;
   document.querySelectorAll('.opt-wins').forEach(o => {
+    const many = many2;
     o.querySelector('.seg').hidden = many;
     o.querySelector('.wins-lbl').textContent = many ? 'Manches' : 'Manches pour gagner';
     o.querySelector('.wins-note').textContent = many ? `À ${total} artificiers : 3 manches, classement aux points. 1er 5 pts, 2e 3, 3e 1, 4e 0 ; les ex aequo se partagent les points.`
@@ -12919,7 +13003,7 @@ function startMatch() {
   for (let i = 0; i < humansLocal(); i++) list.push(makePlayer(i, null, i ? settings.name2 : settings.name));
   list[0].skin = settings.skin;
   for (let i = 0, nb = effBots(); i < nb; i++) list.push(makePlayer(list.length, lv));
-  setPlayers(list); G.round = 1; G.winsNeeded = settings.wins;
+  setPlayers(list); applyTeams(list); G.round = 1; G.winsNeeded = settings.wins;
   newRound(); setupHud();
   menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true;
   blurActive(); saveSettings();
@@ -13156,6 +13240,7 @@ function showEnd() {
   renderEndXp(); $('#again').firstChild.textContent = 'Revanche '; $('#end-camp').hidden = !G.camp;
   if (G.camp) { showEndCamp(); return; }
   if (G.pointsMode) { showEndPoints(); reportMatch(); return; }
+  if (G.teamsOn) { showEndTeams(); return; }
   setTimeout(reportMatch, 0);
   $('#end-score').style.whiteSpace = '';
   const w = G.lastWinner, p = PALS[w];
@@ -13168,6 +13253,20 @@ function showEnd() {
   const es = $('#end-score');
   es.textContent = G.players.length > 2 ? G.players.map(o => `${nameOf(o.id)} ${G.scores[o.id]}`).join('  ·  ') : `${nameOf(0)} ${G.scores[0]} – ${G.scores[1]} ${nameOf(1)}`;
   es.style.fontSize = G.players.length > 2 ? '22px' : '';
+  endEl.hidden = false;
+  try { $('#again').focus({ preventScroll: true }); } catch (e) {}
+}
+function showEndTeams() {
+  const w = G.lastWinner, tw = w >= 0 ? G.players[w].team | 0 : 0, me = G.players[localIdx()], ts = teamScores();
+  G.matchWin = G.players.filter(o => o.team === tw).map(o => o.id);
+  const oneHuman = NET.role || humansLocal() === 1, mine = G.players.filter(o => !o.ai && !o.isBot);
+  $('#end-kicker').textContent = oneHuman ? (me && me.team === tw ? 'Victoire' : 'Défaite') : mine.every(o => o.team === tw) ? 'Victoire' : mine.every(o => o.team !== tw) ? 'Les ordis gagnent' : 'Fin de la partie';
+  syncAgainBtn(); pauseEl.hidden = true;
+  const title = $('#end-title'); title.textContent = `L'équipe ${TEAM_NAMES[tw].toLowerCase()} remporte la partie`; title.style.color = TEAM_COLS[tw];
+  const es = $('#end-score');
+  es.textContent = [0, 1].map(t => `${TEAM_NAMES[t]} ${ts[t]} : ${joinFr(G.players.filter(o => o.team === t).map(o => nameOf(o.id)))}`).join('\n');
+  es.style.fontSize = '20px'; es.style.whiteSpace = 'pre-line';
+  $('#end-note').textContent = NET.role === 'guest' ? "L'hôte peut lancer la revanche." : '';
   endEl.hidden = false;
   try { $('#again').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -17424,7 +17523,7 @@ function startOnlineMatch() {
     if (L.gin) { L.lastBomb = L.gin.b; L.lastKick = L.gin.k ? L.gin.k[0] : 0; L.lastStop = L.gin.st; L.lastThrow = L.gin.tw ? L.gin.tw[0] : 0; }
   });
   for (let i = 0; i < bots; i++) list.push(makePlayer(list.length, lv));
-  setPlayers(list); G.round = 1; G.winsNeeded = NET.pub ? 3 : settings.wins;
+  setPlayers(list); if (!NET.pub) applyTeams(list); G.round = 1; G.winsNeeded = NET.pub ? 3 : settings.wins;
   newRound(); setupHud();
   menuEl.hidden = true; onlineEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true;
   blurActive();
@@ -17922,7 +18021,7 @@ function buildSnap() {
   return {
     q: ++NET.q, pv: NET_PV, ht: Math.round(performance.now()), mi: NET.mi, n: G.players.length, k: G.players.map(o => o.ai ? 'b' : 'h').join(''),
     ph: PH.indexOf(G.phase), pt: Math.round(G.phaseT * 100), tm: Math.round(G.time * 10),
-    sd: G.sudden ? 1 : 0, sf: Math.round(Math.max(0, G.suddenFlash) * 100), rd: G.round, sc: G.scores.slice(), lw: G.lastWinner, wn: G.winsNeeded, pl: G.places.slice(), gn: G.gains.slice(), fs: G.firsts.slice(), nm: G.players.map(o => o.nick), ids: G.players.map(o => o.aid || ''), md: NET.mid || '', sk: G.players.map(o => o.skin | 0), au: G.players.map(o => o.ai ? 0 : o.aura | 0), eo: G.players.map(o => o.ai ? 0 : o.elo | 0), cl: G.players.map(o => o.ai ? 0 : o.cl | 0),
+    sd: G.sudden ? 1 : 0, sf: Math.round(Math.max(0, G.suddenFlash) * 100), rd: G.round, sc: G.scores.slice(), lw: G.lastWinner, tm: G.teamsOn && !G.camp ? G.players.map(o => o.team | 0) : 0, wn: G.winsNeeded, pl: G.places.slice(), gn: G.gains.slice(), fs: G.firsts.slice(), nm: G.players.map(o => o.nick), ids: G.players.map(o => o.aid || ''), md: NET.mid || '', sk: G.players.map(o => o.skin | 0), au: G.players.map(o => o.ai ? 0 : o.aura | 0), eo: G.players.map(o => o.ai ? 0 : o.elo | 0), cl: G.players.map(o => o.ai ? 0 : o.cl | 0),
     seed: G.seed, g, f, fo, bu, b, fa, tw, p, e: NET.events.filter(ev => !(ev.q < NET.q - 5)), kw, sn: G.specN | 0, rg: G.bombs.map(o => o.range | 0), twr: G.thrown.map(o => o.b.range | 0),
     ...(NET.q % 6 === 0 ? { pr: peerIdList(), hs: localIdx() } : {}),
     cs: G.players.map(o => csOf(o)), kl: G.players.map(o => o.kills | 0), kb: G.players.map(o => o.killedBy ?? -1),
@@ -18008,6 +18107,7 @@ function decodeSnap(s) {
   NET.kinds = kinds;
   G.phase = PH[s.ph] || 'play'; G.phaseT = num(s.pt) / 100; G.time = num(s.tm) / 10; G.sudden = !!s.sd; G.suddenFlash = num(s.sf) / 100;
   G.round = num(s.rd) | 0; G.scores = G.players.map((_, i) => num(s.sc && s.sc[i]) | 0); G.lastWinner = num(s.lw) | 0;
+  if (!G.camp) { const tm = Array.isArray(s.tm) ? s.tm : null, was = !!G.teamsOn; G.teamsOn = !!tm; if (tm) { G.players.forEach((o, i) => { o.team = num(tm[i]) & 1; }); G.pointsMode = false; } if (was !== G.teamsOn) { hudCache = {}; setupHud(); } }   // équipes de l'hôte
   G.places = Array.isArray(s.pl) && s.pl.length === G.players.length ? s.pl.map(v => clamp(num(v) | 0, 1, 4)) : [];
   G.firsts = G.players.map((_, i) => num(s.fs && s.fs[i]) | 0);
   G.gains = G.players.map((_, i) => num(s.gn && s.gn[i]) | 0);
@@ -18706,7 +18806,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { startMatch, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
 boot({});
 })();
 </script>
