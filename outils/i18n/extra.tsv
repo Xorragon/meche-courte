@@ -204,3 +204,72 @@ Mets au moins un artificier dans chaque équipe (sinon : chacun pour soi).	Put a
 Rouge {0} – {1} Bleue	Red {0} – {1} Blue
 Rouge {0} : {1}	Red {0}: {1}
 Bleue {0} : {1}	Blue {0}: {1}
+La Tour infinie	The Endless Tower
+Tour infinie	Endless Tower
+🗼 Tour infinie	🗼 Endless Tower
+Jusqu'où monteras-tu ?	How high will you climb?
+Record : étage {0}	Record: floor {0}
+plancher : étage {0}	checkpoint: floor {0}
+▶ Monter	▶ Climb
+Étage {0}	Floor {0}
+étage {0}	floor {0}
+▶ Étage {0}	▶ Floor {0}
+Étage	Floor
+Tour infinie · étage {0}	Endless Tower · floor {0}
+{0} ordi niveau {1}	{0} bot, level {1}
+{0} ordis niveau {1}	{0} bots, level {1}
+{0} ordi niveau {1}, {2}	{0} {2} bot, level {1}
+{0} ordis niveau {1}, {2}	{0} {2} bots, level {1}
+agressif	aggressive
+agressifs	aggressive
+équilibré	balanced
+équilibrés	balanced
+prudent	cautious
+prudents	cautious
+départ pour tous : {0}	everyone starts with: {0}
+{0} bombe	{0} bomb
+{0} bombes	{0} bombs
+portée {0}	range {0}
+vitesse +{0}	speed +{0}
+botte	kick
+gant	glove
+Tu es à l'étage {0}.	You're on floor {0}.
+Renforcé	Empowered
+Renforcé ×{0}	Empowered ×{0}
+Étage {0} réussi !	Floor {0} cleared!
+Tu montes à l'étage {0}.	You climb to floor {0}.
+Égalité à l'étage {0} : tu restes à cet étage.	Draw on floor {0}: you stay on this floor.
+Étage {0} abandonné.	Floor {0} abandoned.
+Étage {0} raté.	Floor {0} failed.
+Soufflé à l'étage {0}.	Blown up on floor {0}.
+Tu retombes à l'étage {0}.	You drop back to floor {0}.
+Le dernier boss battu te sert de plancher : tu restes à cet étage.	The last boss you beat is your checkpoint: you stay on this floor.
+Étage réussi !	Floor cleared!
+Tu montes à l'étage {0}	You climb to floor {0}
+Tu restes à cet étage	You stay on this floor
+Tu retombes d'un étage	You drop one floor
+Abandonner l'étage (tu retombes)	Give up the floor (you drop back)
+Plancher : tu ne retombes pas sous ce boss	Checkpoint: you can't drop below this boss
+Étage {0}, pas encore débloqué	Floor {0}, not unlocked yet
+Étage {0}, boss : {1}	Floor {0}, boss: {1}
+tu es ici	you are here
+Les étages de la tour	The tower's floors
+La tour se monte seul : quitte ton groupe pour jouer.	The tower is solo only: leave your group to play.
+Personne n'a encore réussi d'étage.	Nobody has cleared a floor yet.
+Ce perso t'attend quelque part dans la Tour infinie…	This character awaits you somewhere in the Endless Tower…
+Ce perso se cache dans un lieu encore secret…	This character hides in a place that is still secret…
+un lieu secret…	a secret place…
+un lieu secret	a secret place
+Retour aux campagnes	Back to campaigns
+Passe-caisse	Crate pass
+Saute-bombe	Bomb hop
+Choisis un boost	Pick a boost
++1 vitesse	+1 speed
+Tour infinie · étage {0} réussi	Endless Tower · floor {0} cleared
+Il vaudra jusqu'au boss de l'étage {0}	It lasts until the boss on floor {0}
+Il vaudra jusqu'au prochain boss (étage {0})	It lasts until the next boss (floor {0})
+Tes boosts repartent à zéro.	Your boosts reset to zero.
+Pas de boost : ils repartent à zéro après chaque boss.	No boosts: they reset after each boss.
+Pas de boost.	No boosts.
+👻 prêt	👻 ready
+🦘 prêt	🦘 ready

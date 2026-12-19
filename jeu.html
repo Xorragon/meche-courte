@@ -1006,17 +1006,48 @@ body.pad-nav .camp-node:focus{outline:none}
 .camp-node.reveal .camp-med{animation:nodeReveal .6s cubic-bezier(.2,.9,.3,1.5)}
 @keyframes nodeReveal{0%{transform:scale(.6) rotate(-20deg);filter:brightness(2.5)}100%{transform:none;filter:none}}
 /* La Faille (2026-12-09) : carte dans le choix des campagnes, écran des boosts, fin de descente */
-.ccard.abyss{--a:#c9b3ff;--b:#2a1550;--d:#07030f;--g:rgba(150,90,255,.5);grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:22px;padding:18px 24px;text-align:left}
-.ccard.abyss .ab-vortex{position:relative;flex:0 0 120px;width:120px;height:120px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#1a0b35 0 15deg,#4a2a8a 15deg 30deg);-webkit-mask:radial-gradient(circle,transparent 10%,#000 12%,#000 66%,transparent 70%);mask:radial-gradient(circle,transparent 10%,#000 12%,#000 66%,transparent 70%);animation:ccSpin 6s linear infinite;box-shadow:0 0 30px var(--g);animation-play-state:paused}
-.ccard.abyss:hover .ab-vortex,.ccard.abyss:focus-within .ab-vortex{animation-play-state:running}
-.ccard.abyss .ab-vortex::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#000 18%,transparent 60%)}
-.ccard.abyss .ab-txt{display:flex;flex-direction:column;gap:6px;flex:1}
-.ccard.abyss .cc-acts{margin:0;width:auto;grid-template-columns:auto}
-.ccard.abyss .cc-btn.std{padding:12px 26px}
 .ab-rec{font:800 13px/1 var(--font-body);color:#e6d6ff;opacity:.9}
-@media (max-width:760px){.ccard.abyss{flex-direction:column;text-align:center}}
-#abyss .ab-box{max-width:920px;text-align:center}
 .ab-sub{margin:0 0 6px;color:#d9c8ff;font:700 15px/1.3 var(--font-body)}
+.ccard.tower{--a:#ffe2a0;--b:#1c2a4d;--d:#050913;--g:rgba(255,200,110,.42);grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:22px;padding:14px 24px;text-align:left}
+.ccard.tower .tw-ico{flex:0 0 84px;display:grid;place-items:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.ccard.tower .ab-rec{color:#ffe2a0}
+.ccard.tower .ab-txt{display:flex;flex-direction:column;gap:6px;flex:1}
+.ccard.tower .cc-acts{margin:0;width:auto;grid-template-columns:auto}
+.ccard.tower .cc-btn.std{padding:12px 26px}
+@media (max-width:760px){.ccard.tower{flex-direction:column;text-align:center}}
+#itw .tw-box{max-width:780px;width:100%;gap:8px}
+.tw-head{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tw-head .tw-back{position:absolute;left:0;top:0}
+@media (max-width:560px){.tw-head .tw-back{position:static;align-self:flex-start}}
+.tw-res{width:100%;margin:2px 0;padding:8px 16px;border-radius:14px;background:#0d1320;border:1px solid rgba(243,229,192,.14);font:800 15px/1.35 var(--font-body);color:var(--parchment)}
+.tw-res.win{color:#ffd36e}.tw-res.lose{color:#ff9d8f}
+.tw-scroll{position:relative;width:100%;height:min(56vh,540px);overflow-y:auto;overflow-x:hidden;border-radius:26px;background:radial-gradient(120% 70% at 50% 100%,rgba(255,207,90,.14),rgba(7,11,24,0) 72%),#070b18;border:1px solid rgba(243,229,192,.16);scrollbar-width:thin;scrollbar-color:rgba(243,229,192,.3) transparent}
+.camp-trail.tw-trail{--tc:#ffcf5a;--tg:transparent;margin:0;border:0;border-radius:0;background:none;overflow:hidden}
+.tw-trail::after{content:"";position:absolute;left:0;right:0;top:0;height:74px;z-index:2;pointer-events:none;background:linear-gradient(#070b18 10%,rgba(7,11,24,0))}
+.tw-path{position:absolute;inset:0}
+.tw-trail .camp-node{width:76px;transform:translate(-50%,-50%)}
+.tw-trail .camp-node.boss{width:104px}
+.tw-trail .tw-med{width:56px}
+.tw-med i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font:800 19px/1 var(--font-body);font-style:normal;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55);background:radial-gradient(circle at 50% 30%,hsl(var(--h) 55% 42%),hsl(var(--h) 60% 14%))}
+.tw-node.tw-hid .tw-med i{background:#0b0d14;color:rgba(255,255,255,.45)}
+.tw-node.tw-hid{cursor:default}
+.tw-pips{display:flex;gap:3px;height:6px}
+.tw-pips i{width:6px;height:6px;border-radius:50%;background:var(--parchment);opacity:.75}
+.tw-flag{position:absolute;right:2px;top:2px;font-size:18px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.tw-trail .camp-me{z-index:3}
+.tw-card{width:100%;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;margin-top:4px;padding:14px 20px;text-align:left;background:rgba(14,20,14,.88);border:1px solid rgba(243,229,192,.22);border-radius:20px}
+.tw-card h3{margin:0 0 4px;font:800 20px/1.15 var(--font-body);color:var(--gold)}
+.tw-card p{margin:0;font:600 14px/1.4 var(--font-body);color:rgba(243,229,192,.9)}
+.tw-card .tw-note:empty{display:none}
+.tw-mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px!important}
+.tw-mine span{padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(127,211,255,.35);font:800 12.5px/1.2 var(--font-body);color:#dff2ff}
+.tw-mine em{font:600 13px/1.3 var(--font-body);font-style:normal;opacity:.7}
+.tw-bst{position:absolute;left:-4px;top:2px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#0d1b33;border:2px solid #7fd3ff;font-size:14px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#tw-pick .ab-box{max-width:920px;text-align:center}
+#tw-pick .ab-sub{color:#ffe2a0}
+.tw-card .tw-note{margin-top:6px;color:#ff9d8f}
+.tw-acts{display:flex;flex-direction:column;gap:8px}
+@media (max-width:620px){.tw-card{grid-template-columns:1fr}.tw-acts{flex-direction:row;flex-wrap:wrap}}
 .ab-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;margin:14px 0 12px;perspective:900px}
 .ab-cards:empty{display:none}
 @media (max-width:700px){.ab-cards{grid-template-columns:1fr}}
@@ -1035,7 +1066,7 @@ body.pad-nav .camp-node:focus{outline:none}
 .ab-mine{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 10px;min-height:0}
 .ab-mine span{padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(201,179,255,.35);font:800 13px/1 var(--font-body);color:#e6d6ff}
 #ab-hud{position:fixed;z-index:25;left:50%;top:104px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(10,4,22,.72);border:1px solid rgba(201,179,255,.4);color:#e6d6ff;font:800 13px/1 var(--font-body);pointer-events:none;white-space:nowrap}
-#ab-hud[hidden],#ab-acts[hidden]{display:none}
+#ab-hud[hidden]{display:none}
 .sv-box .kicker{color:#9fe6ff}
 .sv-card{border-color:#ffb35a;background:radial-gradient(110% 70% at 50% 25%,rgba(255,170,80,.35),transparent 60%),linear-gradient(170deg,#4a2a0c,#140802 80%)}
 .sv-card:not(.def) em{color:#ffc98a}
@@ -1444,7 +1475,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div class="box ranksbox">
     <p class="kicker" id="ranks-kick">En ligne</p>
     <h2 id="ranks-title">Classement Elo</h2>
-    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button><button type="button" role="tab" data-rk="sv" id="rk-tab-sv">🌊 Survivor</button></div>
+    <div class="camp-tabs ranks-tabs" id="ranks-tabs" role="tablist" aria-label="Classements"><button type="button" role="tab" data-rk="elo">Elo</button><button type="button" role="tab" data-rk="0">⏱ Campagne 1</button><button type="button" role="tab" data-rk="1">⏱ Campagne 2</button><button type="button" role="tab" data-rk="2">⏱ Campagne 3</button><button type="button" role="tab" data-rk="sv" id="rk-tab-sv">🌊 Survivor</button><button type="button" role="tab" data-rk="tw" id="rk-tab-tw" hidden>🗼 Tour infinie</button></div>
     <p class="rule" id="ranks-status" role="status"></p>
     <div id="ranks-main">
     <table class="ranktable">
@@ -1593,14 +1624,38 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
    </div>
   </div>
 </div>
-<div id="abyss" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ab-title">
+<div id="itw" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tw-title">
+  <div class="box tw-box">
+    <div class="tw-head">
+      <button class="ghost tw-back" id="tw-back" type="button" aria-label="Retour aux campagnes">← Campagnes</button>
+      <p class="kicker">Mode secret</p>
+      <h2 id="tw-title">La Tour infinie</h2>
+      <p class="camp-sub"><span class="camp-count" id="tw-prog"></span></p>
+    </div>
+    <p class="tw-res" id="tw-res" role="status" hidden></p>
+    <div class="tw-scroll" id="tw-scroll">
+      <div class="camp-trail tw-trail" id="tw-trail">
+        <svg id="tw-svg" aria-hidden="true"></svg>
+        <div class="tw-path" id="tw-path" role="group" aria-label="Les étages de la tour"></div>
+        <div class="camp-me" id="tw-me" aria-hidden="true"><canvas width="80" height="80"></canvas><span>Toi</span></div>
+      </div>
+    </div>
+    <div class="tw-card">
+      <div role="status"><h3 id="tw-name"></h3><p id="tw-desc"></p><p class="tw-mine" id="tw-mine" aria-label="Tes boosts"></p><p class="tw-note" id="tw-note"></p></div>
+      <div class="tw-acts">
+        <button class="cta" id="tw-go" type="button">▶ Étage 1 <kbd>Entrée</kbd></button>
+        <button class="ghost" id="tw-board" type="button">🏆 Classement</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tw-pick" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="twp-title">
   <div class="box ab-box">
-    <p class="kicker" id="ab-kick">La Faille</p>
-    <h2 id="ab-title">Étage nettoyé !</h2>
-    <p class="ab-sub" id="ab-sub"></p>
-    <div class="ab-cards" id="ab-cards" role="group" aria-label="Boosts au choix"></div>
-    <div class="ab-mine" id="ab-mine" aria-label="Tes boosts"></div>
-    <div class="row" id="ab-acts"><button class="cta" id="ab-again" type="button">Redescendre <kbd>Entrée</kbd></button><button class="ghost" id="ab-back" type="button">Retour <kbd>Échap</kbd></button></div>
+    <p class="kicker" id="twp-kick">Tour infinie</p>
+    <h2 id="twp-title">Choisis un boost</h2>
+    <p class="ab-sub" id="twp-sub"></p>
+    <div class="ab-cards" id="twp-cards" role="group" aria-label="Boosts au choix"></div>
+    <div class="ab-mine" id="twp-mine" aria-label="Tes boosts"></div>
   </div>
 </div>
 <div id="sv-pick" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="svp-title">
@@ -1915,7 +1970,7 @@ const CHARS = [
   { key: 'capuche', name: 'Kapu', shop: 1 },
   { key: 'amazone', name: 'Talyra', shop: 3 },
   { key: 'ange', name: 'Nubio', soon: true },
-  { key: 'faucheur', name: 'Ombrax', soon: true },
+  { key: 'faucheur', name: 'Ombrax', art: '', tower: 100 },   // perso secret : étage 100 de la Tour infinie (TW_SECRET_AT)
   { key: 'matou', name: 'Mistou', shop: 3 },
   { key: 'petardier', name: 'Pétrik', soon: true },
   { key: 'salpetre', name: 'Salvio', soon: true },
@@ -2207,7 +2262,7 @@ const skinName = k => (SHEET_SKINS[k] && SHEET_SKINS[k].name) || (CHARS[k] && CH
 const foeName = c => c.dname || (c.targets ? 'les cibles' : c.npc || (c.foes ? c.foes.map(skinName).join(' et ') : skinName(c.foe)));
 const campFlag = k => G.mode === 'match' && G.camp ? G.camp[k] : undefined;
 // défis en équipes : 2 contre 2 (team) et Gloop qui se divise (split, tous les Gloop dans l'équipe 1)
-const sideMode = () => !!(G.teamsOn || G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort || G.camp.duo || G.camp.abyss));
+const sideMode = () => !!(G.teamsOn || G.camp && (G.camp.team || G.camp.split || G.camp.ninja || G.camp.mirror || G.camp.escort || G.camp.duo || G.camp.twBots));
 const GLOOP_SIZE = [1.32, 1, 0.72], GLOOP_SPEED = [0.82, 1.05, 1.35];
 const campInset = () => (G.mode === 'match' && G.camp && G.camp.inset) | 0;
 function spawnOf(i) {
@@ -2306,12 +2361,12 @@ if (!Number.isInteger(settings.skin) || settings.skin < 0 || settings.skin >= CH
 // Persos à débloquer : une fois l'Elo requis atteint, le perso reste débloqué dans ce navigateur (settings.unl)
 if (!settings.unl || typeof settings.unl !== 'object') settings.unl = {};
 if (settings.svV !== 1) { delete settings.svBest; settings.svV = 1; }   // Survivor ouvert à tous (2026-12-14) : les records faits pendant les essais en mode admin repartent de zéro
-const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && (ch.gone || !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop))); };
+const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && (ch.gone || !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop || ch.tower))); };
 if (!settings.cvar || typeof settings.cvar !== 'object') settings.cvar = {};
 const varOf = i => { const ch = CHARS[i], L = ch && hasVars(ch.key) && CHAR_VARS[ch.key]; if (!L) return 0; const v = settings.cvar[ch.key] | 0; return v > 0 && v < L.length ? v : 0; };
-const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.soon ? 'Bientôt' : ch.camp ? '⚔️ ???' : `${ch.elo} Elo`;   // mystère (2026-12-09) : on devine que c'est un défi de campagne, sans que ce soit dit
+const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.tower ? '🗼 ???' : ch.soon ? 'Bientôt' : ch.camp ? '⚔️ ???' : `${ch.elo} Elo`;   // mystère (2026-12-09) : on devine que c'est un défi de campagne, sans que ce soit dit
 const charLocked = i => !!(CHARS[i] && CHARS[i].gone) || (!settings.admin && charLockedReal(i));
-if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = DEF_SKIN;
+if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop || CHARS[settings.skin].tower) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = DEF_SKIN;
 
 // ---------- Expérience et niveaux, par perso (1 à 100), gardés dans le navigateur (settings.xp[clé] = XP total)
 // XP gagnée : 10 par point marqué + 10 par manche jouée (battle royale : 3 points par victime, 1 point par 45 s en vie).
@@ -2541,7 +2596,7 @@ const ACH = [
 // pa = parties finies 1er, po = parties finies dans le top 3 (à plus de 3 joueurs)
 // g, w, k… : stats générales (tous modes). Matchs normaux (classique, en ligne, campagne) : ng parties, nw victoires, nk victimes.
 // Battle royale : bg parties, bw victoires (= top 1), bt top 3, bk victimes, ct contrats, ch coffres, o orbes. pa/po : anciens top 1/top 3 (tous modes), plus comptés.
-const STAT_KEYS = ['g', 'k', 'w', 's', 't', 'kc', 'b', 'mk', 'fl', 'ct', 'ch', 'o', 'bw', 'pa', 'po', 'cp', 'ng', 'nw', 'nk', 'bg', 'bk', 'bt', 'pu', 'pn', 'pg', 'rk', 'pe', 'cpb', 'cpc', 'cpa', 'ron', 'rtp', 'sro'];   // ron / rtp : a été 1er / dans le top 3 du classé · sro : a détenu un record du contre-la-montre   // pe : pièces gagnées au total (jamais diminuée ; dépenses = codes « b-clé-prix »)
+const STAT_KEYS = ['g', 'k', 'w', 's', 't', 'kc', 'b', 'mk', 'fl', 'ct', 'ch', 'o', 'bw', 'pa', 'po', 'cp', 'ng', 'nw', 'nk', 'bg', 'bk', 'bt', 'pu', 'pn', 'pg', 'rk', 'pe', 'cpb', 'cpc', 'cpa', 'ron', 'rtp', 'sro', 'twb'];   // twb : record de la Tour infinie   // ron / rtp : a été 1er / dans le top 3 du classé · sro : a détenu un record du contre-la-montre   // pe : pièces gagnées au total (jamais diminuée ; dépenses = codes « b-clé-prix »)
    // rk : victimes en partie classée (depuis le 2026-11-23)   // cp : défis de campagne réussis · pu : anciens parchemins (500 XP) utilisés · pn / pg : parchemins normaux / dorés utilisés
 function statPlace(place, n) { if (place >= 1 && place <= 3 && n > 3) statAdd('bt', 1); }   // top 3 : seulement en battle royale
 // Prestige : une étoile tous les 5000 XP au-delà du niveau 100 (10 au plus)
@@ -2836,7 +2891,7 @@ const PTS = [5, 3, 1, 0], POINT_ROUNDS = 3;
 function assignChars(list) {
   const used = new Set(list.filter(p => Number.isInteger(p.skin)).map(p => p.skin));
   // les ordis ne prennent jamais un perso à débloquer
-  const free = CHARS.map((_, i) => i).filter(i => !CHARS[i].gone && !CHARS[i].elo && !CHARS[i].camp && !CHARS[i].soon && !CHARS[i].code && !CHARS[i].shop), pool = shuffled(free.filter(i => !used.has(i)));
+  const free = CHARS.map((_, i) => i).filter(i => !CHARS[i].gone && !CHARS[i].elo && !CHARS[i].camp && !CHARS[i].soon && !CHARS[i].code && !CHARS[i].shop && !CHARS[i].tower), pool = shuffled(free.filter(i => !used.has(i)));
   for (const p of list) if (!Number.isInteger(p.skin)) p.skin = pool.length ? pool.shift() : free[(Math.random() * free.length) | 0];
 }
 function setPlayers(list) {
@@ -3021,7 +3076,7 @@ const AI_STYLES = [
   { n: 'équilibré', chase: 1, aggro: 1, combo: 1, start: 1, dd: 1, A: 1.05, brA: 0.95 },
   { n: 'prudent', chase: 0.6, aggro: 0.85, combo: 0.6, start: 0.4, dd: 3, A: 0.97, brA: 0 },
 ];
-const aiSty = p => (!G.camp && (G.mode === 'match' || G.mode === 'br') && p.ai.sty) || AI_STYLES[1];
+const aiSty = p => ((!G.camp || G.camp.twBots) && (G.mode === 'match' || G.mode === 'br') && p.ai.sty) || AI_STYLES[1];
 function newAI(lv, i) {
   return { sty: AI_STYLES[(Math.random() * 3) | 0], lv, path: [], cd: 0.25 + i * 0.1 + Math.random() * 0.1, sig: -1, stuck: 0, goal: -1, nb: shuffled(NB), noise: (lv.noise || 1) * (0.7 + Math.random() * 0.6), plan: null, stopB: null, kickT: -9, nKick: 0, nThrow: 0, mis: new WeakMap(), wanderT: 0, nBomb: 0, seen: new WeakMap(), pend: false, pendT: 0, deep: false };
 }
@@ -3073,6 +3128,7 @@ function newRound() {
   G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
   G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
+  if (G.camp && G.camp.itw) twApply();   // Tour infinie : bonus de départ et boosts
   groundDirty = true;
 }
 
@@ -3089,11 +3145,11 @@ function solidAt(x, y) {
   return G.grid[y * COLS + x] !== EMPTY;
 }
 function blockedFor(p, x, y) {
-  if (solidAt(x, y) && !abCrateOk(p, x, y)) return true;   // la Faille : Passe-caisse
+  if (solidAt(x, y) && !twCrateOk(p, x, y)) return true;   // Tour infinie : Passe-caisse
   if (G.tg && (tgtAt(x, y) || kegAt(x, y))) return true;   // stand de tir : on ne traverse pas les cibles ni les barils
   const b = G.bombAt[y * COLS + x];
   if (b && b.sv && p.id === 0) return false;   // la Grande Marée : tu traverses les bombes de tes armes
-  return !!(b && !b.passers.has(p.id) && !abBombOk(p, b));   // la Faille : Saute-bombe
+  return !!(b && !b.passers.has(p.id) && !twBombOk(p, b));   // Tour infinie : Saute-bombe
 }
 function bombCell(b) { return b.prog >= 0.5 ? [b.x + b.mdx, b.y + b.mdy] : [b.x, b.y]; }
 function rebuildBombAt() {
@@ -3128,9 +3184,9 @@ function tryMove(p, ax, dir, dist) {
   const pa = ax === 'x' ? 'y' : 'x';
   const C = (along, perp) => {
     const x = ax === 'x' ? along : perp, y = ax === 'x' ? perp : along;
-    if (solidAt(x, y) && !abCrateOk(p, x, y)) return true;   // la Faille : Passe-caisse
+    if (solidAt(x, y) && !twCrateOk(p, x, y)) return true;
     const b = G.bombAt[y * COLS + x];
-    if (!b || b.passers.has(p.id) || abBombOk(p, b)) return false;   // la Faille : Saute-bombe
+    if (!b || b.passers.has(p.id) || twBombOk(p, b)) return false;
     // une bombe qui glisse dans notre couloir, sur le même axe, ne bloque pas par case : voir movingBombClamp
     if ((ax === 'x' ? b.mdx : b.mdy) && (ax === 'x' ? b.y : b.x) === perp) return false;
     return true;
@@ -3349,7 +3405,7 @@ function placeBomb(p) {
   if (G.tg && p.id === 0) { if (G.tg.ammo <= 0) { if (!G.tg.emptyMsg) { G.tg.emptyMsg = true; xpToast('Plus de bombes !', true); } return false; } G.tg.ammo--; }
   p.placeT = G.t;
   if (G.train && p === G.players[0]) { G.train.bombs++; trainStatsSoon(); }
-  const b = { x: cx, y: cy, owner: p, range: p.range, timer: (campFlag('fuse') || (G.train && G.train.fuse) || FUSE) * (campFlag('abyss') && p.id !== 0 && abN('slow') ? 1.35 : 1), mdx: 0, mdy: 0, prog: 0, passers: new Set() };
+  const b = { x: cx, y: cy, owner: p, range: p.range, timer: (campFlag('fuse') || (G.train && G.train.fuse) || FUSE) * (G.camp && G.camp.itw && p.id !== 0 && twN('slow') ? 1.35 : 1), mdx: 0, mdy: 0, prog: 0, passers: new Set() };
   for (const o of G.players) if (o.alive && Math.abs(o.x - cx) < 0.98 && Math.abs(o.y - cy) < 0.98) b.passers.add(o.id);
   if (G.sv && G.flameT[k] > 0) b.fireSafe = G.t + G.flameT[k] + 0.05;   // Survivor : posée dans le feu, elle attend sa mèche (sinon on enchaîne des bombes instantanées dans ses propres souffles)
   G.bombs.push(b); p.active++;
@@ -3513,8 +3569,8 @@ function kill(p, by) {
   if (p.duo && G.duo && p.alive && p.god) { if (by !== p.id) duoHurt(p, by); return; }   // campagne 2, défi 6 : les mariés (2 PV chacun)
   if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Grisoli (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
   if (p.alive && cdSafe(p)) { G.cd.bubble = 0.45; return; }   // campagne 2, défi 10 : les coins sont des abris
-  if (G.camp && G.camp.abyss && p.alive && !p.god && !(p.shield > 0) && abHit(p, by)) return;
   if (G.sv && p.alive && !p.god && svHit(p, by)) return;   // la Grande Marée : PV, et tes bombes ne te blessent pas
+  if (G.camp && G.camp.itw && p.id === 0 && p.alive && !p.god && !(p.shield > 0) && twHit(p)) return;   // Tour infinie : bouclier, entrée protégée
   if (G.race && p.alive && !p.god && !(p.shield > 0) && !(G.phase === 'roundEnd')) { raceKnock(p); return; }   // la course aux bonus : retour au coin   // la Faille : bouclier, vie de secours, PV des ennemis
   if (!p.alive || p.shield > 0 || p.god) return;
   if (p.clone) { cloneGone(p); return; }   // défi 7 : le clone d'ombre s'évanouit au premier coup
@@ -7875,7 +7931,7 @@ function chooseTarget(p, D, sx, sy, step, eks, bset, avoid, occupied) {
   // approche : en partie normale, il vient chercher l'adversaire le plus proche, même à l'autre bout de la carte,
   // jusqu'à la distance qu'il aime (au contact s'il est agressif, hors de portée s'il est prudent)
   const brA = G.mode === 'br', aA = brA ? sty.brA : sty.A;
-  const appr = ek >= 0 && aA > 0 && !G.camp && (G.mode === 'match' || brA) && !G.boss, dd = sty.dd ? p.range + sty.dd : 1;
+  const appr = ek >= 0 && aA > 0 && (!G.camp || G.camp.twBots) && (G.mode === 'match' || brA) && !G.boss, dd = sty.dd ? p.range + sty.dd : 1;
   const gap = k => Math.max(0, Math.abs(k % COLS - ex) + Math.abs(((k / COLS) | 0) - ey) - dd), gap0 = appr ? gap(sk) : 0;
   while (qi < q.length) {
     const k = q[qi++], d = dist[k], x = k % COLS, y = (k / COLS) | 0;
@@ -8603,6 +8659,7 @@ function update(dt) {
   G.shake = Math.max(0, G.shake - dt * 30);
   if (G.suddenFlash > 0) G.suddenFlash -= dt;
   if (G.rageFlash > 0) G.rageFlash -= dt;
+  if (G.camp && G.camp.itw && G.phase === 'play') twTick(dt);
   if (G.phase === 'intro') {
     G.phaseT -= dt;
     if (G.phaseT <= 0.55 && !G.introBeep) { G.introBeep = true; fx('snd', 'go'); }
@@ -8760,7 +8817,6 @@ function update(dt) {
     if (G.bosses.every(B => !B.alive)) { if (Math.min(...G.bosses.map(B => B.deadT)) > 1.6) bossEnd(true); }
     else if (humansOut() || G.time <= 0) { G.endTimer = G.endTimer || 1.0; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }   // perdu dès que le joueur (et ses amis) sont soufflés
   } else if (G.phase === 'play' && G.mode !== 'br') {
-    if (G.camp && G.camp.abyss) abTick(dt);
     const alive = G.players.filter(p => p.alive);
     // plus aucun joueur humain en vie (ordis seuls) : la manche s'arrête
     const humansGone = G.mode === 'match' && !G.teamsOn && G.players.length > 2 && G.players.some(p => !p.ai) && !alive.some(p => !p.ai);
@@ -9959,7 +10015,7 @@ function xpPanelHtml(i, gainLine) {
 const accLevel = () => CHARS.reduce((a, _, i) => a + (charLockedReal(i) ? 0 : levelOfXp(realXpOf(i))), 0);
 // profil d'un autre joueur : sa valeur publiée (al), sinon estimation (persos publiés + persos de base au niveau 1)
 const accLevelOfCh = (ch, al) => { if (Number.isInteger(al) && al > 0) return al; ch = ch || {};
-  return CHARS.reduce((a, c) => a + (Array.isArray(ch[c.key]) ? Math.max(1, ch[c.key][0] | 0) : (!c.gone && !c.elo && !c.camp && !c.soon && !c.code && !c.shop) ? 1 : 0), 0); };
+  return CHARS.reduce((a, c) => a + (Array.isArray(ch[c.key]) ? Math.max(1, ch[c.key][0] | 0) : (!c.gone && !c.elo && !c.camp && !c.soon && !c.code && !c.shop && !c.tower) ? 1 : 0), 0); };
 function syncXpUi() {
   try { sortCharBtns(); } catch (e) {}
   try { syncCoins(); } catch (e) {}
@@ -10169,7 +10225,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.abyss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.twBots || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -11471,8 +11527,8 @@ function render() {
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
   if (G.tw) drawTwTop(c, t);
+  if (G.camp && G.camp.itw) twDrawTop(c, t);
   if (G.cd) drawCdTop(c, t);
-  if (G.camp && G.camp.abyss) drawAbTop(c, t);
   if (G.race) drawRaceTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
@@ -11506,7 +11562,7 @@ function render() {
   // bandeaux (pas au début d'une partie classée : les cartes des joueurs remplacent « Manche 1 », puis on regarde la carte)
   if (G.phase === 'intro' && !(G.round === 1 && NET.started && rankedOnline())) {
     const tt = G.phaseT;
-    if (tt > 0.55 && campFlag('abyss')) drawBanner(c, `Étage ${AB.floor}`, G.camp.name, '#d9c8ff', (1.7 - tt) * 6);
+    if (tt > 0.55 && campFlag('twBots')) drawBanner(c, `Étage ${G.camp.n}`, `${G.players.length - 1} ordi${G.players.length > 2 ? 's' : ''} niveau ${G.camp.lv + 1}`, '#ffe2a0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', `Entre dans un coin : ${CD_INVU} s d'invulnérabilité, puis il recharge ${CD_CORNER_CD} s`, '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('tower')) drawBanner(c, 'La tour de l\'horloge', 'Fais sauter les interrupteurs et grimpe jusqu\'au cadran, vite !', '#ffe9b0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('fort')) drawBanner(c, 'Kaboum est de retour !', `Tiens ${campFlag('survive')} secondes : gare aux canons qu'il allume`, '#f3e5c0', (1.7 - tt) * 6);
@@ -11523,9 +11579,11 @@ function render() {
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, G.camp.duoBoss ? 'Pousse tes bombes contre eux : double dégât' : 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55) drawBanner(c, G.pointsMode ? `Manche ${G.round} sur ${POINT_ROUNDS}` : `Manche ${G.round}`, G.mode === 'demo' ? 'Démonstration' : G.pointsMode && G.round === POINT_ROUNDS ? 'Dernière manche !' : 'Prêts ?', '#f3e5c0', (1.7 - tt) * 6);
     else drawBanner(c, "C'est parti !", '', '#ffcf5a', tt * 5);
-  } else if (G.phase === 'roundEnd' && G.camp && G.camp.abyss) {
+  } else if (G.phase === 'roundEnd' && G.camp && G.camp.twBots) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4);
-    if (G.lastWinner === 0) drawBanner(c, 'Étage nettoyé !', 'Choisis ton boost', '#d9c8ff', a); else drawBanner(c, 'Tombé dans la Faille', `Étage ${AB.floor}`, '#ff9d8f', a);
+    if (G.lastWinner === 0) drawBanner(c, 'Étage réussi !', `Tu montes à l'étage ${G.camp.n + 1}`, '#ffe2a0', a);
+    else if (!G.players.some(p => p.alive)) drawBanner(c, 'Égalité !', 'Tu restes à cet étage', '#f3e5c0', a);
+    else drawBanner(c, 'Soufflé !', twState().min < G.camp.n ? 'Tu retombes d\'un étage' : 'Tu restes à cet étage', '#ff9d8f', a);
   } else if (G.phase === 'roundEnd' && G.camp && G.camp.vsBots) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), sc = `Toi ${G.scores[0]} – ${G.scores[1]} les ordis · ${G.camp.wins} manches gagnantes`;
     if (G.lastWinner === 0) drawBanner(c, 'Tu gagnes la manche !', sc, '#ffd36e', a);
@@ -11984,7 +12042,7 @@ function buildCharPicker() {
       if (root === collEl) { collPin = i; if (charLocked(i)) { collShow(i); return; } if ((hasVars(CHARS[i].key) || auraMaxOf(i) >= 1) && settings.skin !== i) { settings.skin = i; saveSettings(); syncCharPicker(); collShow(i); return; } settings.skin = i; saveSettings(); syncCharPicker(); closeColl(); if (NET.role === 'host' && !NET.started) refreshHostLobby(); return; }
       const hint = root.querySelector('.pick-hint');
       if (charLocked(i)) {
-        if (hint) { hint.textContent = ch.shop ? `${ch.name} s'achète ${shopPrice(ch)} pièces dans la boutique` + (shopWeek().includes(i) ? ' : il y est cette semaine !' : ', quand il est dans la rotation de la semaine.') : ch.code ? `${ch.name} se débloque avec un code secret (bouton « Code secret » de l'accueil).` : ch.soon ? `${ch.name} arrive bientôt : sa façon de le débloquer n'est pas encore là.` : ch.camp ? 'Ce perso attend que tu relèves son défi…' : `${ch.name} se débloque à ${ch.elo} Elo` + (ELO.me ? ` (tu es à ${ELO.me.elo}).` : ' : joue des parties classées en ligne.'); clearTimeout(hint._t); hint._t = setTimeout(() => { hint.textContent = ''; }, 4000); }
+        if (hint) { hint.textContent = ch.shop ? `${ch.name} s'achète ${shopPrice(ch)} pièces dans la boutique` + (shopWeek().includes(i) ? ' : il y est cette semaine !' : ', quand il est dans la rotation de la semaine.') : ch.code ? `${ch.name} se débloque avec un code secret (bouton « Code secret » de l'accueil).` : ch.tower ? (twUnlocked() ? 'Ce perso t\'attend quelque part dans la Tour infinie…' : 'Ce perso se cache dans un lieu encore secret…') : ch.soon ? `${ch.name} arrive bientôt : sa façon de le débloquer n'est pas encore là.` : ch.camp ? 'Ce perso attend que tu relèves son défi…' : `${ch.name} se débloque à ${ch.elo} Elo` + (ELO.me ? ` (tu es à ${ELO.me.elo}).` : ' : joue des parties classées en ligne.'); clearTimeout(hint._t); hint._t = setTimeout(() => { hint.textContent = ''; }, 4000); }
         return;
       }
       if (hint) hint.textContent = '';
@@ -12043,7 +12101,7 @@ function collShow(i) {
   const info = $('#coll-info'), xp = $('#coll-xp');
   const cvb = $('#coll-var'), hasV = !lk && hasVars(ch.key); cvb.hidden = !hasV; if (hasV) varButtons(cvb, i, false); else cvb.innerHTML = '';
   if (lk) {
-    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? 'À débloquer : <b>relève le bon défi…</b>' : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
+    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.tower ? 'À débloquer : <b>un lieu secret…</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? 'À débloquer : <b>relève le bon défi…</b>' : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
     xp.innerHTML = '';
   } else {
     const m = xpBoostOf(i).m;
@@ -12152,7 +12210,7 @@ function syncCharPicker() {
   charBtns.forEach(({ b, i }) => {
     const lk = charLocked(i);
     b.setAttribute('aria-checked', String(i === settings.skin)); b.classList.toggle('locked', lk);
-    b.setAttribute('aria-label', lk ? `Perso mystère, à débloquer : ${CHARS[i].shop ? 'boutique, ' + shopPrice(CHARS[i]) + ' pièces' : CHARS[i].code ? 'code secret' : CHARS[i].soon ? 'bientôt' : CHARS[i].camp ? 'un défi à relever' : CHARS[i].elo + ' Elo'}` : CHARS[i].name);
+    b.setAttribute('aria-label', lk ? `Perso mystère, à débloquer : ${CHARS[i].shop ? 'boutique, ' + shopPrice(CHARS[i]) + ' pièces' : CHARS[i].code ? 'code secret' : CHARS[i].tower ? 'un lieu secret' : CHARS[i].soon ? 'bientôt' : CHARS[i].camp ? 'un défi à relever' : CHARS[i].elo + ' Elo'}` : CHARS[i].name);
     const pr = lk ? 0 : presOf(i);
     b.querySelector('span').textContent = lk ? lockText(CHARS[i]) : CHARS[i].name + (pr ? ` ★${pr}` : '');
   });
@@ -12352,14 +12410,14 @@ function svInit() {
   };
 }
 function svStart() {
-  Sfx.init(); RUN.on = false; AB.on = false;
+  Sfx.init(); RUN.on = false; TW.on = false;
   G.mode = 'match'; G.paused = false;
   G.camp = { i: -1, surv: true, name: 'Survivor', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
   newRound(); setupHud(); me.kick = true; me.maxBombs = 2;
   const bu = $('#br-ui'); bu.classList.add('sv'); bu.hidden = false; brMiniT = 0;   // mini-carte du battle royale (demande du joueur)
-  for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, abEl, svPickEl, svEndEl]) el.hidden = true;
+  for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, twEl, svPickEl, svEndEl]) el.hidden = true;
   blurActive();
 }
 // ---- carte des distances jusqu'à toi (en marchant ; les bombes et les caisses bloquent), refaite 5 fois par seconde
@@ -13011,7 +13069,7 @@ function startMatch() {
   blurActive(); saveSettings();
 }
 function toMenu(keepNet) {
-  trainHide(); RUN.on = false; AB.on = false; $('#ab-hud').hidden = true; abEl.hidden = true; svPickEl.hidden = true; svEndEl.hidden = true;
+  trainHide(); RUN.on = false; TW.on = false; $('#ab-hud').hidden = true; twEl.hidden = true; twPickEl.hidden = true; svPickEl.hidden = true; svEndEl.hidden = true;
   if (keepNet !== true) leaveOnline();   // strictement true : un événement de clic passé par erreur ne garde pas la connexion G.camp = null; G.tg = null; $('#btn-tip').hidden = true; tipEl.hidden = true; $('#end-fr').hidden = true; $('#end-group').hidden = true; $('#end-camp').hidden = true;
   onlineEl.hidden = true; $('#again').hidden = false; $('#end-note').textContent = '';
   G.mode = 'demo'; G.paused = false; $('#br-ui').hidden = true;
@@ -13227,16 +13285,16 @@ function pause() {
     return;
   }
   syncCamBtn();
-  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.surv ? 'Survivor' : G.camp && G.camp.abyss ? `La Faille · étage ${AB.floor}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
-  $('#pause-retry').hidden = !G.camp || !!G.camp.abyss || !!G.camp.surv;   // campagne : on peut recommencer le défi tout de suite
-  $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : G.camp && G.camp.abyss ? 'Abandonner la descente' : 'Quitter la partie';
+  $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.surv ? 'Survivor' : G.camp && G.camp.itw ? `Tour infinie · étage ${G.camp.n}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
+  $('#pause-retry').hidden = !G.camp || !!G.camp.itw || !!G.camp.surv;   // campagne : on peut recommencer le défi tout de suite
+  $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : G.camp && G.camp.itw ? 'Abandonner l\'étage (tu retombes)' : 'Quitter la partie';
   G.paused = true; pauseEl.hidden = false;
   for (const p of G.players) { p.dirStack.length = 0; if (p.hold) p.hold.clear(); }
   try { $('#resume').focus({ preventScroll: true }); } catch (e) {}
 }
 function resume() { G.paused = false; pauseEl.hidden = true; blurActive(); }
 function showEnd() {
-  if (G.camp && G.camp.abyss) { abFloorEnd(); return; }   // la Faille : boosts au choix, ou fin de la descente
+  if (G.camp && G.camp.itw) { twEnd(); return; }   // la Tour infinie : on monte, on retombe ou on reste
   if (G.camp && NET.role === 'guest') { setTimeout(() => guestCampEnd(null), 350); return; }   // défi joué chez un ami : retour à son salon
   if (!G.camp) { renderEndFriends(); syncEndGroup(); }
   renderEndXp(); $('#again').firstChild.textContent = 'Revanche '; $('#end-camp').hidden = !G.camp;
@@ -15049,169 +15107,361 @@ function drawRaceTop(c, t) {
     c.fillStyle = '#3a2206'; rr(c, x + T * 0.12, y - T * 0.5, 22, 15, 7); c.fill(); c.fillStyle = '#ffd66e'; c.fillText('×3', x + T * 0.12 + 11, y - T * 0.5 + 8); c.restore();
   }
 }
-/* ---------- La Faille (2026-12-09) : mode à étages infinis, façon roguelike, débloqué quand les 3 campagnes sont finies
-   (toujours visible en mode admin, jamais avant sinon). Une seule vie (plus les vies de secours) ; après chaque étage
-   nettoyé, un boost au choix parmi 3, surtout défensifs (demande du joueur). Les ennemis ont des PV. ---------- */
-const AB_PASS_CD = 5;   // Passe-caisse / Saute-bombe : une seule caisse (ou bombe), puis recharge (2026-12-09 : « traverser toutes les caisses, c'est beaucoup trop cheat »)
-const AB_BOOSTS = [
-  { k: 'shield', ico: '🛡️', name: 'Bouclier', txt: 'Encaisse 1 coup à chaque étage', kind: 'def', max: 3, w: 3 },
-  { k: 'life', ico: '💖', name: 'Seconde chance', txt: 'Une vie de secours : soufflé, tu repars sur place', kind: 'def', max: 2, w: 2 },
-  { k: 'pass', ico: '👻', name: 'Passe-caisse', txt: `Traverse une caisse, puis recharge ${AB_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
-  { k: 'bpass', ico: '🦘', name: 'Saute-bombe', txt: `Passe par-dessus une bombe, puis recharge ${AB_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
-  { k: 'fire', ico: '🧯', name: 'Peau de braise', txt: 'Tes propres bombes ne te blessent plus', kind: 'def', max: 1, w: 2.5 },
-  { k: 'slow', ico: '💧', name: 'Mèches humides', txt: 'Les bombes ennemies sautent 35 % plus tard', kind: 'def', max: 1, w: 2.5 },
-  { k: 'start', ico: '✨', name: 'Entrée protégée', txt: '4 s d\'invulnérabilité au début de chaque étage', kind: 'def', max: 1, w: 2 },
-  { k: 'dmg', ico: '💥', name: 'Poudre noire', txt: 'Tes explosions font +1 dégât', kind: 'atk', max: 3, w: 1.5 },
-  { k: 'bombs', ico: '💣', name: 'Réserve', txt: '+1 bombe', kind: 'atk', max: 4, w: 1.2 },
-  { k: 'range', ico: '📏', name: 'Longue mèche', txt: '+1 portée', kind: 'atk', max: 4, w: 1.2 },
-  { k: 'speed', ico: '👟', name: 'Semelles', txt: '+1 vitesse', kind: 'atk', max: 3, w: 1.2 },
-  { k: 'pact', ico: '☠️', name: 'Pacte de poudre', txt: '+2 dégâts, mais −1 vitesse', kind: 'curse', max: 1, w: 1, from: 3 },
-];
-const AB = { on: false, floor: 1, n: {}, lives: 0, shieldLeft: 0, offer: [] };
-const abEl = $('#abyss');
-const abUnlocked = () => !!settings.admin || [0, 1, 2].every(ch => campDoneIn(ch) >= CAMP_N);
-const abN = k => AB.n[k] | 0;
-const abDmg = () => 1 + abN('dmg') + 2 * abN('pact');
-// étage 1 : « Le seuil », 2 ordis maladroits à 2 PV sur une petite arène. Étages suivants : PROVISOIRE (plus d'ordis, plus forts,
-// plus de PV), en attendant qu'on les dessine un par un.
-function abFloorCfg(n) {
-  if (n === 1) return { name: 'Le seuil', foes: 2, lv: 1, hp: 2, inset: 0, crates: 0.5, time: 150 };   // arène classique 13 × 11 (inset impair = départ sur un pilier)
-  return { name: 'Les profondeurs', foes: Math.min(3, 1 + Math.ceil(n / 2)), lv: Math.min(9, n), hp: 2 + Math.floor(n / 3), inset: 0, crates: 0.5, time: 150, temp: true };
+/* ---------- La Tour infinie (2026-12-19, refonte de la Faille) : débloquée quand les 3 campagnes sont finies (toujours visible
+   en mode admin, jamais avant sinon). On monte les étages un par un, sans boost : chaque étage est un match à part, toi contre 1 à
+   3 ordis de plus en plus forts (le niveau 10 n'arrive qu'après l'étage 100). Tous les 5 étages, un boss des campagnes (ou un perso
+   à sorts) ; au 2e passage, il est renforcé. Gagné : on monte d'un étage. Perdu : on retombe d'un étage, mais jamais sous le
+   dernier boss battu (plancher). Égalité : on reste. Récompenses : classement en ligne (record d'étage) et un perso secret. ---------- */
+// niveau des ordis : le niveau N va des blocs [du, au] (bloc 1 = étages 1 à 5) ; il monte juste après un boss
+const TW_LV_BANDS = [[1, 1], [2, 2], [3, 3], [4, 5], [6, 7], [8, 10], [11, 13], [14, 16], [17, 20]];
+// boss : défi de campagne (indice de CAMP) aux étages 5, 10… 100, puis en boucle sur les plus durs, de plus en plus renforcés
+const TW_BOSS = [0, 2, 15, 4, 12, 13, 14, 16, 20, 9, 23, 27, 26, 24, 19, 29, 16, 27, 19, 29];
+const TW_BOSS_LOOP = [16, 20, 9, 23, 27, 26, 24, 19, 29];
+const TW_TIME = 150, TW_SECRET = 'faucheur', TW_SECRET_AT = 100;   // perso secret : Ombrax, à l'étage 100 (même valeur dans CHARS)
+const TW_STY = ['agressif', 'équilibré', 'prudent'];   // AI_STYLES, dans le même ordre
+const TW = { on: false, n: 0, prev: 0, res: null, sel: 0 };
+const twEl = $('#itw');
+const twUnlocked = () => !!settings.admin || [0, 1, 2].every(ch => campDoneIn(ch) >= CAMP_N);
+const twIsBoss = n => n % 5 === 0;
+// progression : cur = étage où l'on est, best = plus haut étage réussi, min = plancher (juste au-dessus du dernier boss battu).
+// Le mode admin a sa propre progression (twA) ; le record est aussi une stat (twb), gardée sur le compte.
+function twState() {
+  const k = settings.admin ? 'twA' : 'tw';
+  const s = settings[k] = Object.assign({ cur: 1, best: 0, min: 1, boosts: {}, pend: 0, offer: null }, settings[k]);
+  if (!settings.admin) {
+    const b = statOf('twb') | 0;
+    if (b > s.best) { s.best = b; s.min = Math.max(s.min, 5 * Math.floor(b / 5) + 1); s.cur = b + 1; }   // record venu d'un autre appareil
+  }
+  s.cur = Math.max(s.cur | 0, s.min | 0, 1);
+  return s;
 }
-function abStart() {
-  Object.assign(AB, { on: true, floor: 1, n: {}, lives: 0, shieldLeft: 0, offer: [] });
-  abFloor();
+// niveau des ordis (1 à 10) à l'étage n, et sa place dans la tranche de ce niveau (q : 0 au début, 1 à la fin)
+function twBand(n) {
+  const b = Math.ceil(n / 5), j = TW_LV_BANDS.findIndex(([a, z]) => b >= a && b <= z);
+  if (j < 0) { const k = n - 101 - Math.floor((n - 101) / 5); return { lv: 10, q: clamp(k / 48, 0, 1) }; }
+  const [a, z] = TW_LV_BANDS[j], list = [];
+  for (let f = (a - 1) * 5 + 1; f <= z * 5; f++) if (!twIsBoss(f)) list.push(f);
+  return { lv: j + 1, q: list.length > 1 ? Math.max(0, list.indexOf(n)) / (list.length - 1) : 0 };
 }
-function abFloor() {
-  const f = abFloorCfg(AB.floor);
-  Sfx.init(); RUN.on = false;
+// un étage : ordis (nombre, niveau, tempérament, bonus de départ pour tout le monde, caisses) ou boss
+function twFloorCfg(n) {
+  if (twIsBoss(n)) {
+    const k = n / 5, loop = k > TW_BOSS.length, kk = k - TW_BOSS.length - 1;
+    const i = loop ? TW_BOSS_LOOP[kk % TW_BOSS_LOOP.length] : TW_BOSS[k - 1];
+    const pass = loop ? 2 + Math.floor(kk / TW_BOSS_LOOP.length) : k > 16 ? 1 : 0;
+    const c = CAMP[i], ex = { itw: true, n, pass };
+    if (pass) {   // renforcé : plus de PV (et un peu plus de temps pour les enlever), ordis plus forts, survie plus longue
+      if (c.hp) ex.hp = Math.round(c.hp * (1 + 0.3 * pass));
+      if (c.hp2) ex.hp2 = Math.round(c.hp2 * (1 + 0.3 * pass));
+      if (c.hp && c.time) ex.time = Math.round(c.time * (1 + 0.2 * pass));
+      if (c.lv !== undefined) ex.lv = Math.min(9, c.lv + 2 * pass);
+      if (c.survive) ex.survive = c.survive + 15 * pass;
+    }
+    return { boss: true, n, i, pass, ex, name: c.npc || c.dname || c.foesTxt || c.name, foe: c.foe };
+  }
+  const { lv, q } = twBand(n), top = lv >= 10;
+  // bonus de départ (pour tout le monde) : remis à zéro après chaque boss (2026-12-19, demande du joueur), puis ils montent
+  // sur les 4 étages jusqu'au boss suivant ; le plafond grandit avec le niveau des ordis
+  const j = (n - 1) % 5, qb = j / 3, up = m => Math.round(m * qb);
+  return {
+    n, lv, q,
+    foes: q < 0.25 ? 1 : q < 0.7 ? 2 : 3,                 // dents de scie : le nombre d'ordis repart à 1 quand le niveau monte
+    sty: q < 0.34 ? 2 : q < 0.67 ? 1 : 0,                 // prudent, puis équilibré, puis agressif
+    bombs: 1 + up(2 + (lv >= 7 ? 1 : 0)), range: 2 + up(2 + (lv >= 7 ? 1 : 0)),
+    speed: up(lv >= 5 ? 2 : lv >= 3 ? 1 : 0), kick: lv >= 6 && j >= 1, glove: lv >= 8 && j >= 3,
+    crates: Math.max(top ? 0.15 : 0.25, 0.6 - 0.3 * q - (top ? 0.15 * q : 0)),   // moins de caisses : arène plus ouverte, ordis plus durs
+  };
+}
+function twDescOf(f) {
+  // txt : morceaux affichés séparément (« · » entre eux), pour que chacun se traduise
+  if (f.boss) { const c = CAMP[f.i]; return { title: `Étage ${f.n} · ${f.name}`, txt: [f.pass ? `Renforcé${f.pass > 1 ? ' ×' + f.pass : ''}` : '', c.desc || ''].filter(Boolean) }; }
+  const pl = f.foes > 1 ? 's' : '';
+  return { title: `Étage ${f.n}`, txt: [`${f.foes} ordi${pl} niveau ${f.lv}, ${TW_STY[f.sty]}${pl}`, `départ pour tous : ${f.bombs} bombe${f.bombs > 1 ? 's' : ''}, portée ${f.range}`
+    + (f.speed ? `, vitesse +${f.speed}` : '') + (f.kick ? ', botte' : '') + (f.glove ? ', gant' : '')] };
+}
+// lancer l'étage où l'on est
+function twPlay() {
+  if (NET.role) return;
+  const s = twState(), f = twFloorCfg(s.cur);
+  if (s.pend) { twShowPick(); return; }   // un boost à choisir d'abord
+  TW.b = twBoostsAt(s.cur); TW.shield = twN('shield'); twHudLast = '';
+  TW.on = true; TW.n = s.cur; twEl.hidden = true; Sfx.init(); RUN.on = false;
+  if (f.boss) { startCampMatch(f.i, f.ex); twHud(); return; }
   G.mode = 'match'; G.paused = false;
-  G.camp = { i: -1, abyss: true, name: f.name, wins: 1, crates: f.crates, inset: f.inset, time: f.time, lv: f.lv };
+  G.camp = { i: -1, itw: true, twBots: true, n: f.n, name: `Étage ${f.n}`, wins: 1, crates: f.crates, inset: 0, time: TW_TIME, lv: f.lv - 1 };
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
   const list = [me];
-  for (let j = 1; j <= f.foes; j++) { const o = makePlayer(j, AI_LV[f.lv]); o.team = 1; o.abHp = o.abMax = f.hp; list.push(o); }
+  for (let j = 1; j <= f.foes; j++) { const o = makePlayer(j, AI_LV[f.lv - 1]); o.team = 1; o.ai.sty = AI_STYLES[f.sty]; list.push(o); }
   setPlayers(list); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-  newRound();
-  // boosts de la descente
-  me.maxBombs += abN('bombs'); me.range += abN('range'); me.speedLv = clamp(me.speedLv + abN('speed') - abN('pact'), 0, MAX_SPEED_LV);
-  me.abPass = !!abN('pass'); me.abBombPass = !!abN('bpass'); me.abCrateCd = me.abBombCd = 0; me.abInCrate = -1; me.abInBomb = null;
-  AB.shieldLeft = abN('shield');
-  if (abN('start')) me.abStartT = 4;
-  setupHud(); abHud();
-  for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, abEl]) el.hidden = true;
+  newRound();   // bonus de départ et boosts : twApply, à chaque manche
+  setupHud(); twHud();
+  for (const el of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, twEl]) el.hidden = true;
   blurActive();
 }
-// un coup qui touche : bouclier, vie de secours, ou PV d'un ennemi ; vrai = le coup est encaissé
-function abHit(p, by) {
-  const me = G.players[0];
-  if (p === me) {
-    if (me.abStartT > 0) return true;
-    if (abN('fire') && by === 0) return true;
-    if (AB.shieldLeft > 0) { AB.shieldLeft--; p.shield = 1.2; njText(p, 'Bouclier !', '#9fe0ff', 16); Sfx.play('kick'); abHud(); return true; }
-    if (AB.lives > 0) { AB.lives--; p.shield = 2.2; njText(p, 'Seconde chance !', '#ff9ad0', 17); Sfx.play('pickup'); if (!reduceMotion) G.shake = Math.max(G.shake, 4); abHud(); return true; }
-    return false;
+function twHud() {
+  const h = $('#ab-hud'); h.hidden = !(G.camp && G.camp.itw && G.mode === 'match');
+  if (!h.hidden) h.textContent = twHudLast = twHudTxt();
+}
+// fin d'un étage (appelée par showEnd) : gagné, perdu, ou égalité (tout le monde soufflé, ordis seulement)
+function twEnd() {
+  const c = G.camp, me = G.players[0];
+  const r = G.lastWinner === 0 ? 'win' : c.twBots && !(me && me.alive) && !G.players.some(p => p.id !== 0 && p.alive) ? 'draw' : 'lose';
+  const text = c.twBots ? '' : campResText(c, r === 'win').replace(/ La campagne \d+ est terminée !/, '');
+  twResolve(r, text);
+}
+function twResolve(r, text, abandon) {
+  const s = twState(), n = TW.n || s.cur;
+  TW.on = false; TW.prev = s.cur; $('#ab-hud').hidden = true;
+  let msg;   // en morceaux (une phrase chacun), pour la traduction
+  if (r === 'win') {
+    if (n > s.best) { s.best = n; if (!settings.admin) { statMax('twb', n); twSubmit(n); } }
+    if (twIsBoss(n)) s.min = Math.max(s.min, n + 1);
+    else { s.pend = n; s.offer = null; }   // un boost à choisir
+    s.cur = n + 1;
+    msg = [`Étage ${n} réussi !`, text, `Tu montes à l'étage ${n + 1}.`, twIsBoss(n) ? 'Tes boosts repartent à zéro.' : ''];
+  } else if (r === 'draw') {
+    msg = [`Égalité à l'étage ${n} : tu restes à cet étage.`];
+  } else {
+    const to = Math.max(s.min, n - 1); s.cur = to;
+    msg = [abandon ? `Étage ${n} abandonné.` : text ? `Étage ${n} raté.` : `Soufflé à l'étage ${n}.`, text,
+      to < n ? `Tu retombes à l'étage ${to}.` : n > 1 ? 'Le dernier boss battu te sert de plancher : tu restes à cet étage.' : ''];
   }
-  if (p.abHp > 0) {
-    const d = by === 0 ? abDmg() : 1;
-    p.abHp -= d;
-    if (p.abHp > 0) { p.shield = 0.9; njText(p, `−${d}`, '#ffd0a0', 16); Sfx.play('kick'); return true; }
+  saveSettings();
+  TW.res = { r, msg: msg.filter(Boolean) };
+  toMenu(); twOpen(true);
+  if (r === 'win' && n >= TW_SECRET_AT && !settings.admin && !settings.unl[TW_SECRET]) {   // le perso secret, tout en haut
+    const ch = CHARS.find(c => c.key === TW_SECRET);
+    if (ch) { settings.unl[TW_SECRET] = true; saveSettings(); syncCharPicker(); setTimeout(() => showUnlock([ch], `Tour infinie · étage ${TW_SECRET_AT}`), 900); }
   }
+}
+// quitter pendant un étage compte comme une défaite (sinon on pourrait quitter dès qu'on va perdre)
+function twAbandon() { if (!TW.on) { toMenu(); return; } G.paused = false; pauseEl.hidden = true; twResolve('lose', '', true); }
+// classement en ligne : plus haut étage réussi (mc_tower_put / mc_tower_board ; le serveur garde le maximum)
+async function twSubmit(n) {
+  if (settings.admin || settings.fresh || !(n > 0)) return;
+  try {
+    if (!settings.account) await ensureAccount().catch(() => {});
+    const a = settings.account; if (!a) return;
+    await rpc('mc_tower_put', { p_id: a.id, p_secret: a.secret, p_floor: n, p_skin: CHARS[settings.skin] ? CHARS[settings.skin].key : null });
+  } catch (e) {}
+}
+const TW_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Étage</th><th scope="col">Le</th><th scope="col"><span class="sr">Ami</span></th>';
+async function loadTwBoard(st, body, tok) {
+  try {
+    if (!settings.account) await ensureAccount().catch(() => {});
+    await twSubmit(twState().best);   // un record qui n'avait pas pu partir (hors ligne)
+    const d = await rpc('mc_tower_board', { p_id: myAid() || null });
+    if (tok !== ranksTok) return;
+    if (!d || d.error) throw new Error('board');
+    const day = at => { try { return new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+    const row = (p, me) => rankRow(body, p, me, [p.rank ? ordinal(p.rank) : '–', p.name, `Étage ${p.floor}`, day(p.at)]);
+    d.top.forEach((p, n) => row({ ...p, rank: n + 1 }, p.id === myAid()));
+    if (d.me && !d.top.some(p => p.id === d.me.id)) {
+      const gap = document.createElement('tr'); gap.className = 'gap'; gap.innerHTML = '<td colspan="5">⋯</td>'; body.appendChild(gap);
+      row(d.me, true);
+    }
+    st.textContent = d.total ? '' : "Personne n'a encore réussi d'étage.";
+  } catch (e) {
+    if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
+  }
+}
+// ----- boosts au choix (2026-12-19, demande du joueur) : après chaque étage réussi (pas les boss), 1 boost parmi 3. Ils valent
+// jusqu'au boss suivant compris, puis tout repart à zéro. Chaque boost est lié à l'étage qui l'a donné (s.boosts[étage]) :
+// retomber à cet étage le fait perdre, et le réussir de nouveau redonne un choix. Pas de « Peau de braise » (tes bombes te soufflent).
+const TW_PASS_CD = 5;   // Passe-caisse / Saute-bombe : une caisse (ou une bombe), puis recharge
+const TW_BOOSTS = [
+  { k: 'shield', ico: '🛡️', name: 'Bouclier', txt: 'Encaisse 1 coup à chaque étage', kind: 'def', max: 3, w: 3 },
+  { k: 'pass', ico: '👻', name: 'Passe-caisse', txt: `Traverse une caisse, puis recharge ${TW_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
+  { k: 'bpass', ico: '🦘', name: 'Saute-bombe', txt: `Passe par-dessus une bombe, puis recharge ${TW_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
+  { k: 'slow', ico: '💧', name: 'Mèches humides', txt: 'Les bombes ennemies sautent 35 % plus tard', kind: 'def', max: 1, w: 2.5 },
+  { k: 'start', ico: '✨', name: 'Entrée protégée', txt: '4 s d\'invulnérabilité au début de chaque étage', kind: 'def', max: 1, w: 2 },
+  { k: 'bombs', ico: '💣', name: 'Réserve', txt: '+1 bombe', kind: 'atk', max: 3, w: 1.4 },
+  { k: 'range', ico: '📏', name: 'Longue mèche', txt: '+1 portée', kind: 'atk', max: 3, w: 1.4 },
+  { k: 'speed', ico: '👟', name: 'Semelles', txt: '+1 vitesse', kind: 'atk', max: 2, w: 1.4 },
+];
+const twBoostOf = k => TW_BOOSTS.find(b => b.k === k);
+const twBlock = n => 5 * Math.floor((n - 1) / 5) + 1;   // 1er étage après le dernier boss
+function twBoostsAt(n) {   // boosts valables à l'étage n : ceux des étages réussis depuis le dernier boss, sous n
+  const s = twState(), c = {};
+  for (let f = twBlock(n); f < n; f++) { const k = s.boosts[f]; if (k && twBoostOf(k)) c[k] = (c[k] | 0) + 1; }
+  return c;
+}
+const twN = k => (TW.b && TW.b[k]) | 0;
+const twMineTxt = c => TW_BOOSTS.filter(b => c[b.k]).map(b => `${b.ico} ${b.name}${c[b.k] > 1 ? ' ×' + c[b.k] : ''}`);
+// au début de chaque manche d'un étage (appelée par newRound) : bonus de départ des étages d'ordis, puis tes boosts
+function twApply() {
+  const f = G.camp.twBots ? twFloorCfg(G.camp.n) : null, me = G.players[0];
+  if (f) for (const p of G.players) Object.assign(p, { maxBombs: f.bombs, range: f.range, speedLv: clamp(f.speed, 0, MAX_SPEED_LV), kick: f.kick, throw: f.glove });
+  if (!me) return;
+  me.maxBombs = Math.min(MAX_BOMBS, me.maxBombs + twN('bombs')); me.range = Math.min(MAX_RANGE, me.range + twN('range'));
+  me.speedLv = clamp(me.speedLv + twN('speed'), 0, MAX_SPEED_LV);
+  me.twPass = !!twN('pass'); me.twBombPass = !!twN('bpass'); me.twCrateCd = me.twBombCd = 0; me.twInCrate = -1; me.twInBomb = null;
+  me.twStartT = twN('start') ? 4 : 0;
+}
+// un coup sur toi : entrée protégée ou bouclier ; vrai = le coup est encaissé
+function twHit(p) {
+  if (p.twStartT > 0) return true;
+  if (TW.shield > 0) { TW.shield--; p.shield = 1.2; njText(p, 'Bouclier !', '#9fe0ff', 16); Sfx.play('kick'); twHud(); return true; }
   return false;
 }
-// Passe-caisse / Saute-bombe : on peut entrer dans une caisse (ou une bombe) quand c'est rechargé, ou rester dans celle qu'on traverse
-const abCrateOk = (p, x, y) => !!(p.abPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE && (p.abCrateCd <= 0 || p.abInCrate === idx(x, y)));
-const abBombOk = (p, b) => !!(p.abBombPass && (p.abBombCd <= 0 || p.abInBomb === b));
-function abTick(dt) {
+// Passe-caisse / Saute-bombe : on entre dans une caisse (ou une bombe) quand c'est rechargé, ou on reste dans celle qu'on traverse
+function twCrateOk(p, x, y) { return !!(p.twPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE && (p.twCrateCd <= 0 || p.twInCrate === idx(x, y))); }
+function twBombOk(p, b) { return !!(p.twBombPass && (p.twBombCd <= 0 || p.twInBomb === b)); }
+function twTick(dt) {
   const me = G.players[0]; if (!me) return;
-  if (me.abStartT > 0) me.abStartT -= dt;
-  if (!me.alive) return;
-  const x = Math.round(me.x), y = Math.round(me.y), k = idx(x, y);
-  if (me.abPass) {   // la recharge part en sortant de la caisse
-    if (G.grid[k] === CRATE) { if (me.abInCrate !== k) { me.abInCrate = k; njText(me, 'Passe-caisse !', '#d8c8ff', 13); } me.abCrateCd = AB_PASS_CD; }
-    else { me.abInCrate = -1; if (me.abCrateCd > 0) me.abCrateCd -= dt; }
+  if (me.twStartT > 0) me.twStartT -= dt;
+  if (me.alive) {
+    const k = idx(Math.round(me.x), Math.round(me.y));
+    if (me.twPass) {   // la recharge part en sortant de la caisse
+      if (G.grid[k] === CRATE) { if (me.twInCrate !== k) { me.twInCrate = k; njText(me, 'Passe-caisse !', '#d8c8ff', 13); } me.twCrateCd = TW_PASS_CD; }
+      else { me.twInCrate = -1; if (me.twCrateCd > 0) me.twCrateCd -= dt; }
+    }
+    if (me.twBombPass) {
+      const b = G.bombAt[k];
+      if (b && !b.passers.has(me.id)) { if (me.twInBomb !== b) { me.twInBomb = b; njText(me, 'Hop !', '#d8c8ff', 13); } me.twBombCd = TW_PASS_CD; }
+      else { me.twInBomb = null; if (me.twBombCd > 0) me.twBombCd -= dt; }
+    }
   }
-  if (me.abBombPass) {
-    const b = G.bombAt[k];
-    if (b && !b.passers.has(me.id)) { if (me.abInBomb !== b) { me.abInBomb = b; njText(me, 'Hop !', '#d8c8ff', 13); } me.abBombCd = AB_PASS_CD; }
-    else { me.abInBomb = null; if (me.abBombCd > 0) me.abBombCd -= dt; }
-  }
-  if (abHudTxt() !== abHudLast) abHud();
+  if (twHudTxt() !== twHudLast) twHud();
 }
-let abHudLast = '';
-const abCdTxt = v => v > 0 ? `${Math.ceil(v)} s` : 'prêt';
-function abHudTxt() {
+let twHudLast = '';
+const twCdTxt = v => v > 0 ? `${Math.ceil(v)} s` : 'prêt';
+function twHudTxt() {
   const me = G.players[0] || {};
-  return [`La Faille · étage ${AB.floor}`, AB.shieldLeft ? `🛡️ ${AB.shieldLeft}` : '', AB.lives ? `💖 ${AB.lives}` : '', abDmg() > 1 ? `💥 ${abDmg()}` : '',
-    me.abPass ? `👻 ${abCdTxt(me.abCrateCd)}` : '', me.abBombPass ? `🦘 ${abCdTxt(me.abBombCd)}` : ''].filter(Boolean).join('   ');
+  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, TW.shield ? `🛡️ ${TW.shield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : '', me.twBombPass ? `🦘 ${twCdTxt(me.twBombCd)}` : ''].filter(Boolean).join(' · ');
 }
-function abHud() {
-  const h = $('#ab-hud'); h.hidden = !(G.camp && G.camp.abyss && G.mode === 'match');
-  if (h.hidden) return;
-  h.textContent = abHudLast = abHudTxt();
+// anneau de ton bouclier et de l'entrée protégée
+function twDrawTop(c, t) {
+  const p = G.players[0];
+  if (!p || !p.alive || !(TW.shield > 0 || p.twStartT > 0)) return;
+  const x = (p.x + 0.5) * T, y = (p.y + 0.5) * T;
+  c.save(); c.globalAlpha = p.twStartT > 0 ? 0.5 + 0.3 * Math.sin(t * 10) : 0.55;
+  c.strokeStyle = p.twStartT > 0 ? '#fff3b0' : '#9fe0ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 4, 25, 0, TAU); c.stroke(); c.restore();
 }
-// PV des ennemis au-dessus de leur tête, bulle de ton bouclier et de l'entrée protégée
-function drawAbTop(c, t) {
-  for (const p of G.players) {
-    if (!p.alive) continue;
-    const x = (p.x + 0.5) * T, y = (p.y + 0.5) * T;
-    if (p.abMax) {
-      const n = p.abMax, w = Math.min(10, 34 / n), x0 = x - (n * w + (n - 1) * 2) / 2;
-      for (let j = 0; j < n; j++) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x0 + j * (w + 2) - 1, y - 41, w + 2, 7); c.fillStyle = j < p.abHp ? '#ff6b5a' : 'rgba(255,255,255,.18)'; c.fillRect(x0 + j * (w + 2), y - 40, w, 5); }
-    } else if (p.id === 0 && (AB.shieldLeft > 0 || p.abStartT > 0)) {
-      c.save(); c.globalAlpha = p.abStartT > 0 ? 0.5 + 0.3 * Math.sin(t * 10) : 0.55;
-      c.strokeStyle = p.abStartT > 0 ? '#fff3b0' : '#9fe0ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 4, 25, 0, TAU); c.stroke(); c.restore();
-    }
-  }
-}
-// fin d'un étage : boosts au choix (gagné) ou fin de la descente (soufflé)
-function abFloorEnd() {
-  const won = G.lastWinner === 0;
-  $('#ab-hud').hidden = true;
-  if (won) {
-    settings.abBest = Math.max(settings.abBest | 0, AB.floor); saveSettings();
-    AB.offer = abDraw(3);
-    $('#ab-kick').textContent = `La Faille · étage ${AB.floor}`;
-    $('#ab-title').textContent = 'Étage nettoyé !';
-    $('#ab-sub').textContent = `Choisis un boost avant de descendre à l'étage ${AB.floor + 1}`;
-    const box = $('#ab-cards'); box.innerHTML = '';
-    for (const b of AB.offer) {
-      const e = document.createElement('button'); e.type = 'button'; e.className = 'ab-card ' + b.kind;
-      e.innerHTML = `<em>${b.kind === 'def' ? 'Défense' : b.kind === 'curse' ? 'Maudit' : 'Attaque'}</em><span class="ab-ico" aria-hidden="true">${b.ico}</span><b>${b.name}</b><span>${b.txt}</span>${abN(b.k) ? `<i>${abN(b.k)} → ${abN(b.k) + 1}</i>` : ''}`;
-      e.addEventListener('click', () => abPick(b.k));
-      box.appendChild(e);
-    }
-    $('#ab-acts').hidden = true;
-  } else {
-    $('#ab-kick').textContent = 'La Faille';
-    $('#ab-title').textContent = `Tombé à l'étage ${AB.floor}`;
-    $('#ab-sub').textContent = `${AB.floor - 1} étage${AB.floor - 1 > 1 ? 's' : ''} nettoyé${AB.floor - 1 > 1 ? 's' : ''} · record : étage ${Math.max(1, settings.abBest | 0)}`;
-    $('#ab-cards').innerHTML = ''; $('#ab-acts').hidden = false; AB.on = false;
-  }
-  const mine = AB_BOOSTS.filter(b => abN(b.k));
-  $('#ab-mine').innerHTML = mine.map(b => `<span title="${b.name}">${b.ico} ${b.name}${abN(b.k) > 1 ? ' ×' + abN(b.k) : ''}</span>`).join('');
-  abEl.hidden = false; Sfx.play(won ? 'win' : 'pickup');
-  try { (won ? $('#ab-cards').firstChild : $('#ab-again')).focus({ preventScroll: true }); } catch (e) {}
-}
-function abDraw(n) {
-  const pool = AB_BOOSTS.filter(b => abN(b.k) < b.max && !(b.from && AB.floor < b.from)), out = [];
-  while (out.length < n && pool.length) {
+// tirage de 3 boosts (au moins un de défense), sans dépasser le maximum de chacun pour le bloc en cours
+function twDraw(n) {
+  const have = twBoostsAt(n), pool = TW_BOOSTS.filter(b => (have[b.k] | 0) < b.max), out = [];
+  while (out.length < 3 && pool.length) {
     let r = Math.random() * pool.reduce((a, b) => a + b.w, 0), j = 0;
     while (r > pool[j].w && j < pool.length - 1) { r -= pool[j].w; j++; }
     out.push(pool.splice(j, 1)[0]);
   }
-  // toujours au moins un boost de défense parmi les trois
-  if (!out.some(b => b.kind === 'def')) { const d = pool.filter(b => b.kind === 'def'); if (d.length) out[out.length - 1] = d[(Math.random() * d.length) | 0]; }
-  return out;
+  if (out.length && !out.some(b => b.kind === 'def')) { const d = pool.filter(b => b.kind === 'def'); if (d.length) out[out.length - 1] = d[(Math.random() * d.length) | 0]; }
+  return out.map(b => b.k);
 }
-function abPick(k) {
-  AB.n[k] = abN(k) + 1;
-  if (k === 'life') AB.lives++;
-  Sfx.play('pickup'); abEl.hidden = true;
-  AB.floor++; abFloor();
+const twPickEl = $('#tw-pick');
+function twShowPick() {
+  const s = twState(), n = s.pend, have = twBoostsAt(n);
+  if (!Array.isArray(s.offer) || !s.offer.length) { s.offer = twDraw(n); saveSettings(); }
+  $('#twp-kick').textContent = `Tour infinie · étage ${n} réussi`;
+  $('#twp-sub').textContent = twIsBoss(n + 1) ? `Il vaudra jusqu'au boss de l'étage ${n + 1}` : `Il vaudra jusqu'au prochain boss (étage ${5 * Math.ceil((n + 1) / 5)})`;
+  const box = $('#twp-cards'); box.innerHTML = '';
+  for (const k of s.offer) {
+    const b = twBoostOf(k); if (!b) continue;
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'ab-card ' + b.kind;
+    e.innerHTML = `<em>${b.kind === 'def' ? 'Défense' : 'Attaque'}</em><span class="ab-ico" aria-hidden="true">${b.ico}</span><b>${b.name}</b><span>${b.txt}</span>${have[k] ? `<i>${have[k]} → ${have[k] + 1}</i>` : ''}`;
+    e.addEventListener('click', () => twPick(k));
+    box.appendChild(e);
+  }
+  $('#twp-mine').innerHTML = twMineTxt(have).map(t => `<span>${t}</span>`).join('');
+  twPickEl.hidden = false;
+  try { box.firstChild.focus({ preventScroll: true }); } catch (e) {}
 }
-function abQuit() { abEl.hidden = true; AB.on = false; $('#ab-hud').hidden = true; toMenu(); openCamp(); }
-$('#ab-again').addEventListener('click', () => { abEl.hidden = true; abStart(); });
-$('#ab-back').addEventListener('click', abQuit);
+function twPick(k) {
+  const s = twState(), n = s.pend;
+  if (!n) return;
+  for (const f of Object.keys(s.boosts)) if (+f >= n) delete s.boosts[f];   // les boosts d'une montée d'avant, au-dessus
+  s.boosts[n] = k; s.pend = 0; s.offer = null; saveSettings();
+  Sfx.play('pickup'); twPickEl.hidden = true;
+  twRender(); try { $('#tw-go').focus({ preventScroll: true }); } catch (e) {}
+}
+// ----- l'écran de la tour : une frise qui monte, de l'étage 1 (en bas) jusqu'au plus haut débloqué ; le suivant dépasse à peine, dans l'ombre
+const TW_STEP = 96, TW_PAD = 78;
+function twCurve(p) {   // courbe douce qui passe par tous les points (Catmull-Rom)
+  if (p.length < 2) return '';
+  const f = v => v.toFixed(1);
+  let d = `M${f(p[0].x)},${f(p[0].y)}`;
+  for (let j = 0; j < p.length - 1; j++) {
+    const a = p[j - 1] || p[j], b = p[j], c = p[j + 1], e = p[j + 2] || c;
+    d += ` C${f(b.x + (c.x - a.x) / 6)},${f(b.y + (c.y - a.y) / 6)} ${f(c.x - (e.x - b.x) / 6)},${f(c.y - (e.y - b.y) / 6)} ${f(c.x)},${f(c.y)}`;
+  }
+  return d;
+}
+function twOpen(after) {
+  menuEl.hidden = true; campEl.hidden = true; twEl.hidden = false;
+  const s = twState(), res = $('#tw-res');
+  if (!after) TW.res = null;
+  res.hidden = !TW.res; res.textContent = '';
+  if (TW.res) { res.className = 'tw-res ' + TW.res.r; TW.res.msg.forEach((t, j) => { if (j) res.append(' '); const e = document.createElement('span'); e.textContent = t; res.appendChild(e); }); }
+  TW.sel = s.cur;
+  twRender(after ? TW.prev : s.cur, after && TW.res && TW.res.r === 'win');
+  if (s.pend) { setTimeout(() => { if (!twEl.hidden && twState().pend) twShowPick(); }, after ? 700 : 0); }
+  const go = $('#tw-go'); go.disabled = !!NET.role; $('#tw-note').textContent = NET.role ? 'La tour se monte seul : quitte ton groupe pour jouer.' : '';
+  try { (go.disabled ? $('#tw-back') : go).focus({ preventScroll: true }); } catch (e) {}
+}
+function twRender(meFrom, reveal) {
+  const s = twState(), top = Math.max(s.best + 1, s.cur), wrap = $('#tw-trail'), path = $('#tw-path'), sc = $('#tw-scroll');
+  const W = wrap.clientWidth || sc.clientWidth || 640, H = TW_PAD + top * TW_STEP + 8;
+  wrap.style.height = H + 'px';
+  const pos = n => ({ x: W * (0.5 + 0.3 * Math.sin(2 * Math.PI * n / 10)), y: H - TW_PAD - (n - 1) * TW_STEP });   // boss au milieu, la route ondule entre deux
+  path.innerHTML = '';
+  for (let n = 1; n <= top + 1; n++) {
+    const f = twFloorCfg(n), hid = n > top, P = pos(n);
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n;
+    b.className = 'camp-node tw-node' + (f.boss ? ' boss' : '') + (hid ? ' soon tw-hid' : n <= s.best ? ' done' : '') + (n === s.cur ? ' next' : '') + (reveal && n === s.cur ? ' reveal' : '');
+    b.style.left = P.x.toFixed(1) + 'px'; b.style.top = P.y.toFixed(1) + 'px';
+    if (f.boss) {
+      b.innerHTML = (hid ? '' : '<span class="camp-aura" aria-hidden="true"></span>') + `<span class="camp-med"><canvas width="120" height="120"></canvas></span><span class="cn">${n}</span>`
+        + (n === s.min - 1 ? '<span class="tw-flag" title="Plancher : tu ne retombes pas sous ce boss">🚩</span>' : '');
+      const cv = b.querySelector('canvas'); if (hid) drawShadow(cv, f.foe); else drawPortrait(cv, palFor(1), f.foe);
+    } else {
+      b.innerHTML = `<span class="camp-med tw-med" style="--h:${130 - (f.lv - 1) * 14}"><i>${hid ? '?' : n}</i></span>` + (hid ? '' : `<span class="tw-pips" aria-hidden="true">${'<i></i>'.repeat(f.foes)}</span>`);
+    }
+    const bk = n >= twBlock(s.cur) && n < s.cur && twBoostOf(s.boosts[n]);
+    if (bk) b.insertAdjacentHTML('beforeend', `<span class="tw-bst" title="${bk.name}">${bk.ico}</span>`);
+    if (hid) { b.disabled = true; b.tabIndex = -1; b.setAttribute('aria-label', `Étage ${n}, pas encore débloqué`); }
+    else {
+      b.setAttribute('aria-label', `Étage ${n}${f.boss ? ', boss : ' + f.name : ''}${n <= s.best ? ', réussi' : ''}${n === s.cur ? ', tu es ici' : ''}`);
+      b.addEventListener('click', () => { TW.sel = n; twCard(n); Sfx.play('kick'); });
+    }
+    path.appendChild(b);
+  }
+  const pts = [{ x: pos(1).x, y: H - 10 }]; for (let n = 1; n <= top + 1; n++) pts.push(pos(n));
+  $('#tw-svg').innerHTML = `<path class="ct-base" d="${twCurve(pts)}"/><path class="ct-dash" d="${twCurve(pts)}"/><path class="ct-done" d="${twCurve(pts.slice(0, Math.max(s.cur, s.best) + 1))}"/>`;
+  // ton perso au-dessus de ton étage ; après un étage, il part de l'ancien et glisse (monte ou retombe)
+  const me = $('#tw-me'), place = n => { const P = pos(n); me.style.left = (P.x - 22).toFixed(1) + 'px'; me.style.top = (P.y - (twIsBoss(n) ? 46 : 32) - 54).toFixed(1) + 'px'; };
+  drawPortrait(me.querySelector('canvas'), palFor(0), clamp(settings.skin | 0, 0, CHARS.length - 1));
+  const from = meFrom && meFrom <= top + 1 ? meFrom : s.cur, view = n => Math.max(0, pos(n).y - sc.clientHeight * 0.58);
+  me.style.transition = 'none'; place(from); void me.offsetWidth; me.style.transition = '';
+  sc.scrollTop = view(from);
+  if (from !== s.cur) setTimeout(() => { if (twEl.hidden) return; place(s.cur); sc.scrollTo({ top: view(s.cur), behavior: reduceMotion ? 'auto' : 'smooth' }); }, 500);
+  $('#tw-prog').textContent = s.best ? `Record : étage ${s.best}` + (s.min > 1 ? ` · plancher : étage ${s.min}` : '') : 'Jusqu\'où monteras-tu ?';
+  twCard(TW.sel || s.cur);
+}
+function twCard(n) {
+  const s = twState(), D = twDescOf(twFloorCfg(n));
+  $('#tw-name').textContent = D.title;
+  const de = $('#tw-desc'); de.textContent = '';
+  D.txt.concat(n !== s.cur ? [`Tu es à l'étage ${s.cur}.`] : []).forEach((t, j) => { if (j) de.append(' · '); const e = document.createElement('span'); e.textContent = t; de.appendChild(e); });
+  $('#tw-go').firstChild.textContent = `▶ Étage ${s.cur} `;
+  const mine = twMineTxt(twBoostsAt(s.cur)), me = $('#tw-mine'); me.innerHTML = '';
+  if (mine.length) mine.forEach(t => { const e = document.createElement('span'); e.textContent = t; me.appendChild(e); });
+  else { const e = document.createElement('em'); e.textContent = s.cur === twBlock(s.cur) ? 'Pas de boost : ils repartent à zéro après chaque boss.' : 'Pas de boost.'; me.appendChild(e); }
+  $('#tw-path').querySelectorAll('.tw-node').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
+}
+function twBack() { twEl.hidden = true; TW.res = null; openCamp(); }
+$('#tw-go').addEventListener('click', twPlay);
+$('#tw-back').addEventListener('click', twBack);
+$('#tw-board').addEventListener('click', () => { twEl.hidden = true; openRanks('tw', 'tw'); });
+window.addEventListener('resize', () => { if (!twEl.hidden) twRender(); });
+const TW_ICON = '<svg viewBox="0 0 80 124" width="84" height="124" aria-hidden="true"><defs><linearGradient id="twg" x1="0" x2="1"><stop offset="0" stop-color="#4a5266"/><stop offset=".55" stop-color="#8f97ab"/><stop offset="1" stop-color="#363d4f"/></linearGradient>'
+  + '<radialGradient id="twl"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#ffcf5a"/><stop offset="1" stop-color="rgba(255,207,90,0)"/></radialGradient></defs>'
+  + '<circle cx="40" cy="12" r="14" fill="url(#twl)"/><circle cx="40" cy="12" r="4.5" fill="#fff6cf"/>'
+  + '<path d="M22 121 L26 36 L54 36 L58 121 Z" fill="url(#twg)" stroke="#161b28" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M25 58 h30 M24 82 h32 M23 104 h34" stroke="rgba(0,0,0,.28)" stroke-width="2"/>'
+  + '<path d="M18 36 h44 v-13 h-7 v6 h-6.5 v-6 h-6 v6 h-5 v-6 h-6 v6 h-6.5 v-6 h-7 z" fill="#a3abbe" stroke="#161b28" stroke-width="3" stroke-linejoin="round"/>'
+  + '<rect x="36" y="44" width="8" height="11" rx="4" fill="#ffcf5a"/><rect x="36" y="66" width="8" height="11" rx="4" fill="#ffcf5a"/><rect x="36" y="88" width="8" height="11" rx="4" fill="#ffb347"/>'
+  + '<path d="M33 121 v-9 a7 7 0 0 1 14 0 v9 z" fill="#2a1a10" stroke="#161b28" stroke-width="2"/></svg>';
 /* ---------- Choix de la campagne (2026-12-09) : trois grandes cartes avec le boss final, la difficulté (1 à 3 étoiles),
    les persos à débloquer, la progression et un bouton « Continuer » ---------- */
 const CAMP_META = [
@@ -15279,14 +15529,13 @@ function campShowHub(focusCh, back) {
     });
     grid.appendChild(card);
   });
-  // la Faille : invisible tant que les 3 campagnes ne sont pas finies (sauf en mode admin)
-  if (abUnlocked()) {
-    const card = document.createElement('div'); card.className = 'ccard abyss'; card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'La Faille, étages infinis');
-    const best = settings.abBest | 0;
-    card.innerHTML = '<span class="ab-vortex" aria-hidden="true"></span><span class="ab-txt"><span class="cc-num">Mode secret</span><span class="cc-name">La Faille</span>'
-      + `<span class="ab-rec">${best ? `Record : étage ${best}` : 'Jusqu\'où descendras-tu ?'}</span></span>`
-      + '<span class="cc-acts"><button type="button" class="cc-btn std" data-a="abyss"><b>▶ Descendre</b><small>Une seule vie</small></button></span>';
-    card.addEventListener('click', () => { campEl.hidden = true; abStart(); });
+  // la Tour infinie : invisible tant que les 3 campagnes ne sont pas finies (sauf en mode admin)
+  if (twUnlocked()) {
+    const s = twState(), card = document.createElement('div'); card.className = 'ccard tower'; card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'La Tour infinie');
+    card.innerHTML = `<span class="tw-ico">${TW_ICON}</span><span class="ab-txt"><span class="cc-num">Mode secret</span><span class="cc-name">La Tour infinie</span>`
+      + `<span class="ab-rec">${s.best ? `Record : étage ${s.best}` : 'Jusqu\'où monteras-tu ?'}</span></span>`
+      + `<span class="cc-acts"><button type="button" class="cc-btn std" data-a="tw"><b>▶ Monter</b><small>Étage ${s.cur}</small></button></span>`;
+    card.addEventListener('click', () => { campEl.hidden = true; twOpen(); });
     grid.appendChild(card);
   }
   const fc = Number.isInteger(focusCh) ? focusCh : cur, f = grid.children[fc];
@@ -15507,8 +15756,8 @@ function startCamp(i, note) {
 }
 function vsSkip() { clearTimeout(vsT); if (vsNext) vsNext(); }
 vsEl.addEventListener('click', vsSkip);
-function startCampMatch(i) {
-  const c = CAMP[i];
+function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de la Tour infinie)
+  const c = ex ? { ...CAMP[i], ...ex } : CAMP[i];
   Sfx.init();
   G.mode = 'match'; G.paused = false; G.camp = { i, ...c }; G.campPlay = 0;
   const me = makePlayer(0, null, settings.name); me.skin = settings.skin;
@@ -15820,13 +16069,8 @@ $('#scr-close').addEventListener('click', closeScrolls);
 $('#btn-scrolls').addEventListener('click', openScrolls);
 syncScrollBtns();
 $('#unl-close').addEventListener('click', closeUnlock);
-function showEndCamp() {
-  const c = G.camp, won = G.lastWinner === 0, first = won && !campIsDone(c.i);
-  if (won) campMark(c.i);
-  campXp(won);
-  if (RUN.on) { runDefiEnd(won, c); return; }   // contre-la-montre : on enchaîne (défi suivant, ou le même s'il est raté)
-  // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
-  const text = c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
+function campResText(c, won) {
+  return c.targets ? (won ? `Les ${G.tg.total} cibles sont tombées, avec ${G.tg.ammo} bombe${G.tg.ammo > 1 ? 's' : ''} en réserve et ${Math.ceil(G.time)} s d'avance !` : `${G.tg.hits} cible${G.tg.hits > 1 ? 's' : ''} sur ${G.tg.total} · ${{ time: 'temps écoulé', ammo: 'plus de bombes', dead: 'soufflé par ta propre bombe' }[G.tg.why] || 'raté'}.`)
     : c.survive ? (won ? `Tu as tenu ${c.survive} secondes !` : `Tenu ${Math.max(0, Math.round(c.survive - G.campT))} s sur ${c.survive}.`)
     : c.clockBoss ? (won ? 'Cadranor est vaincu ! La campagne 3 est terminée !' : `${G.cd && G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé'} : Cadranor avait encore ${G.cd ? G.cd.hp : '?'} PV sur ${c.hp}.`)
     : c.tower ? (won ? `Tu as atteint le cadran de Cadranor en ${fmtTime(c.time - G.time)}${G.tw && G.tw.deaths ? ', avec une chute' : ' sans une seule chute'} !` : `${G.tw && G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé'} dans la salle ${G.tw ? G.tw.cp + 1 : '?'} sur ${TW_GATE_Y.length}.`)
@@ -15852,6 +16096,14 @@ function showEndCamp() {
     : c.split ? (won ? 'Les 7 Gloop ont éclaté !' : `Il restait ${G.players.filter(o => o.team === 1 && o.alive).length} Gloop.`)
     : c.team ? `Ton équipe ${G.scores[0]} – ${G.scores[1]} ${foeName(c)}.`
     : `${nameOf(0)} ${G.scores[0]} – ${G.scores[1]} ${nameOf(1)}`;
+}
+function showEndCamp() {
+  const c = G.camp, won = G.lastWinner === 0, first = won && !campIsDone(c.i);
+  if (won) campMark(c.i);
+  campXp(won);
+  if (RUN.on) { runDefiEnd(won, c); return; }   // contre-la-montre : on enchaîne (défi suivant, ou le même s'il est raté)
+  // retour direct à l'écran de la campagne (courbe de progression), avec le résultat ; un court délai laisse compter l'XP et les stats
+  const text = campResText(c, won);
   const res = { i: c.i, won, text };
   endEl.hidden = true; pauseEl.hidden = true;
   setTimeout(() => {
@@ -16270,22 +16522,22 @@ const ELO_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope=
 const RUN_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps</th><th scope="col">Ratés</th><th scope="col">Le</th><th scope="col"><span class="sr">Ami</span></th>';
 const SV_HEAD = '<th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Temps tenu</th><th scope="col">Victimes</th><th scope="col">Niveau</th><th scope="col"><span class="sr">Ami</span></th>';
 function openRanks(tab, from) {
-  ranksTab = Number.isInteger(tab) || tab === 'sv' ? tab : 'elo';   // depuis l'accueil (clic : un événement) : l'Elo
+  ranksTab = Number.isInteger(tab) || tab === 'sv' || tab === 'tw' ? tab : 'elo'; $('#rk-tab-tw').hidden = !twUnlocked();   // depuis l'accueil (clic : un événement) : l'Elo
   ranksFrom = from || 'menu'; ranksEl.dataset.from = ranksFrom; if (Number.isInteger(tab)) ranksCh = tab;   // la musique de la campagne continue
   RB = null; rsShow(false);
-  menuEl.hidden = true; campEl.hidden = true; ranksEl.hidden = false;
+  menuEl.hidden = true; campEl.hidden = true; twEl.hidden = true; ranksEl.hidden = false;
   try { $('#ranks-close').focus({ preventScroll: true }); } catch (e) {}
   loadRanks();
 }
 function loadRanks() {
-  const tok = ++ranksTok, st = $('#ranks-status'), body = $('#ranks-body'), run = Number.isInteger(ranksTab), sv = ranksTab === 'sv';
+  const tok = ++ranksTok, st = $('#ranks-status'), body = $('#ranks-body'), run = Number.isInteger(ranksTab), sv = ranksTab === 'sv', tw = ranksTab === 'tw';
   $('#ranks-tabs').querySelectorAll('button').forEach(t => t.setAttribute('aria-selected', String(t.dataset.rk === String(ranksTab))));
-  $('#ranks-kick').textContent = run ? 'Classement du contre-la-montre' : sv ? 'Classement' : 'En ligne';
-  $('#ranks-title').textContent = run ? `Campagne ${ranksTab + 1}` : sv ? 'Survivor' : 'Classement Elo';
-  $('#ranks-head').innerHTML = run ? RUN_HEAD : sv ? SV_HEAD : ELO_HEAD;
+  $('#ranks-kick').textContent = run ? 'Classement du contre-la-montre' : sv || tw ? 'Classement' : 'En ligne';
+  $('#ranks-title').textContent = run ? `Campagne ${ranksTab + 1}` : sv ? 'Survivor' : tw ? 'Tour infinie' : 'Classement Elo';
+  $('#ranks-head').innerHTML = run ? RUN_HEAD : sv ? SV_HEAD : tw ? TW_HEAD : ELO_HEAD;
   st.textContent = 'Chargement…'; body.innerHTML = '';
   if (!RB || RB.ch !== ranksTab) { RB = null; rsShow(false); } $('#ranks-stats-btn').hidden = !RB;
-  return run ? loadRunBoard(ranksTab, st, body, tok) : sv ? loadSvBoard(st, body, tok) : loadEloBoard(st, body, tok);
+  return run ? loadRunBoard(ranksTab, st, body, tok) : sv ? loadSvBoard(st, body, tok) : tw ? loadTwBoard(st, body, tok) : loadEloBoard(st, body, tok);
 }
 // une ligne du classement : portrait de son perso favori dans le cadre de son rang, clic = son profil
 function rankRow(body, p, me, cells) {
@@ -16407,10 +16659,11 @@ async function loadEloBoard(st, body, tok) {
 }
 function closeRanks() {
   ranksEl.hidden = true;
+  if (ranksFrom === 'tw') { twOpen(); return; }
   if (ranksFrom === 'camp') { campEl.hidden = false; if (campEl.classList.contains('hub')) campShowHub(ranksCh, true); else renderCamp(); return; }
   menuEl.hidden = false; try { $('#btn-ranks').focus({ preventScroll: true }); } catch (e) {}
 }
-$('#ranks-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => { const v = t.dataset.rk; ranksTab = v === 'elo' || v === 'sv' ? v : +v; loadRanks(); }));
+$('#ranks-tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => { const v = t.dataset.rk; ranksTab = v === 'elo' || v === 'sv' || v === 'tw' ? v : +v; loadRanks(); }));
 /* ---------- Profil public : publié par chaque joueur (sans texte libre), visible depuis le classement ---------- */
 var pubT = 0;   // var : saveSettings peut l'appeler très tôt
 function pubOf() {
@@ -17058,7 +17311,7 @@ $('#rp-prog').addEventListener('click', e => { const R = REPLAY; if (!R.on || R.
 $('#tomenu').addEventListener('click', () => toMenu());
 $('#resume').addEventListener('click', resume);
 $('#pause-retry').addEventListener('click', () => { if (!G.camp || NET.role) return; const i = G.camp.i; G.paused = false; pauseEl.hidden = true; blurActive(); startCampMatch(i); });
-$('#quit').addEventListener('click', () => toMenu());
+$('#quit').addEventListener('click', () => { if (G.camp && G.camp.itw && TW.on) twAbandon(); else toMenu(); });
 $('#btn-pause').addEventListener('click', () => { if (G.paused) resume(); else pause(); });
 muteBtn.addEventListener('click', toggleMute);
 musicBtn.addEventListener('click', toggleMusic);
@@ -17086,7 +17339,8 @@ window.addEventListener('keydown', e => {
   if (!tipEl.hidden) { if (code === 'Escape' || code === 'Enter' || code === 'Space') { e.preventDefault(); closeTip(); } return; }
   if (!unlockEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeUnlock(); } return; }
   if (!runEndEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeRunEnd(); } return; }
-  if (!abEl.hidden) { if (code === 'Escape' && !$('#ab-acts').hidden) { e.preventDefault(); abQuit(); } else if (code.startsWith('Arrow')) { e.preventDefault(); navMove(abEl, code.slice(5).toLowerCase()); } return; }
+  if (!twPickEl.hidden) { if (code.startsWith('Arrow')) { e.preventDefault(); navMove(twPickEl, code.slice(5).toLowerCase()); } else if (code === 'Escape') e.preventDefault(); return; }
+  if (!twEl.hidden) { if (code === 'Escape') { e.preventDefault(); twBack(); } else if (code.startsWith('Arrow')) { e.preventDefault(); navMove(twEl, code.slice(5).toLowerCase()); } return; }
   if (!rewardEl.hidden) {
     if (code === 'Escape') { e.preventDefault(); closeReward(); }
     else if ((code === 'Enter' || code === 'NumpadEnter') && document.activeElement === document.body) { e.preventDefault(); closeReward(); openScrolls(); }
@@ -18371,7 +18625,7 @@ function releasePad(code, st) {
 }
 // Fenêtre au premier plan (menus) : la manette y navigue comme un curseur
 function activeRoot() {
-  for (const el of [keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, abEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
+  for (const el of [keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, twPickEl, twEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
   return null;
 }
 function focusables(root) {
@@ -18413,7 +18667,8 @@ function navBack(root) {
   else if (root === profEl) closeProfile();
   else if (root === accEl()) closeAccount();
   else if (root === campEl) campBack();
-  else if (root === abEl) { if (!$('#ab-acts').hidden) abQuit(); }
+  else if (root === twPickEl) {}   // le boost se choisit : pas de retour
+  else if (root === twEl) twBack();
   else if (root === unlockEl) closeUnlock();
   else if (root === scrollEl) closeScrolls();
   else if (root === collEl) closeColl();
@@ -18764,7 +19019,7 @@ function loop(now) {
   }
   // écran des campagnes (sur la partie de démo de l'accueil) ou choix des boosts de la Faille : le jeu derrière reste figé, sinon
   // le flou de l'écran se recalcule à chaque image (2026-12-09, « y'a du lag »)
-  const still = (!campEl.hidden && G.mode === 'demo') || !abEl.hidden || !svPickEl.hidden || !svEndEl.hidden;
+  const still = (!campEl.hidden && G.mode === 'demo') || !twEl.hidden || !twPickEl.hidden || !svPickEl.hidden || !svEndEl.hidden;
   const fz0 = performance.now(); let fzU = fz0, fzX = fz0, fzR = fz0;
   pollPads(); if (!still) { update(dt); runTick(dt); fzU = performance.now(); recTick(dt); xpTick(dt); fzX = performance.now(); updateCamera(dt); render(); fzR = performance.now(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now); else if (G.sv && !$('#br-ui').hidden && now - brMiniT > 200) { brMiniT = now; drawBrMini(); }
   syncBg(); Music.tick(); freezeLog(now, fz0, fzU, fzX, fzR); requestAnimationFrame(loop);
@@ -18808,7 +19063,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, AB, abStart, abPick, abDraw, AB_BOOSTS };
+window.__mc = { startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
