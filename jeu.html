@@ -10200,7 +10200,9 @@ const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-
 const DECOR_BY = { foret: 'L\'ombre de Kagemi', prairie: 'L\'escorte', desert: 'Plumacho et Tizzia', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };   // désert : défi 10 de la campagne 1 (2026-12-16 ; avant, Rawlin)
 const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'], desert: ['Rawlin'] };   // autres défis joués dans ce décor (sans le débloquer)
 // la Neige, sans défi pour l'instant : ouverte à tous pour les tests
-const decorUnlocked = d => { if (!d || d === 'neige') return true; const n = DECOR_BY[d]; if (!n) return false; const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); };
+// désert : débloqué aussi par Rawlin (l'ancien défi qui le donnait), pour ne pas le reprendre à ceux qui l'avaient (2026-12-19)
+const DECOR_BY_OLD = { desert: ['Rawlin'] };
+const decorUnlocked = d => { if (!d || d === 'neige') return true; const L = [DECOR_BY[d], ...(DECOR_BY_OLD[d] || [])].filter(Boolean); return L.some(n => { const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); }); };
 const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR_BY) if (DECOR_BY[d] === c.name || (DECOR_ALSO[d] || []).includes(c.name)) return d; return null; };
 const decorTheme = () => {
   const dc = G.mode === 'match' && G.camp ? decorOfCamp(G.camp) : null; if (dc) return dc;   // défi de campagne : son décor
