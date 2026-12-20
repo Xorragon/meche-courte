@@ -323,3 +323,18 @@ Pose une caisse devant toi, {0} fois par manche	Place a crate in front of you, {
 Tu deviens presque invisible pour les autres {0} s. Recharge {1} s	You become almost invisible to others for {0} s. Recharge {1} s
 Repousse les bombes et les joueurs à {0} cases autour de toi. Recharge {1} s	Pushes back bombs and players up to {0} tiles around you. Recharge {1} s
 Mode Boosts : partie non classée.	Boosts mode: unranked match.
+Shuriken	Shuriken
+Lasso	Lasso
+Bouquet	Bouquet
+Champagne	Champagne
+Fragmentation	Cluster bomb
+Lance 3 shurikens en éventail : ils soufflent les adversaires et font sauter les bombes. Recharge {0} s	Throws 3 shurikens in a fan: they blast opponents and set off bombs. Recharge {0} s
+Lance un shuriken : il souffle le premier adversaire touché et fait sauter les bombes. Recharge {0} s	Throws a shuriken: it blasts the first opponent hit and sets off bombs. Recharge {0} s
+Attrape le premier adversaire à {0} cases devant toi et le tire jusqu'à toi. Recharge {1} s	Catches the first opponent up to {0} tiles ahead and pulls them to you. Recharge {1} s
+Lance un bouquet par-dessus les murs, 4 cases devant toi : il éclate en croix (portée {0}). Recharge {1} s	Throws a bouquet over walls, 4 tiles ahead: it bursts in a cross (range {0}). Recharge {1} s
+Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de {0} cases. Recharge {1} s	The cork flies ahead: it kicks the bomb it hits, or knocks an opponent back {0} tiles. Recharge {1} s
+Ta prochaine bombe éclate en 4 petites bombes autour d'elle. Recharge {0} s	Your next bomb bursts into 4 small bombs around it. Recharge {0} s
+Raté…	Missed…
+Fragmentation prête !	Cluster bomb ready!
+Déjà prête	Already ready
+Attrapé !	Caught!
