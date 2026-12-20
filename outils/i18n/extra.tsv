@@ -277,3 +277,37 @@ Mode infini	Endless mode
 Encaisse 1 coup	Blocks 1 hit
 4 s d'invulnérabilité au début de l'étage	4 s of invulnerability at the start of the floor
 Il ne vaut que pour l'étage {0}	It only lasts for floor {0}
+Rare	Rare
+Spécial	Special
+Flair	Keen eye
+Détonateur	Detonator
+Ruée	Dash
+Caisse express	Instant crate
+Flamme perçante	Piercing flame
+Invisibilité	Invisibility
+Onde de choc	Shockwave
+Encaisse {0} coups	Blocks {0} hits
+{0} s d'invulnérabilité au début de l'étage	{0} s of invulnerability at the start of the floor
+Les bombes ennemies sautent {0} % plus tard	Enemy bombs go off {0}% later
+Montre jusqu'où iront les flammes de chaque bombe	Shows how far each bomb's flames will reach
+Les bonus à {0} cases ou moins viennent à toi	Power-ups {0} tiles away or closer come to you
++{0} bombes	+{0} bombs
++{0} portée	+{0} range
++{0} vitesse	+{0} speed
+Tes bombes explosent en {0} s	Your bombs go off in {0} s
+Toutes tes bombes posées explosent d'un coup. Recharge {0} s	All your placed bombs go off at once. Recharge {0} s
+Fonce de {0} cases devant toi. Recharge {1} s	Dash {0} tiles forward. Recharge {1} s
+Pose une caisse devant toi, {0} fois par étage	Place a crate in front of you, {0} times per floor
+Ta flamme traverse les caisses, et +{0} portée	Your flame goes through crates, and +{0} range
+Ta flamme traverse les caisses et casse toute la ligne	Your flame goes through crates and breaks the whole line
+Les ordis te perdent de vue {0} s. Recharge {1} s	Bots lose sight of you for {0} s. Recharge {1} s
+Repousse les bombes et les ordis à {0} cases autour de toi. Recharge {1} s	Pushes back bombs and bots up to {0} tiles around you. Recharge {1} s
+Touche {0}	Key {0}
+Bouton à l'écran	On-screen button
+Détonateur !	Detonator!
+Aucune bombe posée	No bomb placed
+Pas de place	No room
+Plus de caisses	No crates left
+Invisible !	Invisible!
+Coup spécial (tour infinie)	Special move (Endless Tower)
+Coup spécial	Special move
