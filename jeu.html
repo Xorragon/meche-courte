@@ -15401,8 +15401,8 @@ const TW_BOOSTS = [
   { k: 'invis', ico: '🌫️', name: 'Invisibilité', kind: 'spe', rar: 3, v: [4, 6, 8], cd: [12, 10, 8], t: (v, cd) => `Les ordis te perdent de vue ${v} s. Recharge ${cd} s` },
   { k: 'push', ico: '🌀', name: 'Onde de choc', kind: 'spe', rar: 3, v: [2, 3, 4], cd: [10, 8, 6], t: (v, cd) => `Repousse les bombes et les ordis à ${v} cases autour de toi. Recharge ${cd} s` },
   // coups spéciaux des persos de la campagne (2026-12-20) : by = celui à qui on l'emprunte
-  { k: 'shur', ico: '🥷', name: 'Shuriken', by: 'Kagemi', kind: 'spe', rar: 3, v: [1, 1, 3], cd: [8, 6, 6], t: (v, cd) => v > 1 ? `Lance 3 shurikens en éventail : ils soufflent les adversaires et font sauter les bombes. Recharge ${cd} s` : `Lance un shuriken : il souffle le premier adversaire touché et fait sauter les bombes. Recharge ${cd} s` },
-  { k: 'lasso', ico: '🤠', name: 'Lasso', by: 'Rawlin', kind: 'spe', rar: 2, v: [5, 6, 8], cd: [7, 6, 5], t: (v, cd) => `Attrape le premier adversaire à ${v} cases devant toi et le tire jusqu'à toi. Recharge ${cd} s` },
+  { k: 'shur', ico: '🥷', name: 'Shuriken', by: 'Kagemi', kind: 'spe', rar: 3, v: [1, 1], cd: [8, 6], t: (v, cd) => `Lance un shuriken : il souffle le premier adversaire touché et fait sauter les bombes. Recharge ${cd} s` },
+  { k: 'dyna', ico: '🤠', name: 'Dynamite', by: 'Rawlin', kind: 'spe', rar: 2, v: [1, 2, 3], cd: [7, 6, 5], t: (v, cd) => `${v > 1 ? `Lance ${v} bâtons de dynamite` : 'Lance un bâton de dynamite'} sur l'adversaire le plus proche (6 cases au plus) : ${v > 1 ? 'ils sautent' : 'il saute'} 1,2 s plus tard. Recharge ${cd} s` },
   { k: 'bouquet', ico: '💐', name: 'Bouquet', by: 'Choupette', kind: 'spe', rar: 2, v: [2, 2, 3], cd: [6, 5, 4], t: (v, cd) => `Lance un bouquet par-dessus les murs, 4 cases devant toi : il éclate en croix (portée ${v}). Recharge ${cd} s` },
   { k: 'champ', ico: '🍾', name: 'Champagne', by: 'Choupin', kind: 'spe', rar: 2, v: [2, 3, 4], cd: [6, 5, 4], t: (v, cd) => `Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de ${v} cases. Recharge ${cd} s` },
   { k: 'frag', ico: '🧨', name: 'Fragmentation', by: 'Kaboum', kind: 'spe', rar: 3, v: [1, 1, 1], cd: [10, 8, 6], t: (v, cd) => `Ta prochaine bombe éclate en 4 petites bombes autour d'elle. Recharge ${cd} s` },
@@ -15464,8 +15464,8 @@ function twHit(p) {
 }
 // petits textes au-dessus d'un perso (aussi chez les autres joueurs en ligne) ; les 3 premiers, seulement pour lui
 const BSP_MSG = [['Aucune bombe posée', '#ffd9c0', 13], ['Pas de place', '#ffd9c0', 13], ['Plus de caisses', '#ffd9c0', 13], ['Détonateur !', '#ffcf5a', 16], ['Invisible !', '#d8e4ff', 15], ['Bouclier !', '#9fe0ff', 16], ['Passe-caisse !', '#d8c8ff', 13],
-  ['Raté…', '#ffd9c0', 14], ['Fragmentation prête !', '#ffcf5a', 14], ['Déjà prête', '#ffd9c0', 13], ['Attrapé !', '#ffcf5a', 16]];
-const BSP_OWN = [0, 1, 2, 8, 9];   // messages que seul le joueur concerné voit
+  ['Raté…', '#ffd9c0', 14], ['Fragmentation prête !', '#ffcf5a', 14], ['Déjà prête', '#ffd9c0', 13], ['Attrapé !', '#ffcf5a', 16], ['Personne à portée', '#ffd9c0', 13]];
+const BSP_OWN = [0, 1, 2, 8, 9, 11];   // messages que seul le joueur concerné voit
 FX.bsp = (pid, m) => {
   const p = G.players[pid | 0], M = BSP_MSG[m | 0]; if (!p || !M) return;
   if (BSP_OWN.includes(m | 0) && p !== G.players[localIdx()]) return;
@@ -15482,9 +15482,8 @@ FX.bshot = (x, y, c, d) => {
   (G.bproj || (G.bproj = [])).push({ x, y, dx: dx / l, dy: dy / l, k: kind ? 'cork' : 'shur', own: d & 31, went: 0, a: 0 });
   Sfx.play(kind ? 'kick' : 'throw');
 };
-FX.blasso = (x0, y0, x1, y1) => { (G.bfx || (G.bfx = [])).push({ k: 'lasso', x0, y0, x1, y1, t: G.t, d: 0.4 }); Sfx.play('throw'); };
 // en vol (bouquet ; petites bombes de la fragmentation, que l'hôte dessine déjà)
-FX.blob = (x0, y0, k, mini) => { if (mini && NET.role !== 'guest') return; (G.bfx || (G.bfx = [])).push({ k: mini ? 'mini' : 'lob', x0, y0, x1: k % COLS, y1: (k / COLS) | 0, t: G.t, d: mini ? 0.45 : 0.6 }); if (!mini) Sfx.play('throw'); };
+FX.blob = (x0, y0, k, mini) => { if (mini === 1 && NET.role !== 'guest') return; (G.bfx || (G.bfx = [])).push({ k: ['lob', 'mini', 'dyna'][mini | 0], x0, y0, x1: k % COLS, y1: (k / COLS) | 0, t: G.t, d: mini === 1 ? 0.45 : mini === 2 ? 0.4 : 0.6 }); if (mini !== 1) Sfx.play('throw'); };
 const bFoe = (p, o) => o !== p && o.alive && !o.npc && !o.mirror && !o.dummy && !o.escort && !(G.teamsOn && o.team === p.team);
 function bprojTick(dt) {
   const L = G.bproj; if (!L || !L.length) return;
@@ -15530,7 +15529,7 @@ function blandTick(dt) {
     const k = idx(l.x, l.y), ob = G.bombAt[k];
     if (ob) { ob.timer = Math.min(ob.timer, 0); continue; }
     if (G.grid[k] !== EMPTY || !l.p) continue;
-    const b = { x: l.x, y: l.y, owner: l.p, range: l.R, timer: 0.01, mdx: 0, mdy: 0, prog: 0, passers: new Set(), burn: 0, kb: 0, fuse0: 0.01 };
+    const fz = l.fz || 0.01, b = { x: l.x, y: l.y, owner: l.p, range: l.R, timer: fz, t0: fz, mdx: 0, mdy: 0, prog: 0, passers: new Set(), burn: 0, kb: 0, fuse0: fz, dyna: !!l.dyna };
     for (const o of G.players) if (o.alive && Math.abs(o.x - l.x) < 0.98 && Math.abs(o.y - l.y) < 0.98) b.passers.add(o.id);
     G.bombs.push(b); l.p.active = (l.p.active | 0) + 1; rebuildBombAt();
   }
@@ -15585,24 +15584,19 @@ function twSpecUse(p) {
       if (o.ai) o.ai.cd = Math.max(o.ai.cd, 0.6);
     }
   } else if (k === 'shur' || k === 'champ') {
-    const dirs = v > 1 ? (dx ? [[dx, 0], [dx, -1], [dx, 1]] : [[0, dy], [-1, dy], [1, dy]]) : [[dx, dy]];
-    for (const [ax, ay] of dirs) fx('bshot', cx, cy, (ax + 1) * 3 + ay + 1, (k === 'champ' ? 32 : 0) + p.id);
-    ok = true;
-  } else if (k === 'lasso') {
-    let ex = cx, ey = cy, hit = null;
-    for (let s = 1; s <= v; s++) {
-      const x = cx + dx * s, y = cy + dy * s;
-      if (x < 0 || y < 0 || x >= COLS || y >= ROWS || G.grid[idx(x, y)] !== EMPTY || G.bombAt[idx(x, y)]) break;
-      ex = x; ey = y;
-      hit = G.players.find(o => bFoe(p, o) && !o.ninja && !o.god && Math.abs(o.x - x) < 0.6 && Math.abs(o.y - y) < 0.6);
-      if (hit) break;
-    }
-    fx('blasso', cx, cy, ex, ey); ok = true;
-    if (hit) {
-      for (let s = 1; s <= v; s++) { const x = cx + dx * s, y = cy + dy * s; if (twFree(x, y, hit)) { if (Math.abs(x - hit.x) + Math.abs(y - hit.y) > 0.5) { fx('bdash', hit.x, hit.y, x, y); twMove(hit, x, y); } break; } }
-      if (hit.ai) hit.ai.cd = Math.max(hit.ai.cd, 0.7);
-      fx('bsp', p.id, 10);
-    } else { fx('bsp', p.id, 7); p.twSpecCd = 1.5; ok = false; }
+    fx('bshot', cx, cy, (dx + 1) * 3 + dy + 1, (k === 'champ' ? 32 : 0) + p.id); ok = true;
+  } else if (k === 'dyna') {   // Rawlin : sur l'adversaire le plus proche, puis les cases libres à côté
+    let foe = null, fd = 6.5;
+    for (const o of G.players) { if (!bFoe(p, o)) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < fd) { fd = d; foe = o; } }
+    if (foe) {
+      const ox = Math.round(foe.x), oy = Math.round(foe.y), cells = [];
+      for (const [ax, ay] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const x = ox + ax, y = oy + ay;
+        if (cells.length < v && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === EMPTY && !G.bombAt[idx(x, y)]) cells.push([x, y]);
+      }
+      cells.forEach(([x, y], j) => { (G.bland || (G.bland = [])).push({ x, y, t: 0.4 + j * 0.12, R: 2, p, fz: 1.2, dyna: 1 }); fx('blob', cx, cy, idx(x, y), 2); });
+      ok = cells.length > 0; if (!ok) fx('bsp', p.id, 1);
+    } else fx('bsp', p.id, 11);
   } else if (k === 'bouquet') {
     let t = null;
     for (let d = 4; d >= 2 && !t; d--) { const x = cx + dx * d, y = cy + dy * d; if (x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === EMPTY) t = [x, y]; }
@@ -15683,11 +15677,11 @@ function twDrawTop(c, t) {
     if (a > (f.d || 0.45) || a < 0) { fl.splice(i, 1); continue; }
     c.save();
     if (f.k === 'dash' && a < 0.3) for (let j = 1; j <= 4; j++) { const q = j / 5; c.globalAlpha = (1 - a / 0.3) * 0.18 * j; c.fillStyle = '#fff3b0'; c.beginPath(); c.arc((f.x0 + (f.x1 - f.x0) * q + 0.5) * T, (f.y0 + (f.y1 - f.y0) * q + 0.5) * T - 4, T * 0.32, 0, TAU); c.fill(); }
-    if (f.k === 'lasso') { const q = Math.min(1, a / 0.12), x0 = (f.x0 + 0.5) * T, y0 = (f.y0 + 0.5) * T - 10; c.globalAlpha = 1 - Math.max(0, a - 0.25) / 0.15; c.strokeStyle = '#c9a26a'; c.lineWidth = 3; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (f.x1 - f.x0) * T * q, y0 + (f.y1 - f.y0) * T * q); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(x0 + (f.x1 - f.x0) * T * q, y0 + (f.y1 - f.y0) * T * q, 7, 0, TAU); c.stroke(); }
-    if (f.k === 'lob' || f.k === 'mini') {
+    if (f.k === 'lob' || f.k === 'mini' || f.k === 'dyna') {
       const q = Math.min(1, a / f.d), x = (f.x0 + (f.x1 - f.x0) * q + 0.5) * T, y = (f.y0 + (f.y1 - f.y0) * q + 0.5) * T - Math.sin(Math.PI * q) * T * (f.k === 'lob' ? 1.8 : 1.2);
       c.fillStyle = `rgba(0,0,0,${(0.12 + 0.2 * q).toFixed(3)})`; ell(c, (f.x1 + 0.5) * T, (f.y1 + 0.5) * T + 12, 5 + 9 * q, 2 + 4 * q); c.fill();
       if (f.k === 'mini') { c.fillStyle = '#2b2f3a'; c.beginPath(); c.arc(x, y, 8, 0, TAU); c.fill(); }
+      else if (f.k === 'dyna') { c.translate(x, y); c.rotate(q * 9); c.fillStyle = '#c8281e'; rr(c, -4, -11, 8, 22, 3); c.fill(); c.fillStyle = '#ffcf5a'; c.beginPath(); c.arc(0, -13, 2.5, 0, TAU); c.fill(); }
       else { c.translate(x, y); c.rotate(q * 6); c.fillStyle = '#4f9a4a'; c.fillRect(-2, 2, 4, 12); for (let j = 0; j < 5; j++) { const r = j * TAU / 5; c.fillStyle = j % 2 ? '#ff9fc8' : '#fff0f6'; c.beginPath(); c.arc(Math.cos(r) * 6, Math.sin(r) * 6 - 2, 5, 0, TAU); c.fill(); } c.fillStyle = '#ffcf5a'; c.beginPath(); c.arc(0, -2, 3.5, 0, TAU); c.fill(); }
     }
     if (f.k === 'push' && a < 0.4) { c.globalAlpha = 1 - a / 0.4; c.strokeStyle = '#bfe6ff'; c.lineWidth = 5 * (1 - a / 0.4) + 1; c.beginPath(); c.arc((f.x + 0.5) * T, (f.y + 0.5) * T, (0.4 + (f.r + 0.4) * a / 0.4) * T, 0, TAU); c.stroke(); }

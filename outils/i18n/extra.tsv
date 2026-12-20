@@ -338,3 +338,7 @@ Raté…	Missed…
 Fragmentation prête !	Cluster bomb ready!
 Déjà prête	Already ready
 Attrapé !	Caught!
+Dynamite	Dynamite
+Lance un bâton de dynamite sur l'adversaire le plus proche (6 cases au plus) : il saute 1,2 s plus tard. Recharge {0} s	Throws a dynamite stick at the nearest opponent (up to 6 tiles): it blows 1.2 s later. Recharge {0} s
+Lance {0} bâtons de dynamite sur l'adversaire le plus proche (6 cases au plus) : ils sautent 1,2 s plus tard. Recharge {1} s	Throws {0} dynamite sticks at the nearest opponent (up to 6 tiles): they blow 1.2 s later. Recharge {1} s
+Personne à portée	Nobody in range
