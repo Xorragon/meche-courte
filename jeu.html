@@ -1083,6 +1083,12 @@ body.pad-nav .ccard.lock:focus-within{filter:saturate(.45) brightness(.9)}
 .tw-mine em{font:600 13px/1.3 var(--font-body);font-style:normal;opacity:.7}
 .tw-bst{position:absolute;left:-4px;top:2px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#0d1b33;border:2px solid #7fd3ff;font-size:14px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 #tw-pick .ab-box{max-width:920px;text-align:center}
+.tw-bind{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 10px}
+.tw-bind-ico{font-size:58px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.tw-bind-wait{font:800 17px/1.2 var(--font-body);color:#ffe2a0;animation:twBlink 1.2s ease-in-out infinite}
+.tw-bind-msg{margin:0;min-height:1.3em;font:700 14px/1.3 var(--font-body);color:#ff9d8f}
+@keyframes twBlink{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.tw-bind-wait{animation:none}}
 #tw-pick .ab-sub{color:#ffe2a0}
 .tw-card .tw-note{margin-top:6px;color:#ff9d8f}
 .tw-acts{display:flex;flex-direction:column;gap:8px}
@@ -10244,7 +10250,7 @@ function campXp(won) {
   if (me && xp > 0) gameXp(me.skin, xp, ' · défi réussi');
 }
 function xpTick(dt) {
-  if (G.camp && G.camp.i >= 0 && G.phase === 'play' && !G.paused) G.campPlay = (G.campPlay || 0) + dt;
+  if (G.camp && G.camp.i >= 0 && !G.camp.itw && G.phase === 'play' && !G.paused) G.campPlay = (G.campPlay || 0) + dt;   // pas les boss de la Tour infinie (leur temps s'ajoutait au défi suivant)
   const i = localIdx(), me = G.players[i];
   if (!me || me.ai || !inGame() || G.train) {   // entraînement : ni XP ni stats
     xpPrevPhase = G.phase; xpPrevKills = 0;
@@ -15290,12 +15296,20 @@ function twDescOf(f) {
   return { title: `Étage ${f.n}`, txt: [`${f.foes} ordi${pl} niveau ${f.lv}, ${TW_STY[f.sty]}${pl}`, `départ pour tous : ${f.bombs} bombe${f.bombs > 1 ? 's' : ''}, portée ${f.range}`
     + (f.speed ? `, vitesse +${f.speed}` : '') + (f.kick ? ', botte' : '') + (f.glove ? ', gant' : '')] };
 }
+// XP d'un étage réussi (2026-12-20, demande du joueur) : comme une manche gagnée en solo, selon le niveau et le nombre des ordis
+// (XP_PER_PT × (1 + 5 × coef du niveau × bonus du nombre)) ; un boss vaut le double de l'étage d'avant
+function twXpOf(n) {
+  if (twIsBoss(n)) return 2 * twXpOf(n - 1);
+  const f = twFloorCfg(n);
+  return XP_PER_PT + Math.round(XP_PER_PT * PTS[0] * XP_LV_COEF[clamp(f.lv - 1, 0, 9)] * XP_NMULT[Math.min(3, f.foes)]);
+}
+function twXp(n) { if (!G.camp || !G.camp.itw) return; G.campPlay = 0; gameXp(settings.skin, twXpOf(n), ` · étage ${n}`); }
 // lancer l'étage où l'on est
 function twPlay() {
   if (NET.role) return;
   const s = twState(), f = twFloorCfg(s.cur);
   if (s.pend) { twShowPick(); return; }   // un boost à choisir d'abord
-  TW.b = twBoostsAt(s.cur); twHudLast = '';
+  TW.order = []; TW.b = twBoostsAt(s.cur, TW.order); twHudLast = '';
   TW.on = true; TW.n = s.cur; twEl.hidden = true; Sfx.init(); RUN.on = false;
   if (f.boss) { startCampMatch(f.i, f.ex); twHud(); return; }
   G.mode = 'match'; G.paused = false;
@@ -15329,6 +15343,7 @@ function twResolve(r, text, abandon) {
     if (n > s.best) { s.best = n; if (!settings.admin) { statMax('twb', n); twSubmit(n); } }
     if (twIsBoss(n)) s.min = Math.max(s.min, n + 1);
     else { s.pend = n; s.offer = null; }   // un boost à choisir
+    twXp(n);
     s.cur = n + 1;
     msg = [`Étage ${n} réussi !`, text, `Tu montes à l'étage ${n + 1}.`, twIsBoss(n) ? 'Tes boosts repartent à zéro.' : ''];
   } else if (r === 'draw') {
@@ -15413,9 +15428,16 @@ const twBoostOf = v => v ? TW_BOOSTS.find(b => b.k === String(v).split(':')[0]) 
 const twLvOf = v => Math.max(1, +String(v).split(':')[1] || 1);
 const twTxt = (b, L) => b.t(b.v[L - 1], b.cd && b.cd[L - 1]);
 const twBlock = n => 5 * Math.floor((n - 1) / 5) + 1;   // 1er étage après le dernier boss
-function twBoostsAt(n) {   // boost valable à l'étage n : seulement celui choisi à la fin de l'étage n - 1 (pas après un boss) ; { clé: niveau }
-  const s = twState(), c = {}, v = n - 1 >= twBlock(n) && s.boosts[n - 1], b = twBoostOf(v);
-  if (b) c[b.k] = Math.min(twLvOf(v), b.v.length);
+// boosts valables à l'étage n : tous ceux choisis à la fin des étages réussis depuis le dernier boss, sous n ; { clé: niveau }
+// (2026-12-20, le joueur : « les boosts de fin d'étage, on les garde jusqu'au boss ; ceux des boîtes, on ne les garde pas ».
+// Un boost repris en version améliorée garde le niveau le plus haut.) order : les coups spéciaux, du plus ancien au plus récent.
+function twBoostsAt(n, order) {
+  const s = twState(), c = {};
+  for (let f = twBlock(n); f < n; f++) {
+    const v = s.boosts[f], b = twBoostOf(v); if (!b) continue;
+    c[b.k] = Math.max(c[b.k] | 0, Math.min(twLvOf(v), b.v.length));
+    if (order && b.kind === 'spe') { const j = order.indexOf(b.k); if (j >= 0) order.splice(j, 1); order.push(b.k); }
+  }
   return c;
 }
 const twN = k => (TW.b && TW.b[k]) | 0;   // tour : niveau du boost de l'étage (avant qu'il soit posé sur ton perso)
@@ -15445,8 +15467,9 @@ function boostApply(p) {
 function boostFlags(p) {
   p.twPass = !!pN(p, 'pass'); p.twCrateCd = 0; p.twInCrate = -1;
   p.twStartT = pV(p, 'start'); p.bShield = pV(p, 'shield');
-  const sp = TW_BOOSTS.find(b => b.kind === 'spe' && pN(p, b.k));
-  p.twSpec = sp ? sp.k : null; p.twSpecCd = 0; p.twInvisT = 0; p.specQueued = false; p.fragNext = false;
+  const specs = p === G.players[0] && G.camp && G.camp.itw && TW.order ? TW.order.filter(k => pN(p, k)) : TW_BOOSTS.filter(b => b.kind === 'spe' && pN(p, b.k)).map(b => b.k);
+  p.twSpecs = specs; p.twSpec = specs[specs.length - 1] || null; p.twSpecCd = 0; p.twCds = {}; p.twInvisT = 0; p.specQueued = false; p.fragNext = false;
+  const sp = twBoostOf(p.twSpec);
   p.crateLeft = pN(p, 'crate') ? pV(p, 'crate') : 0;
   if (p === G.players[localIdx()]) { const tb = $('#tspec'); if (tb) tb.textContent = sp ? sp.ico : ''; document.body.classList.toggle('has-spec', !!sp); }
 }
@@ -15545,8 +15568,8 @@ function twFree(x, y, who) {
 // un perso déplacé d'office (ruée, onde de choc) : en ligne, l'invité concerné reçoit sa nouvelle place
 function twMove(o, x, y) { o.x = x; o.y = y; o.moving = false; o.nb = null; o.rx = undefined; o.ry = undefined; if (o.remote) o.tpSeq = (o.tpSeq | 0) + 1; if (o.ai) { o.ai.path = []; } }
 // coups spéciaux (touche « Coup spécial », R par défaut) ; c'est l'hôte (ou la partie locale) qui les joue
-function twSpecUse(p) {
-  const k = p.twSpec; if (!k || !p.alive || p.twSpecCd > 0 || G.phase !== 'play') return;
+function twSpecUse(p, k) {
+  k = k || p.twSpec; if (!k || !(p.twSpecs || [p.twSpec]).includes(k) || !p.alive || specCd(p, k) > 0 || G.phase !== 'play') return;
   const v = pV(p, k), [dx, dy] = TW_FACE[p.face] || [0, 1], cx = Math.round(p.x), cy = Math.round(p.y);
   let ok = false;
   if (k === 'det') {
@@ -15605,7 +15628,7 @@ function twSpecUse(p) {
   } else if (k === 'frag') {
     if (p.fragNext) fx('bsp', p.id, 9); else { p.fragNext = true; ok = true; fx('bsp', p.id, 8); }
   }
-  if (ok) p.twSpecCd = pCd(p, k);
+  if (ok) specCdSet(p, k, pCd(p, k));
   if (G.camp && G.camp.itw) twHud();
 }
 // chaque image de jeu : recharges, coups spéciaux demandés, Passe-caisse (pour qui bouge le perso), Aimant (hôte)
@@ -15616,7 +15639,8 @@ function boostTick(dt) {
     if (!p.bst) continue;
     if (p.twStartT > 0) p.twStartT -= dt;
     if (p.twSpecCd > 0) p.twSpecCd = Math.max(0, p.twSpecCd - dt);
-    if (p.specQueued) { p.specQueued = false; if (!guest) twSpecUse(p); else if (p.twSpec) { NET.specSeq = (NET.specSeq | 0) + 1; NET.sendT = 0; } }
+    if (p.twCds) for (const k in p.twCds) if (p.twCds[k] > 0) p.twCds[k] = Math.max(0, p.twCds[k] - dt);
+    if (p.specQueued) { const k = p.specQueued; p.specQueued = false; if (!guest) twSpecUse(p, k === true ? null : k); else if (p.twSpec) { NET.specSeq = (NET.specSeq | 0) + 1; NET.sendT = 0; } }
     if (!p.alive) continue;
     const mover = guest ? p === G.players[NET.me] : !p.remote, mx = Math.round(p.x), my = Math.round(p.y);
     if (p.twPass && mover) {   // la recharge part en sortant de la caisse
@@ -15648,10 +15672,9 @@ function boostTick(dt) {
 let twHudLast = '';
 const twCdTxt = v => v > 0 ? `${Math.ceil(v)} s` : 'prêt';
 // état du coup spécial d'un perso : « 🏃 R : prêt », « 🏃 3 s », « 🧱 R : 2 »
-function specTxt(p) {
-  const sp = p && p.twSpec && twBoostOf(p.twSpec); if (!sp) return '';
-  const kl = document.body.classList.contains('touch') ? '' : `${keyLabel(settings.keys[0].spec) || '—'} : `;
-  return `${sp.ico} ${kl}${sp.k === 'crate' ? p.crateLeft | 0 : twCdTxt(p.twSpecCd)}`;
+function specTxt(p) {   // tous ses coups spéciaux, chacun avec sa touche
+  const L = (p && (p.twSpecs || (p.twSpec ? [p.twSpec] : []))) || [], noKey = document.body.classList.contains('touch') && inputMode !== 'pad';
+  return L.map(k => { const sp = twBoostOf(k); return sp ? `${sp.ico} ${noKey ? '' : twSpecLabel(k) + ' : '}${k === 'crate' ? p.crateLeft | 0 : twCdTxt(specCd(p, k))}` : ''; }).filter(Boolean).join(' · ');
 }
 function twHudTxt() {
   const me = G.players[0] || {};
@@ -15783,7 +15806,7 @@ function bpUi() {
     bpCardsEl.innerHTML = '';
     B.o.forEach((k, i) => {
       const b = twBoostOf(k); if (!b) return;
-      const key = b.kind === 'spe' ? (document.body.classList.contains('touch') ? 'Bouton à l\'écran' : `Touche ${keyLabel(settings.keys[0].spec) || '—'}`) : '';
+      const key = b.kind === 'spe' ? `Touche ${twSpecLabel(b.k)}` : '';
       const who = G.players.map((p, j) => j !== me && B.k[j] === i ? `<span class="bp-chip" style="--c:${(p.pal && p.pal.ui) || palFor(j).ui || '#fff'}">${esc(p.nick || palFor(j).name)}</span>` : '').join('');
       const e = document.createElement('button'); e.type = 'button'; e.tabIndex = -1;
       e.className = `ab-card ${b.kind} r${b.rar}${mine === i ? ' mine' : ''}${B.l && mine !== i ? ' off' : ''}`;
@@ -15828,17 +15851,17 @@ function twShowPick() {
   const s = twState(), n = s.pend;   // le nouveau boost remplace l'ancien
   if (!Array.isArray(s.offer) || !s.offer.length) { s.offer = twDraw(n); saveSettings(); }
   $('#twp-kick').textContent = `Tour infinie · étage ${n} réussi`;
-  $('#twp-sub').textContent = `Il ne vaut que pour l'étage ${n + 1}`;
+  $('#twp-sub').textContent = twIsBoss(n + 1) ? `Il vaudra pour le boss de l'étage ${n + 1}` : `Tu le gardes jusqu'au boss de l'étage ${5 * Math.ceil((n + 1) / 5)}`;
   const box = $('#twp-cards'); box.innerHTML = '';
   for (const k of s.offer) {
     const b = twBoostOf(k); if (!b) continue;
-    const L = Math.min(twLvOf(k), b.v.length), key = b.kind === 'spe' ? (document.body.classList.contains('touch') ? 'Bouton à l\'écran' : `Touche ${keyLabel(settings.keys[0].spec) || '—'}`) : '';
+    const L = Math.min(twLvOf(k), b.v.length), key = b.kind === 'spe' ? (twSK(b.k) ? `Touche ${twSpecLabel(b.k)}` : 'Touche à choisir') : '';
     const e = document.createElement('button'); e.type = 'button'; e.className = `ab-card ${b.kind} r${b.rar}${L > 1 ? ' up' : ''}`;
     e.innerHTML = `<em>${TW_KIND[b.kind]}</em>${b.rar > 1 ? `<small class="ab-rar">${TW_RAR[b.rar]}</small>` : ''}<span class="ab-ico" aria-hidden="true">${b.ico}</span><b>${b.name}</b>${b.by ? `<small class="ab-by">${b.by}</small>` : ''}<span>${twTxt(b, L)}</span>${key ? `<small class="ab-key">${key}</small>` : ''}${L > 1 ? `<i>niv. ${L}</i>` : ''}`;
     e.addEventListener('click', () => twPick(k));
     box.appendChild(e);
   }
-  $('#twp-mine').innerHTML = '';
+  $('#twp-mine').innerHTML = twMineTxt(twBoostsAt(n)).map(t => `<span>${t}</span>`).join('');   // ceux que tu as déjà
   twPickEl.hidden = false;
   try { box.firstChild.focus({ preventScroll: true }); } catch (e) {}
 }
@@ -15847,8 +15870,77 @@ function twPick(k) {
   if (!n) return;
   for (const f of Object.keys(s.boosts)) if (+f >= n) delete s.boosts[f];   // les boosts d'une montée d'avant, au-dessus
   s.boosts[n] = k; s.pend = 0; s.offer = null; saveSettings();
+  const kk = String(k).split(':')[0], bb = twBoostOf(kk);
+  if (bb && bb.kind === 'spe' && !twSK(kk)) { Sfx.play('pickup'); twAskKey(kk); return; }   // 1re fois : quelle touche ?
   Sfx.play('pickup'); twPickEl.hidden = true;
   twRender(); try { $('#tw-go').focus({ preventScroll: true }); } catch (e) {}
+}
+// ----- touche de chaque coup spécial (2026-12-20, demande du joueur) : la 1re fois qu'on choisit un coup spécial, on demande
+// la touche (clavier) ou le bouton (manette) ; elle reste la même chaque fois qu'on retrouve ce boost. settings.specKeys[clé] =
+// { kb: code de touche ou null, pad: n° de bouton ou null } ; null = la touche « Coup spécial » par défaut (R / Fin, LT).
+const twSK = k => (settings.specKeys && settings.specKeys[k]) || null;
+const twSpecKb = k => { const sk = twSK(k); return sk && sk.kb ? sk.kb : null; };
+const twSpecPad = k => { const sk = twSK(k); return sk && Number.isInteger(sk.pad) ? sk.pad : null; };
+function twSpecLabel(k) {   // ce qu'on affiche : la touche du clavier, ou le bouton si on joue à la manette
+  if (document.body.classList.contains('touch') && inputMode !== 'pad') return 'Bouton à l\'écran';
+  if (inputMode === 'pad') { const b = twSpecPad(k); return padLabel(b !== null ? b : settings.pad.spec); }
+  return keyLabel(twSpecKb(k) || settings.keys[0].spec) || '—';
+}
+const TW_KB_RESERVED = new Set(['Escape', 'KeyP', 'KeyM', 'KeyN', 'Enter', 'NumpadEnter', 'Tab', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'MetaLeft', 'MetaRight']);
+function twAskKey(k) {   // remplace les cartes par la question « quelle touche ? »
+  const b = twBoostOf(k); TW.bind = { k, t: performance.now() };
+  $('#twp-kick').textContent = `${b.ico} ${b.name}`;
+  $('#twp-title').textContent = 'Quelle touche pour ce coup ?';
+  $('#twp-sub').textContent = 'Appuie sur une touche du clavier ou un bouton de la manette. Elle restera la même chaque fois que tu auras ce boost.';
+  const box = $('#twp-cards'); box.innerHTML = '';
+  const w = document.createElement('div'); w.className = 'tw-bind';
+  w.innerHTML = `<span class="tw-bind-ico" aria-hidden="true">${b.ico}</span><span class="tw-bind-wait">En attente d'une touche…</span><p class="tw-bind-msg" id="twp-msg" role="status"></p>`;
+  const def = document.createElement('button'); def.type = 'button'; def.className = 'ghost';
+  def.textContent = `Garder la touche par défaut (${keyLabel(settings.keys[0].spec) || '—'} / ${padLabel(settings.pad.spec)})`;
+  def.addEventListener('click', () => twBindSave({ kb: null, pad: null }));
+  w.appendChild(def); box.appendChild(w);
+  try { def.focus({ preventScroll: true }); } catch (e) {}
+}
+function twBindSave(v) {
+  const k = TW.bind && TW.bind.k; if (!k) return;
+  settings.specKeys = settings.specKeys || {};
+  settings.specKeys[k] = Object.assign({ kb: null, pad: null }, settings.specKeys[k], v); saveSettings();
+  TW.bind = null; Sfx.play('pickup');
+  $('#twp-title').textContent = 'Choisis un boost';
+  twPickEl.hidden = true; twRender(); try { $('#tw-go').focus({ preventScroll: true }); } catch (e) {}
+}
+function twBindKey(code) {   // touche du clavier : refusée si elle sert déjà à autre chose
+  const used = keyMap[code], msg = $('#twp-msg');
+  if (TW_KB_RESERVED.has(code)) { msg.textContent = `${keyLabel(code)} est réservée : choisis une autre touche.`; return; }
+  if (used && used.act !== 'spec') { msg.textContent = `${keyLabel(code)} sert déjà pour « ${(ACTIONS.find(a => a[0] === used.act) || [, used.act])[1]} ».`; return; }
+  twBindSave({ kb: code });
+}
+function twBindPad(bi) {   // bouton de la manette : refusé s'il sert déjà (sauf « Coup spécial ») ou si c'est la croix
+  const msg = $('#twp-msg'), a = Object.keys(settings.pad).find(x => settings.pad[x] === bi && x !== 'spec');
+  if (bi >= 12 && bi <= 16) { msg.textContent = `${padLabel(bi)} : choisis un autre bouton.`; return; }
+  if (a) { msg.textContent = `${padLabel(bi)} sert déjà pour « ${(ACTIONS.find(x => x[0] === a) || [, a === 'pause' ? 'Pause' : a])[1]} ».`; return; }
+  twBindSave({ pad: bi });
+}
+// plusieurs coups spéciaux à la fois (tour : ils se cumulent jusqu'au boss) : chacun sa recharge (p.twCds) ; p.twSpec = le plus récent
+// (bouton à l'écran, mode en ligne « Boosts » qui n'en a qu'un, et sa recharge reste p.twSpecCd pour le réseau)
+const specCd = (p, k) => k === p.twSpec ? p.twSpecCd || 0 : ((p.twCds || {})[k] || 0);
+function specCdSet(p, k, v) { if (k === p.twSpec) p.twSpecCd = v; else (p.twCds || (p.twCds = {}))[k] = v; }
+// quel coup une touche ou un bouton déclenche : celui qui l'a pour touche à lui ; sinon la touche « Coup spécial » (R / LT)
+// déclenche le plus récent de ceux qui n'ont pas de touche à eux et qui est prêt
+function twSpecReady(p, L) {
+  const ok = k => !(specCd(p, k) > 0) && !(k === 'crate' && !(p.crateLeft > 0));
+  for (let j = L.length - 1; j >= 0; j--) if (ok(L[j])) return L[j];
+  return L[L.length - 1] || null;
+}
+function twSpecByKb(p, code) {
+  const L = (p && p.twSpecs) || [], own = L.find(k => twSpecKb(k) === code); if (own) return own;
+  const kb = keyMap[code]; if (!kb || kb.act !== 'spec') return null;
+  return twSpecReady(p, L.filter(k => !twSpecKb(k)));
+}
+function twSpecByPad(p, bi) {
+  const L = (p && p.twSpecs) || [], own = L.find(k => twSpecPad(k) === bi); if (own) return own;
+  if (bi !== settings.pad.spec) return null;
+  return twSpecReady(p, L.filter(k => twSpecPad(k) === null));
 }
 // ----- l'écran de la tour : une frise qui monte, de l'étage 1 (en bas) jusqu'au plus haut débloqué ; le suivant dépasse à peine, dans l'ombre
 const TW_STEP = 96, TW_PAD = 78;
@@ -15892,7 +15984,7 @@ function twRender(meFrom, reveal) {
     } else {
       b.innerHTML = `<span class="camp-med tw-med" style="--h:${130 - (f.lv - 1) * 14}"><i>${hid ? '?' : n}</i></span>` + (hid ? '' : `<span class="tw-pips" aria-hidden="true">${'<i></i>'.repeat(f.foes)}</span>`);
     }
-    const bk = n === s.cur - 1 && n >= twBlock(s.cur) && twBoostOf(s.boosts[n]);
+    const bk = n < s.cur && n >= twBlock(s.cur) && twBoostOf(s.boosts[n]);   // le boost de chaque étage depuis le dernier boss
     if (bk) b.insertAdjacentHTML('beforeend', `<span class="tw-bst" title="${bk.name}">${bk.ico}</span>`);
     if (hid) { b.disabled = true; b.tabIndex = -1; b.setAttribute('aria-label', `Étage ${n}, pas encore débloqué`); }
     else {
@@ -17833,6 +17925,7 @@ window.addEventListener('keydown', e => {
   if (!tipEl.hidden) { if (code === 'Escape' || code === 'Enter' || code === 'Space') { e.preventDefault(); closeTip(); } return; }
   if (!unlockEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeUnlock(); } return; }
   if (!runEndEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeRunEnd(); } return; }
+  if (TW.bind && !twPickEl.hidden) { if (!e.repeat) { e.preventDefault(); if (code === 'Escape' || code === 'Enter' || code === 'NumpadEnter') twBindSave({ kb: null, pad: null }); else twBindKey(code); } return; }   // touche d'un coup spécial (Entrée, Échap : celle par défaut)
   if (!twPickEl.hidden) { if (code.startsWith('Arrow')) { e.preventDefault(); navMove(twPickEl, code.slice(5).toLowerCase()); } else if (code === 'Escape') e.preventDefault(); return; }
   if (!twEl.hidden) { if (code === 'Escape') { e.preventDefault(); twBack(); } else if (code.startsWith('Arrow')) { e.preventDefault(); navMove(twEl, code.slice(5).toLowerCase()); } return; }
   if (!rewardEl.hidden) {
@@ -17899,6 +17992,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (code === 'Escape') { pause(); return; }
+  { const pi = NET.role || G.mode === 'br' ? localIdx() : 0, p0 = G.players[pi], sk = p0 && !p0.ai && !p0.remote && p0.twSpecs && p0.twSpecs.length && inGame() ? twSpecByKb(p0, code) : null; if (sk) { e.preventDefault(); if (G.phase === 'play' && !e.repeat) p0.specQueued = sk; return; } }   // coups spéciaux : leur touche à eux, sinon R pour le plus récent
   const kb = keyMap[code];
   if (!kb) {
     if (code === 'KeyP') pause();
@@ -17920,7 +18014,7 @@ window.addEventListener('keydown', e => {
   else if (kb.act === 'bomb') { if (G.phase === 'play') p.bombQueued = true; }
   else if (kb.act === 'stop') { if (G.phase === 'play') p.stopQueued = true; }
   else if (kb.act === 'throw') (p.hold || (p.hold = new Set())).add(code);   // gant : touche maintenue
-  else if (kb.act === 'spec') { if (G.phase === 'play') p.specQueued = true; }   // coup spécial (tour infinie)
+  else if (kb.act === 'spec') { if (G.phase === 'play' && !(p.twSpecs && p.twSpecs.length)) p.specQueued = true; }   // coup spécial : réglé plus haut (twSpecByKb) quand on en a
 });
 window.addEventListener('keyup', e => { for (const p of G.players) { removeFrom(p.dirStack, e.code); if (p.hold) p.hold.delete(e.code); } });
 function dropKeyboardDirs() { for (const p of G.players) { p.dirStack = p.dirStack.filter(c => c === 'T' || c.startsWith('pad')); if (p.hold) for (const c of [...p.hold]) if (c !== 'T' && !c.startsWith('pad')) p.hold.delete(c); } }
@@ -19236,7 +19330,11 @@ function pollPads() {
       if (Math.max(Math.abs(ax), Math.abs(ay)) > PAD_DEAD) dir = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : (ay > 0 ? 'down' : 'up');
     }
     const root = activeRoot();
-    if (capture) {
+    if (TW.bind && !twPickEl.hidden) {
+      // touche d'un coup spécial de la tour : le prochain bouton pressé (B garde celle par défaut)
+      releasePad(code, st);
+      if (now - TW.bind.t > 250) for (let k = 0; k < gp.buttons.length; k++) if (hit(k)) { if (k === 1) twBindSave({ kb: null, pad: null }); else twBindPad(k); break; }
+    } else if (capture) {
       // réglage en cours : le prochain bouton pressé devient le bouton de l'action (colonne Manette)
       releasePad(code, st);
       if (capture.set === 2) {
@@ -19285,11 +19383,11 @@ function pollPads() {
           }
           if (G.mode === 'br' && hit(8) && !Object.values(pb).includes(8)) cycleCam();
           if (G.tg && hit(8) && !Object.values(pb).includes(8)) { openTip(); document.body.classList.add('pad-nav'); }   // défi 4 : Select ouvre l'astuce
-          [2, 3, 4, 5, 1, 6].filter(bi => !Object.values(pb).includes(bi)).slice(0, 4).forEach((bi, sl) => { if (hit(bi)) emoteSlot(p, sl); });   // emotes : les 4 premiers boutons libres
+          [2, 3, 4, 5, 1, 6].filter(bi => !Object.values(pb).includes(bi) && !(p.twSpecs || []).some(k => twSpecPad(k) === bi)).slice(0, 4).forEach((bi, sl) => { if (hit(bi)) emoteSlot(p, sl); });   // emotes : les 4 premiers boutons libres
           if (bpPicking()) { if (hit(pb.left) || hit(pb.up)) bpMove(-1); else if (hit(pb.right) || hit(pb.down)) bpMove(1); }   // mode « Boosts » : choix à la manette
           if (hit(pb.bomb) && G.phase === 'play' && !G.paused) p.bombQueued = true;
           if (hit(pb.stop) && G.phase === 'play' && !G.paused) p.stopQueued = true;
-          if (hit(pb.spec) && G.phase === 'play' && !G.paused) p.specQueued = true;
+          if (G.phase === 'play' && !G.paused) { if (p.twSpecs && p.twSpecs.length) { for (let bi = 0; bi < gp.buttons.length; bi++) if (hit(bi)) { const sk = twSpecByPad(p, bi); if (sk) { p.specQueued = sk; break; } } } else if (hit(pb.spec)) p.specQueued = true; }   // coups spéciaux : leur bouton à eux, sinon LT
           if (!p.hold) p.hold = new Set();
           if (btn(pb.throw)) p.hold.add(code); else p.hold.delete(code);
         }
@@ -19575,7 +19673,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { reportMatch, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { reportMatch, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>

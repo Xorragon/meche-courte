@@ -342,3 +342,13 @@ Dynamite	Dynamite
 Lance un bâton de dynamite sur l'adversaire le plus proche (6 cases au plus) : il saute 1,2 s plus tard. Recharge {0} s	Throws a dynamite stick at the nearest opponent (up to 6 tiles): it blows 1.2 s later. Recharge {0} s
 Lance {0} bâtons de dynamite sur l'adversaire le plus proche (6 cases au plus) : ils sautent 1,2 s plus tard. Recharge {1} s	Throws {0} dynamite sticks at the nearest opponent (up to 6 tiles): they blow 1.2 s later. Recharge {1} s
 Personne à portée	Nobody in range
+Quelle touche pour ce coup ?	Which key for this move?
+Appuie sur une touche du clavier ou un bouton de la manette. Elle restera la même chaque fois que tu auras ce boost.	Press a key or a controller button. It will stay the same every time you get this boost.
+En attente d'une touche…	Waiting for a key…
+Garder la touche par défaut ({0} / {1})	Keep the default key ({0} / {1})
+Touche à choisir	Key to choose
+{0} est réservée : choisis une autre touche.	{0} is reserved: choose another key.
+{0} sert déjà pour « {1} ».	{0} is already used for “{1}”.
+{0} : choisis un autre bouton.	{0}: choose another button.
+Tu le gardes jusqu'au boss de l'étage {0}	You keep it until the boss on floor {0}
+Il vaudra pour le boss de l'étage {0}	It will count for the boss on floor {0}
