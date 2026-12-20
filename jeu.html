@@ -3183,7 +3183,7 @@ function blockedFor(p, x, y) {
   if (G.tg && (tgtAt(x, y) || kegAt(x, y))) return true;   // stand de tir : on ne traverse pas les cibles ni les barils
   const b = G.bombAt[y * COLS + x];
   if (b && b.sv && p.id === 0) return false;   // la Grande Marée : tu traverses les bombes de tes armes
-  return !!(b && !b.passers.has(p.id) && !twBombOk(p, b));   // Tour infinie : Saute-bombe
+  return !!(b && !b.passers.has(p.id));
 }
 function bombCell(b) { return b.prog >= 0.5 ? [b.x + b.mdx, b.y + b.mdy] : [b.x, b.y]; }
 function rebuildBombAt() {
@@ -3220,7 +3220,7 @@ function tryMove(p, ax, dir, dist) {
     const x = ax === 'x' ? along : perp, y = ax === 'x' ? perp : along;
     if (solidAt(x, y) && !twCrateOk(p, x, y)) return true;
     const b = G.bombAt[y * COLS + x];
-    if (!b || b.passers.has(p.id) || twBombOk(p, b)) return false;
+    if (!b || b.passers.has(p.id)) return false;
     // une bombe qui glisse dans notre couloir, sur le même axe, ne bloque pas par case : voir movingBombClamp
     if ((ax === 'x' ? b.mdx : b.mdy) && (ax === 'x' ? b.y : b.x) === perp) return false;
     return true;
@@ -15302,11 +15302,10 @@ async function loadTwBoard(st, body, tok) {
 // ----- boosts au choix (2026-12-19, demande du joueur) : après chaque étage réussi (pas les boss), 1 boost parmi 3. Ils valent
 // jusqu'au boss suivant compris, puis tout repart à zéro. Chaque boost est lié à l'étage qui l'a donné (s.boosts[étage]) :
 // retomber à cet étage le fait perdre, et le réussir de nouveau redonne un choix. Pas de « Peau de braise » (tes bombes te soufflent).
-const TW_PASS_CD = 5;   // Passe-caisse / Saute-bombe : une caisse (ou une bombe), puis recharge
+const TW_PASS_CD = 5;   // Passe-caisse : une caisse, puis recharge (le Saute-bombe a été retiré le 2026-12-20 : tout le monde a la botte)
 const TW_BOOSTS = [
   { k: 'shield', ico: '🛡️', name: 'Bouclier', txt: 'Encaisse 1 coup à chaque étage', kind: 'def', max: 3, w: 3 },
   { k: 'pass', ico: '👻', name: 'Passe-caisse', txt: `Traverse une caisse, puis recharge ${TW_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
-  { k: 'bpass', ico: '🦘', name: 'Saute-bombe', txt: `Passe par-dessus une bombe, puis recharge ${TW_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
   { k: 'slow', ico: '💧', name: 'Mèches humides', txt: 'Les bombes ennemies sautent 35 % plus tard', kind: 'def', max: 1, w: 2.5 },
   { k: 'start', ico: '✨', name: 'Entrée protégée', txt: '4 s d\'invulnérabilité au début de chaque étage', kind: 'def', max: 1, w: 2 },
   { k: 'bombs', ico: '💣', name: 'Réserve', txt: '+1 bombe', kind: 'atk', max: 3, w: 1.4 },
@@ -15327,9 +15326,10 @@ function twApply() {
   const f = G.camp.twBots ? twFloorCfg(G.camp.n) : null, me = G.players[0];
   if (f) for (const p of G.players) Object.assign(p, { maxBombs: f.bombs, range: f.range, speedLv: clamp(f.speed, 0, MAX_SPEED_LV), kick: f.kick, throw: f.glove });
   if (!me) return;
+  me.kick = true;   // la botte (pousser les bombes) dès le départ, à tous les étages
   me.maxBombs = Math.min(MAX_BOMBS, me.maxBombs + twN('bombs')); me.range = Math.min(MAX_RANGE, me.range + twN('range'));
   me.speedLv = clamp(me.speedLv + twN('speed'), 0, MAX_SPEED_LV);
-  me.twPass = !!twN('pass'); me.twBombPass = !!twN('bpass'); me.twCrateCd = me.twBombCd = 0; me.twInCrate = -1; me.twInBomb = null;
+  me.twPass = !!twN('pass'); me.twCrateCd = 0; me.twInCrate = -1;
   me.twStartT = twN('start') ? 4 : 0;
 }
 // un coup sur toi : entrée protégée ou bouclier ; vrai = le coup est encaissé
@@ -15338,9 +15338,8 @@ function twHit(p) {
   if (TW.shield > 0) { TW.shield--; p.shield = 1.2; njText(p, 'Bouclier !', '#9fe0ff', 16); Sfx.play('kick'); twHud(); return true; }
   return false;
 }
-// Passe-caisse / Saute-bombe : on entre dans une caisse (ou une bombe) quand c'est rechargé, ou on reste dans celle qu'on traverse
+// Passe-caisse : on entre dans une caisse quand c'est rechargé, ou on reste dans celle qu'on traverse
 function twCrateOk(p, x, y) { return !!(p.twPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE && (p.twCrateCd <= 0 || p.twInCrate === idx(x, y))); }
-function twBombOk(p, b) { return !!(p.twBombPass && (p.twBombCd <= 0 || p.twInBomb === b)); }
 function twTick(dt) {
   const me = G.players[0]; if (!me) return;
   if (me.twStartT > 0) me.twStartT -= dt;
@@ -15350,11 +15349,6 @@ function twTick(dt) {
       if (G.grid[k] === CRATE) { if (me.twInCrate !== k) { me.twInCrate = k; njText(me, 'Passe-caisse !', '#d8c8ff', 13); } me.twCrateCd = TW_PASS_CD; }
       else { me.twInCrate = -1; if (me.twCrateCd > 0) me.twCrateCd -= dt; }
     }
-    if (me.twBombPass) {
-      const b = G.bombAt[k];
-      if (b && !b.passers.has(me.id)) { if (me.twInBomb !== b) { me.twInBomb = b; njText(me, 'Hop !', '#d8c8ff', 13); } me.twBombCd = TW_PASS_CD; }
-      else { me.twInBomb = null; if (me.twBombCd > 0) me.twBombCd -= dt; }
-    }
   }
   if (twHudTxt() !== twHudLast) twHud();
 }
@@ -15362,7 +15356,7 @@ let twHudLast = '';
 const twCdTxt = v => v > 0 ? `${Math.ceil(v)} s` : 'prêt';
 function twHudTxt() {
   const me = G.players[0] || {};
-  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, TW.shield ? `🛡️ ${TW.shield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : '', me.twBombPass ? `🦘 ${twCdTxt(me.twBombCd)}` : ''].filter(Boolean).join(' · ');
+  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, TW.shield ? `🛡️ ${TW.shield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : ''].filter(Boolean).join(' · ');
 }
 // anneau de ton bouclier et de l'entrée protégée
 function twDrawTop(c, t) {
@@ -19113,7 +19107,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { twOpen, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
