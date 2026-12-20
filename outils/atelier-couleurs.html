@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bomzer · Atelier couleurs</title>
+<style>
+:root{--bg:#171a22;--pan:#222734;--pan2:#2b3142;--tx:#e9ecf3;--mut:#9aa3b8;--acc:#ffb43c;--z1:#ff3cc8;--z2:#3ce6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:var(--pan);border-bottom:1px solid #000}
+header h1{font-size:17px;margin:0 10px 0 0;color:var(--acc)}
+select,button,input[type=range]{font:inherit}
+select,button{background:var(--pan2);color:var(--tx);border:1px solid #3a4258;border-radius:7px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#222;border-color:var(--acc)}
+.sp{flex:1}
+main{display:grid;grid-template-columns:400px 1fr;align-items:start;gap:14px;padding:14px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--pan);border-radius:12px;padding:12px}
+.stage{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.view{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg2,#59646e);border-radius:10px;padding:8px}
+.view span{font-size:12px;color:#eef}
+canvas{cursor:crosshair;display:block}
+.zones{display:flex;flex-direction:column;gap:10px}
+.zone{border:2px solid transparent;border-radius:10px;padding:10px;background:var(--pan2);cursor:pointer}
+.zone.act{border-color:var(--acc)}
+.zone h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+.zone h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sw b{width:24px;height:24px;border-radius:6px;border:2px solid #0006;cursor:pointer;display:inline-block}
+.sw b.sel{outline:2px solid #fff;outline-offset:1px}
+.sw input[type=color]{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.mut{color:var(--mut);font-size:12.5px}
+#pal{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+#pal b{width:15px;height:15px;border-radius:3px;cursor:pointer;border:2px solid transparent}
+#pal b.z1{border-color:var(--z1)}#pal b.z2{border-color:var(--z2)}
+#help{background:#2a2412;border:1px solid #6b5420;border-radius:10px;padding:10px 12px;margin:14px 14px 0}
+#help b{color:var(--acc)}
+#msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--acc);color:#222;padding:8px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+#msg.show{opacity:1}
+textarea{width:100%;height:90px;background:var(--bg);color:var(--tx);border:1px solid #3a4258;border-radius:7px;font:12px monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1>Atelier couleurs</h1>
+  <button id="prev" title="Perso précédent">◀</button>
+  <select id="perso"></select>
+  <button id="next" title="Perso suivant">▶</button>
+  <span id="cnt" class="mut"></span>
+  <span class="sp"></span>
+  <label class="mut">Fond <select id="bg"><option value="#5d6b5a">herbe</option><option value="#59646e" selected>gris</option><option value="#1c1f27">sombre</option><option value="#d9d2bf">clair</option></select></label>
+  <button id="exp">📋 Copier le résultat</button>
+  <button id="dl">⬇ Télécharger</button>
+</header>
+<div id="help">
+  <b>Comment faire :</b> clique sur le perso (n'importe quelle vue) pour <b>ajouter</b> une couleur à la zone active, re-clique dessus pour la <b>retirer</b>.
+  « Voir la zone » fait clignoter ce qui est sélectionné. Teste plusieurs couleurs avec les pastilles : si un bout clignote ou change alors qu'il ne devrait pas, clique dessus pour l'enlever.
+  Quand c'est bon : <b>Valider ce perso ✓</b>. À la fin : « Copier le résultat » et colle-le-moi (ou envoie le fichier téléchargé).
+</div>
+<main>
+  <div class="card zones">
+    <div class="zone act" data-z="0"><h3><i style="background:var(--z1)"></i>Zone 1 <span class="mut" id="n0"></span></h3>
+      <div class="sw" id="sw0"></div></div>
+    <div class="zone" data-z="1"><h3><i style="background:var(--z2)"></i>Zone 2 (facultative) <span class="mut" id="n1"></span></h3>
+      <div class="sw" id="sw1"></div></div>
+    <div class="row">
+      <button id="blink" class="on">👁 Voir la zone</button>
+      <button id="orig">Original</button>
+    </div>
+    <div class="row">
+      <label class="mut">Tolérance du clic <input type="range" id="tol" min="0" max="60" value="14"> <span id="tolv">14</span></label>
+    </div>
+    <div class="row">
+      <button id="undo">↶ Annuler</button>
+      <button id="clear">Vider la zone</button>
+      <button id="auto">Zone auto</button>
+    </div>
+    <div class="row">
+      <button id="ok">Valider ce perso ✓</button>
+      <span id="state" class="mut"></span>
+    </div>
+    <div>
+      <div class="mut" style="margin-top:8px">Toutes les couleurs du perso (clic = ajouter/retirer, une par une) :</div>
+      <div id="pal"></div>
+    </div>
+    <details class="mut"><summary>Importer un résultat</summary>
+      <textarea id="imp" placeholder="Colle ici un résultat copié"></textarea>
+      <button id="impb">Importer</button>
+    </details>
+  </div>
+  <div class="card">
+    <div class="stage" id="stage"></div>
+    <p class="mut">Les vues marchent en boucle dans les 4 directions, comme en jeu. Clique directement dessus.</p>
+  </div>
+</main>
+<div id="msg"></div>
+<script>
+(async function(){
+'use strict';
+const PRESETS=['#d0302c','#e07a1e','#e8c020','#38a83e','#2fb8c8','#2f62c8','#7a3ab8','#e070aa','#f2f2f2','#8a8f99','#2a2a30','#7a4a26'];
+const LS='bomzerAtelierCouleurs';
+const $=s=>document.querySelector(s);
+const toast=t=>{const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('show'),1800)};
+
+// ---- données du jeu (lues dans jeu.html pour rester à jour) ----
+const src=await (await fetch('../jeu.html',{cache:'no-store'})).text();
+const RECTS=JSON.parse(src.match(/const CHAR_RECTS = (\{.*?\});\n/)[1]);
+const SPRV=(src.match(/const SPR_V = '([^']+)'/)||[])[1]||'';
+const CH=[];const re=/\{ key: '(\w+)', name: '([^']+)'([^}]*)\}/g;let m;
+const chunk=src.slice(src.indexOf('const CHARS = ['),src.indexOf('];',src.indexOf('const CHARS = [')));
+while((m=re.exec(chunk))){if(RECTS[m[1]]&&!/gone:\s*true/.test(m[3]))CH.push({key:m[1],name:m[2]});}
+let DEF={};try{DEF=await (await fetch('couleurs/zones.json',{cache:'no-store'})).json();}catch(e){}
+
+let store={zones:{},done:{},tgt:{}};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.zones)store=Object.assign(store,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}};
+
+// ---- couleurs ----
+const hex=(r,g,b,a)=>[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')+(a===255?'':a.toString(16).padStart(2,'0'));
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,s,l];}
+function hsl2rgb(h,s,l){h=((h%1)+1)%1;if(!s){const v=Math.round(l*255);return[v,v,v];}
+  const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=((t%1)+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
+  return[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255));}
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+// La recoloration : même calcul que celui qui ira dans le jeu.
+// Teinte = celle choisie (avec un peu des écarts d'origine), saturation relative, luminosité
+// recentrée sur la cible en gardant les ombres et reflets (contraste réduit seulement si ça déborde).
+function makeLut(cols,target){
+  const lut=new Map();if(!cols.length)return lut;
+  let W=0,sx=0,sy=0,S=0,L=0;
+  for(const c of cols){const w=c.n;W+=w;S+=c.s*w;L+=c.l*w;sx+=Math.cos(2*Math.PI*c.h)*c.s*w;sy+=Math.sin(2*Math.PI*c.h)*c.s*w;}
+  const mS=S/W,mL=L/W,mH=((Math.atan2(sy,sx)/(2*Math.PI))+1)%1;
+  const ls=cols.slice().sort((a,b)=>a.l-b.l);let acc=0,p10=ls[0].l,p90=ls[ls.length-1].l;
+  for(const c of ls){acc+=c.n;if(acc<W*.1)p10=c.l;if(acc<W*.9)p90=c.l;}
+  const[tH,tS,tL0]=rgb2hsl(...target);
+  const up=Math.max(.02,p90-mL),dn=Math.max(.02,mL-p10);
+  const k=cl(Math.min((.95-tL0)/up,(tL0-.05)/dn),.55,1.1);
+  const tL=cl(tL0,.05+dn*k,.95-up*k);
+  for(const c of cols){
+    const col=mS>.08;
+    const dh=col?(((c.h-mH+1.5)%1)-.5)*.35:0;
+    const ns=tS<.06?c.s*.12:col?cl(c.s*tS/mS):tS*.85;
+    const nl=cl(tL+(c.l-mL)*k,.02,.98);
+    lut.set(c.k,hsl2rgb(tH+dh,ns,nl));
+  }
+  return lut;
+}
+
+// ---- état du perso ----
+let P=null,az=0,showOrig=false,undo=[];
+const stage=$('#stage');
+function inRect(x,y,r){return x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3];}
+async function loadImg(u){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u;});}
+function imgData(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);return x.getImageData(0,0,c.width,c.height);}
+
+async function openPerso(key){
+  const img=await loadImg(`../assets/perso-${key}.png?v=${SPRV}`);
+  const d=imgData(img),R=RECTS[key];
+  // pixels utiles = vues du perso (pas la bombe)
+  const rects=[...R.down,...R.up,...R.right,...(R.big||[])];
+  const W=d.width,H=d.height,use=new Uint8Array(W*H);
+  for(const r of rects)for(let y=r[1];y<r[1]+r[3]&&y<H;y++)for(let x=r[0];x<r[0]+r[2]&&x<W;x++)use[y*W+x]=1;
+  const keyOf=new Array(W*H),cols=new Map();
+  for(let i=0;i<W*H;i++){const a=d.data[i*4+3];if(!a||!use[i])continue;const r=d.data[i*4],g=d.data[i*4+1],b=d.data[i*4+2];
+    const k=hex(r,g,b,a);keyOf[i]=k;let c=cols.get(k);if(!c){const[h,s,l]=rgb2hsl(r,g,b);c={k,r,g,b,a,h,s,l,n:0};cols.set(k,c);}c.n++;}
+  P={key,img,d,W,H,R,keyOf,cols,auto:null,out:document.createElement('canvas')};
+  P.out.width=W;P.out.height=H;
+  // zone auto : couleurs que l'ancienne variante 1 changeait (majoritairement)
+  const v=await loadImg(`../assets/perso-${key}-1.png?v=${SPRV}`);
+  if(v&&v.width===W&&v.height===H){const vd=imgData(v).data,ch=new Map();
+    for(let i=0;i<W*H;i++){const k=keyOf[i];if(!k)continue;const df=Math.abs(vd[i*4]-d.data[i*4])+Math.abs(vd[i*4+1]-d.data[i*4+1])+Math.abs(vd[i*4+2]-d.data[i*4+2]);
+      if(df>12)ch.set(k,(ch.get(k)||0)+1);}
+    P.auto=[[...ch].filter(([k,n])=>n/cols.get(k).n>.5).map(([k])=>k),[]];}
+  if(!store.zones[key]){store.zones[key]=DEF.zones&&DEF.zones[key]?DEF.zones[key].map(z=>z.slice()):(P.auto?P.auto.map(z=>z.slice()):[[],[]]);}
+  if(!store.tgt[key])store.tgt[key]=['#38a83e','#2f62c8'];
+  undo=[];buildViews();buildPal();refresh();P.ready=true;
+  $('#perso').value=key;
+}
+function zones(){return store.zones[P.key];}
+function zoneOf(k){const z=zones();return z[0].includes(k)?0:z[1].includes(k)?1:-1;}
+function render(){
+  const{d,W,H,keyOf}=P,o=new ImageData(new Uint8ClampedArray(d.data),W,H),z=zones();
+  if(!showOrig){
+    const luts=[0,1].map(i=>makeLut(z[i].map(k=>P.cols.get(k)).filter(Boolean),hexToRgb(store.tgt[P.key][i])));
+    for(let i=0;i<W*H;i++){const k=keyOf[i];if(!k)continue;const c=luts[0].get(k)||luts[1].get(k);if(c){o.data[i*4]=c[0];o.data[i*4+1]=c[1];o.data[i*4+2]=c[2];}}
+  }
+  P.outData=o;P.out.getContext('2d').putImageData(o,0,0);
+}
+const hexToRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+// ---- vues ----
+let views=[];
+function buildViews(){
+  stage.innerHTML='';views=[];
+  const R=P.R,mk=(lab,frames,flip,sc)=>{const w=Math.max(...frames.map(f=>f[2])),h=Math.max(...frames.map(f=>f[3]));
+    const wrap=document.createElement('div');wrap.className='view';const c=document.createElement('canvas');
+    c.width=w+8;c.height=h+4;c.style.width=(c.width*sc)+'px';c.style.height=(c.height*sc)+'px';
+    const s=document.createElement('span');s.textContent=lab;wrap.append(c,s);stage.append(wrap);
+    const v={c,frames,flip,w,h,fi:0,cur:null};c.addEventListener('click',e=>clickView(v,e));views.push(v);};
+  mk('portrait',R.big,false,1.25);
+  const seq=f=>[f[1],f[0],f[2],f[0]];
+  mk('bas',seq(R.down),false,1.5);mk('haut',seq(R.up),false,1.5);mk('droite',seq(R.right),false,1.5);mk('gauche',seq(R.right),true,1.5);
+}
+let tick=0;
+function drawViews(){
+  const blink=$('#blink').classList.contains('on')&&!showOrig&&(Math.floor(performance.now()/380)%2===0);
+  for(const v of views){const f=v.frames[Math.floor(tick/1)%v.frames.length];v.cur=f;const x=v.c.getContext('2d');
+    x.clearRect(0,0,v.c.width,v.c.height);
+    const dx=Math.round((v.c.width-f[2])/2),dy=v.c.height-2-f[3];v.dx=dx;v.dy=dy;
+    x.save();if(v.flip){x.translate(v.c.width,0);x.scale(-1,1);}
+    x.drawImage(P.out,f[0],f[1],f[2],f[3],dx,dy,f[2],f[3]);
+    if(blink)x.drawImage(P.hl,f[0],f[1],f[2],f[3],dx,dy,f[2],f[3]);
+    x.restore();}
+}
+function buildHl(){const{W,H,keyOf}=P,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),o=x.createImageData(W,H),z=zones();
+  for(let i=0;i<W*H;i++){const k=keyOf[i];if(!k)continue;const zi=z[0].includes(k)?0:z[1].includes(k)?1:-1;if(zi<0)continue;
+    const col=zi?[60,230,255]:[255,60,200];o.data[i*4]=col[0];o.data[i*4+1]=col[1];o.data[i*4+2]=col[2];o.data[i*4+3]=210;}
+  x.putImageData(o,0,0);P.hl=c;}
+function clickView(v,e){
+  const r=v.c.getBoundingClientRect(),sx=(e.clientX-r.left)*v.c.width/r.width,sy=(e.clientY-r.top)*v.c.height/r.height;
+  let fx=v.flip?v.c.width-sx:sx;fx=Math.floor(fx-v.dx);const fy=Math.floor(sy-v.dy),f=v.cur;
+  if(fx<0||fy<0||fx>=f[2]||fy>=f[3])return;
+  // cherche le pixel opaque le plus proche (clic un peu à côté d'un détail fin)
+  let best=null;for(let rad=0;rad<=2&&!best;rad++)for(let oy=-rad;oy<=rad&&!best;oy++)for(let ox=-rad;ox<=rad;ox++){
+    const X=f[0]+fx+ox,Y=f[1]+fy+oy;if(X<f[0]||Y<f[1]||X>=f[0]+f[2]||Y>=f[1]+f[3])continue;const k=P.keyOf[Y*P.W+X];if(k){best=k;break;}}
+  if(best)toggle(best,true);
+}
+function toggle(k,useTol){
+  const z=zones();undo.push(JSON.stringify(z));if(undo.length>60)undo.shift();
+  const was=zoneOf(k)===az,tol=useTol?+$('#tol').value:0,c0=P.cols.get(k);
+  const near=[...P.cols.values()].filter(c=>Math.hypot(c.r-c0.r,c.g-c0.g,c.b-c0.b)<=tol||c.k===k).map(c=>c.k);
+  for(const n of near){
+    if(was){z[az]=z[az].filter(x=>x!==n);}
+    else{z[1-az]=z[1-az].filter(x=>x!==n);if(!z[az].includes(n))z[az].push(n);}
+  }
+  delete store.done[P.key];save();refresh();
+}
+function buildPal(){const pal=$('#pal');pal.innerHTML='';
+  const cs=[...P.cols.values()].sort((a,b)=>{const ga=a.s<.12?1:0,gb=b.s<.12?1:0;return ga-gb||(ga?a.l-b.l:(Math.round(a.h*24)-Math.round(b.h*24))||a.l-b.l);});
+  for(const c of cs){const b=document.createElement('b');b.style.background='#'+c.k.slice(0,6);b.title=`#${c.k} · ${c.n} pixels`;b.dataset.k=c.k;
+    b.onclick=()=>toggle(c.k,false);pal.append(b);}}
+function buildSw(){
+  for(const i of[0,1]){const sw=$('#sw'+i);sw.innerHTML='';
+    for(const p of PRESETS){const b=document.createElement('b');b.style.background=p;if(store.tgt[P.key][i]===p)b.className='sel';
+      b.onclick=e=>{e.stopPropagation();store.tgt[P.key][i]=p;save();refresh();};sw.append(b);}
+    const inp=document.createElement('input');inp.type='color';inp.value=store.tgt[P.key][i];inp.title='Couleur libre';
+    inp.oninput=e=>{store.tgt[P.key][i]=inp.value;save();render();buildSwSel();};inp.onclick=e=>e.stopPropagation();sw.append(inp);}
+}
+function buildSwSel(){for(const i of[0,1])[...$('#sw'+i).querySelectorAll('b')].forEach((b,j)=>b.classList.toggle('sel',PRESETS[j]===store.tgt[P.key][i]));}
+function refresh(){
+  const z=zones();render();buildHl();buildSw();
+  $('#n0').textContent=`· ${z[0].length} couleurs`;$('#n1').textContent=`· ${z[1].length} couleurs`;
+  for(const b of $('#pal').children){const zi=zoneOf(b.dataset.k);b.className=zi===0?'z1':zi===1?'z2':'';}
+  $('#state').textContent=store.done[P.key]?'✓ validé':'';
+  $('#auto').disabled=!P.auto&&!(DEF.zones&&DEF.zones[P.key]);
+  fillSelect();
+}
+function fillSelect(){const s=$('#perso'),cur=P&&P.key;
+  if(s.options.length!==CH.length){s.innerHTML='';for(const c of CH){const o=document.createElement('option');o.value=c.key;s.append(o);}}
+  [...s.options].forEach((o,i)=>{o.textContent=(store.done[CH[i].key]?'✓ ':'')+CH[i].name;});
+  if(cur)s.value=cur;
+  $('#cnt').textContent=`${Object.keys(store.done).filter(k=>store.done[k]).length} / ${CH.length} validés`;}
+
+// ---- boutons ----
+document.querySelectorAll('.zone').forEach(el=>el.onclick=()=>{az=+el.dataset.z;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('act',z===el));});
+$('#tol').oninput=e=>$('#tolv').textContent=e.target.value;
+$('#blink').onclick=e=>e.currentTarget.classList.toggle('on');
+$('#orig').onclick=e=>{showOrig=!showOrig;e.currentTarget.classList.toggle('on',showOrig);render();};
+$('#undo').onclick=()=>{if(!undo.length)return;store.zones[P.key]=JSON.parse(undo.pop());save();refresh();};
+$('#clear').onclick=()=>{undo.push(JSON.stringify(zones()));zones()[az]=[];delete store.done[P.key];save();refresh();};
+$('#auto').onclick=()=>{undo.push(JSON.stringify(zones()));const d=DEF.zones&&DEF.zones[P.key]||P.auto;store.zones[P.key]=d.map(z=>z.slice());save();refresh();};
+$('#ok').onclick=()=>{store.done[P.key]=true;save();refresh();toast('✓ '+CH.find(c=>c.key===P.key).name+' validé');
+  const i=CH.findIndex(c=>c.key===P.key);const nx=CH.slice(i+1).find(c=>!store.done[c.key]);if(nx)setTimeout(()=>openPerso(nx.key),500);};
+$('#perso').onchange=e=>openPerso(e.target.value);
+const step=d=>{const i=CH.findIndex(c=>c.key===P.key);openPerso(CH[(i+d+CH.length)%CH.length].key);};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#bg').onchange=e=>document.documentElement.style.setProperty('--bg2',e.target.value);
+function result(){const out={v:1,zones:{},done:Object.keys(store.done).filter(k=>store.done[k])};
+  for(const k of out.done)out.zones[k]=store.zones[k];return JSON.stringify(out);}
+$('#exp').onclick=async()=>{const r=result();try{await navigator.clipboard.writeText(r);toast('Copié ! Colle-le dans le chat');}catch(e){$('#imp').value=r;document.querySelector('details').open=true;toast('Sélectionne le texte en bas à gauche et copie-le');}};
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([result()],{type:'application/json'}));a.download='bomzer-zones-couleurs.json';a.click();};
+$('#impb').onclick=()=>{try{const r=JSON.parse($('#imp').value);for(const k in r.zones){store.zones[k]=r.zones[k];store.done[k]=true;}save();openPerso(P.key);toast('Importé');}catch(e){toast('Texte invalide');}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click();}});
+
+window.__atelier={get P(){return P},store,openPerso,makeLut};
+fillSelect();
+const first=(location.hash.slice(1)&&CH.find(c=>c.key===location.hash.slice(1)))||CH.find(c=>c.key==='ninja')||CH[0];
+await openPerso(first.key);
+setInterval(()=>{tick++;},170);
+(function loop(){if(P&&P.ready&&P.hl)drawViews();requestAnimationFrame(loop);})();
+})();
+</script>
+</body>
+</html>
