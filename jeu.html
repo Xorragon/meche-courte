@@ -15232,8 +15232,11 @@ function drawRaceTop(c, t) {
 // niveau des ordis : le niveau N va des blocs [du, au] (bloc 1 = étages 1 à 5) ; il monte juste après un boss
 const TW_LV_BANDS = [[1, 1], [2, 2], [3, 3], [4, 5], [6, 7], [8, 10], [11, 13], [14, 16], [17, 20]];
 // boss : défi de campagne (indice de CAMP) aux étages 5, 10… 100, puis en boucle sur les plus durs, de plus en plus renforcés
-const TW_BOSS = [0, 2, 15, 4, 12, 13, 14, 16, 20, 9, 23, 27, 26, 24, 19, 29, 16, 27, 19, 29];
-const TW_BOSS_LOOP = [16, 20, 9, 23, 27, 26, 24, 19, 29];
+// que des combats (2026-12-20, demande du joueur) : plus les défis de survie contre Kaboum (« La pluie de bombes », « Le retour de Kaboum »).
+// 14 combats aux étages 5 à 70, puis les plus durs renforcés aux étages 75 à 100
+const TW_BOSS = [0, 2, 15, 4, 13, 14, 16, 20, 9, 23, 27, 24, 19, 29, 16, 27, 23, 24, 19, 29];
+const TW_BOSS_FIRST = 14;   // les 14 premiers : version de la campagne ; ensuite renforcés
+const TW_BOSS_LOOP = [16, 20, 9, 23, 27, 24, 19, 29];
 const TW_TIME = 150, TW_SECRET = 'faucheur', TW_SECRET_AT = 100;   // perso secret : Ombrax, à l'étage 100 (même valeur dans CHARS)
 const TW_STY = ['agressif', 'équilibré', 'prudent'];   // AI_STYLES, dans le même ordre
 const TW = { on: false, n: 0, prev: 0, res: null, sel: 0 };
@@ -15265,14 +15268,13 @@ function twFloorCfg(n) {
   if (twIsBoss(n)) {
     const k = n / 5, loop = k > TW_BOSS.length, kk = k - TW_BOSS.length - 1;
     const i = loop ? TW_BOSS_LOOP[kk % TW_BOSS_LOOP.length] : TW_BOSS[k - 1];
-    const pass = loop ? 2 + Math.floor(kk / TW_BOSS_LOOP.length) : k > 16 ? 1 : 0;
+    const pass = loop ? 2 + Math.floor(kk / TW_BOSS_LOOP.length) : k > TW_BOSS_FIRST ? 1 : 0;
     const c = CAMP[i], ex = { itw: true, n, pass };
-    if (pass) {   // renforcé : plus de PV (et un peu plus de temps pour les enlever), ordis plus forts, survie plus longue
+    if (pass) {   // renforcé : plus de PV (et un peu plus de temps pour les enlever), ordis plus forts
       if (c.hp) ex.hp = Math.round(c.hp * (1 + 0.3 * pass));
       if (c.hp2) ex.hp2 = Math.round(c.hp2 * (1 + 0.3 * pass));
       if (c.hp && c.time) ex.time = Math.round(c.time * (1 + 0.2 * pass));
       if (c.lv !== undefined) ex.lv = Math.min(9, c.lv + 2 * pass);
-      if (c.survive) ex.survive = c.survive + 15 * pass;
     }
     return { boss: true, n, i, pass, ex, name: c.npc || c.dname || c.foesTxt || c.name, foe: c.foe };
   }
