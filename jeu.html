@@ -2924,6 +2924,8 @@ const localIdx = () => NET.role === 'guest' ? NET.me : (NET.hostSlot | 0);
 const viewIdx = () => NET.role === 'guest' && NET.spec ? NET.follow | 0 : localIdx();
 const inGame = () => G.mode === 'match' || G.mode === 'br';
 // partie classée en ligne (recherche publique) : personne n'est « l'hôte » pour les joueurs
+// partie en ligne lancée : chez l'hôte (NET.started) comme chez l'invité (il a reçu un état de la partie)
+const netLive = () => !!(NET.started || (NET.role === 'guest' && NET.gotSnap));
 const rankedOnline = () => !!(NET.pub && (NET.role === 'host' || NET.role === 'guest') && !NET.br && !NET.spec && G.mode === 'match');
 // classé : quitter une partie pas finie compte comme une défaite. Le joueur qui part se déclare perdant au serveur
 // (mc_forfeit : il ne peut le faire que pour lui-même) ; le serveur le met dernier quand les autres envoient le résultat.
@@ -3141,6 +3143,7 @@ function makePlayer(i, lv, nick) {
   };
 }
 function resetPlayer(p) {
+  p.nb = null; p.rx = undefined; p.ry = undefined;   // en ligne : on oublie les positions reçues de la manche d'avant (sinon l'adversaire glisse ou apparaît à son ancienne place)
   const sp = spawnOf(p.id); p.x = sp[0]; p.y = sp[1]; p.face = sp[2];
   // hors battle royale, tout le monde a le coup de botte dès le départ (il n'est plus dans les caisses)
   p.speedLv = 0; p.maxBombs = 1; p.range = 2; p.kick = G.mode !== 'br'; p.throw = false; p.active = 0;
@@ -11329,6 +11332,20 @@ function drawParticles(c) {
 /* ---------- Bandeaux ---------- */
 // Bandeau. Pendant le jeu (on peut bouger et mourir), il ne cache plus le milieu de l'écran : petite étiquette en haut,
 // ou en bas quand ton perso est dans le haut de l'écran. Avant et après la manche, le grand bandeau au centre.
+// décompte du début d'une partie classée : 3 (de 3,05 s à 2,22 s avant le départ), 2, 1, puis « C'est parti ! »
+let cdLastN = 0;
+function drawCountdown(c, tt) {
+  if (tt <= 0.55) { cdLastN = 0; drawBanner(c, "C'est parti !", '', '#ffcf5a', tt * 5); return; }
+  const span = (3.05 - 0.55) / 3, n = Math.min(3, Math.ceil((tt - 0.55) / span)), q = 1 - ((tt - 0.55) - (n - 1) * span) / span;   // q : 0 → 1 pendant le chiffre
+  if (n !== cdLastN) { cdLastN = n; Sfx.play('beep'); }
+  const sc = q < 0.18 ? 1.6 - 0.6 * (q / 0.18) : 1, al = q > 0.8 ? (1 - q) / 0.2 : 1;
+  c.save(); c.globalAlpha = clamp(al, 0, 1); c.translate(W / 2, H / 2); c.scale(sc, sc);
+  c.fillStyle = 'rgba(12,18,12,.55)'; c.beginPath(); c.arc(0, 0, 70, 0, TAU); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '110px "Bagel Fat One", sans-serif';
+  c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = '#2a1508'; c.strokeText(String(n), 0, 8);
+  c.fillStyle = ['#ffcf5a', '#ffb347', '#ff8a5b'][3 - n]; c.fillText(String(n), 0, 4);
+  c.restore();
+}
 function drawBanner(c, text, sub, color, alpha) {
   if (alpha <= 0) return;
   if (G.phase === 'play' && inGame()) { drawBannerSmall(c, text, sub, color, alpha); return; }
@@ -11617,7 +11634,7 @@ function render() {
   if (inGame() && G.specN > 0) { c.save(); c.font = '800 13px "Alegreya Sans", sans-serif'; const tx = `👁 ${G.specN} spectateur${G.specN > 1 ? 's' : ''}`, w = c.measureText(tx).width + 16; c.fillStyle = 'rgba(10,16,10,.6)'; rr(c, 8, H - 30, w, 22, 11); c.fill(); c.fillStyle = 'rgba(243,229,192,.9)'; c.textBaseline = 'middle'; c.fillText(tx, 16, H - 19); c.restore(); }
 
   // bandeaux (pas au début d'une partie classée : les cartes des joueurs remplacent « Manche 1 », puis on regarde la carte)
-  if (G.phase === 'intro' && !(G.round === 1 && NET.started && rankedOnline())) {
+  if (G.phase === 'intro' && !(G.round === 1 && netLive() && rankedOnline())) {
     const tt = G.phaseT;
     if (tt > 0.55 && campFlag('twBots')) drawBanner(c, `Étage ${G.camp.n}`, `${G.players.length - 1} ordi${G.players.length > 2 ? 's' : ''} niveau ${G.camp.lv + 1}`, '#ffe2a0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('clockBoss')) drawBanner(c, 'Cadranor, le colosse-horloge', `Entre dans un coin : ${CD_INVU} s d'invulnérabilité, puis il recharge ${CD_CORNER_CD} s`, '#ffe9b0', (1.7 - tt) * 6);
@@ -11636,6 +11653,8 @@ function render() {
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, G.camp.duoBoss ? 'Pousse tes bombes contre eux : double dégât' : 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55) drawBanner(c, G.pointsMode ? `Manche ${G.round} sur ${POINT_ROUNDS}` : `Manche ${G.round}`, G.mode === 'demo' ? 'Démonstration' : G.pointsMode && G.round === POINT_ROUNDS ? 'Dernière manche !' : 'Prêts ?', '#f3e5c0', (1.7 - tt) * 6);
     else drawBanner(c, "C'est parti !", '', '#ffcf5a', tt * 5);
+  } else if (G.phase === 'intro' && G.phaseT <= 3.05) {   // partie classée, 1re manche : après les cartes des joueurs, décompte 3, 2, 1, c'est parti !
+    drawCountdown(c, G.phaseT);
   } else if (G.phase === 'roundEnd' && G.camp && G.camp.twBots) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4);
     if (G.lastWinner === 0) drawBanner(c, 'Étage réussi !', `Tu montes à l'étage ${G.camp.n + 1}`, '#ffe2a0', a);
@@ -12371,7 +12390,7 @@ function drawCardLevel(c, L, tr) {
 // partie classée : pendant l'intro de la 1re manche (allongée de 2,6 s par l'hôte), les cartes de tous les joueurs,
 // avec le cadre de leur aura, le niveau de leur perso et leur rang (emblème et nom, sans l'Elo en chiffres) ; un clic les cache
 const rkvEl = $('#rkv'), rkvCards = [];
-const rkvOn = () => G.phase === 'intro' && G.round === 1 && G.phaseT > 3.05 && NET.started && rankedOnline() && !rkvEl.dataset.skip;
+const rkvOn = () => G.phase === 'intro' && G.round === 1 && G.phaseT > 3.05 && netLive() && rankedOnline() && !rkvEl.dataset.skip;
 function rkvData(p, n) {
   const me = n === localIdx(), bot = !!(p.ai || p.isBot), sk = p.skin | 0;
   const L = me ? levelOf(sk) : bot ? 0 : p.cl | 0, au = me ? auraOf(sk) : bot ? 0 : p.aura | 0, elo = me ? (ELO.me ? ELO.me.elo | 0 : 0) : bot ? 0 : p.elo | 0;
@@ -19260,7 +19279,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
