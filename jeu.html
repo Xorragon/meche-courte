@@ -736,10 +736,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .home-play .mbtns{width:100%;grid-template-columns:repeat(6,1fr)}
 .home-play .mbtn{grid-column:span 3}
 .home-play .mbtn.camp{grid-column:1/-1}
-.home-play .mbtn.sm3{grid-column:span 2;padding:13px 16px 12px}
+.home-play .mbtn.sm3{grid-column:span 3;padding:13px 16px 12px}
 .home-play .mbtn.sm3 b{font-size:20px}
 .home-play .mbtn.sm3 span{font-size:13.5px}
 .home-play .mbtn.sv-btn span{white-space:nowrap;font-size:12px;opacity:.8}
+.home-play .mbtn.exp-btn span{white-space:nowrap;font-size:12px;opacity:.8}
+.mbtn.exp-btn{border-color:rgba(255,190,90,.6);background:linear-gradient(135deg,rgba(255,170,60,.2),rgba(12,18,12,.55))}
 .mbtn.sv-btn{border-color:rgba(90,200,230,.55);background:linear-gradient(135deg,rgba(60,170,220,.18),rgba(12,18,12,.55))}
 .mbtn.train-btn{border-color:rgba(140,220,140,.5);background:linear-gradient(135deg,rgba(90,200,110,.16),rgba(12,18,12,.55))}
 @media (max-width:640px){.home-play .mbtns{grid-template-columns:1fr}.home-play .mbtn,.home-play .mbtn.sm3{grid-column:1/-1}}
@@ -1094,6 +1096,27 @@ body.pad-nav .ccard.lock:focus-within{filter:saturate(.45) brightness(.9)}
 .ab-card.def{border-color:#7fd3ff;background:radial-gradient(110% 70% at 50% 25%,rgba(110,190,255,.38),transparent 60%),linear-gradient(170deg,#12305a,#050d1a 80%)}
 .ab-card.curse{border-color:#ff6b5a;background:radial-gradient(110% 70% at 50% 25%,rgba(255,80,60,.35),transparent 60%),linear-gradient(170deg,#4a0f14,#120204 80%)}
 .ab-card .ab-ico{font-size:46px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+/* mode en ligne « Boosts » : choix du boost de la manche */
+.bp-pick{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:radial-gradient(ellipse at center,rgba(10,14,10,.7),rgba(10,14,10,.9))}
+.bp-pick[hidden]{display:none}
+.bp-title{margin:0;font:30px/1.1 "Bagel Fat One",sans-serif;color:#ffcf5a;text-shadow:0 3px 0 #2a1508;text-align:center}
+.bp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:16px;justify-content:center;width:100%;perspective:900px}
+.bp-cards .ab-card{min-height:250px;padding-bottom:30px}
+.bp-cards .ab-card.mine{border-color:#ffcf5a;transform:translateY(-8px);box-shadow:0 0 0 3px #ffcf5a,0 18px 40px rgba(0,0,0,.5)}
+.bp-pick.locked .ab-card.off{opacity:.3;filter:grayscale(.7)}
+.bp-pick.locked .ab-card{pointer-events:none}
+.ab-card .bp-who{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:22px;margin-top:auto}
+.ab-card .bp-chip{font:800 12px/1 var(--font-body);padding:4px 9px;border-radius:999px;background:var(--c,#fff);color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 14px var(--c,#fff)}
+.ab-card .bp-chip.me{background:#ffcf5a;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.bp-num{position:absolute;bottom:9px;right:11px;font:800 11px/1 var(--font-body);color:rgba(255,255,255,.45)}
+body.touch .bp-num{display:none}
+.bp-time{width:min(560px,90vw);height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.bp-time i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8a5b,#ffcf5a)}
+.bp-pick.locked .bp-time{visibility:hidden}
+.bp-hud{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;max-width:94vw;overflow:hidden;text-overflow:ellipsis;padding:7px 14px;border-radius:999px;background:rgba(12,18,12,.8);border:1px solid rgba(255,207,90,.35);color:#f3e5c0;font:800 14px/1.2 var(--font-body);white-space:nowrap;pointer-events:none}
+body.tland .bp-hud,body.tport .bp-hud{bottom:auto;top:6px;font-size:12px;padding:5px 11px}
+@media (max-height:560px){.bp-title{font-size:22px}.bp-cards{gap:10px}.bp-cards .ab-card{min-height:0;padding:12px 10px 24px;gap:5px}.bp-cards .ab-card .ab-ico{font-size:32px}.bp-cards .ab-card b{font-size:16px}.bp-cards .ab-card span{font-size:12px}}
+@media (max-width:600px){.bp-cards{grid-template-columns:repeat(3,1fr);gap:8px}.bp-cards .ab-card{padding:12px 6px 22px}.bp-cards .ab-card span{font-size:11.5px}}
 .ab-card b{font:800 19px/1.1 var(--font-body)}
 .ab-card span{font:700 13.5px/1.35 var(--font-body);color:rgba(255,255,255,.85)}
 .ab-card i{position:absolute;top:10px;right:12px;font:800 11px/1 var(--font-body);font-style:normal;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.4);color:#e6d6ff}
@@ -1255,8 +1278,10 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 @media (max-height:520px) and (min-width:640px){
   .home-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
   .home-me{padding:12px 14px 8px;border-radius:18px}
-  .home-play .mbtn.sm3{padding:9px 10px 8px}
-  .home-play .mbtn.sm3 b{font-size:16px}
+  .home-play .mbtn.sm3{padding:6px 10px 5px}
+  .home-play .mbtn.sm3 b{font-size:15px}
+  .home-play .mbtn.sm3 span,.home-play .mbtn.sv-btn span,.home-play .mbtn.exp-btn span{font-size:10px;line-height:1.1}
+  .home-play .mbtns{gap:8px}
 }
 
 </style>
@@ -1334,6 +1359,8 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       </div>
     </div>
   </footer>
+  <div id="bp-pick" class="bp-pick" hidden><p class="bp-title" id="bp-title"></p><div class="bp-cards" id="bp-cards"></div><div class="bp-time"><i id="bp-bar"></i></div></div>
+  <div id="bp-hud" class="bp-hud" role="status" hidden></div>
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
   <div id="touch" aria-hidden="true">
@@ -1362,6 +1389,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="mbtn br" id="btn-br" type="button"><b>Battle royale</b></button>
       <button class="mbtn camp" id="btn-camp" type="button"><span class="ci" aria-hidden="true"></span><b>Campagne</b><span id="camp-sub" hidden></span></button>
       <button class="mbtn sm3 sv-btn" id="btn-sv" type="button"><b>Survivor</b><span>(en développement)</span></button>
+      <button class="mbtn sm3 exp-btn" id="btn-exp" type="button"><b>Boosts</b><span>(expérimental)</span></button>
       <button class="mbtn sm3" id="btn-solo" type="button"><b>Jouer en solo</b></button>
       <button class="mbtn sm3 train-btn" id="btn-train" type="button"><b>Entraînement</b></button>
     </div>
@@ -2926,7 +2954,7 @@ const inGame = () => G.mode === 'match' || G.mode === 'br';
 // partie classée en ligne (recherche publique) : personne n'est « l'hôte » pour les joueurs
 // partie en ligne lancée : chez l'hôte (NET.started) comme chez l'invité (il a reçu un état de la partie)
 const netLive = () => !!(NET.started || (NET.role === 'guest' && NET.gotSnap));
-const rankedOnline = () => !!(NET.pub && (NET.role === 'host' || NET.role === 'guest') && !NET.br && !NET.spec && G.mode === 'match');
+const rankedOnline = () => !!(NET.pub && !NET.exp && (NET.role === 'host' || NET.role === 'guest') && !NET.br && !NET.spec && G.mode === 'match');
 // classé : quitter une partie pas finie compte comme une défaite. Le joueur qui part se déclare perdant au serveur
 // (mc_forfeit : il ne peut le faire que pour lui-même) ; le serveur le met dernier quand les autres envoient le résultat.
 const rankedLive = () => rankedOnline() && NET.started && G.phase !== 'matchEnd' && !!NET.mid && !!settings.account && !settings.fresh;
@@ -3185,7 +3213,8 @@ function newRound() {
   G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
   if (G.camp && G.camp.itw) twApply();   // Tour infinie : bonus de départ et boosts
-  document.body.classList.toggle('has-spec', !!(G.camp && G.camp.itw && G.players[0] && G.players[0].twSpec));
+  if (!boostsOn()) document.body.classList.remove('has-spec');
+  if (bpOn() && NET.role === 'host') bpNewRound();   // mode en ligne « Boosts » : choix du boost de la manche
   groundDirty = true;
 }
 
@@ -3462,9 +3491,9 @@ function placeBomb(p) {
   if (G.tg && p.id === 0) { if (G.tg.ammo <= 0) { if (!G.tg.emptyMsg) { G.tg.emptyMsg = true; xpToast('Plus de bombes !', true); } return false; } G.tg.ammo--; }
   p.placeT = G.t;
   if (G.train && p === G.players[0]) { G.train.bombs++; trainStatsSoon(); }
-  const b = { x: cx, y: cy, owner: p, range: p.range, timer: G.camp && G.camp.itw ? twFuse(p, campFlag('fuse') || FUSE) : campFlag('fuse') || (G.train && G.train.fuse) || FUSE, mdx: 0, mdy: 0, prog: 0, passers: new Set() };
+  const b = { x: cx, y: cy, owner: p, range: p.range, timer: boostsOn() ? twFuse(p, campFlag('fuse') || FUSE) : campFlag('fuse') || (G.train && G.train.fuse) || FUSE, mdx: 0, mdy: 0, prog: 0, passers: new Set() };
   for (const o of G.players) if (o.alive && Math.abs(o.x - cx) < 0.98 && Math.abs(o.y - cy) < 0.98) b.passers.add(o.id);
-  if (G.camp && G.camp.itw && p.id === 0 && twN('pierce')) b.pierce = true;   // Tour infinie : Flamme perçante
+  if (boostsOn() && pN(p, 'pierce')) b.pierce = true;   // Flamme perçante (tour infinie, mode « Boosts »)
   if (G.sv && G.flameT[k] > 0) b.fireSafe = G.t + G.flameT[k] + 0.05;   // Survivor : posée dans le feu, elle attend sa mèche (sinon on enchaîne des bombes instantanées dans ses propres souffles)
   G.bombs.push(b); p.active++;
   rebuildBombAt();
@@ -3628,7 +3657,7 @@ function kill(p, by) {
   if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Grisoli (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
   if (p.alive && cdSafe(p)) { G.cd.bubble = 0.45; return; }   // campagne 2, défi 10 : les coins sont des abris
   if (G.sv && p.alive && !p.god && svHit(p, by)) return;   // la Grande Marée : PV, et tes bombes ne te blessent pas
-  if (G.camp && G.camp.itw && p.id === 0 && p.alive && !p.god && !(p.shield > 0) && twHit(p)) return;   // Tour infinie : bouclier, entrée protégée
+  if (boostsOn() && p.bst && p.alive && !p.god && !(p.shield > 0) && twHit(p)) return;   // bouclier, entrée protégée (tour infinie, mode « Boosts »)
   if (G.race && p.alive && !p.god && !(p.shield > 0) && !(G.phase === 'roundEnd')) { raceKnock(p); return; }   // la course aux bonus : retour au coin   // la Faille : bouclier, vie de secours, PV des ennemis
   if (!p.alive || p.shield > 0 || p.god) return;
   if (p.clone) { cloneGone(p); return; }   // défi 7 : le clone d'ombre s'évanouit au premier coup
@@ -8717,9 +8746,10 @@ function update(dt) {
   G.shake = Math.max(0, G.shake - dt * 30);
   if (G.suddenFlash > 0) G.suddenFlash -= dt;
   if (G.rageFlash > 0) G.rageFlash -= dt;
-  if (G.camp && G.camp.itw && G.phase === 'play') twTick(dt);
+  if (G.phase === 'play' && boostsOn()) boostTick(dt);   // tour infinie, mode en ligne « Boosts »
   if (G.phase === 'intro') {
     G.phaseT -= dt;
+    if (G.bp && bpOn()) bpTick();   // mode « Boosts » : choix du boost
     if (G.phaseT <= 0.55 && !G.introBeep) { G.introBeep = true; fx('snd', 'go'); }
     if (G.phaseT <= 0) { G.phase = 'play'; for (const p of G.players) p.bombQueued = false; for (const L of NET.links) if (L.gin) L.lastBomb = Math.max(L.lastBomb, L.gin.b); }
     smoothRemote(dt);
@@ -10162,7 +10192,7 @@ function statTick(dt, me, i) {
   const k = me.kills | 0;
   if (stPrevKills >= 0 && k > stPrevKills) {
     statAdd('k', k - stPrevKills); statAdd(G.mode === 'br' ? 'bk' : 'nk', k - stPrevKills);
-    if (G.mode === 'match' && NET.pub && (NET.role === 'host' || NET.role === 'guest') && !NET.spec) statAdd('rk', k - stPrevKills);
+    if (G.mode === 'match' && NET.pub && !NET.exp && (NET.role === 'host' || NET.role === 'guest') && !NET.spec) statAdd('rk', k - stPrevKills);
     for (let j = stPrevKills; j < k; j++) stKillTimes.push(G.t);
     stKillTimes = stKillTimes.filter(x => G.t - x <= 5); statMax('mk', stKillTimes.length);
   }
@@ -10200,7 +10230,7 @@ function xpRoundMul(i) {
 }
 // L'XP ne compte qu'en partie classée (trouvée par « Classé »), pas en solo, groupe, code ou campagne
 // XP : en solo contre des ordis et en partie classée ; pas en partie personnalisée entre amis (abus), ni en campagne, entraînement ou spectateur
-const xpRanked = () => !!(G.mode !== 'demo' && !G.camp && !G.train && !NET.spec && (NET.role === 'host' || NET.role === 'guest' ? NET.pub : true));
+const xpRanked = () => !!(G.mode !== 'demo' && !G.camp && !G.train && !NET.spec && (NET.role === 'host' || NET.role === 'guest' ? NET.pub && !NET.exp : true));
 // défis de campagne (contre-la-montre compris) : XP à chaque défi réussi, selon le temps passé dessus,
 // à un rythme plus faible qu'une partie normale (environ 22 XP par minute) pour que farmer un défi ne vaille pas le coup
 const CAMP_XP_MIN = 12, CAMP_XP_MAX = 150;   // XP par minute de défi joué, plafond par défi
@@ -11454,6 +11484,7 @@ const RENDER_DEFER = [], RROWS = { n: 0, b: [], h: [] };
 // Grande carte : le sol est un motif de 16 × 14 cases (nombre pair : le damier reste continu) répété
 const BIG_MAP = () => COLS > VCOLS || ROWS > VROWS;
 function render() {
+  if (G.bp || !bpEl.hidden || !bpHudEl.hidden) bpUi();   // mode en ligne « Boosts »
   const big = BIG_MAP(), GW = big ? 16 * T : W, GH = big ? 14 * T : H;
   if (decorBuilt !== decorTheme()) { buildSprites(); groundDirty = true; }
   if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; }
@@ -11500,7 +11531,7 @@ function render() {
   if (G.tombs && G.tombs.length) drawTombs(c, t);
   if (G.tg) drawRange(c, t);
   if (G.train && G.train.danger) drawDanger(c);
-  if (G.camp && G.camp.itw && twN('flair')) twDrawFlair(c, t);   // tour infinie : Flair
+  if (boostsOn() && pN(G.players[localIdx()], 'flair')) twDrawFlair(c, t);   // Flair
   if (RROWS.n !== ROWS) { RROWS.n = ROWS; RROWS.b = Array.from({ length: ROWS }, () => []); RROWS.h = Array.from({ length: ROWS }, () => []); }
   const bombRows = RROWS.b, heroRows = RROWS.h, emoB = [], topB = [];
   for (let i = 0; i < ROWS; i++) { bombRows[i].length = 0; heroRows[i].length = 0; }
@@ -11557,10 +11588,11 @@ function render() {
       let dz = null;
       if (p.alive && p.emote && EMOTES[p.emote.n].dance) { const ag = G.t - p.emote.at; if (ag < 2.4) { dz = ['down', 'left', 'down', 'right'][Math.floor(ag * 5) % 4]; if (!o.hop) o.hop = Math.abs(Math.sin(ag * 9)) * 6; } }
       const face = dz || ((!p.alive || o.hop) ? 'down' : p.face);
-      const hx = ((p.rx ?? p.x) + 0.5) * T, hy = ((p.ry ?? p.y) + 0.5) * T, au = p.alive && !p.ai ? p.aura | 0 : 0;
-      if (p.emote && G.t - p.emote.at < 2.6) emoB.push([hx, hy - (o.hop || 0), p]);
+      const hid = p.alive && p.twInvisT > G.t && bpOn() && p !== G.players[localIdx()];   // invisible pour les autres : ni aura, ni anneau, ni emote
+      const hx = ((p.rx ?? p.x) + 0.5) * T, hy = ((p.ry ?? p.y) + 0.5) * T, au = p.alive && !p.ai && !hid ? p.aura | 0 : 0;
+      if (p.emote && G.t - p.emote.at < 2.6 && !hid) emoB.push([hx, hy - (o.hop || 0), p]);
       if (G.teamsOn && p.alive) { c.save(); c.strokeStyle = TEAM_COLS[p.team | 0]; c.globalAlpha = 0.85; c.lineWidth = 3; c.beginPath(); c.ellipse(hx, hy + T * 0.36, T * 0.34, T * 0.13, 0, 0, TAU); c.stroke(); c.restore(); }
-      const tr = top3 && top3.get(p.id);
+      const tr = !hid && top3 && top3.get(p.id);
       if (tr) { drawTopRing(c, hx, hy, tr, t); topB.push([hx, hy - (o.hop || 0), tr]); }
       if (au) drawAura(c, hx, hy - (o.hop || 0), au, t, false, p.id);
       const zs = p.size && p.size !== 1; if (zs) { c.save(); c.translate(hx, hy + T * 0.42); c.scale(p.size, p.size); c.translate(-hx, -(hy + T * 0.42)); }
@@ -11568,7 +11600,7 @@ function render() {
       o.cv = (p.cs && p.cs[7]) | 0;
       if (p.escort && G.esc && G.esc.invT > 0 && Math.sin(t * 22) > 0) { c.save(); c.globalAlpha = 0.45; drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }
       else if (p.mirror && G.rf) drawRfChar(c, hx, hy, p, face, t, o);
-      else if (p.alive && p.twInvisT > G.t) { c.save(); c.globalAlpha = 0.3 + 0.08 * Math.sin(t * 6); drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }   // tour infinie : invisible
+      else if (p.alive && p.twInvisT > G.t) { c.save(); c.globalAlpha = bpOn() && p !== G.players[localIdx()] ? 0.05 + 0.04 * Math.sin(t * 5) : 0.3 + 0.08 * Math.sin(t * 6); drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }   // tour infinie : invisible
       else if (p.alive && p.shield > 0 && Math.sin(t * 22) > 0) { c.save(); c.globalAlpha = 0.45; drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }
       else drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o);
       if (p.clone) c.restore();
@@ -11601,7 +11633,7 @@ function render() {
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
   if (G.tw) drawTwTop(c, t);
-  if (G.camp && G.camp.itw) twDrawTop(c, t);
+  if (boostsOn()) twDrawTop(c, t);
   if (G.cd) drawCdTop(c, t);
   if (G.race) drawRaceTop(c, t);
   drawParticles(c);
@@ -15260,7 +15292,7 @@ function twPlay() {
   if (NET.role) return;
   const s = twState(), f = twFloorCfg(s.cur);
   if (s.pend) { twShowPick(); return; }   // un boost à choisir d'abord
-  TW.b = twBoostsAt(s.cur); TW.shield = twV('shield'); twHudLast = '';
+  TW.b = twBoostsAt(s.cur); twHudLast = '';
   TW.on = true; TW.n = s.cur; twEl.hidden = true; Sfx.init(); RUN.on = false;
   if (f.boss) { startCampMatch(f.i, f.ex); twHud(); return; }
   G.mode = 'match'; G.paused = false;
@@ -15277,7 +15309,7 @@ function twPlay() {
 function twHud() {
   const h = $('#ab-hud'); h.hidden = !(G.camp && G.camp.itw && G.mode === 'match');
   if (!h.hidden) h.textContent = twHudLast = twHudTxt();
-  const me = G.players[0], tb = $('#tspec'); if (tb && me) tb.classList.toggle('cd', me.twSpecCd > 0 || (me.twSpec === 'crate' && !(TW.crateLeft > 0)));
+  const me = G.players[0], tb = $('#tspec'); if (tb && me) tb.classList.toggle('cd', me.twSpecCd > 0 || (me.twSpec === 'crate' && !(me.crateLeft > 0)));
 }
 // fin d'un étage (appelée par showEnd) : gagné, perdu, ou égalité (tout le monde soufflé, ordis seulement)
 function twEnd() {
@@ -15377,129 +15409,161 @@ function twBoostsAt(n) {   // boost valable à l'étage n : seulement celui choi
   if (b) c[b.k] = Math.min(twLvOf(v), b.v.length);
   return c;
 }
-const twN = k => (TW.b && TW.b[k]) | 0;   // niveau du boost (0 : pas ce boost)
+const twN = k => (TW.b && TW.b[k]) | 0;   // tour : niveau du boost de l'étage (avant qu'il soit posé sur ton perso)
 const twV = k => { const L = twN(k), b = L && twBoostOf(k); return b ? b.v[L - 1] : 0; };
-const twCd = k => { const L = twN(k), b = L && twBoostOf(k); return b && b.cd ? b.cd[L - 1] : 0; };
+// boosts portés par chaque perso (p.bst = { clé: niveau }) : tour infinie (toi) et mode en ligne « Boosts » (tout le monde)
+const pN = (p, k) => (p && p.bst && p.bst[k]) | 0;
+const pV = (p, k) => { const L = pN(p, k), b = L && twBoostOf(k); return b ? b.v[L - 1] : 0; };
+const pCd = (p, k) => { const L = pN(p, k), b = L && twBoostOf(k); return b && b.cd ? b.cd[L - 1] : 0; };
 const twMineTxt = c => TW_BOOSTS.filter(b => c[b.k]).map(b => `${b.ico} ${b.name}${c[b.k] > 1 ? ' · niv. ' + c[b.k] : ''}`);
 const TW_FACE = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 // au début de chaque manche d'un étage (appelée par newRound) : bonus de départ des étages d'ordis, puis ton boost
 function twApply() {
   const f = G.camp.twBots ? twFloorCfg(G.camp.n) : null, me = G.players[0];
   if (f) for (const p of G.players) Object.assign(p, { maxBombs: f.bombs, range: f.range, speedLv: clamp(f.speed, 0, MAX_SPEED_LV), kick: f.kick, throw: f.glove });
-  TW.mag = []; TW.fx = null;
+  TW.mag = []; G.bfx = [];
   if (!me) return;
   me.kick = true;   // la botte (pousser les bombes) dès le départ, à tous les étages
-  me.maxBombs = Math.min(MAX_BOMBS, me.maxBombs + twV('bombs'));
-  me.range = Math.min(MAX_RANGE, me.range + twV('range') + twV('pierce'));
-  me.speedLv = clamp(me.speedLv + twV('speed'), 0, MAX_SPEED_LV);
-  me.twPass = !!twN('pass'); me.twCrateCd = 0; me.twInCrate = -1;
-  me.twStartT = twV('start');
-  const sp = TW_BOOSTS.find(b => b.kind === 'spe' && twN(b.k));
-  me.twSpec = sp ? sp.k : null; me.twSpecCd = 0; me.twInvisT = 0; me.specQueued = false;
-  TW.crateLeft = twN('crate') ? twV('crate') : 0;
-  const tb = $('#tspec'); if (tb) tb.textContent = sp ? sp.ico : '';
+  me.bst = { ...(TW.b || {}) }; boostApply(me);
 }
-// mèche de ta bombe (Mèche courte) ou de celles des ordis (Mèches humides)
+// le boost d'un perso, au début de la manche : ses caracs (hôte ou partie locale), puis ses compteurs
+function boostApply(p) {
+  p.maxBombs = Math.min(MAX_BOMBS, p.maxBombs + pV(p, 'bombs'));
+  p.range = Math.min(MAX_RANGE, p.range + pV(p, 'range') + pV(p, 'pierce'));
+  p.speedLv = clamp(p.speedLv + pV(p, 'speed'), 0, MAX_SPEED_LV);
+  boostFlags(p);
+}
+function boostFlags(p) {
+  p.twPass = !!pN(p, 'pass'); p.twCrateCd = 0; p.twInCrate = -1;
+  p.twStartT = pV(p, 'start'); p.bShield = pV(p, 'shield');
+  const sp = TW_BOOSTS.find(b => b.kind === 'spe' && pN(p, b.k));
+  p.twSpec = sp ? sp.k : null; p.twSpecCd = 0; p.twInvisT = 0; p.specQueued = false;
+  p.crateLeft = pN(p, 'crate') ? pV(p, 'crate') : 0;
+  if (p === G.players[localIdx()]) { const tb = $('#tspec'); if (tb) tb.textContent = sp ? sp.ico : ''; document.body.classList.toggle('has-spec', !!sp); }
+}
+// mèche d'une bombe : Mèche courte (la tienne), Mèches humides (celles des autres)
 function twFuse(p, t) {
-  if (p.id === 0) return twN('short') ? Math.min(t, twV('short')) : t;
-  return twN('slow') ? t * (1 + twV('slow') / 100) : t;
+  if (pN(p, 'short')) t = Math.min(t, pV(p, 'short'));
+  let sl = 0; for (const o of G.players) if (o !== p && pN(o, 'slow')) sl = Math.max(sl, pV(o, 'slow'));
+  return t * (1 + sl / 100);
 }
-// un coup sur toi : entrée protégée ou bouclier ; vrai = le coup est encaissé
+// un coup : entrée protégée ou bouclier ; vrai = le coup est encaissé
 function twHit(p) {
   if (p.twStartT > 0) return true;
-  if (TW.shield > 0) { TW.shield--; p.shield = 1.2; njText(p, 'Bouclier !', '#9fe0ff', 16); Sfx.play('kick'); twHud(); return true; }
+  if (p.bShield > 0) { p.bShield--; p.shield = 1.2; fx('bsp', p.id, 5); if (G.camp && G.camp.itw) twHud(); return true; }
   return false;
 }
+// petits textes au-dessus d'un perso (aussi chez les autres joueurs en ligne) ; les 3 premiers, seulement pour lui
+const BSP_MSG = [['Aucune bombe posée', '#ffd9c0', 13], ['Pas de place', '#ffd9c0', 13], ['Plus de caisses', '#ffd9c0', 13], ['Détonateur !', '#ffcf5a', 16], ['Invisible !', '#d8e4ff', 15], ['Bouclier !', '#9fe0ff', 16], ['Passe-caisse !', '#d8c8ff', 13]];
+FX.bsp = (pid, m) => {
+  const p = G.players[pid | 0], M = BSP_MSG[m | 0]; if (!p || !M) return;
+  if ((m | 0) < 3 && p !== G.players[localIdx()]) return;
+  if ((m | 0) === 4 && p !== G.players[localIdx()] && !(G.camp && G.camp.itw)) return;   // en ligne, les autres ne voient pas qui disparaît
+  njText(p, M[0], M[1], M[2]);
+  if ((m | 0) === 5) Sfx.play('kick');
+};
+FX.bdash = (x0, y0, x1, y1) => { (G.bfx || (G.bfx = [])).push({ k: 'dash', x0, y0, x1, y1, t: G.t }); Sfx.play('throw'); };
+FX.bpush = (x, y, r) => { (G.bfx || (G.bfx = [])).push({ k: 'push', x, y, r, t: G.t }); Sfx.play('kick'); if (!reduceMotion && inView(x, y)) G.shake = Math.max(G.shake, 4); };
 // Passe-caisse : on entre dans une caisse quand c'est rechargé, ou on reste dans celle qu'on traverse
 function twCrateOk(p, x, y) { return !!(p.twPass && x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === CRATE && (p.twCrateCd <= 0 || p.twInCrate === idx(x, y))); }
-// une case libre pour s'y poser (ruée, ordi repoussé, caisse express)
+// une case libre pour s'y poser (ruée, perso repoussé, caisse express)
 function twFree(x, y, who) {
   if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) return false;
   const k = idx(x, y);
   return G.grid[k] === EMPTY && !G.bombAt[k] && !G.players.some(o => o !== who && o.alive && Math.abs(o.x - x) < 0.9 && Math.abs(o.y - y) < 0.9);
 }
-// coups spéciaux (touche « Coup spécial », R par défaut)
-function twSpecUse(me) {
-  const k = me.twSpec; if (!k || !me.alive || me.twSpecCd > 0 || G.phase !== 'play') return;
-  const v = twV(k), [dx, dy] = TW_FACE[me.face] || [0, 1], cx = Math.round(me.x), cy = Math.round(me.y);
+// un perso déplacé d'office (ruée, onde de choc) : en ligne, l'invité concerné reçoit sa nouvelle place
+function twMove(o, x, y) { o.x = x; o.y = y; o.moving = false; o.nb = null; o.rx = undefined; o.ry = undefined; if (o.remote) o.tpSeq = (o.tpSeq | 0) + 1; if (o.ai) { o.ai.path = []; } }
+// coups spéciaux (touche « Coup spécial », R par défaut) ; c'est l'hôte (ou la partie locale) qui les joue
+function twSpecUse(p) {
+  const k = p.twSpec; if (!k || !p.alive || p.twSpecCd > 0 || G.phase !== 'play') return;
+  const v = pV(p, k), [dx, dy] = TW_FACE[p.face] || [0, 1], cx = Math.round(p.x), cy = Math.round(p.y);
   let ok = false;
   if (k === 'det') {
-    for (const b of G.bombs) if (b.owner === me) { b.timer = Math.min(b.timer, 0.02); ok = true; }
-    njText(me, ok ? 'Détonateur !' : 'Aucune bombe posée', ok ? '#ffcf5a' : '#ffd9c0', ok ? 16 : 13);
+    for (const b of G.bombs) if (b.owner === p) { b.timer = Math.min(b.timer, 0.02); ok = true; }
+    fx('bsp', p.id, ok ? 3 : 0);
   } else if (k === 'dash') {
     let tx = cx, ty = cy;
-    for (let s = 1; s <= v && twFree(cx + dx * s, cy + dy * s, me); s++) { tx = cx + dx * s; ty = cy + dy * s; }
-    if (tx !== cx || ty !== cy) {
-      TW.fx = { k: 'dash', x0: me.x, y0: me.y, x1: tx, y1: ty, t: G.t };
-      me.x = tx; me.y = ty; ok = true; Sfx.play('throw');
-      for (let j = 0; j < 10; j++) { const q = Math.random(); addP({ kind: 'spark', x: (cx + (tx - cx) * q + 0.5) * T, y: (cy + (ty - cy) * q + 0.5) * T + 8, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, life: 0.4, max: 0.4, size: 2, color: '#fff3b0' }); }
-    } else njText(me, 'Pas de place', '#ffd9c0', 13);
+    for (let s = 1; s <= v && twFree(cx + dx * s, cy + dy * s, p); s++) { tx = cx + dx * s; ty = cy + dy * s; }
+    if (tx !== cx || ty !== cy) { fx('bdash', p.x, p.y, tx, ty); twMove(p, tx, ty); ok = true; }
+    else fx('bsp', p.id, 1);
   } else if (k === 'crate') {
     const x = cx + dx, y = cy + dy, kk = idx(x, y);
-    if (TW.crateLeft > 0 && twFree(x, y, null) && G.items[kk] < 0 && !(G.flameT[kk] > 0)) {
-      G.grid[kk] = CRATE; G.hidden[kk] = -1; G.burn[kk] = 0; G.grow[kk] = 1; TW.crateLeft--; ok = true; Sfx.play('drop');
+    if (p.crateLeft > 0 && twFree(x, y, null) && G.items[kk] < 0 && !(G.flameT[kk] > 0)) {
+      G.grid[kk] = CRATE; G.hidden[kk] = -1; G.burn[kk] = 0; G.grow[kk] = 1; p.crateLeft--; ok = true; fx('snd', 'drop');
       for (const o of G.players) if (o.ai && o.ai.path && o.ai.path.some(n => n.x === x && n.y === y)) { o.ai.path = []; o.ai.cd = 0; }
-    } else njText(me, TW.crateLeft > 0 ? 'Pas de place' : 'Plus de caisses', '#ffd9c0', 13);
+    } else fx('bsp', p.id, p.crateLeft > 0 ? 1 : 2);
   } else if (k === 'invis') {
-    me.twInvisT = G.t + v; ok = true; Sfx.play('throw'); njText(me, 'Invisible !', '#d8e4ff', 15);
+    p.twInvisT = G.t + v; ok = true; fx('bsp', p.id, 4);
     for (const o of G.players) if (o.ai) { o.ai.path = []; o.ai.cd = 0; }
   } else if (k === 'push') {
-    ok = true; TW.fx = { k: 'push', x: me.x, y: me.y, r: v, t: G.t }; Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 4);
-    const away = (x, y) => { const ex = x - me.x, ey = y - me.y; return Math.abs(ex) >= Math.abs(ey) ? [Math.sign(ex), 0] : [0, Math.sign(ey)]; };
+    ok = true; fx('bpush', p.x, p.y, v);
+    const away = (x, y) => { const ex = x - p.x, ey = y - p.y; return Math.abs(ex) >= Math.abs(ey) ? [Math.sign(ex), 0] : [0, Math.sign(ey)]; };
     for (const b of [...G.bombs]) {
-      if (b.mdx || b.mdy || Math.hypot(b.x - me.x, b.y - me.y) > v + 0.3 || Math.hypot(b.x - me.x, b.y - me.y) < 0.5) continue;
-      const [ax, ay] = away(b.x, b.y); doKick(b.x, b.y, ax, ay, me);
+      const d = Math.hypot(b.x - p.x, b.y - p.y);
+      if (b.mdx || b.mdy || d > v + 0.3 || d < 0.5) continue;
+      const [ax, ay] = away(b.x, b.y); doKick(b.x, b.y, ax, ay, p);
     }
     for (const o of G.players) {
-      if (o === me || !o.alive || !o.ai || o.ninja || o.npc || o.mirror) continue;
-      const d = Math.hypot(o.x - me.x, o.y - me.y); if (d > v + 0.3) continue;
+      if (o === p || !o.alive || o.ninja || o.npc || o.mirror || o.dummy || !(o.ai || bpOn())) continue;
+      const d = Math.hypot(o.x - p.x, o.y - p.y); if (d > v + 0.3) continue;
       const [ax, ay] = d < 0.3 ? [dx, dy] : away(o.x, o.y), ox = Math.round(o.x), oy = Math.round(o.y);
       let tx = ox, ty = oy;
       for (let s = 1; s <= 2 && twFree(ox + ax * s, oy + ay * s, o); s++) { tx = ox + ax * s; ty = oy + ay * s; }
-      o.x = tx; o.y = ty; o.moving = false; o.ai.path = []; o.ai.cd = Math.max(o.ai.cd, 0.6);
+      if (tx !== ox || ty !== oy) twMove(o, tx, ty);
+      if (o.ai) o.ai.cd = Math.max(o.ai.cd, 0.6);
     }
   }
-  if (ok) me.twSpecCd = twCd(k);
-  twHud();
+  if (ok) p.twSpecCd = pCd(p, k);
+  if (G.camp && G.camp.itw) twHud();
 }
-function twTick(dt) {
-  const me = G.players[0]; if (!me) return;
-  if (me.twStartT > 0) me.twStartT -= dt;
-  if (me.twSpecCd > 0) me.twSpecCd = Math.max(0, me.twSpecCd - dt);
-  if (me.specQueued) { me.specQueued = false; twSpecUse(me); }
-  if (me.alive) {
-    const k = idx(Math.round(me.x), Math.round(me.y));
-    if (me.twPass) {   // la recharge part en sortant de la caisse
-      if (G.grid[k] === CRATE) { if (me.twInCrate !== k) { me.twInCrate = k; njText(me, 'Passe-caisse !', '#d8c8ff', 13); } me.twCrateCd = twV('pass'); }
-      else { me.twInCrate = -1; if (me.twCrateCd > 0) me.twCrateCd -= dt; }
+// chaque image de jeu : recharges, coups spéciaux demandés, Passe-caisse (pour qui bouge le perso), Aimant (hôte)
+function boostTick(dt) {
+  const guest = NET.role === 'guest';
+  for (const p of G.players) {
+    if (!p.bst) continue;
+    if (p.twStartT > 0) p.twStartT -= dt;
+    if (p.twSpecCd > 0) p.twSpecCd = Math.max(0, p.twSpecCd - dt);
+    if (p.specQueued) { p.specQueued = false; if (!guest) twSpecUse(p); else if (p.twSpec) { NET.specSeq = (NET.specSeq | 0) + 1; NET.sendT = 0; } }
+    if (!p.alive) continue;
+    const mover = guest ? p === G.players[NET.me] : !p.remote, mx = Math.round(p.x), my = Math.round(p.y);
+    if (p.twPass && mover) {   // la recharge part en sortant de la caisse
+      const k = idx(mx, my);
+      if (G.grid[k] === CRATE) { if (p.twInCrate !== k) { p.twInCrate = k; njText(p, 'Passe-caisse !', '#d8c8ff', 13); } p.twCrateCd = pV(p, 'pass'); }
+      else { p.twInCrate = -1; if (p.twCrateCd > 0) p.twCrateCd -= dt; }
     }
-    if (twN('magnet')) {   // Aimant : les bonus proches glissent vers toi
-      const R = twV('magnet'), mx = Math.round(me.x), my = Math.round(me.y);
+    if (!guest && pN(p, 'magnet')) {   // Aimant : les bonus proches glissent vers le perso
+      const R = pV(p, 'magnet');
       for (let y = Math.max(1, my - R); y <= Math.min(ROWS - 2, my + R); y++) for (let x = Math.max(1, mx - R); x <= Math.min(COLS - 2, mx + R); x++) {
         const kk = idx(x, y), it = G.items[kk];
-        if (it < 0 || isOrb(it) || G.itemAge[kk] < 0.25 || (x === mx && y === my) || Math.hypot(x - me.x, y - me.y) > R + 0.2) continue;
-        G.items[kk] = -1; TW.mag.push({ it, x, y });
+        if (it < 0 || isOrb(it) || G.itemAge[kk] < 0.25 || (x === mx && y === my) || Math.hypot(x - p.x, y - p.y) > R + 0.2) continue;
+        G.items[kk] = -1; (TW.mag || (TW.mag = [])).push({ it, x, y, p });
       }
     }
   }
-  for (let i = TW.mag.length - 1; i >= 0; i--) {
-    const m = TW.mag[i], ex = me.x - m.x, ey = me.y - m.y, d = Math.hypot(ex, ey), st = 9 * dt;
-    if (!me.alive) { TW.mag.splice(i, 1); continue; }
+  const mag = TW.mag || [];
+  for (let i = mag.length - 1; i >= 0; i--) {
+    const m = mag[i], q = m.p || G.players[0], ex = q.x - m.x, ey = q.y - m.y, d = Math.hypot(ex, ey), st = 9 * dt;
+    if (!q.alive) { mag.splice(i, 1); continue; }
     if (d <= st + 0.15) {
-      TW.mag.splice(i, 1);
-      const kk = idx(Math.round(me.x), Math.round(me.y)), prev = G.items[kk];
-      G.items[kk] = m.it; pickup(me, kk); if (prev >= 0) G.items[kk] = prev;
+      mag.splice(i, 1);
+      const kk = idx(Math.round(q.x), Math.round(q.y)), prev = G.items[kk];
+      G.items[kk] = m.it; pickup(q, kk); if (prev >= 0) G.items[kk] = prev;
     } else { m.x += ex / d * st; m.y += ey / d * st; }
   }
-  if (twHudTxt() !== twHudLast) twHud();
+  if (G.camp && G.camp.itw && twHudTxt() !== twHudLast) twHud();
 }
 let twHudLast = '';
 const twCdTxt = v => v > 0 ? `${Math.ceil(v)} s` : 'prêt';
-function twHudTxt() {
-  const me = G.players[0] || {}, sp = me.twSpec && twBoostOf(me.twSpec);
+// état du coup spécial d'un perso : « 🏃 R : prêt », « 🏃 3 s », « 🧱 R : 2 »
+function specTxt(p) {
+  const sp = p && p.twSpec && twBoostOf(p.twSpec); if (!sp) return '';
   const kl = document.body.classList.contains('touch') ? '' : `${keyLabel(settings.keys[0].spec) || '—'} : `;
-  const spTxt = sp ? `${sp.ico} ${kl}${sp.k === 'crate' ? TW.crateLeft : twCdTxt(me.twSpecCd)}` : '';
-  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, TW.shield ? `🛡️ ${TW.shield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : '', spTxt].filter(Boolean).join(' · ');
+  return `${sp.ico} ${kl}${sp.k === 'crate' ? p.crateLeft | 0 : twCdTxt(p.twSpecCd)}`;
+}
+function twHudTxt() {
+  const me = G.players[0] || {};
+  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, me.bShield ? `🛡️ ${me.bShield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : '', specTxt(me)].filter(Boolean).join(' · ');
 }
 // Flair : jusqu'où iront les flammes de chaque bombe posée (plus rouge quand la mèche arrive au bout)
 function twDrawFlair(c, t) {
@@ -15512,30 +15576,140 @@ function twDrawFlair(c, t) {
   }
   c.restore();
 }
-// anneau de ton bouclier et de l'entrée protégée, bonus aimantés, effets des coups spéciaux
+// anneaux de bouclier et d'entrée protégée, bonus aimantés, traînées de ruée et ondes de choc
 function twDrawTop(c, t) {
-  const p = G.players[0];
-  if (!p) return;
   for (const m of TW.mag || []) drawToken(c, m.it, (m.x + 0.5) * T, (m.y + 0.5) * T, 0.8);
-  const f = TW.fx, a = f ? G.t - f.t : 9;
-  if (f && f.k === 'dash' && a < 0.3) {
+  const fl = G.bfx || [];
+  for (let i = fl.length - 1; i >= 0; i--) {
+    const f = fl[i], a = G.t - f.t;
+    if (a > 0.45 || a < 0) { fl.splice(i, 1); continue; }
     c.save();
-    for (let j = 1; j <= 4; j++) { const q = j / 5; c.globalAlpha = (1 - a / 0.3) * 0.18 * j; c.fillStyle = p.pal.ui || '#fff3b0'; c.beginPath(); c.arc((f.x0 + (f.x1 - f.x0) * q + 0.5) * T, (f.y0 + (f.y1 - f.y0) * q + 0.5) * T - 4, T * 0.32, 0, TAU); c.fill(); }
+    if (f.k === 'dash' && a < 0.3) for (let j = 1; j <= 4; j++) { const q = j / 5; c.globalAlpha = (1 - a / 0.3) * 0.18 * j; c.fillStyle = '#fff3b0'; c.beginPath(); c.arc((f.x0 + (f.x1 - f.x0) * q + 0.5) * T, (f.y0 + (f.y1 - f.y0) * q + 0.5) * T - 4, T * 0.32, 0, TAU); c.fill(); }
+    if (f.k === 'push' && a < 0.4) { c.globalAlpha = 1 - a / 0.4; c.strokeStyle = '#bfe6ff'; c.lineWidth = 5 * (1 - a / 0.4) + 1; c.beginPath(); c.arc((f.x + 0.5) * T, (f.y + 0.5) * T, (0.4 + (f.r + 0.4) * a / 0.4) * T, 0, TAU); c.stroke(); }
     c.restore();
   }
-  if (f && f.k === 'push' && a < 0.4) {
-    c.save(); c.globalAlpha = 1 - a / 0.4; c.strokeStyle = '#bfe6ff'; c.lineWidth = 5 * (1 - a / 0.4) + 1;
-    c.beginPath(); c.arc((f.x + 0.5) * T, (f.y + 0.5) * T, (0.4 + (f.r + 0.4) * a / 0.4) * T, 0, TAU); c.stroke(); c.restore();
+  const me = G.players[localIdx()];
+  for (const p of G.players) {
+    if (!p.alive || !p.bst || !(p.bShield > 0 || p.twStartT > 0)) continue;
+    if (p !== me && p.twInvisT > G.t && bpOn()) continue;
+    const x = ((p.rx ?? p.x) + 0.5) * T, y = ((p.ry ?? p.y) + 0.5) * T;
+    c.save(); c.globalAlpha = p.twStartT > 0 ? 0.5 + 0.3 * Math.sin(t * 10) : 0.55;
+    c.strokeStyle = p.twStartT > 0 ? '#fff3b0' : '#9fe0ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 4, 25, 0, TAU); c.stroke(); c.restore();
   }
-  if (!p.alive || !(TW.shield > 0 || p.twStartT > 0)) return;
-  const x = (p.x + 0.5) * T, y = (p.y + 0.5) * T;
-  c.save(); c.globalAlpha = p.twStartT > 0 ? 0.5 + 0.3 * Math.sin(t * 10) : 0.55;
-  c.strokeStyle = p.twStartT > 0 ? '#fff3b0' : '#9fe0ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 4, 25, 0, TAU); c.stroke(); c.restore();
+}
+/* ---------- Mode en ligne « Boosts » (expérimental, 2026-12-20, demande du joueur) ----------
+   Partie publique en Bo5, comme la classée, mais sans classement. Au début de chaque manche, l'hôte tire 3 boosts de la tour
+   infinie (les mêmes pour tout le monde, niveau 1) ; chacun a 5 s pour en choisir un, et voit en direct le choix des autres
+   (on peut prendre le même). Sans choix, c'est l'un des 3 au hasard. Le boost vaut pour la manche. */
+const BP_PICK = 5, BP_SHOW = 1.6;   // durée du choix, puis les choix restent affichés jusqu'à 1 s du départ
+function bpOn() { return !!(NET.exp && (NET.role === 'host' || NET.role === 'guest') && !NET.spec && G.mode === 'match' && !G.camp); }
+function boostsOn() { return !!((G.camp && G.camp.itw) || bpOn()); }
+// textes des cartes en ligne (« par manche », « les autres joueurs »)
+const BP_TXT = {
+  start: v => `${v} s d'invulnérabilité au début de la manche`,
+  slow: v => `Les bombes des autres sautent ${v} % plus tard`,
+  crate: v => `Pose une caisse devant toi, ${v} fois par manche`,
+  invis: (v, cd) => `Tu deviens presque invisible pour les autres ${v} s. Recharge ${cd} s`,
+  push: (v, cd) => `Repousse les bombes et les joueurs à ${v} cases autour de toi. Recharge ${cd} s`,
+};
+const bpTxt = b => (BP_TXT[b.k] || b.t)(b.v[0], b.cd && b.cd[0]);
+// hôte, début de manche
+function bpNewRound() {
+  G.bp = { o: boostOffer({}), k: G.players.map(p => p.ai ? (Math.random() * 3) | 0 : -1), l: 0, rd: G.round };
+  G.phaseT = BP_PICK + BP_SHOW; NET.bpPick = -1;
+  for (const p of G.players) { p.bst = null; p.twSpec = null; p.bShield = 0; p.twStartT = 0; p.twInvisT = 0; }
+  TW.mag = []; G.bfx = []; document.body.classList.remove('has-spec');
+}
+// hôte, pendant l'intro : choix reçus des invités, puis tout est figé à BP_SHOW
+function bpTick() {
+  const B = G.bp; if (!B || B.l) return;
+  for (const L of NET.links) { const gi = L.gin; if (gi && L.slot >= 0 && gi.mi === NET.mi && gi.rd === G.round && gi.bp >= 0 && gi.bp <= 2 && G.players[L.slot]) B.k[L.slot] = gi.bp; }
+  if (NET.bpPick >= 0) B.k[localIdx()] = NET.bpPick;
+  if (G.phaseT <= BP_SHOW) {
+    B.l = 1; B.k = B.k.map(v => v >= 0 && v <= 2 ? v : (Math.random() * 3) | 0);
+    G.players.forEach((p, i) => { p.bst = { [B.o[B.k[i]]]: 1 }; boostApply(p); });
+  }
+}
+// état envoyé aux invités : boosts proposés, choix, figé ?, et par joueur [recharge, invisible, caisses, protégé, bouclier, déplacé d'office]
+function bpSnap() {
+  const B = G.bp;
+  return { o: B.o, k: B.k, l: B.l ? 1 : 0, x: G.players.map(p => [Math.round((p.twSpecCd || 0) * 10), p.twInvisT > G.t ? Math.max(1, Math.round((p.twInvisT - G.t) * 10)) : 0, p.crateLeft | 0, Math.max(0, Math.round((p.twStartT || 0) * 10)), p.bShield | 0, p.tpSeq | 0]) };
+}
+// invité
+function bpDecode(b) {
+  const o = Array.isArray(b.o) ? b.o.filter(k => typeof k === 'string' && twBoostOf(k)).slice(0, 3) : [];
+  if (o.length !== 3) return;
+  NET.exp = true;
+  if (!G.bp || G.bp.rd !== G.round || G.bp.o.join() !== o.join()) {
+    G.bp = { o, k: [], l: 0, rd: G.round }; NET.bpPick = -1; TW.mag = []; G.bfx = [];
+    for (const p of G.players) { p.bst = null; p.twSpec = null; p.bShield = 0; p.twStartT = 0; p.twInvisT = 0; }
+    document.body.classList.remove('has-spec');
+  }
+  G.bp.k = G.players.map((_, i) => clamp(num(Array.isArray(b.k) ? b.k[i] : -1) | 0, -1, 2));
+  if (b.l && !G.bp.l) { G.bp.l = 1; G.players.forEach((p, i) => { const k = G.bp.o[G.bp.k[i]]; p.bst = k ? { [k]: 1 } : null; if (p.bst) boostFlags(p); }); }
+  if (Array.isArray(b.x)) G.players.forEach((p, i) => {
+    const x = b.x[i]; if (!Array.isArray(x)) return;
+    p.twSpecCd = num(x[0]) / 10; p.twInvisT = num(x[1]) ? G.t + num(x[1]) / 10 : 0; p.crateLeft = num(x[2]) | 0; p.twStartT = num(x[3]) / 10;
+    const sh = num(x[4]) | 0; if (sh < (p.bShield | 0)) p.shield = 1.2; p.bShield = sh;
+    if (i === NET.me) { const tp = num(x[5]) | 0; if (tp !== (NET.tpSeen | 0)) { NET.tpSeen = tp; NET.tpForce = true; } }
+  });
+}
+// écran de choix
+const bpEl = $('#bp-pick'), bpCardsEl = $('#bp-cards'), bpBarEl = $('#bp-bar'), bpHudEl = $('#bp-hud');
+let bpSig = '', bpHudSig = '';
+function bpPicking() { return bpOn() && G.phase === 'intro' && !!G.bp && !G.bp.l && G.phaseT > BP_SHOW; }
+function bpMine() { const B = G.bp, me = localIdx(); if (!B) return -1; if (!B.l && NET.bpPick >= 0) return NET.bpPick; return B.k[me] ?? -1; }
+function bpSet(i) {
+  if (!bpPicking() || i < 0 || i > 2) return;
+  NET.bpPick = i; if (NET.role === 'host') G.bp.k[localIdx()] = i; else NET.sendT = 0;
+  Sfx.play('item'); bpUi();
+}
+function bpMove(d) { const m = bpMine(); bpSet(m < 0 ? (d > 0 ? 0 : 2) : (m + d + 3) % 3); }
+function bpUi() {
+  const show = bpOn() && G.phase === 'intro' && !!G.bp && G.phaseT > 1;
+  if (bpEl.hidden === show) { bpEl.hidden = !show; if (!show) bpSig = ''; }
+  bpHud();
+  if (!show) return;
+  const B = G.bp, me = localIdx(), mine = bpMine();
+  const sig = [G.round, B.o.join(), B.k.join(), mine, B.l].join('|');
+  if (sig !== bpSig) {
+    bpSig = sig;
+    $('#bp-title').textContent = `Manche ${G.round} · Choisis ton boost`;
+    bpEl.classList.toggle('locked', !!B.l);
+    bpCardsEl.innerHTML = '';
+    B.o.forEach((k, i) => {
+      const b = twBoostOf(k); if (!b) return;
+      const key = b.kind === 'spe' ? (document.body.classList.contains('touch') ? 'Bouton à l\'écran' : `Touche ${keyLabel(settings.keys[0].spec) || '—'}`) : '';
+      const who = G.players.map((p, j) => j !== me && B.k[j] === i ? `<span class="bp-chip" style="--c:${(p.pal && p.pal.ui) || palFor(j).ui || '#fff'}">${esc(p.nick || palFor(j).name)}</span>` : '').join('');
+      const e = document.createElement('button'); e.type = 'button'; e.tabIndex = -1;
+      e.className = `ab-card ${b.kind} r${b.rar}${mine === i ? ' mine' : ''}${B.l && mine !== i ? ' off' : ''}`;
+      e.innerHTML = `<em>${TW_KIND[b.kind]}</em>${b.rar > 1 ? `<small class="ab-rar">${TW_RAR[b.rar]}</small>` : ''}<span class="ab-ico" aria-hidden="true">${b.ico}</span><b>${b.name}</b><span>${bpTxt(b)}</span>${key ? `<small class="ab-key">${key}</small>` : ''}<span class="bp-who">${mine === i ? '<span class="bp-chip me">Toi</span>' : ''}${who}</span><kbd class="bp-num" aria-hidden="true">${i + 1}</kbd>`;
+      e.addEventListener('click', () => bpSet(i));
+      bpCardsEl.appendChild(e);
+    });
+  }
+  bpBarEl.style.width = `${clamp((G.phaseT - BP_SHOW) / BP_PICK, 0, 1) * 100}%`;
+}
+// pendant la manche : ton boost (et l'état de ton coup spécial), et celui des autres
+function bpHud() {
+  const show = bpOn() && G.phase === 'play' && !!G.bp && !!G.bp.l;
+  let txt = '';
+  if (show) {
+    const me = G.players[localIdx()], mb = me && me.bst && twBoostOf(Object.keys(me.bst)[0]);
+    const others = G.players.filter(p => p !== me && p.bst).map(p => { const b = twBoostOf(Object.keys(p.bst)[0]); return b ? `${p.nick || ''} ${b.ico}` : ''; }).filter(Boolean);
+    txt = [mb ? `${mb.ico} ${mb.name}${me.twSpec ? ' · ' + specTxt(me).replace(/^\S+ /, '') : me.bShield ? ' · ' + me.bShield : ''}` : '', ...others].filter(Boolean).join('   ·   ');
+  }
+  if (bpHudEl.hidden === !!txt) bpHudEl.hidden = !txt;
+  if (txt !== bpHudSig) { bpHudSig = txt; bpHudEl.textContent = txt; }
+  const tb = $('#tspec'), me = G.players[localIdx()];
+  if (show && tb && me) tb.classList.toggle('cd', me.twSpecCd > 0 || (me.twSpec === 'crate' && !(me.crateLeft > 0)));
 }
 // tirage de 3 boosts : rareté de chaque carte (commun 79,5 %, rare 16,5 %, épique 4 %), au plus un coup spécial ;
 // le boost que tu as (celui de l'étage n) revient en version améliorée, s'il en a encore une
-function twDraw(n) {
-  const cur = twBoostsAt(n), lv = b => (cur[b.k] | 0) + 1, out = [];
+function twDraw(n) { return boostOffer(twBoostsAt(n)); }
+// cur : le boost qu'on a déjà ({ clé: niveau }), proposé en version améliorée
+function boostOffer(cur) {
+  const lv = b => (cur[b.k] | 0) + 1, out = [];
   for (let i = 0; i < 3; i++) {
     const r = Math.random();
     for (let rar = r < 0.04 ? 3 : r < 0.205 ? 2 : 1; rar >= 1; rar--) {
@@ -16461,7 +16635,7 @@ $('#camp-go').addEventListener('click', () => startCamp(campSel));
 $('#end-camp').addEventListener('click', () => { const j = +$('#end-camp').dataset.just; toMenu(); openCamp(j >= 0 ? j : undefined, null, true); });
 syncCampBtn();
 function onPlay() { if (settings.mode === 'online') settings.mode = 'cpu'; startMatch(); }
-function onAgain() { if (rankedOnline()) { toMenu(); searchGame(); return; } if (G.mode === 'br') { brReset(); return; } if (G.camp) { startCampMatch(G.camp.i); return; } if (NET.role === 'host') startOnlineMatch(); else if (!NET.role) startMatch(); }
+function onAgain() { if (rankedOnline()) { toMenu(); searchGame(); return; } if (NET.exp && NET.pub) { toMenu(); searchGame(0, true); return; } if (G.mode === 'br') { brReset(); return; } if (G.camp) { startCampMatch(G.camp.i); return; } if (NET.role === 'host') startOnlineMatch(); else if (!NET.role) startMatch(); }
 playBtn.addEventListener('click', onPlay);
 $('#again').addEventListener('click', onAgain);
 $('#btn-solo').addEventListener('click', openSolo);
@@ -17495,9 +17669,11 @@ $('#ranks-close').addEventListener('click', closeRanks);
 $('#help-close').addEventListener('click', closeHelp);
 $('#btn-create').addEventListener('click', createLobby);
 function menuSearch() { if (NET.role) leaveOnline(); searchGame(); }
+function menuSearchExp() { if (NET.role) leaveOnline(); searchGame(0, true); }
 $('#btn-search').addEventListener('click', menuSearch);
+$('#btn-exp').addEventListener('click', menuSearchExp);
 $('#btn-join').addEventListener('click', () => openJoin(''));
-$('#net-retry').addEventListener('click', () => { if (NET.view === 'search') searchGame(); else if (NET.view === 'create') createLobby(); });
+$('#net-retry').addEventListener('click', () => { if (NET.view === 'search') searchGame(0, lastSearchExp); else if (NET.view === 'create') createLobby(); });
 $('#net-start').addEventListener('click', startOnlineMatch);
 $('#net-back').addEventListener('click', () => toMenu());
 $('#net-watch').addEventListener('click', findWatch);
@@ -17624,6 +17800,7 @@ window.addEventListener('keydown', e => {
     else if (code === 'KeyM') toggleMute();
     else if (code === 'KeyN') toggleMusic();
     else if (code === 'KeyC' && G.mode === 'br' && inGame() && !e.repeat) cycleCam();
+    else if (/^(Digit|Numpad)[1-3]$/.test(code) && bpPicking() && !e.repeat) bpSet(+code.slice(-1) - 1);   // mode « Boosts » : 1, 2, 3
     else if (/^(Digit|Numpad)[1-4]$/.test(code) && inGame() && !e.repeat) {
       const pi = NET.role || G.mode === 'br' ? localIdx() : (code.startsWith('Numpad') && settings.mode === 'duo' ? 1 : 0);
       emoteSlot(G.players[pi], +code.slice(-1) - 1);
@@ -17632,6 +17809,7 @@ window.addEventListener('keydown', e => {
   }
   e.preventDefault();
   if (!inGame() || e.repeat) return;
+  if (bpPicking()) { if (kb.act === 'left' || kb.act === 'up') bpMove(-1); else if (kb.act === 'right' || kb.act === 'down') bpMove(1); return; }   // mode « Boosts » : choix au clavier
   const p = G.players[NET.role || G.mode === 'br' ? localIdx() : settings.mode === 'duo' ? kb.set : 0]; if (!p || p.ai || p.remote) return;
   if (DIRS.has(kb.act)) { removeFrom(p.dirStack, code); p.dirStack.push(code); }
   else if (kb.act === 'bomb') { if (G.phase === 'play') p.bombQueued = true; }
@@ -17755,10 +17933,11 @@ const NET_VIEWS = {
 };
 const PUB_SLOTS = 8, PUB_WAIT = 15000, PUB_FULL_WAIT = 3000;
 const pubId = i => PEER_PREFIX + 'pub-' + i;
+const expId = i => PEER_PREFIX + 'exp-' + i;   // mode « Boosts »
 const BR_SLOTS = 4, brId = i => PEER_PREFIX + 'br-' + i;
 function showOnline(view) {
   NET.view = view; NET.watchId = '';
-  const [k, t] = NET_VIEWS[view]; $('#net-kicker').textContent = k; $('#net-title').textContent = t;
+  const [k, t] = view === 'search' && NET.exp ? ['Mode expérimental', 'Boosts · Bo5'] : NET_VIEWS[view]; $('#net-kicker').textContent = k; $('#net-title').textContent = t;
   menuEl.hidden = true; soloEl.hidden = true; helpEl.hidden = true; ranksEl.hidden = true; onlineEl.hidden = false;
 }
 function setNetView(wait, code, text) {
@@ -17816,7 +17995,7 @@ function failOnline(msg) {
   dropPeer();
   if (NET.seek) clearTimeout(NET.seek.timer);
   if (NET.wseek) clearTimeout(NET.wseek.timer);
-  Object.assign(NET, { lost: null, role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
+  Object.assign(NET, { exp: false, bpPick: -1, lost: null, role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
   G.specN = 0; syncSpecBar();
   setNetView(false); renderLobby(msg); syncMenu();
   try { (NET.view === 'join' ? $('#net-code-in') : $('#net-retry')).focus({ preventScroll: true }); } catch (e) {}
@@ -17882,10 +18061,10 @@ function refreshHostLobby() {
 }
 function hostGame(e, attempt = 0, pub = null) {
   if (NET.role || !peerReady()) return;
-  const code = pub ? 'pub-' + pub.slot : makeCode();
+  const code = pub ? (pub.exp ? 'exp-' : 'pub-') + pub.slot : makeCode();
   let peer;
   try { peer = new window.Peer(PEER_PREFIX + code, peerOptions()); } catch (err) { failOnline(peerErrorText(err)); return; }
-  Object.assign(NET, { role: 'host', hostSlot: 0, peer, links: [], specs: [], code, events: [], started: false, sendT: 0, pub: !!pub, cdEnd: 0, pubN: 0 });
+  Object.assign(NET, { role: 'host', hostSlot: 0, peer, links: [], specs: [], code, events: [], started: false, sendT: 0, pub: !!pub, exp: !!(pub && pub.exp), cdEnd: 0, pubN: 0 });
   peer.on('open', () => {
     if (NET.peer !== peer) return;
     $('#net-status').textContent = pub ? "Recherche de joueurs…" : 'Groupe créé.';
@@ -17910,7 +18089,7 @@ function hostGame(e, attempt = 0, pub = null) {
     if (NET.peer !== peer) return;
     if (err && err.type === 'unavailable-id') {
       // code déjà pris ; en partie publique, quelqu'un vient d'ouvrir ce créneau : on cherche de nouveau
-      if (pub) { dropPeer(); NET.role = null; NET.pub = false; if (pub.attempt < 3) searchGame(pub.attempt + 1); else failOnline("La recherche n'a pas abouti. Réessaie dans un moment."); return; }
+      if (pub) { dropPeer(); NET.role = null; NET.pub = false; if (pub.attempt < 3) searchGame(pub.attempt + 1, pub.exp); else failOnline("La recherche n'a pas abouti. Réessaie dans un moment."); return; }
       if (attempt < 3) { dropPeer(); NET.role = null; hostGame(null, attempt + 1); return; }
     }
     if (NET.links.length || NET.started) return; // les parties passent par les connexions directes
@@ -17991,7 +18170,7 @@ function startOnlineMatch() {
   NET.links.forEach((L, i) => {
     L.slot = i + 1; const p = makePlayer(i + 1, null, L.nick); p.remote = true; p.aid = L.aid || ''; if (Number.isInteger(L.skin)) p.skin = L.skin; list.push(p);
     if (L.gin) { p.aura = L.gin.au | 0; p.elo = L.gin.el | 0; p.cl = L.gin.cl | 0; p.cs = L.gin.cs; }   // pour les cartes du début de partie classée
-    if (L.gin) { L.lastBomb = L.gin.b; L.lastKick = L.gin.k ? L.gin.k[0] : 0; L.lastStop = L.gin.st; L.lastThrow = L.gin.tw ? L.gin.tw[0] : 0; }
+    if (L.gin) { L.lastBomb = L.gin.b; L.lastKick = L.gin.k ? L.gin.k[0] : 0; L.lastStop = L.gin.st; L.lastThrow = L.gin.tw ? L.gin.tw[0] : 0; L.lastSpec = L.gin.sp | 0; }
   });
   for (let i = 0; i < bots; i++) list.push(makePlayer(list.length, lv));
   setPlayers(list); if (!NET.pub) applyTeams(list); G.round = 1; G.winsNeeded = NET.pub ? 3 : settings.wins;
@@ -18237,15 +18416,18 @@ function joinGame(raw) {
   setTimeout(() => { if (NET.peer === peer && NET.role === 'guest' && !NET.gotSnap && !(NET.link && NET.link.open)) backToLobby(peerErrorText({ type: 'peer-unavailable' })); }, 15000);
 }
 /* ---------- Partie publique : on essaie les créneaux pub-0 à pub-7, sinon on en ouvre un ---------- */
-function searchGame(attempt = 0) {
+let lastSearchExp = false;   // pour « Réessayer » : la même recherche (classée ou « Boosts »)
+function searchGame(attempt = 0, exp = false) {
   if (NET.role) return;
+  lastSearchExp = !!exp;
+  NET.exp = !!exp;   // mode « Boosts » (expérimental) : ses propres créneaux, sans classement
   showOnline('search');
   if (!peerReady()) { setNetView(false); renderLobby(); return; }
-  setNetView(true, '', ''); $('#net-status').textContent = "Recherche d'une partie publique…";
+  setNetView(true, '', ''); $('#net-status').textContent = exp ? 'Recherche d\'une partie « Boosts »…' : "Recherche d'une partie publique…";
   $('#net-wait-text').textContent = '';
   let peer;
   try { peer = new window.Peer(undefined, peerOptions()); } catch (err) { failOnline(peerErrorText(err)); return; }
-  Object.assign(NET, { role: 'seek', peer, pub: true, link: null, seek: { i: -1, free: -1, conn: null, timer: 0, attempt, kind: 'pub', idf: pubId, slots: PUB_SLOTS } });
+  Object.assign(NET, { role: 'seek', peer, pub: true, link: null, seek: { i: -1, free: -1, conn: null, timer: 0, attempt, kind: 'pub', idf: exp ? expId : pubId, slots: PUB_SLOTS } });
   peer.on('open', () => { if (NET.peer === peer && NET.role === 'seek') seekNext(); });
   peer.on('error', err => guestPeerError(peer, err));
   try { $('#net-back').focus({ preventScroll: true }); } catch (e) {}
@@ -18275,7 +18457,7 @@ function seekDone(free) {
 }
 function adoptPublic(conn, i, d) {
   clearTimeout(NET.seek.timer);
-  guestInit(NET.peer, 'pub-' + i, true);
+  guestInit(NET.peer, (NET.exp ? 'exp-' : 'pub-') + i, true);
   attachGuestConn(conn);
   setNetView(true, '', 'Partie trouvée !');
   $('#net-status').textContent = 'Partie publique trouvée.';
@@ -18286,7 +18468,7 @@ function hostPublic() {
   const S = NET.seek;
   if (S.free < 0) { failOnline("Toutes les parties publiques sont pleines pour l'instant. Tu peux en regarder une en spectateur, réessayer dans un moment, ou créer un lobby pour jouer avec tes potes."); syncWatchBtn(); return; }
   dropPeer(); NET.role = null; NET.seek = null;
-  hostGame(null, 0, { slot: S.free, attempt: S.attempt });
+  hostGame(null, 0, { slot: S.free, attempt: S.attempt, exp: NET.exp });
 }
 // Regarder une partie : une précise (code refusé) ou la première en cours trouvée (battle royale puis parties publiques)
 function watchGame(id) {
@@ -18357,7 +18539,7 @@ function syncSpecBar(force) {
   const arrows = G.mode === 'br'; $('#spec-prev').hidden = !arrows; $('#spec-next').hidden = !arrows;
 }
 // classé : la salle d'attente s'est fermée avant le début -> nouvelle recherche, sans message
-function pubResearch() { failOnline(''); searchGame(); }
+function pubResearch() { failOnline(''); searchGame(0, lastSearchExp); }
 function backToLobby(msg) {
   failOnline(msg);
   if (NET.view === 'create') NET.view = 'join';
@@ -18406,7 +18588,7 @@ function leaveOnline() {
   else if (NET.link && NET.link.open) { try { NET.link.send({ t: 'bye' }); } catch (e) {} }
   if (NET.seek) clearTimeout(NET.seek.timer);
   dropPeer();
-  Object.assign(NET, { lost: null, role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
+  Object.assign(NET, { exp: false, bpPick: -1, lost: null, role: null, campOnly: false, grpBr: false, campLobby: false, campEndMi: 0, campCredit: false, hostSlot: 0, code: null, gotSnap: false, started: false, lastSeen: 0, pub: false, seek: null, cdEnd: 0, pubN: 0, br: false, specs: [], spec: false, follow: 0, followSet: false, wseek: null, watchId: '', migrating: null, migBad: [], peerIds: null, pendConns: [], rejoining: false });
   G.specN = 0; syncSpecBar();
 }
 function opponentLeft(msg) {
@@ -18431,21 +18613,24 @@ function readGuest(pr) {
     aid: typeof pr.aid === 'string' && /^[a-z0-9]{12}$/.test(pr.aid) ? pr.aid : '', el: clamp(num(pr.el) | 0, 0, 9999),
     sk: clamp(num(pr.sk) | 0, 0, CHARS.length - 1), au: clamp(num(pr.au) | 0, 0, 10), cl: clamp(num(pr.cl) | 0, 0, 999), lf: num(pr.lf) | 0,
     cs: cosClean(pr.cs), em: Array.isArray(pr.em) && pr.em.length === 2 ? [num(pr.em[0]) | 0, num(pr.em[1]) | 0] : null,
-    gt: num(pr.gt),
+    gt: num(pr.gt), sp: num(pr.sp) | 0, bp: Number.isInteger(pr.bp) ? clamp(pr.bp, -1, 2) : -1, tp: num(pr.tp) | 0,
   };
 }
 function applyGuestInput() {
   for (const L of NET.links) {
     const gi = L.gin, p = G.players[L.slot]; if (!gi || !p || !p.remote) continue;
     if (p.alive && gi.mi === NET.mi && gi.rd === G.round && (G.mode !== 'br' || gi.lf === p.life)) {
-      p.x = gi.x; p.y = gi.y; p.face = FACES[gi.f] || 'down'; p.moving = !!gi.m;
-      if (gi !== L.ginUsed) { L.ginUsed = gi; if (gi.gt && L.clk) { p.nclk = L.clk; netSample(p, gi.gt, gi.x, gi.y); } }
+      if ((p.tpSeq | 0) === gi.tp) {   // déplacé d'office (mode « Boosts ») : on attend que l'invité ait reçu sa nouvelle place
+        p.x = gi.x; p.y = gi.y; p.face = FACES[gi.f] || 'down'; p.moving = !!gi.m;
+        if (gi !== L.ginUsed) { L.ginUsed = gi; if (gi.gt && L.clk) { p.nclk = L.clk; netSample(p, gi.gt, gi.x, gi.y); } }
+      }
+      if (gi.sp > (L.lastSpec | 0)) { L.lastSpec = gi.sp; p.specQueued = true; NET.urgent = true; }
       if (gi.b > L.lastBomb) { L.lastBomb = gi.b; placeBomb(p); NET.urgent = true; }
       if (gi.k && gi.k[0] > L.lastKick) { L.lastKick = gi.k[0]; if (p.kick) doKick(gi.k[1], gi.k[2], Math.sign(gi.k[3]), Math.sign(gi.k[4]), p); NET.urgent = true; }
       if (gi.st > L.lastStop) { L.lastStop = gi.st; stopKicked(p); NET.urgent = true; }
       if (gi.tw && gi.tw[0] > L.lastThrow) { L.lastThrow = gi.tw[0]; doThrow(gi.tw[1], gi.tw[2], Math.sign(gi.tw[3]), Math.sign(gi.tw[4]), p); NET.urgent = true; }
     } else {
-      L.lastBomb = Math.max(L.lastBomb, gi.b); if (gi.k) L.lastKick = Math.max(L.lastKick, gi.k[0]); L.lastStop = Math.max(L.lastStop, gi.st); if (gi.tw) L.lastThrow = Math.max(L.lastThrow, gi.tw[0]);
+      L.lastBomb = Math.max(L.lastBomb, gi.b); L.lastSpec = Math.max(L.lastSpec | 0, gi.sp | 0); if (gi.k) L.lastKick = Math.max(L.lastKick, gi.k[0]); L.lastStop = Math.max(L.lastStop, gi.st); if (gi.tw) L.lastThrow = Math.max(L.lastThrow, gi.tw[0]);
       p.moving = false;
     }
   }
@@ -18497,6 +18682,7 @@ function buildSnap() {
     ...(NET.q % 6 === 0 ? { pr: peerIdList(), hs: localIdx() } : {}),
     cs: G.players.map(o => csOf(o)), kl: G.players.map(o => o.kills | 0), kb: G.players.map(o => o.killedBy ?? -1),
     ...(G.camp ? { cp: campSnap() } : {}),
+    ...(G.bp && bpOn() ? { bp: bpSnap() } : {}),
     ...(G.mode === 'br' ? { br: 1, cols: COLS, rows: ROWS, sh: G.players.map(o => o.shield > 0 ? 1 : 0), lf: G.players.map(o => o.life | 0), kl: G.players.map(o => o.kills | 0), pt: G.players.map(o => o.pts | 0), pk: G.players.map(o => o.peak | 0), bw: G.brWinner ?? -1, kb: G.players.map(o => o.killedBy ?? -1),
       ct: G.players.map(o => o.ct ? [o.ct.tg, Math.max(0, Math.round((o.ct.until - G.brT) * 10))] : 0), ck: G.chestK ?? -1, chp: G.chestHp | 0 } : {}),
   };
@@ -18578,6 +18764,7 @@ function decodeSnap(s) {
   NET.kinds = kinds;
   G.phase = PH[s.ph] || 'play'; G.phaseT = num(s.pt) / 100; G.time = num(s.tm) / 10; G.sudden = !!s.sd; G.suddenFlash = num(s.sf) / 100;
   G.round = num(s.rd) | 0; G.scores = G.players.map((_, i) => num(s.sc && s.sc[i]) | 0); G.lastWinner = num(s.lw) | 0;
+  if (s.bp && typeof s.bp === 'object') bpDecode(s.bp); else if (G.bp) G.bp = null;   // mode en ligne « Boosts »
   if (!G.camp) { const tm = Array.isArray(s.tm) ? s.tm : null, was = !!G.teamsOn; G.teamsOn = !!tm; if (tm) { G.players.forEach((o, i) => { o.team = num(tm[i]) & 1; }); G.pointsMode = false; } if (was !== G.teamsOn) { hudCache = {}; setupHud(); } }   // équipes de l'hôte
   G.places = Array.isArray(s.pl) && s.pl.length === G.players.length ? s.pl.map(v => clamp(num(v) | 0, 1, 4)) : [];
   G.firsts = G.players.map((_, i) => num(s.fs && s.fs[i]) | 0);
@@ -18589,7 +18776,7 @@ function decodeSnap(s) {
     if (ch >= 97 && ch < 97 + ITEMS.length) { G.grid[k] = EMPTY; if (G.items[k] !== ch - 97) { G.items[k] = ch - 97; G.itemAge[k] = 0; } }
     else {
       const v = ch - 48, nv = v >= 0 && v <= 4 ? v : EMPTY;
-      if (br && !first && nv === CRATE && G.grid[k] === EMPTY) G.grow[k] = 1;   // caisse qui repousse
+      if ((br || G.bp) && !first && nv === CRATE && G.grid[k] === EMPTY) G.grow[k] = 1;   // caisse qui repousse (ou caisse express)
       G.grid[k] = nv; G.items[k] = -1;
     }
   }
@@ -18638,7 +18825,7 @@ function decodeSnap(s) {
       p.shield = s.sh && s.sh[i] ? 1 : 0; p.kills = num(s.kl && s.kl[i]) | 0; p.pts = num(s.pt && s.pt[i]) | 0; p.peak = num(s.pk && s.pk[i]) | 0; p.killedBy = s.kb ? num(s.kb[i]) | 0 : -1;
     }
     if (i === localIdx()) {
-      if (first || newRound || respawned || G.phase !== 'play' || !p.alive || Math.abs(p.x - x) + Math.abs(p.y - y) > 2.5) {
+      if (first || newRound || respawned || NET.tpForce || G.phase !== 'play' || !p.alive || Math.abs(p.x - x) + Math.abs(p.y - y) > 2.5) {   // tpForce : ruée, onde de choc
         p.x = x; p.y = y; if (G.phase !== 'play') p.face = FACES[ps[o + 2]] || p.face;
         if (respawned) G.camSnap = true;
       }
@@ -18648,6 +18835,7 @@ function decodeSnap(s) {
       if (typeof s.ht === 'number' && NET.clk) { p.nclk = NET.clk; netSample(p, s.ht, x, y); }
     }
   }
+  NET.tpForce = false;
   const ev = Array.isArray(s.e) ? s.e : [];
   for (const e of ev) {
     if (!Array.isArray(e) || num(e[0]) <= NET.lastFx) continue;
@@ -18719,6 +18907,7 @@ function updateGuest(dt) {
   if (G.phase === 'intro' || G.phase === 'roundEnd') G.phaseT = Math.max(0, G.phaseT - dt);
   if (G.phase === 'play') G.time = Math.max(0, G.time - dt);
   if (G.suddenFlash > 0) G.suddenFlash -= dt;
+  if (G.phase === 'play' && bpOn()) boostTick(dt);   // mode « Boosts » : recharges, coup spécial demandé, Passe-caisse
   const me = G.players[NET.me];
   if (me) { if (G.phase === 'play' && me.alive) updateHuman(me, dt); else me.moving = false; }
   for (const p of G.players) { if (p.alive) { if (p.moving) p.phase += dt * speedOf(p) * 3.3; } else p.deathT += dt; }
@@ -18751,6 +18940,7 @@ function sendGuest() {
       f: Math.max(0, FACES.indexOf(me.face)), m: me.moving ? 1 : 0, b: NET.bombSeq, k: NET.kickReq, st: NET.stopSeq, tw: NET.throwReq,
       nk: settings.name, pid: settings.pid, aid: myAid(), el: ELO.me ? ELO.me.elo | 0 : 0, sk: settings.skin, au: me.aura | 0, cl: levelOf(settings.skin), lf: me.life | 0,
       cs: myCos(), em: [NET.emSeq | 0, NET.emN | 0],
+      sp: NET.specSeq | 0, bp: NET.bpPick ?? -1, tp: NET.tpSeen | 0,   // mode « Boosts » : coup spécial, choix du boost, déplacement d'office reçu
     };
     // hôte à jour : les infos fixes ne partent que quand elles changent, et une fois sur 10
     if (NET.hostPv >= 2) {
@@ -18991,6 +19181,7 @@ function pollPads() {
           if (G.mode === 'br' && hit(8) && !Object.values(pb).includes(8)) cycleCam();
           if (G.tg && hit(8) && !Object.values(pb).includes(8)) { openTip(); document.body.classList.add('pad-nav'); }   // défi 4 : Select ouvre l'astuce
           [2, 3, 4, 5, 1, 6].filter(bi => !Object.values(pb).includes(bi)).slice(0, 4).forEach((bi, sl) => { if (hit(bi)) emoteSlot(p, sl); });   // emotes : les 4 premiers boutons libres
+          if (bpPicking()) { if (hit(pb.left) || hit(pb.up)) bpMove(-1); else if (hit(pb.right) || hit(pb.down)) bpMove(1); }   // mode « Boosts » : choix à la manette
           if (hit(pb.bomb) && G.phase === 'play' && !G.paused) p.bombQueued = true;
           if (hit(pb.stop) && G.phase === 'play' && !G.paused) p.stopQueued = true;
           if (hit(pb.spec) && G.phase === 'play' && !G.paused) p.specQueued = true;
@@ -19279,7 +19470,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
