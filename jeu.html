@@ -1628,7 +1628,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div class="box tw-box">
     <div class="tw-head">
       <button class="ghost tw-back" id="tw-back" type="button" aria-label="Retour aux campagnes">← Campagnes</button>
-      <p class="kicker">Mode secret</p>
+      <p class="kicker">Mode infini</p>
       <h2 id="tw-title">La Tour infinie</h2>
       <p class="camp-sub"><span class="camp-count" id="tw-prog"></span></p>
     </div>
@@ -15121,7 +15121,7 @@ const TW_TIME = 150, TW_SECRET = 'faucheur', TW_SECRET_AT = 100;   // perso secr
 const TW_STY = ['agressif', 'équilibré', 'prudent'];   // AI_STYLES, dans le même ordre
 const TW = { on: false, n: 0, prev: 0, res: null, sel: 0 };
 const twEl = $('#itw');
-const twUnlocked = () => !!settings.admin || [0, 1, 2].every(ch => campDoneIn(ch) >= CAMP_N);
+const twUnlocked = () => true;   // ouverte à tous dès le début (2026-12-20, demande du joueur ; avant : les 3 campagnes finies)
 const twIsBoss = n => n % 5 === 0;
 // progression : cur = étage où l'on est, best = plus haut étage réussi, min = plancher (juste au-dessus du dernier boss battu).
 // Le mode admin a sa propre progression (twA) ; le record est aussi une stat (twb), gardée sur le compte.
@@ -15529,10 +15529,10 @@ function campShowHub(focusCh, back) {
     });
     grid.appendChild(card);
   });
-  // la Tour infinie : invisible tant que les 3 campagnes ne sont pas finies (sauf en mode admin)
+  // la Tour infinie : ouverte à tous
   if (twUnlocked()) {
     const s = twState(), card = document.createElement('div'); card.className = 'ccard tower'; card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'La Tour infinie');
-    card.innerHTML = `<span class="tw-ico">${TW_ICON}</span><span class="ab-txt"><span class="cc-num">Mode secret</span><span class="cc-name">La Tour infinie</span>`
+    card.innerHTML = `<span class="tw-ico">${TW_ICON}</span><span class="ab-txt"><span class="cc-num">Mode infini</span><span class="cc-name">La Tour infinie</span>`
       + `<span class="ab-rec">${s.best ? `Record : étage ${s.best}` : 'Jusqu\'où monteras-tu ?'}</span></span>`
       + `<span class="cc-acts"><button type="button" class="cc-btn std" data-a="tw"><b>▶ Monter</b><small>Étage ${s.cur}</small></button></span>`;
     card.addEventListener('click', () => { campEl.hidden = true; twOpen(); });
