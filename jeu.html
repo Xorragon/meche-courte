@@ -15299,24 +15299,24 @@ async function loadTwBoard(st, body, tok) {
     if (tok === ranksTok) st.textContent = "Le classement n'est pas joignable pour l'instant. Réessaie dans un moment.";
   }
 }
-// ----- boosts au choix (2026-12-19, demande du joueur) : après chaque étage réussi (pas les boss), 1 boost parmi 3. Ils valent
-// jusqu'au boss suivant compris, puis tout repart à zéro. Chaque boost est lié à l'étage qui l'a donné (s.boosts[étage]) :
+// ----- boosts au choix (2026-12-19, demande du joueur) : après chaque étage réussi (pas les boss), 1 boost parmi 3. Depuis le
+// 2026-12-20 (demande du joueur), il ne vaut que pour l'étage suivant : les boosts d'avant sont perdus, on ne les cumule plus. Chaque boost est lié à l'étage qui l'a donné (s.boosts[étage]) :
 // retomber à cet étage le fait perdre, et le réussir de nouveau redonne un choix. Pas de « Peau de braise » (tes bombes te soufflent).
 const TW_PASS_CD = 5;   // Passe-caisse : une caisse, puis recharge (le Saute-bombe a été retiré le 2026-12-20 : tout le monde a la botte)
 const TW_BOOSTS = [
-  { k: 'shield', ico: '🛡️', name: 'Bouclier', txt: 'Encaisse 1 coup à chaque étage', kind: 'def', max: 3, w: 3 },
+  { k: 'shield', ico: '🛡️', name: 'Bouclier', txt: 'Encaisse 1 coup', kind: 'def', max: 1, w: 3 },
   { k: 'pass', ico: '👻', name: 'Passe-caisse', txt: `Traverse une caisse, puis recharge ${TW_PASS_CD} s`, kind: 'def', max: 1, w: 2.5 },
   { k: 'slow', ico: '💧', name: 'Mèches humides', txt: 'Les bombes ennemies sautent 35 % plus tard', kind: 'def', max: 1, w: 2.5 },
-  { k: 'start', ico: '✨', name: 'Entrée protégée', txt: '4 s d\'invulnérabilité au début de chaque étage', kind: 'def', max: 1, w: 2 },
+  { k: 'start', ico: '✨', name: 'Entrée protégée', txt: '4 s d\'invulnérabilité au début de l\'étage', kind: 'def', max: 1, w: 2 },
   { k: 'bombs', ico: '💣', name: 'Réserve', txt: '+1 bombe', kind: 'atk', max: 3, w: 1.4 },
   { k: 'range', ico: '📏', name: 'Longue mèche', txt: '+1 portée', kind: 'atk', max: 3, w: 1.4 },
   { k: 'speed', ico: '👟', name: 'Semelles', txt: '+1 vitesse', kind: 'atk', max: 2, w: 1.4 },
 ];
 const twBoostOf = k => TW_BOOSTS.find(b => b.k === k);
 const twBlock = n => 5 * Math.floor((n - 1) / 5) + 1;   // 1er étage après le dernier boss
-function twBoostsAt(n) {   // boosts valables à l'étage n : ceux des étages réussis depuis le dernier boss, sous n
-  const s = twState(), c = {};
-  for (let f = twBlock(n); f < n; f++) { const k = s.boosts[f]; if (k && twBoostOf(k)) c[k] = (c[k] | 0) + 1; }
+function twBoostsAt(n) {   // boost valable à l'étage n : seulement celui choisi à la fin de l'étage n - 1 (pas après un boss)
+  const s = twState(), c = {}, k = n - 1 >= twBlock(n) && s.boosts[n - 1];
+  if (k && twBoostOf(k)) c[k] = 1;
   return c;
 }
 const twN = k => (TW.b && TW.b[k]) | 0;
@@ -15368,7 +15368,7 @@ function twDrawTop(c, t) {
 }
 // tirage de 3 boosts (au moins un de défense), sans dépasser le maximum de chacun pour le bloc en cours
 function twDraw(n) {
-  const have = twBoostsAt(n), pool = TW_BOOSTS.filter(b => (have[b.k] | 0) < b.max), out = [];
+  const pool = TW_BOOSTS.slice(), out = [];
   while (out.length < 3 && pool.length) {
     let r = Math.random() * pool.reduce((a, b) => a + b.w, 0), j = 0;
     while (r > pool[j].w && j < pool.length - 1) { r -= pool[j].w; j++; }
@@ -15379,10 +15379,10 @@ function twDraw(n) {
 }
 const twPickEl = $('#tw-pick');
 function twShowPick() {
-  const s = twState(), n = s.pend, have = twBoostsAt(n);
+  const s = twState(), n = s.pend, have = {};   // le nouveau boost remplace l'ancien
   if (!Array.isArray(s.offer) || !s.offer.length) { s.offer = twDraw(n); saveSettings(); }
   $('#twp-kick').textContent = `Tour infinie · étage ${n} réussi`;
-  $('#twp-sub').textContent = twIsBoss(n + 1) ? `Il vaudra jusqu'au boss de l'étage ${n + 1}` : `Il vaudra jusqu'au prochain boss (étage ${5 * Math.ceil((n + 1) / 5)})`;
+  $('#twp-sub').textContent = `Il ne vaut que pour l'étage ${n + 1}`;
   const box = $('#twp-cards'); box.innerHTML = '';
   for (const k of s.offer) {
     const b = twBoostOf(k); if (!b) continue;
@@ -15391,7 +15391,7 @@ function twShowPick() {
     e.addEventListener('click', () => twPick(k));
     box.appendChild(e);
   }
-  $('#twp-mine').innerHTML = twMineTxt(have).map(t => `<span>${t}</span>`).join('');
+  $('#twp-mine').innerHTML = '';
   twPickEl.hidden = false;
   try { box.firstChild.focus({ preventScroll: true }); } catch (e) {}
 }
@@ -15445,7 +15445,7 @@ function twRender(meFrom, reveal) {
     } else {
       b.innerHTML = `<span class="camp-med tw-med" style="--h:${130 - (f.lv - 1) * 14}"><i>${hid ? '?' : n}</i></span>` + (hid ? '' : `<span class="tw-pips" aria-hidden="true">${'<i></i>'.repeat(f.foes)}</span>`);
     }
-    const bk = n >= twBlock(s.cur) && n < s.cur && twBoostOf(s.boosts[n]);
+    const bk = n === s.cur - 1 && n >= twBlock(s.cur) && twBoostOf(s.boosts[n]);
     if (bk) b.insertAdjacentHTML('beforeend', `<span class="tw-bst" title="${bk.name}">${bk.ico}</span>`);
     if (hid) { b.disabled = true; b.tabIndex = -1; b.setAttribute('aria-label', `Étage ${n}, pas encore débloqué`); }
     else {
