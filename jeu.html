@@ -8,6 +8,12 @@
 <meta name="description" content="Bomzer, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#120c1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bomzer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -111,6 +117,12 @@ body.hudmany .pts{font-size:13px}
 @keyframes throb{to{transform:scale(1.08)}}
 .icon-btns{display:flex;gap:6px;margin-top:3px}
 .ibtn.off{opacity:.55}
+.ibtn.tonly{display:none}
+body.touch .ibtn.tonly{display:grid}
+body.touch.tzoom #btn-zoom{border-color:rgba(255,211,110,.6)}
+#fs-help{z-index:60}
+.fs-steps{margin:14px auto 0;padding-left:22px;text-align:left;max-width:340px;line-height:1.45;font-size:16px}
+.fs-steps li{margin:6px 0}
 .ibtn{width:30px;height:26px;display:grid;place-items:center;padding:0;border-radius:8px;border:1.5px solid rgba(243,229,192,.25);background:rgba(243,229,192,.06);color:var(--parchment);cursor:pointer}
 .ibtn:hover{border-color:rgba(243,229,192,.55)}
 .ibtn svg{width:15px;height:15px}
@@ -202,6 +214,25 @@ body.tland #tspec{grid-column:2;grid-row:3;width:56px;height:56px;font-size:24px
 body.tland .br-board{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 98px);width:calc(var(--side-w,170px) - 16px);padding:5px 7px;font-size:11px;background:rgba(10,16,10,.55)}
 body.tland #br-list li:nth-child(n+6):not(.me),body.tland .br-meta{display:none}
 body.tland #br-mini{position:fixed;left:max(8px,env(safe-area-inset-left));right:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + min(136px,calc(var(--side-w,170px) - 18px)) + 10px);width:min(110px,calc(var(--side-w,170px) - 30px));opacity:.85}
+/* vue rapprochée à l'horizontale : l'arène prend toute la hauteur, infos compactes et transparentes par-dessus */
+body.tover #app{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body.tover #hud,body.tover #hud-b{top:max(4px,env(safe-area-inset-top));width:calc(var(--side-w,120px) - 8px);gap:4px;pointer-events:none}
+body.tover #hud{left:max(4px,env(safe-area-inset-left))}
+body.tover #hud-b{right:max(4px,env(safe-area-inset-right))}
+body.tover #hud button{pointer-events:auto}
+body.tover #clock{gap:1px 4px;padding:3px 4px;border-radius:10px;background:rgba(8,12,8,.5)}
+body.tover #round-label{font-size:9px}
+body.tover #time{font-size:20px}
+body.tover .icon-btns{flex-wrap:wrap;justify-content:center;gap:4px;margin-top:2px}
+body.tover .ibtn{width:28px;height:24px}
+body.tover .pcard,body.tover.hudmany .pcard{gap:5px;padding:3px 5px;border-radius:10px;background:rgba(8,12,8,.5)}
+body.tover .portrait,body.tover.hudmany .portrait{width:24px;height:24px;box-shadow:0 0 0 2px var(--pc)}
+body.tover .pname,body.tover.hudmany .pname{font-size:12px}
+body.tover .pinfo{gap:2px}
+body.tover .stats,body.tover.hudmany .stats{gap:1px 4px}
+body.tover .st,body.tover.hudmany .st{font-size:10px;gap:1px}
+body.tover .st canvas,body.tover.hudmany .st canvas{width:11px;height:11px}
+body.tover .pip,body.tover.hudmany .pip{width:6px;height:6px}
 @media (max-width:720px){body.tland #tbomb{width:74px;height:74px}body.tland #tbomb canvas{width:44px;height:44px}body.tland #tstop{width:54px;height:54px;font-size:12px}body.tland #temote{width:40px;height:40px;font-size:18px}body.tland .tright{gap:6px 8px}}
 /* téléphone en hauteur : commandes plus grandes, et un conseil pour tourner l'écran */
 body.tport #touch{padding:0 4px 4px}
@@ -1318,6 +1349,8 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
         <button class="ibtn" id="btn-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button>
         
         <button class="ibtn tip-btn" id="btn-tip" type="button" aria-label="Astuce" title="Astuce" hidden>💡</button>
+        <button class="ibtn tonly" id="btn-zoom" type="button" aria-label="Voir toute la carte" title="Voir toute la carte">🗺️</button>
+        <button class="ibtn tonly" id="btn-fs" type="button" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
     <div class="hside r">
@@ -1608,6 +1641,17 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   </div>
 </div>
 
+<div id="fs-help" class="overlay" hidden>
+  <div class="box">
+    <h2>Jouer en plein écran</h2>
+    <ol class="fs-steps">
+      <li>Touche Partager ⬆️ dans la barre de Safari.</li>
+      <li>Choisis « Sur l'écran d'accueil ».</li>
+      <li>Ouvre Bomzer depuis sa nouvelle icône : plus de barres, et tourne ton téléphone.</li>
+    </ol>
+    <div class="row" style="margin-top:18px"><button class="cta" id="fs-help-ok" type="button">OK</button></div>
+  </div>
+</div>
 <div id="pause" class="overlay" hidden>
   <div class="box">
     <p class="kicker" id="pause-kicker">Partie suspendue</p>
@@ -1624,6 +1668,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="btn-cam" hidden>Caméra : Réactive</button>
       <button class="ghost tiny" type="button" id="btn-freeze" hidden title="Si le jeu a eu des petits arrêts : copie ce rapport et envoie-le">Copier le rapport des saccades</button>
       <button class="ghost tiny" type="button" id="btn-gfx" title="Automatique : la définition baisse toute seule si des images sautent">Graphismes : Automatique</button>
+      <button class="ghost tiny" type="button" id="btn-install" hidden>📲 Installer l'appli</button>
     </div>
   </div>
 </div>
@@ -2013,7 +2058,9 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
    ========================================================= */
 const TAU = Math.PI * 2;
 // W × H : la fenêtre de jeu (15 × 13 cases). La carte peut être plus grande (battle royale) : la caméra suit alors le joueur.
-const T = 48, VCOLS = 15, VROWS = 13, W = VCOLS * T, H = VROWS * T;
+const T = 48, VCOLS = 15, VROWS = 13;
+// W × H change sur téléphone (vue rapprochée : moins de cases visibles, la caméra suit ton perso ; voir resize)
+let W = VCOLS * T, H = VROWS * T;
 let COLS = VCOLS, ROWS = VROWS, N = COLS * ROWS;
 const EMPTY = 0, WALL = 1, PILLAR = 2, CRATE = 3, STONE = 4;
 const FUSE = 3.5, FLAME_DUR = 0.55, CHAIN_DELAY = 0.07, KICK_SPEED = 3.2; // bombe poussée : vitesse constante, plus lente que le perso de base
@@ -2939,6 +2986,7 @@ G.cam = { x: 0, y: 0 };
 function setMapSize(c, r) {
   if (c === COLS && r === ROWS) return;
   COLS = c; ROWS = r; N = c * r;
+  if (document.body.classList.contains('tzoom')) setTimeout(() => { try { resize(); } catch (e) {} });   // la vue dépend de la taille de la carte
   G.grid = new Uint8Array(N); G.hidden = new Int8Array(N); G.burn = new Float32Array(N);
   G.items = new Int8Array(N).fill(-1); G.itemAge = new Float32Array(N);
   G.flameT = new Float32Array(N); G.flameBits = new Uint8Array(N); G.flameOwner = new Int8Array(N);
@@ -9644,7 +9692,7 @@ function smoothDamp(cur, target, v, key, st, dt) {
   return out;
 }
 function updateCamera(dt) {
-  if (!BIG_MAP()) { G.cam.x = 0; G.cam.y = 0; return; }
+  if (!CAM_ON()) { G.cam.x = 0; G.cam.y = 0; return; }
   if (NET.spec && NET.role === 'guest') { const f = G.players[viewIdx()]; if (f && G.camF && f !== G.camFol) { G.camFol = f; G.camSnap = Math.abs(f.x * T - G.cam.x - W / 2) > W; } }
   if (G.phase === 'brEnd' && G.megaOn && G.players[G.megaW]) {
     // cinématique : la caméra file vers le gagnant (et un peu vers le point de chute)
@@ -9674,7 +9722,7 @@ function updateCamera(dt) {
   if (G.camSnap) { F.x = px; F.y = py; }
   if (px - F.x > DX) F.x = px - DX; else if (F.x - px > DX) F.x = px + DX;
   if (py - F.y > DY) F.y = py - DY; else if (F.y - py > DY) F.y = py + DY;
-  const tx = clamp(clamp(F.x - W / 2, 0, COLS * T - W) + LK.x, 0, COLS * T - W), ty = G.dk && G.dk.started ? 0 : clamp(clamp(F.y - H / 2, 0, ROWS * T - H) + LK.y, 0, ROWS * T - H);   // défi 10 : dans l'arène, la caméra la montre en entier
+  const tx = clamp(clamp(F.x - W / 2, 0, COLS * T - W) + LK.x, 0, COLS * T - W), ty = G.dk && G.dk.started ? clamp(F.y - H / 2, 0, Math.max(0, VROWS * T - H)) : clamp(clamp(F.y - H / 2, 0, ROWS * T - H) + LK.y, 0, ROWS * T - H);   // défi 10 : dans l'arène, la caméra la montre en entier
   if (G.camSnap || Math.abs(tx - G.cam.x) > W * 1.5 || Math.abs(ty - G.cam.y) > H * 1.5) {
     G.cam.x = tx; G.cam.y = ty; V.x = 0; V.y = 0; G.camSnap = false; return;
   }
@@ -9904,6 +9952,20 @@ function edgeArrow(c, wx, wy, col, kind, t) {
     c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 6, 0, TAU); c.moveTo(-10, 0); c.lineTo(-3, 0); c.moveTo(10, 0); c.lineTo(3, 0); c.moveTo(0, -10); c.lineTo(0, -3); c.moveTo(0, 10); c.lineTo(0, 3); c.stroke();
   }
   c.restore();
+}
+// vue rapprochée (téléphone) : petite flèche au bord de l'écran vers chaque adversaire hors champ
+function drawFoeArrows(c, t) {
+  const me = G.players[viewIdx()];
+  for (const o of G.players) {
+    if (o === me || !o.alive || o.npc || o.mirror || o.dummy || (o.twInvisT > G.t && bpOn())) continue;
+    const vx = ((o.rx ?? o.x) + 0.5) * T - G.cam.x, vy = ((o.ry ?? o.y) + 0.5) * T - 12 - G.cam.y;
+    if (vx > -6 && vx < W + 6 && vy > -6 && vy < H + 6) continue;
+    const ax = clamp(vx, 16, W - 16), ay = clamp(vy, 16, H - 16), ang = Math.atan2(vy - ay, vx - ax);
+    c.save(); c.translate(ax, ay); c.rotate(ang); c.globalAlpha = 0.85;
+    c.fillStyle = (G.teamsOn ? TEAM_COLS[o.team | 0] : (PALS[o.id] || PALS[0]).ui); c.strokeStyle = 'rgba(10,14,10,.8)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(12, 0); c.lineTo(-7, -9); c.lineTo(-3, 0); c.lineTo(-7, 9); c.closePath(); c.stroke(); c.fill();
+    c.restore();
+  }
 }
 function drawBrTargets(c, t) {
   if (G.phase === 'brEnd') return;
@@ -11492,16 +11554,17 @@ function drawSpr(s, x, y) { ctx.drawImage(s.c, x + s.ox, y + s.oy, s.w, s.h); }
 const RENDER_DEFER = [], RROWS = { n: 0, b: [], h: [] };
 // Grande carte : le sol est un motif de 16 × 14 cases (nombre pair : le damier reste continu) répété
 const BIG_MAP = () => COLS > VCOLS || ROWS > VROWS;
+const CAM_ON = () => COLS * T > W + 1 || ROWS * T > H + 1;   // carte plus grande que la vue : la caméra suit
 function render() {
   if (G.bp || !bpEl.hidden || !bpHudEl.hidden) bpUi();   // mode en ligne « Boosts »
-  const big = BIG_MAP(), GW = big ? 16 * T : W, GH = big ? 14 * T : H;
+  const big = BIG_MAP(), cam = CAM_ON(), GW = big ? 16 * T : COLS * T, GH = big ? 14 * T : ROWS * T;
   if (decorBuilt !== decorTheme()) { buildSprites(); groundDirty = true; }
   if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; }
   const c = ctx, t = G.t;
   c.setTransform(1, 0, 0, 1, 0, 0);
   let sx = 0, sy = 0;
   if (G.shake > 0.05) { sx = (Math.random() * 2 - 1) * G.shake * 0.5; sy = (Math.random() * 2 - 1) * G.shake * 0.5; }
-  const camX = big ? Math.round(G.cam.x * K) / K : 0, camY = big ? Math.round(G.cam.y * K) / K : 0;
+  const camX = cam ? Math.round(G.cam.x * K) / K : 0, camY = cam ? Math.round(G.cam.y * K) / K : 0;
   camTX = Math.round((sx - camX) * K); camTY = Math.round((sy - camY) * K);
   const gw = groundSpr.c.width, gh = groundSpr.c.height;
   if (big) {
@@ -11671,6 +11734,7 @@ function render() {
   c.drawImage(sprites.vignette.c, 0, 0);
   c.setTransform(K, 0, 0, K, 0, 0);
   if (G.mode === 'br') { drawBrTargets(c, t); drawBrOverlay(c, t); drawMegaFlash(c, 1 / 60); }
+  else if (cam && inGame()) drawFoeArrows(c, t);
   drawMatchCard(c, t); drawReplayMark(c, t);
   if (inGame() && G.specN > 0) { c.save(); c.font = '800 13px "Alegreya Sans", sans-serif'; const tx = `👁 ${G.specN} spectateur${G.specN > 1 ? 's' : ''}`, w = c.measureText(tx).width + 16; c.fillStyle = 'rgba(10,16,10,.6)'; rr(c, 8, H - 30, w, 22, 11); c.fill(); c.fillStyle = 'rgba(243,229,192,.9)'; c.textBaseline = 'middle'; c.fillText(tx, 16, H - 19); c.restore(); }
 
@@ -12118,6 +12182,39 @@ function hideVolTip(now) {
   const go = () => { volTip.hidden = true; volBtn = null; if (document.activeElement === volIn) volIn.blur(); };
   if (now) go(); else volHide = setTimeout(go, 280);
 }
+/* ---------- Téléphone : vue rapprochée, plein écran, appli sur l'écran d'accueil ---------- */
+const docEl = document.documentElement;
+const fsCan = () => !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const isApp = () => matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;   // Android : proposition d'installation gardée pour le bouton « Installer l'appli »
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; syncPhoneBtns(); });
+addEventListener('appinstalled', () => { installEvt = null; syncPhoneBtns(); });
+function syncPhoneBtns() {
+  const z = $('#btn-zoom'), f = $('#btn-fs'), ins = $('#btn-install'), zoom = settings.zoomView !== false;
+  if (z) { z.textContent = zoom ? '🗺️' : '🔍'; z.title = z.ariaLabel = zoom ? 'Voir toute la carte' : 'Vue rapprochée'; z.setAttribute('aria-pressed', zoom); }
+  if (f) { f.hidden = isApp(); f.title = f.ariaLabel = fsOn() ? 'Quitter le plein écran' : 'Plein écran'; }
+  if (ins) ins.hidden = isApp() || !(installEvt || (isIOS() && document.body.classList.contains('touch')));
+}
+function fsHelp() { if (inGame() && !G.paused) pause(); const h = $('#fs-help'); h.hidden = false; $('#fs-help-ok').focus(); }
+$('#fs-help-ok').addEventListener('click', () => { $('#fs-help').hidden = true; });
+async function toggleFs() {
+  if (fsOn()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
+  if (!fsCan()) { fsHelp(); return; }   // iPhone : Safari ne sait pas mettre une page en plein écran, seule l'appli sur l'écran d'accueil enlève les barres
+  try {
+    await (docEl.requestFullscreen ? docEl.requestFullscreen({ navigationUI: 'hide' }) : docEl.webkitRequestFullscreen());
+    try { await screen.orientation.lock('landscape'); } catch (e) {}   // Android : l'écran reste à l'horizontale
+  } catch (e) { if (isIOS()) fsHelp(); }
+}
+$('#btn-fs').addEventListener('click', e => { e.currentTarget.blur(); toggleFs(); });
+$('#btn-zoom').addEventListener('click', e => { e.currentTarget.blur(); settings.zoomView = settings.zoomView === false; saveSettings(); syncPhoneBtns(); resize(); });
+$('#btn-install').addEventListener('click', async () => {
+  if (installEvt) { const ev = installEvt; installEvt = null; try { ev.prompt(); await ev.userChoice; } catch (e) {} syncPhoneBtns(); }
+  else fsHelp();
+});
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncPhoneBtns(); setTimeout(resize, 60); });
+syncPhoneBtns();
 for (const [id, k] of [['#btn-mute', 'S'], ['#home-mute', 'S'], ['#btn-music', 'M'], ['#home-music', 'M']]) {
   const b = $(id);
   b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showVolTip(b, k); });
@@ -13158,7 +13255,7 @@ $('#tr-open').addEventListener('click', () => { $('#train').hidden = false; $('#
 // clic sur l'arène : outil choisi (caisse, bloc, bonus, ordi, gomme)
 canvas.addEventListener('pointerdown', e => {
   const T0 = G.train; if (!T0 || G.paused || G.phase !== 'play') return;
-  const r = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * W / r.width / T), y = Math.floor((e.clientY - r.top) * H / r.height / T);
+  const r = canvas.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) * W / r.width + G.cam.x) / T), y = Math.floor(((e.clientY - r.top) * H / r.height + G.cam.y) / T);
   if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) return;
   const k = idx(x, y), g = G.grid[k]; if (g === WALL || g === PILLAR) return;
   const who = G.players.find(p => p.alive && Math.round(p.x) === x && Math.round(p.y) === y);
@@ -18037,8 +18134,9 @@ setInterval(() => {
   if (!rotT) rotT = Date.now(); el.hidden = Date.now() - rotT > 8000;
 }, 500);
 document.getElementById('rotate-x').addEventListener('click', () => { try { sessionStorage.rotOff = '1'; } catch (e) {} document.getElementById('rotate-tip').hidden = true; });
-function enableTouch() { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); resize(); } }
+function enableTouch() { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); resize(); syncPhoneBtns(); } }
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+syncPhoneBtns();
 window.addEventListener('touchstart', enableTouch, { passive: true, once: true });
 function padSet(d) {
   touchDir = d; pad.dataset.dir = d || '';
@@ -19519,13 +19617,26 @@ function resize() {
   document.body.classList.toggle('hudside', side);
   // téléphone : à l'horizontale, l'arène prend toute la hauteur, avec une colonne de chaque côté (joueurs, chrono, commandes)
   const land = touch && window.innerWidth > window.innerHeight && window.innerHeight < 700;
-  const sideW = land ? Math.round(clamp(window.innerWidth * 0.22, 160, 230)) : 0;
+  // vue rapprochée (téléphone, réglable avec le bouton 🔍) : à l'horizontale, l'arène prend tout l'écran, infos et commandes posées dessus
+  const zoom = touch && settings.zoomView !== false, over = land && zoom;
+  const sideW = land ? Math.round(over ? clamp(window.innerWidth * 0.17, 126, 160) : clamp(window.innerWidth * 0.22, 160, 230)) : 0;
   document.body.classList.toggle('tland', land); document.body.classList.toggle('tport', touch && !land && window.innerHeight > window.innerWidth);
+  document.body.classList.toggle('tover', over); document.body.classList.toggle('tzoom', zoom);
   document.documentElement.style.setProperty('--side-w', sideW + 'px');
-  const aw = Math.min(stage.clientWidth - 14, side ? window.innerWidth - 2 * 245 : land ? window.innerWidth - 2 * sideW : 1e9), ah = stage.clientHeight - 14;
+  const pad = over ? 0 : 14, aw = Math.min(stage.clientWidth - pad, side ? window.innerWidth - 2 * 245 : land && !over ? window.innerWidth - 2 * sideW : 1e9), ah = stage.clientHeight - pad;
+  // nombre de cases visibles : des cases d'environ 42 px, sans dépasser la carte
+  let vc = VCOLS, vr = VROWS;
+  if (zoom && aw > 50 && ah > 50) {
+    const TILE = 42;
+    if (aw / ah > VCOLS / VROWS) { vr = clamp(Math.round(ah / TILE), 7, VROWS); vc = Math.floor(aw / (ah / vr)); }
+    else { vc = clamp(Math.round(aw / TILE), 7, VCOLS); vr = Math.floor(ah / (aw / vc)); }
+    vc = clamp(vc, 7, Math.min(COLS, 21)); vr = clamp(vr, 7, Math.min(ROWS, 17));
+  }
+  if (W !== vc * T || H !== vr * T) { W = vc * T; H = vr * T; G.camSnap = true; }
   const s = Math.max(0.25, Math.min(aw / W, ah / H));
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  if (over) document.documentElement.style.setProperty('--side-w', Math.max(108, Math.floor((window.innerWidth - cw) / 2) - 2) + 'px');   // les infos tiennent dans les bandes libres sur les côtés
   const dpr = renderScale();
   canvas.width = Math.max(1, Math.round(cw * dpr)); canvas.height = Math.max(1, Math.round(ch * dpr));
   K = canvas.width / W;
@@ -19675,7 +19786,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { reportMatch, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { reportMatch, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
