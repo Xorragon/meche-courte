@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Jouer · Bomzer</title>
 <script src="i18n.js"></script>
 <meta name="description" content="Bomzer, jeu d'artificiers dans le navigateur : jusqu'à 4 joueurs, contre des ordis, à deux sur le même clavier ou en ligne avec des potes.">
@@ -36,6 +36,9 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+/* téléphone : pas de zoom au double toucher (iPhone), pas de bulle « copier » à l'appui long */
+*{touch-action:manipulation}
+html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 body{background:var(--night);color:var(--parchment);font-family:var(--font-body);font-size:17px;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;
   padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
@@ -155,6 +158,11 @@ body.br-mega .br-board,body.br-mega #br-mini{opacity:0}
 #touch{display:none;flex:none;width:min(100%,560px);justify-content:space-between;align-items:center;padding:0 6px}
 body.touch #touch{display:flex}
 #pad{position:relative;width:132px;height:132px;border-radius:50%;background:rgba(243,229,192,.07);border:2px solid rgba(243,229,192,.2);touch-action:none}
+#pad{transition:opacity .15s}
+#pad.live{transition:none;background:rgba(243,229,192,.12);border-color:rgba(255,211,110,.5)}
+body.touch.injoy #pad:not(.live){opacity:.45}
+#pad .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(243,229,192,.22);border:2px solid rgba(243,229,192,.45);pointer-events:none}
+#pad.live .knob{background:rgba(255,211,110,.35);border-color:rgba(255,211,110,.8)}
 #pad .ar{position:absolute;width:0;height:0;border:11px solid transparent;opacity:.55}
 #pad .up{left:50%;top:12px;margin-left:-11px;border-bottom:14px solid var(--parchment);border-top:0}
 #pad .down{left:50%;bottom:12px;margin-left:-11px;border-top:14px solid var(--parchment);border-bottom:0}
@@ -1404,7 +1412,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
   <div id="touch" aria-hidden="true">
-    <div id="pad"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span></div>
+    <div id="pad"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span><span class="knob"></span></div>
     <div class="tright">
       <button id="temote" type="button" tabindex="-1" aria-label="Emotes">😀</button>
       <div id="emote-pop" hidden></div>
@@ -18143,16 +18151,53 @@ function padSet(d) {
   const p = G.players[localIdx()]; if (!p || p.ai || p.remote) return;
   removeFrom(p.dirStack, 'T'); if (d) p.dirStack.push('T');
 }
-function padMove(e) {
-  const r = pad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-  const m = Math.hypot(dx, dy);
-  touchVec = m < 12 ? null : [dx / m, dy / m];
-  padSet(m < 12 ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+// Croix libre : elle apparaît là où le pouce se pose (moitié gauche de l'écran, hors boutons), et suit le pouce s'il va plus loin.
+// Au repos, elle reste à sa place en bas à gauche, en plus pâle.
+const joy = { id: null, cx: 0, cy: 0, rx: 0, ry: 0 };
+const JOY_R = 44;   // distance pouce ↔ centre au-delà de laquelle la croix suit le pouce
+function joyZone(e) {
+  if (!document.body.classList.contains('touch') || !inGame() || G.paused || !menuEl.hidden) return false;
+  if (e.target.closest && e.target.closest('button, a, input, select, textarea, .overlay, #emote-pop, #hud-b, #br-mini')) return false;
+  const w = window.innerWidth, h = window.innerHeight;
+  if (document.body.classList.contains('tport')) return e.clientX < w * 0.58 && e.clientY > h * 0.42;
+  return e.clientX < w * 0.48 && e.clientY > Math.min(h * 0.3, 110);
 }
-pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {} padMove(e); });
-pad.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') padMove(e); });
-pad.addEventListener('pointerup', () => padSet(null));
-pad.addEventListener('pointercancel', () => padSet(null));
+function joyShow() {
+  const k = pad.querySelector('.knob');
+  pad.style.transform = joy.id === null ? '' : `translate(${joy.cx - joy.rx}px,${joy.cy - joy.ry}px)`;
+  if (k) k.style.transform = joy.id === null ? '' : `translate(${joy.kx}px,${joy.ky}px)`;
+}
+function joyMove(x, y) {
+  let dx = x - joy.cx, dy = y - joy.cy, m = Math.hypot(dx, dy);
+  if (m > JOY_R) { joy.cx = x - dx / m * JOY_R; joy.cy = y - dy / m * JOY_R; dx = x - joy.cx; dy = y - joy.cy; m = JOY_R; }
+  joy.kx = dx; joy.ky = dy;
+  touchVec = m < 10 ? null : [dx / m, dy / m];
+  // un peu d'hystérésis : on garde la direction en cours tant que l'autre axe ne la dépasse pas nettement
+  const cur = touchDir, horiz = Math.abs(dx) > Math.abs(dy) * (cur === 'up' || cur === 'down' ? 1.25 : cur ? 0.8 : 1);
+  padSet(m < 10 ? null : horiz ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  joyShow();
+}
+function joyEnd(e) {
+  if (joy.id === null || (e && e.pointerId !== joy.id)) return;
+  joy.id = null; pad.classList.remove('live'); document.body.classList.remove('injoy'); padSet(null); joyShow();
+}
+document.addEventListener('pointerdown', e => {
+  if (joy.id !== null || e.pointerType === 'mouse' || !joyZone(e)) return;
+  e.preventDefault();
+  pad.style.transform = ''; const r = pad.getBoundingClientRect();
+  joy.id = e.pointerId; joy.rx = r.left + r.width / 2; joy.ry = r.top + r.height / 2;
+  // touché sur la croix elle-même : elle ne bouge pas ; ailleurs : elle vient sous le pouce
+  const onPad = Math.hypot(e.clientX - joy.rx, e.clientY - joy.ry) < r.width / 2;
+  joy.cx = onPad ? joy.rx : e.clientX; joy.cy = onPad ? joy.ry : e.clientY;
+  pad.classList.add('live'); document.body.classList.add('injoy');
+  joyMove(e.clientX, e.clientY);
+}, { passive: false });
+document.addEventListener('pointermove', e => { if (e.pointerId === joy.id) { e.preventDefault(); joyMove(e.clientX, e.clientY); } }, { passive: false });
+document.addEventListener('pointerup', joyEnd); document.addEventListener('pointercancel', joyEnd);
+addEventListener('blur', () => joyEnd());
+// iPhone : pas de zoom par pincement ni au double toucher pendant le jeu
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 // emotes au tactile : le bouton ouvre une petite rangée des emotes équipées
 $('#temote').addEventListener('pointerdown', e => {
   e.preventDefault(); const pop = $('#emote-pop');
@@ -19786,7 +19831,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { reportMatch, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
