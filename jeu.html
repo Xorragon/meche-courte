@@ -18154,7 +18154,8 @@ function padSet(d) {
 // Croix libre : elle apparaît là où le pouce se pose (moitié gauche de l'écran, hors boutons), et suit le pouce s'il va plus loin.
 // Au repos, elle reste à sa place en bas à gauche, en plus pâle.
 const joy = { id: null, cx: 0, cy: 0, rx: 0, ry: 0 };
-const JOY_R = 44;   // distance pouce ↔ centre au-delà de laquelle la croix suit le pouce
+const JOY_R = 48;   // distance pouce ↔ centre au-delà de laquelle la croix suit le pouce
+const JOY_DEAD = 24, JOY_KEEP = 14;   // zone morte : il faut glisser de 24 px pour partir ; on s'arrête en revenant à moins de 14 px
 function joyZone(e) {
   if (!document.body.classList.contains('touch') || !inGame() || G.paused || !menuEl.hidden) return false;
   if (e.target.closest && e.target.closest('button, a, input, select, textarea, .overlay, #emote-pop, #hud-b, #br-mini')) return false;
@@ -18171,10 +18172,11 @@ function joyMove(x, y) {
   let dx = x - joy.cx, dy = y - joy.cy, m = Math.hypot(dx, dy);
   if (m > JOY_R) { joy.cx = x - dx / m * JOY_R; joy.cy = y - dy / m * JOY_R; dx = x - joy.cx; dy = y - joy.cy; m = JOY_R; }
   joy.kx = dx; joy.ky = dy;
-  touchVec = m < 10 ? null : [dx / m, dy / m];
+  const still = m < (touchDir ? JOY_KEEP : JOY_DEAD);
+  touchVec = still ? null : [dx / m, dy / m];
   // un peu d'hystérésis : on garde la direction en cours tant que l'autre axe ne la dépasse pas nettement
   const cur = touchDir, horiz = Math.abs(dx) > Math.abs(dy) * (cur === 'up' || cur === 'down' ? 1.25 : cur ? 0.8 : 1);
-  padSet(m < 10 ? null : horiz ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  padSet(still ? null : horiz ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
   joyShow();
 }
 function joyEnd(e) {
@@ -18186,9 +18188,8 @@ document.addEventListener('pointerdown', e => {
   e.preventDefault();
   pad.style.transform = ''; const r = pad.getBoundingClientRect();
   joy.id = e.pointerId; joy.rx = r.left + r.width / 2; joy.ry = r.top + r.height / 2;
-  // touché sur la croix elle-même : elle ne bouge pas ; ailleurs : elle vient sous le pouce
-  const onPad = Math.hypot(e.clientX - joy.rx, e.clientY - joy.ry) < r.width / 2;
-  joy.cx = onPad ? joy.rx : e.clientX; joy.cy = onPad ? joy.ry : e.clientY;
+  // la croix vient toujours se centrer sous le pouce : poser le pouce ne fait pas bouger le perso
+  joy.cx = e.clientX; joy.cy = e.clientY;
   pad.classList.add('live'); document.body.classList.add('injoy');
   joyMove(e.clientX, e.clientY);
 }, { passive: false });
