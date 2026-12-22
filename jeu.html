@@ -121,6 +121,23 @@ body.hudmany .pts{font-size:13px}
 .icon-btns{display:flex;gap:6px;margin-top:3px}
 .ibtn.off{opacity:.55}
 .ibtn.tonly{display:none}
+.tonly2{display:none!important}
+body.touch .tonly2{display:inline-flex!important}
+body.touch:not(.haspad) #btn-keys2,body.touch:not(.haspad) #btn-rumble2{display:none}
+/* réglage des boutons tactiles */
+#tedit-bar{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 14px 10px;border-radius:14px;background:rgba(10,16,10,.9);border:1px solid rgba(255,207,90,.35);max-width:min(560px,calc(100vw - 20px));text-align:center;font-size:14px}
+#tedit-bar[hidden]{display:none}
+.ted-size{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.ted-size input{width:min(220px,40vw);accent-color:var(--ember)}
+.ted-size i{font-style:normal;min-width:44px;color:var(--gold)}
+.ted-btns{display:flex;gap:10px;align-items:center}
+.ted-btns .cta{font-size:18px;padding:7px 16px 9px}
+body.tedit #touch{z-index:61!important;pointer-events:none}
+body.tedit #touch .tctl{pointer-events:auto;outline:2px dashed rgba(243,229,192,.55);outline-offset:4px;cursor:grab}
+body.tedit #touch .tctl.sel{outline:3px solid var(--gold)}
+body.tedit #tspec{display:grid!important}
+body.tedit.tport #touch{position:relative}
+.tctl.tfree{position:fixed!important;margin:0!important;translate:-50% -50%}
 body.touch .ibtn.tonly{display:grid}
 body.touch.tzoom #btn-zoom{border-color:rgba(255,211,110,.6)}
 #fs-help{z-index:60}
@@ -158,7 +175,7 @@ body.br-mega .br-board,body.br-mega #br-mini{opacity:0}
 #touch{display:none;flex:none;width:min(100%,560px);justify-content:space-between;align-items:center;padding:0 6px}
 body.touch #touch{display:flex}
 #pad{position:relative;width:132px;height:132px;border-radius:50%;background:rgba(243,229,192,.07);border:2px solid rgba(243,229,192,.2);touch-action:none}
-#pad{transition:opacity .15s}
+#pad{transition:opacity .15s;flex:none}
 #pad.live{transition:none;background:rgba(243,229,192,.12);border-color:rgba(255,211,110,.5)}
 body.touch.injoy #pad:not(.live){opacity:.45}
 #pad .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(243,229,192,.22);border:2px solid rgba(243,229,192,.45);pointer-events:none}
@@ -244,9 +261,11 @@ body.tover .pip,body.tover.hudmany .pip{width:6px;height:6px}
 @media (max-width:720px){body.tland #tbomb{width:74px;height:74px}body.tland #tbomb canvas{width:44px;height:44px}body.tland #tstop{width:54px;height:54px;font-size:12px}body.tland #temote{width:40px;height:40px;font-size:18px}body.tland .tright{gap:6px 8px}}
 /* téléphone en hauteur : commandes plus grandes, et un conseil pour tourner l'écran */
 body.tport #touch{padding:0 4px 4px}
-body.tport #pad{width:148px;height:148px}
+body.tport #pad{width:132px;height:132px}
 body.tport #tbomb{width:104px;height:104px}
 body.tport #tstop{width:66px;height:66px}
+body.tport .tright{position:relative;gap:10px}
+body.tport #tspec{position:absolute;right:20px;bottom:calc(100% + 10px)}   /* au-dessus de la bombe : la rangée tient dans la largeur */
 #net-lost{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 22px;border-radius:16px;background:rgba(10,16,10,.92);border:1px solid rgba(255,207,90,.4);box-shadow:0 12px 30px rgba(0,0,0,.5);color:var(--parchment);font-size:15px;text-align:center}
 #net-lost[hidden]{display:none}
 #net-lost b{font-size:20px;color:var(--gold)}
@@ -1319,6 +1338,20 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   .home-play .mbtns{margin-top:10px}
   .mbtn{padding:10px 16px 9px}
   .mbtn b{font-size:19px}
+  /* écrans du jeu (pause, réglages, fins de manche…) sur un téléphone à l'horizontale */
+  .box{gap:4px}
+  .box h2{font-size:clamp(28px,10vh,42px)}
+  .box .row[style*="margin-top:24px"],.box .row[style*="margin-top:18px"]{margin-top:10px!important}
+  .box .row[style*="margin-top:12px"]{margin-top:6px!important}
+  .cta{font-size:22px;padding:10px 18px 12px;border-radius:12px;box-shadow:0 4px 0 #a3410f}
+  .ghost{font-size:15px;padding:9px 14px;border-radius:12px}
+  .ghost.tiny{font-size:13px;padding:7px 11px}
+  .rule{font-size:14px;line-height:1.35}
+  .keytable{margin:6px auto 4px}
+  .keytable th,.keytable td{padding:3px 6px}
+  .ab-cards{margin:6px 0;gap:10px}
+  .ab-card{gap:4px;padding:12px 10px 10px}
+  .ab-card span{font-size:12.5px;line-height:1.3}
 }
 /* téléphone à l'horizontale : l'accueil sur deux colonnes (jouer à gauche, ton artificier à droite) */
 @media (max-height:520px) and (min-width:640px){
@@ -1412,13 +1445,13 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
   <div id="touch" aria-hidden="true">
-    <div id="pad"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span><span class="knob"></span></div>
+    <div id="pad" class="tctl"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span><span class="knob"></span></div>
     <div class="tright">
-      <button id="temote" type="button" tabindex="-1" aria-label="Emotes">😀</button>
+      <button id="temote" class="tctl" type="button" tabindex="-1" aria-label="Emotes">😀</button>
       <div id="emote-pop" hidden></div>
-      <button id="tstop" type="button" tabindex="-1" aria-label="Arrêter la bombe poussée, ou garder appuyé pour lancer sa bombe">Stop</button>
-      <button id="tspec" type="button" tabindex="-1" aria-label="Coup spécial"></button>
-      <button id="tbomb" type="button" tabindex="-1"><canvas width="112" height="112"></canvas></button>
+      <button id="tstop" class="tctl" type="button" tabindex="-1" aria-label="Arrêter la bombe poussée, ou garder appuyé pour lancer sa bombe">Stop</button>
+      <button id="tspec" class="tctl" type="button" tabindex="-1" aria-label="Coup spécial"></button>
+      <button id="tbomb" class="tctl" type="button" tabindex="-1"><canvas width="112" height="112"></canvas></button>
     </div>
   </div>
 </div>
@@ -1649,6 +1682,11 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   </div>
 </div>
 
+<div id="tedit-bar" hidden>
+  <b>Déplace tes boutons, touche-en un pour changer sa taille</b>
+  <label class="ted-size"><span id="ted-name">Croix</span><input type="range" id="ted-scale" min="60" max="180" step="5" value="100"><i id="ted-val">100 %</i></label>
+  <div class="ted-btns"><button class="ghost tiny" type="button" id="ted-reset">Par défaut</button><button class="cta" type="button" id="ted-done">Terminé</button></div>
+</div>
 <div id="fs-help" class="overlay" hidden>
   <div class="box">
     <h2>Jouer en plein écran</h2>
@@ -1672,6 +1710,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     </div>
     <div class="row" style="margin-top:12px">
       <button class="ghost tiny" type="button" id="btn-keys2">Changer les touches</button>
+      <button class="ghost tiny tonly2" type="button" id="btn-tedit">🎮 Placer les boutons</button>
       <button class="ghost tiny rumble-btn" type="button" id="btn-rumble2" aria-pressed="true">Vibrations de la manette : activées</button>
       <button class="ghost tiny" type="button" id="btn-cam" hidden>Caméra : Réactive</button>
       <button class="ghost tiny" type="button" id="btn-freeze" hidden title="Si le jeu a eu des petits arrêts : copie ce rapport et envoie-le">Copier le rapport des saccades</button>
@@ -18160,13 +18199,16 @@ function joyZone(e) {
   if (!document.body.classList.contains('touch') || !inGame() || G.paused || !menuEl.hidden) return false;
   if (e.target.closest && e.target.closest('button, a, input, select, textarea, .overlay, #emote-pop, #hud-b, #br-mini')) return false;
   const w = window.innerWidth, h = window.innerHeight;
-  if (document.body.classList.contains('tport')) return e.clientX < w * 0.58 && e.clientY > h * 0.42;
-  return e.clientX < w * 0.48 && e.clientY > Math.min(h * 0.3, 110);
+  // la zone est du côté de l'écran où se trouve la croix (on peut la mettre à droite avec le réglage des boutons)
+  const pr = pad.getBoundingClientRect(), right = pr.width > 0 && pr.left + pr.width / 2 > w / 2;
+  const x = right ? w - e.clientX : e.clientX;
+  if (document.body.classList.contains('tport')) return x < w * 0.58 && e.clientY > h * 0.42;
+  return x < w * 0.48 && e.clientY > Math.min(h * 0.3, 110);
 }
 function joyShow() {
-  const k = pad.querySelector('.knob');
-  pad.style.transform = joy.id === null ? '' : `translate(${joy.cx - joy.rx}px,${joy.cy - joy.ry}px)`;
-  if (k) k.style.transform = joy.id === null ? '' : `translate(${joy.kx}px,${joy.ky}px)`;
+  const k = pad.querySelector('.knob'), sc = +pad.style.scale || 1;   // la croix peut être agrandie (réglage des boutons)
+  pad.style.transform = joy.id === null ? '' : `translate(${(joy.cx - joy.rx) / sc}px,${(joy.cy - joy.ry) / sc}px)`;
+  if (k) k.style.transform = joy.id === null ? '' : `translate(${joy.kx / sc}px,${joy.ky / sc}px)`;
 }
 function joyMove(x, y) {
   let dx = x - joy.cx, dy = y - joy.cy, m = Math.hypot(dx, dy);
@@ -18196,6 +18238,66 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => { if (e.pointerId === joy.id) { e.preventDefault(); joyMove(e.clientX, e.clientY); } }, { passive: false });
 document.addEventListener('pointerup', joyEnd); document.addEventListener('pointercancel', joyEnd);
 addEventListener('blur', () => joyEnd());
+/* ---------- Réglage des boutons tactiles : déplacer et agrandir (un réglage pour l'horizontale, un pour la hauteur) ---------- */
+const TCTL = { pad: 'Croix', tbomb: 'Bombe', tstop: 'Stop', temote: 'Emotes', tspec: 'Coup spécial' };
+const tlayKey = () => document.body.classList.contains('tport') ? 'P' : 'L';
+function applyTlay() {
+  const L = (settings.tlay || {})[tlayKey()] || {}, on = document.body.classList.contains('touch');
+  for (const id in TCTL) {
+    const el = document.getElementById(id); if (!el) continue;
+    const v = on && L[id];
+    el.classList.toggle('tfree', !!(v && v.x != null));
+    el.style.left = v && v.x != null ? (v.x * innerWidth) + 'px' : '';
+    el.style.top = v && v.x != null ? (v.y * innerHeight) + 'px' : '';
+    el.style.scale = v && v.s && v.s !== 1 ? v.s : '';
+  }
+}
+let tedSel = 'pad', tedDrag = null;
+function tedPick(id) {
+  tedSel = id;
+  for (const k in TCTL) document.getElementById(k).classList.toggle('sel', k === id);
+  const v = ((settings.tlay || {})[tlayKey()] || {})[id] || {}, pc = Math.round((v.s || 1) * 100);
+  $('#ted-name').textContent = TCTL[id]; $('#ted-scale').value = pc; $('#ted-val').textContent = pc + ' %';
+}
+function tedSet(id, f) {
+  const all = settings.tlay || (settings.tlay = {}), L = all[tlayKey()] || (all[tlayKey()] = {});
+  L[id] = Object.assign(L[id] || {}, f); applyTlay();
+}
+function tedOpen() {
+  pauseEl.hidden = true; document.body.classList.add('tedit'); $('#tedit-bar').hidden = false;
+  $('#emote-pop').hidden = true; tedPick('pad');
+}
+function tedClose() {
+  document.body.classList.remove('tedit'); $('#tedit-bar').hidden = true;
+  for (const k in TCTL) document.getElementById(k).classList.remove('sel');
+  saveSettings(); pauseEl.hidden = false;
+}
+$('#btn-tedit').addEventListener('click', tedOpen);
+// au toucher, on réagit dès que le doigt se lève (un clic peut se perdre juste après un glisser)
+const tedBtn = (sel, fn) => { let t = 0; const el = $(sel); el.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { t = Date.now(); fn(); } }); el.addEventListener('click', () => { if (Date.now() - t > 600) fn(); }); };
+tedBtn('#ted-done', tedClose);
+tedBtn('#ted-reset', () => { if (settings.tlay) delete settings.tlay[tlayKey()]; applyTlay(); tedPick(tedSel); });
+$('#ted-scale').addEventListener('input', e => { const v = +e.target.value; $('#ted-val').textContent = v + ' %'; tedSet(tedSel, { s: v / 100 }); });
+// en mode réglage, les boutons se déplacent au lieu de jouer (écouteurs en capture : ils passent avant ceux des boutons)
+document.addEventListener('pointerdown', e => {
+  if (!document.body.classList.contains('tedit')) return;
+  const el = e.target.closest && e.target.closest('.tctl'); if (!el) return;
+  e.preventDefault(); e.stopPropagation(); tedPick(el.id);
+  const r = el.getBoundingClientRect();
+  tedDrag = { id: el.id, pid: e.pointerId, ox: e.clientX - (r.left + r.width / 2), oy: e.clientY - (r.top + r.height / 2) };
+  // au premier déplacement, tous les boutons sont figés là où ils sont (sinon les autres glisseraient pour prendre sa place)
+  const fix = [];
+  for (const k in TCTL) { const o = document.getElementById(k), q = o.getBoundingClientRect(); if (!o.classList.contains('tfree') && q.width) fix.push([k, q]); }
+  for (const [k, q] of fix) tedSet(k, { x: (q.left + q.width / 2) / innerWidth, y: (q.top + q.height / 2) / innerHeight });
+}, { capture: true, passive: false });
+document.addEventListener('pointermove', e => {
+  if (!tedDrag || e.pointerId !== tedDrag.pid) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = document.getElementById(tedDrag.id), r = el.getBoundingClientRect(), hw = r.width / 2, hh = r.height / 2;
+  const x = clamp(e.clientX - tedDrag.ox, hw + 4, innerWidth - hw - 4), y = clamp(e.clientY - tedDrag.oy, hh + 4, innerHeight - hh - 4);
+  tedSet(tedDrag.id, { x: x / innerWidth, y: y / innerHeight });
+}, { capture: true, passive: false });
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, e => { if (tedDrag && e.pointerId === tedDrag.pid) { tedDrag = null; e.stopPropagation(); } }, true);
 // iPhone : pas de zoom par pincement ni au double toucher pendant le jeu
 for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
@@ -19549,7 +19651,7 @@ function padStatus() {
   try { names = [...navigator.getGamepads()].filter(g => g && g.connected).map(g => g.id.replace(/\s*\(.*$/, '').trim() || 'Manette'); } catch (e) {}
   el.textContent = names.length ? `Manette${names.length > 1 ? 's' : ''} détectée${names.length > 1 ? 's' : ''} : ${names.join(', ')}.` : "Branche une manette et appuie sur un bouton pour qu'elle soit détectée.";
 }
-window.addEventListener('gamepadconnected', () => { Sfx.init(); padStatus(); renderKeyHelp(); });
+window.addEventListener('gamepadconnected', () => { document.body.classList.add('haspad'); Sfx.init(); padStatus(); renderKeyHelp(); });
 document.getElementById('btn-cam').addEventListener('click', cycleCam);
 function syncRumble() {
   document.querySelectorAll('.rumble-btn').forEach(b => {
@@ -19682,6 +19784,7 @@ function resize() {
   const s = Math.max(0.25, Math.min(aw / W, ah / H));
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  applyTlay();
   if (over) document.documentElement.style.setProperty('--side-w', Math.max(108, Math.floor((window.innerWidth - cw) / 2) - 2) + 'px');   // les infos tiennent dans les bandes libres sur les côtés
   const dpr = renderScale();
   canvas.width = Math.max(1, Math.round(cw * dpr)); canvas.height = Math.max(1, Math.round(ch * dpr));
