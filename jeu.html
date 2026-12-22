@@ -15560,7 +15560,7 @@ async function loadTwBoard(st, body, tok) {
 // v : valeur par niveau ; cd : recharge par niveau (coups spéciaux)
 const TW_BOOSTS = [
   { k: 'shield', ico: '🛡️', name: 'Bouclier', kind: 'def', rar: 1, v: [1, 2, 3], t: v => v > 1 ? `Encaisse ${v} coups` : 'Encaisse 1 coup' },
-  { k: 'start', ico: '✨', name: 'Entrée protégée', kind: 'def', rar: 1, v: [4, 6, 8], t: v => `${v} s d'invulnérabilité au début de l'étage` },
+  // Entrée protégée (invulnérable au début) retirée le 2026-12-22 (le joueur : « il sert à rien ») ; une ancienne 'start' est ignorée
   { k: 'slow', ico: '💧', name: 'Mèches humides', kind: 'def', rar: 1, v: [35, 55, 75], t: v => `Les bombes ennemies sautent ${v} % plus tard` },
   { k: 'pass', ico: '👻', name: 'Passe-caisse', kind: 'def', rar: 1, v: [5, 3, 1], t: v => `Traverse une caisse, puis recharge ${v} s` },
   { k: 'flair', ico: '👁️', name: 'Flair', kind: 'def', rar: 1, v: [1], t: () => 'Montre jusqu\'où iront les flammes de chaque bombe' },
@@ -15894,7 +15894,6 @@ function bpOn() { return !!(NET.exp && (NET.role === 'host' || NET.role === 'gue
 function boostsOn() { return !!((G.camp && G.camp.itw) || bpOn()); }
 // textes des cartes en ligne (« par manche », « les autres joueurs »)
 const BP_TXT = {
-  start: v => `${v} s d'invulnérabilité au début de la manche`,
   slow: v => `Les bombes des autres sautent ${v} % plus tard`,
   crate: v => `Pose une caisse devant toi, ${v} fois par manche`,
   invis: (v, cd) => `Tu deviens presque invisible pour les autres ${v} s. Recharge ${cd} s`,
