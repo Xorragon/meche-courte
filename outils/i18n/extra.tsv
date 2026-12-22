@@ -51,7 +51,7 @@ Mode admin ✓	Admin mode ✓
 Mode admin ✗	Admin mode ✗
 Cliquer pour repasser en mode admin	Click to switch back to admin mode
 Plumacho	Plumacho
-Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le six fois, et pousse-lui tes bombes dessus : double dégât !	Plumacho, the fire rooster, guards the path to the nest! He throws fire feathers, dives at you and rains embers. Blow him up six times, and kick your bombs into him: double damage!
+Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le huit fois, et pousse-lui tes bombes dessus : double dégât !	Plumacho, the fire rooster, guards the path to the nest! He throws fire feathers, dives at you and rains embers. Blow him up eight times, and kick your bombs into him: double damage!
 Plumes de feu !	Fire feathers!
 Piqué !	Dive!
 Pluie de braises !	Ember rain!
@@ -151,7 +151,6 @@ Classement : ton meilleur reste {0} ({1} sur {2})	Ranking: your best stays {0} (
 Le classement n'est pas joignable pour l'instant.	The ranking can't be reached right now.
 Temps tenu	Time survived
 Personne n'a encore de score.	Nobody has a score yet.
-Un gros coffre à la clé	A big chest is up for grabs
 Boss vaincu !	Boss defeated!
 Va chercher son coffre	Go grab its chest
 (en développement)	(in development)
@@ -367,27 +366,32 @@ Croix	D-pad
 Bombe	Bomb
 Stop	Stop
 Emotes	Emotes
-Coup spécial	Special move
 Par défaut	Default
 Terminé	Done
-Au feu !	Fire!
-L'incendie	The Fire
-Pimpona la pompière a besoin de toi : six chatons sont coincés dans des caisses, et le feu gagne de caisse en caisse ! Fais sauter leurs caisses pour les libérer avant que les flammes les atteignent. Une caisse en feu qu'on fait sauter s'éteint. Sauves-en 5 !	Pimpona the firefighter needs you: six kittens are stuck in crates, and the fire is spreading from crate to crate! Blow up their crates to free them before the flames reach them. A burning crate you blow up goes out. Save 5 of them!
-Libère {0} chatons avant que les flammes les atteignent	Free {0} kittens before the flames reach them
-À sauver : {0} chatons sur {1}	To save: {0} kittens out of {1}
-Chatons	Kittens
-Miaou !	Meow!
-miaou	meow
-Il s'enfuit !	It ran away!
-Sauvé ! {0}	Saved! {0}
-chatons sauvés	kittens saved
-chatons sauvés !	kittens saved!
-Pimpona te remercie	Pimpona thanks you
-Deux chatons se sont enfuis	Two kittens ran away
-Tu as sauvé {0} chatons sur {1} : Pimpona te remercie !	You saved {0} kittens out of {1}: Pimpona thanks you!
-Deux chatons se sont enfuis, effrayés par les flammes. Libère d'abord ceux dont la caisse brûle, et fais sauter les caisses en feu pour arrêter l'incendie.	Two kittens ran away, scared by the flames. Free the ones whose crate is burning first, and blow up burning crates to stop the fire.
-Le temps est écoulé : {0} chaton{1} sauvé{2} sur {3}.	Time's up: {0} kitten{1} saved out of {3}.
 ordis niv. {0}	bots lv. {0}
 Ordi niv. {0}	Bot lv. {0}
 Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de {0} cases et l'étourdit {1} s. Recharge {2} s	The cork flies ahead: it kicks the bomb it hits, or knocks an opponent back {0} tiles and stuns them for {1} s. Recharge {2} s
 Étourdi !	Stunned!
+Pimpona, la pompière, n'aime pas qu'on joue avec le feu ! Son jet d'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.	Pimpona the firefighter doesn't like people playing with fire! Her water jet pushes back everything in its line, you and your bombs alike, and her water balloons soak your fuse. Hit her and she calls her fire truck: get out of the way! Blast her four times.
+Souffle-la 4 fois : son jet d'eau repousse tout, toi et tes bombes	Blast her 4 times: her water jet pushes back everything, you and your bombs
+Jet d'eau	Water jet
+Grande échelle	Big ladder
+Bombes à eau	Water balloons
+Coup de hache	Axe swing
+Pin-pon !	Nee-naw!
+Mèche mouillée !	Soaked fuse!
+Renvoyée !	Sent back!
+Repoussé !	Pushed back!
+Dégagez !	Clear the way!
+Pschitt…	Psssht…
+Aïe !	Ouch!
+Elle appelle son camion !	She calls her truck!
+Elle ouvre les vannes : deux jets de suite !	She opens the valves: two jets in a row!
+Alerte maximale : deux camions !	Full alert: two trucks!
+Pimpona range sa lance : tu l'as épatée !	Pimpona puts her hose away: you amazed her!
+Pimpona avait encore {0} PV sur {1}.	Pimpona still had {0} HP out of {1}.
+Plumacho devient fou !	Plumacho goes crazy!
+{0} devient fou !	{0} goes crazy!
+Il court partout et lance ses sorts n'importe où : il peut même se toucher !	He runs everywhere and casts his spells at random: he can even hit himself!
+devenu fou	gone crazy
+Pluie de… oh non !	Rain of… oh no!

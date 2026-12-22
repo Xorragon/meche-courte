@@ -2197,7 +2197,7 @@ const CHARS = [
   { key: 'cocorico', name: 'Plumacho', camp: 5, campBy: 'Plumacho' },   // campagne 1, boss du défi 5
   { key: 'peintre', name: 'Gouachi', shop: 1 },
   { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (défi 10, avec Plumacho)
-  { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1, défi 7 (Au feu !)
+  { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1, défi 7
   // persos à code secret (code: true) : débloqués par un code de la fenêtre « Code secret » (empreinte dans SECRET_CODES)
   { key: 'sylve', name: 'Sylve', code: true, art: '' },
   { key: 'prospecteur', name: 'Prospecteur', code: true },
@@ -2315,7 +2315,6 @@ function allySafe(p, owner) {
   return false;
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
-const FIRE_SKIN = 81;  // icône du défi 7 de la campagne 1 (Au feu !) : une caisse en feu et un chaton
 const VOL_SKIN = 82;   // icône du volcan (campagne 1, défi 4)
 const GLB_SKIN = 83;   // icône du Glouboum (campagne 1, défi 2) : un monstre, pas un perso jouable
 const LAB_SKIN = 84;   // icône du labyrinthe (campagne 1, défi 4) : un labyrinthe et sa sortie dorée
@@ -2341,16 +2340,16 @@ const CAMP = [
   { name: 'Le volcan', desc: 'Le volcan se réveille : il crache des bombes de lave et des coulées brûlantes ! Cache-toi derrière les piliers et tiens une minute… mais méfie-toi, quelque chose dort au fond du cratère.',
     foe: VOL_SKIN, dname: 'Le volcan', volcano: true, wins: 1, noCrates: true, inset: 0, time: 60 },
   // défi 5 (2026-12-11) : Plumacho, boss (le battre le débloque)
-  { name: 'Plumacho', desc: 'Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le six fois, et pousse-lui tes bombes dessus : double dégât !',
-    foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Plumacho', boss: true, coq: true, hp: 6, allies: 0, wins: 1, crates: 0.4, time: 240 },
+  { name: 'Plumacho', desc: 'Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le huit fois, et pousse-lui tes bombes dessus : double dégât !',
+    foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Plumacho', boss: true, coq: true, hp: 8, allies: 0, wins: 1, crates: 0.4, time: 240 },
   { foe: Q_SKIN },
-  // défi 7 (2026-12-22) : Au feu ! des chatons coincés dans des caisses, le feu gagne de caisse en caisse (le réussir débloque Pimpona)
-  { name: 'Au feu !', desc: 'Pimpona la pompière a besoin de toi : six chatons sont coincés dans des caisses, et le feu gagne de caisse en caisse ! Fais sauter leurs caisses pour les libérer avant que les flammes les atteignent. Une caisse en feu qu\'on fait sauter s\'éteint. Sauves-en 5 !',
-    foe: FIRE_SKIN, dname: 'L\'incendie', fire: true, wins: 1, inset: 0, crates: 0.55, time: 150 },
+  // défi 7 (2026-12-22) : Pimpona, la pompière (remplace « Au feu ! », les chatons à sauver, jugé mauvais par le joueur le jour même)
+  { name: 'Pimpona', desc: 'Pimpona, la pompière, n\'aime pas qu\'on joue avec le feu ! Son jet d\'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.',
+    foe: CHARS.findIndex(ch => ch.key === 'pompiere'), lv: 4, ninja: true, duelist: 'pompier', wins: 1, crates: 0.35, time: 240 },
   { foe: Q_SKIN }, { foe: Q_SKIN },
   // défi 10 (2026-12-16) : Plumacho et Tizzia ensemble, dans le désert (débloque Tizzia et le décor Désert)
   { name: 'Plumacho et Tizzia', desc: 'Au bout du désert, le nid ! Plumacho et Tizzia, les deux phénix, t\'attendent ensemble. Souffle-les tous les deux… mais méfie-toi : Tizzia renaît une fois de ses cendres.',
-    foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Plumacho et Tizzia', dname: 'Plumacho et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 5, hp2: 4, allies: 0, wins: 1, crates: 0.35, time: 300 },
+    foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Plumacho et Tizzia', dname: 'Plumacho et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 7, hp2: 5, allies: 0, wins: 1, crates: 0.35, time: 300 },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
   { name: 'Premier duel', desc: 'Un ordi débutant t\'attend sur une petite arène. Idéal pour se faire la main.', foe: 4, lv: 2, inset: 2, wins: 2 },
   // le stand de tir est le défi 2 depuis le 2026-12-10 (il était le 4e ; la pluie de bombes et le deux contre deux passent 3e et 4e)
@@ -3087,7 +3086,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null; G.fi = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = []; G.teamsOn = false;
@@ -3199,11 +3198,11 @@ const Sfx = {
         case 'rain': this.tone('sine', 1400, 500, RAIN_FALL, 0.1); break;
         case 'thud': this.tone('sine', 95, 38, 0.3, 0.55); this.noise(0.18, 0.3, 900, 120); break;
         case 'sudden': this.tone('sawtooth', 220, 440, 0.45, 0.18); this.tone('sawtooth', 220, 440, 0.45, 0.18, 0.5); break;
-        case 'meow': this.tone('triangle', 820, 1250, 0.13, 0.12); this.tone('triangle', 1250, 640, 0.26, 0.11, 0.12); break;
-        case 'lost': this.tone('triangle', 700, 420, 0.3, 0.1); this.tone('triangle', 520, 300, 0.4, 0.1, 0.22); break;
-        case 'fwoosh': this.noise(0.4, 0.16, 500, 2600, 0, 'bandpass', 0.8); break;
-        case 'fizz': this.noise(0.45, 0.13, 6000, 2600, 0, 'highpass', 0.7); break;
-        case 'crumble': this.noise(0.35, 0.26, 900, 150); this.tone('sine', 130, 60, 0.25, 0.2); break;
+        case 'water': this.noise(1.15, 0.3, 1500, 2600, 0, 'bandpass', 0.6); this.noise(1.0, 0.12, 5200, 3000, 0, 'highpass', 0.7); break;
+        case 'splash': this.noise(0.28, 0.34, 2400, 350); this.tone('sine', 420, 130, 0.14, 0.14); break;
+        case 'fizz': this.noise(0.45, 0.16, 6000, 2600, 0, 'highpass', 0.7); break;
+        case 'siren': for (let i = 0; i < 4; i++) { const f = i % 2 ? 488 : 435; this.tone('square', f, f, 0.3, 0.09, i * 0.31); } break;
+        case 'truck': this.noise(1.3, 0.3, 260, 420); this.tone('sawtooth', 70, 95, 1.2, 0.16); this.tone('square', 435, 435, 0.4, 0.08); this.tone('square', 488, 488, 0.4, 0.08, 0.42); break;
         case 'match': [392, 523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, 0.24, 0.25, i * 0.12)); break;
       }
     } catch (e) {}
@@ -3309,7 +3308,7 @@ function newRound() {
   G.tg = campFlag('targets') ? tgtInit(G.camp) : null;
   { const tb = document.getElementById('btn-tip'); if (tb) tb.hidden = !G.tg; }
   for (const p of G.players) { resetPlayer(p); if (p.npc) npcReset(p); }
-  G.shur = []; G.cbFly = []; for (const p of G.players) { p.arFrost = 0; if (p.spMul && p.id === 0 && !campFlag('curse')) p.spMul = 1; } G.nj = campFlag('ninja') && G.players[1] ? njInit(G.players[1], campFlag('duelist') || 'ninja') : null;
+  G.shur = []; G.cbFly = []; for (const p of G.players) { p.arFrost = 0; p.wetT = 0; if (p.spMul && p.id === 0 && !campFlag('curse')) p.spMul = 1; } G.nj = campFlag('ninja') && G.players[1] ? njInit(G.players[1], campFlag('duelist') || 'ninja') : null;
   G.rf = campFlag('mirror') ? rfInit(G.camp) : null;
   G.cu = campFlag('curse') ? cuInit() : null;
   G.pb = campFlag('bridge') ? pbInit() : null;
@@ -3325,7 +3324,6 @@ function newRound() {
   G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
   G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
-  G.fi = campFlag('fire') ? fiInit() : null;   // campagne 1, défi 7
   if (G.camp && G.camp.itw) twApply();   // Tour infinie : bonus de départ et boosts
   if (!boostsOn()) document.body.classList.remove('has-spec');
   if (bpOn() && NET.role === 'host') bpNewRound();   // mode en ligne « Boosts » : choix du boost de la manche
@@ -3600,6 +3598,7 @@ function stopKicked(p) {
    ========================================================= */
 function placeBomb(p) {
   if (!p.alive || p.active >= p.maxBombs) return false;
+  if (p.wetT > G.t) { if (!(p.wetMsg > G.t)) { p.wetMsg = G.t + 0.9; njText(p, 'Mèche mouillée !', '#9fdcff', 14); } return false; }   // campagne 1, défi 7 : trempé par Pimpona
   const cx = Math.round(p.x), cy = Math.round(p.y), k = idx(cx, cy);
   if (G.bombAt[k] || (G.grid[k] !== EMPTY && !(G.grid[k] === CRATE && p.twPass && boostsOn()))) return false;   // Passe-caisse : on peut poser dans la caisse où l'on est (2026-12-22, demande du joueur)
   if (G.tg && p.id === 0) { if (G.tg.ammo <= 0) { if (!G.tg.emptyMsg) { G.tg.emptyMsg = true; xpToast('Plus de bombes !', true); } return false; } G.tg.ammo--; }
@@ -4463,8 +4462,8 @@ const NJ_DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1
 const faceOf = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
 function njInit(p, kind = 'ninja') {
   Object.assign(p, { ninja: true, god: true, spMul: kind === 'cowboy' ? 1.05 : 1.08, njCast: null });
-  const hp = kind === 'cowboy' ? CB_HP : kind === 'arcane' ? AR_HP : kind === 'reaper' ? RP_HP : kind === 'roller' ? RL_HP : kind === 'karate' ? KR_HP : NJ_HP;
-  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 3 : kind === 'arcane' ? 3.5 : kind === 'reaper' ? 3 : kind === 'roller' ? 4 : kind === 'karate' ? 4 : 7, shurCd: kind === 'cowboy' ? 3.5 : kind === 'arcane' ? 3 : kind === 'reaper' ? 2.4 : kind === 'roller' ? 3 : kind === 'karate' ? 3 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
+  const hp = kind === 'cowboy' ? CB_HP : kind === 'arcane' ? AR_HP : kind === 'reaper' ? RP_HP : kind === 'roller' ? RL_HP : kind === 'karate' ? KR_HP : kind === 'pompier' ? PP_HP : NJ_HP;
+  return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 3 : kind === 'arcane' ? 3.5 : kind === 'reaper' ? 3 : kind === 'roller' ? 4 : kind === 'karate' ? 4 : kind === 'pompier' ? 4.5 : 7, shurCd: kind === 'cowboy' ? 3.5 : kind === 'arcane' ? 3 : kind === 'reaper' ? 2.4 : kind === 'roller' ? 3 : kind === 'karate' ? 3 : kind === 'pompier' ? 2.5 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
 }
 /* ---------- Campagne 2, défi 2 : Rawlin (même moteur que Kagemi, G.nj.kind = 'cowboy') : coups de revolver en ligne
    (ils soufflent et font sauter les bombes), lasso qui te tire vers lui (suivi d'un tir rapide), dynamite, roulade d'esquive ;
@@ -4474,8 +4473,8 @@ const CB_ROLL_CD = [5, 4.3, 3.6, 2.8], CB_DYNA_T = 1.5, CB_LASSO_MAX = 7;
 const CB_NAMES = { shot: 'Coup de feu', lasso: 'Lasso', dyna: 'Dynamite', barrage: 'Barrage de dynamite', rain: 'Fusillade', breach: 'Place nette' };
 const CB_DUR = { shot: 0.42, lasso: 0.8, dyna: 0.75, barrage: 1.0, breach: 0.55 };
 const njKind = () => (G.nj && G.nj.kind) || 'ninja';
-const njName = () => njKind() === 'cowboy' ? 'Rawlin' : njKind() === 'arcane' ? 'Ozymar' : njKind() === 'reaper' ? 'Ombrax' : njKind() === 'roller' ? 'Riffa' : njKind() === 'karate' ? 'Dojiro' : 'Kagemi';
-const njNames = () => ({ cowboy: CB_NAMES, arcane: AR_NAMES, reaper: RP_NAMES, roller: RL_NAMES, karate: KR_NAMES })[njKind()] || NJ_NAMES;
+const njName = () => njKind() === 'cowboy' ? 'Rawlin' : njKind() === 'arcane' ? 'Ozymar' : njKind() === 'reaper' ? 'Ombrax' : njKind() === 'roller' ? 'Riffa' : njKind() === 'karate' ? 'Dojiro' : njKind() === 'pompier' ? 'Pimpona' : 'Kagemi';
+const njNames = () => ({ cowboy: CB_NAMES, arcane: AR_NAMES, reaper: RP_NAMES, roller: RL_NAMES, karate: KR_NAMES, pompier: PP_NAMES })[njKind()] || NJ_NAMES;
 const NJ_BASIC = { shur: 1, shot: 1, fire: 1, scythe: 1, note: 1, ki: 1 };   // attaque de base (pas de nom affiché)
 function cbChoose(p) {
   const nj = G.nj, me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), opts = [];
@@ -5200,8 +5199,332 @@ function drawKrGround(c, t) {
   c.restore();
 }
 
+/* ---------- Campagne 1, défi 7 : Pimpona, la pompière (2026-12-22 ; moteur de Kagemi, G.nj.kind = 'pompier'). 4 PV, elle réagit
+   tard aux explosions, comme Dojiro. « Jet d'eau » : alignée avec toi (ou avec une bombe), elle arrose toute la ligne jusqu'au
+   premier bloc : tout ce qui s'y trouve est repoussé, toi et les bombes, même celles qui arrivent sur elle ; il ne blesse pas,
+   et elle ne bouge plus pendant qu'elle arrose. « Bombes à eau » : elles mouillent ta mèche (pas de bombe pendant un moment) et
+   éteignent les bombes posées. « Grande échelle » : elle s'abat sur 4 cases devant elle (mortelle). « Pin-pon ! » : son camion
+   traverse l'arène sur ta ligne ou ta colonne (mortel), après chaque coup encaissé ; deux camions au dernier PV. ---------- */
+const PP_HP = 4;
+const PP_CD = [3.8, 3.4, 3.0, 2.7], PP_CAST_K = [1, 0.95, 0.9, 0.85], PP_JET_CD = [3.6, 3.2, 2.8, 2.5];
+const PP_JET_T = 1.1, PP_JET_V = 17, PP_PUSH = 6, PP_JET_BOMB = 3;   // durée, vitesse de l'eau, poussée du joueur, vitesse en plus des bombes (cases/s)
+const PP_WET_JET = 1.2, PP_WET = 2.5;   // mèche mouillée après le jet, après une bombe à eau
+const PP_LADDER = 4, PP_BAL_FLY = 1.0, PP_BALS = [3, 3, 4, 4], PP_TRUCK_V = 12, PP_TRUCK_HALF = 1.35;
+const PP_REACT = 0.7, PP_MISS = 0.3;
+const PP_NAMES = { jet: 'Jet d\'eau', echelle: 'Grande échelle', eau: 'Bombes à eau', smash: 'Coup de hache', truck: 'Pin-pon !' };
+const PP_DUR = { jet: 0.8, echelle: 0.95, eau: 0.7, smash: 0.6, truck: 1.3 };
+function ppState() { const nj = G.nj; if (!nj.pp) nj.pp = { hz: new Map(), jet: null, bal: [], trucks: [], pud: [], ladder: null, brk: null, react: null }; return nj.pp; }
+function ppWet(o, s) { if (!o.alive) return; if (!(o.wetT > G.t)) njText(o, 'Mèche mouillée !', '#9fdcff', 15); o.wetT = Math.max(o.wetT || 0, G.t + s); }
+function ppDrops(x, y, n, sp = 110) { for (let j = 0; j < n; j++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random() * 0.8); addP({ kind: 'spark', x: (x + 0.5) * T, y: (y + 0.5) * T, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 50, g: 260, life: 0.5, max: 0.5, size: 2.6, color: j % 3 ? '#8fd6ff' : '#e6f7ff' }); } }
+function ppSteam(x, y, n = 5) { for (let j = 0; j < n; j++) addP({ kind: 'smoke', x: (x + 0.5) * T + (Math.random() - 0.5) * 26, y: (y + 0.5) * T, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 40, life: 0.8, max: 0.8, size: 8, color: '225,235,240' }); }
+// déplacement : elle reste à 3 à 5 cases, voit tard les explosions et parfois pas du tout ; séparée de toi, elle va casser une caisse
+function ppThink(p) {
+  const R = ppState(), D = computeDanger(null), t = D.S[idx(Math.round(p.x), Math.round(p.y))];
+  if (t === Infinity) {
+    R.react = null;
+    const me = G.players[0]; R.brk = me.alive ? duoBreakTarget(p, D) : null;
+    if (R.brk) setPath(p, R.brk.path, Math.round(p.x), Math.round(p.y)); else if (G.t - (R.lineT || 0) > 6) njThink(p, 1, 3); else njThink(p, 3, 5);   // 6 s sans pouvoir s'aligner : elle s'approche
+    return;
+  }
+  if (R.react === null) R.react = Math.random() >= PP_MISS;
+  if (!R.react || t > PP_REACT) { if (!R.react) { p.ai.path = []; p.moving = false; } return; }
+  njThink(p, 3, 5);
+}
+// le jet vise le joueur ; sinon une bombe posée à 4 cases ou moins, sur sa ligne
+function ppAim(p) {
+  const d = njAim(p); if (d) return d;
+  const sx = Math.round(p.x), sy = Math.round(p.y);
+  for (const b of G.bombs) { if (b.mdx || b.mdy || Math.abs(b.x - sx) + Math.abs(b.y - sy) > 4) continue; const l = njLine(sx, sy, b.x, b.y); if (l && !bombBlocked(b.x + l[0], b.y + l[1], b, true)) return l; }
+  return null;
+}
+// les cases de l'échelle : 4 devant elle, par-dessus les caisses, jusqu'au premier mur ou pilier
+function ppLadderCells(x, y, dx, dy) {
+  const out = [];
+  for (let s = 1; s <= PP_LADDER; s++) { const cx = x + dx * s, cy = y + dy * s; if (cx < 1 || cy < 1 || cx > COLS - 2 || cy > ROWS - 2) break; const g = G.grid[idx(cx, cy)]; if (g !== EMPTY && g !== CRATE) break; out.push(idx(cx, cy)); }
+  return out;
+}
+// ligne (ou colonne) du camion : celle du joueur ; jamais celle de Pimpona. Les rangées et colonnes impaires n'ont pas de pilier
+function ppLanes(p, two) {
+  const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), mx = clamp(Math.round(me.x), 1, COLS - 2), my = clamp(Math.round(me.y), 1, ROWS - 2);
+  const odd = (v, max, no) => (v % 2 && v !== no ? v : [v + 1, v - 1, v + 2, v - 2].find(q => q % 2 && q >= 1 && q <= max && q !== no));
+  const row = { row: true, at: odd(my, ROWS - 2, sy), dir: mx < COLS / 2 ? 1 : -1 }, col = { row: false, at: odd(mx, COLS - 2, sx), dir: 1 };
+  const rOk = row.at === my, cOk = col.at === mx;
+  if (two) return [row, col];
+  return [rOk && cOk ? (Math.random() < 0.6 ? row : col) : cOk ? col : row];
+}
+const ppTruckCast = p => ({ k: 'truck', dx: 0, dy: 1, lanes: ppLanes(p, G.nj.phase >= 3) });
+function ppChoose(p) {
+  const nj = G.nj, me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), n = Math.abs(sx - px) + Math.abs(sy - py), opts = [];
+  if (n >= 1 && n <= PP_LADDER && (sx === px || sy === py)) {
+    const dx = Math.sign(px - sx), dy = Math.sign(py - sy), cells = ppLadderCells(sx, sy, dx, dy);
+    if (cells.includes(idx(px, py))) opts.push([2.2, { k: 'echelle', dx, dy, cells }]);
+  }
+  opts.push([1, { k: 'eau' }]);
+  if (nj.phase >= 2 && !ppState().trucks.length) opts.push([0.8, null]);
+  let r = Math.random() * opts.reduce((a, o) => a + o[0], 0);
+  for (const o of opts) { r -= o[0]; if (r <= 0) return o[1] || ppTruckCast(p); }
+  return { k: 'eau' };
+}
+function ppFire(p, c) {
+  const nj = G.nj, R = ppState(), P = Math.min(nj.phase, 3), me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y);
+  if (c.k === 'jet') { R.jet = { x: sx, y: sy, dx: c.dx, dy: c.dy, t: 0, len: 0, second: c.second }; Sfx.play('water'); return; }
+  if (c.k === 'smash') {
+    const k = idx(c.tx, c.ty);
+    if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', c.tx, c.ty); Sfx.play('kick'); if (!reduceMotion) G.shake = Math.max(G.shake, 2.5); njText(p, 'Dégagez !', '#ffd0b0', 14); }
+    R.brk = null; return;
+  }
+  nj.cd = PP_CD[P] * (0.85 + Math.random() * 0.3); nj.shurCd = Math.max(nj.shurCd, 0.9);
+  if (c.k === 'echelle') {
+    R.ladder = { x: sx, y: sy, dx: c.dx, dy: c.dy, n: c.cells.length, t: 0 };
+    for (const k of c.cells) {
+      R.hz.set(k, 0.25);
+      if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', k % COLS, (k / COLS) | 0); }
+      const b = G.bombAt[k]; if (b) b.timer = Math.min(b.timer, 0);
+      njPuff(k % COLS, (k / COLS) | 0, 3);
+    }
+    Sfx.play('thud'); if (!reduceMotion) G.shake = Math.max(G.shake, 5);
+    return;
+  }
+  if (c.k === 'eau') {
+    // la première sur toi, les autres autour ; jamais deux fois la même case
+    const seen = new Set(), n = PP_BALS[P];
+    for (let i = 0, tries = 0; i < n && tries < 40; tries++) {
+      const f = i === 0 ? njFreeNear(Math.round(me.x), Math.round(me.y), 1) : njFreeNear(Math.round(me.x) + ((Math.random() * 7) | 0) - 3, Math.round(me.y) + ((Math.random() * 7) | 0) - 3, 1);
+      if (!f || seen.has(idx(f[0], f[1]))) { if (i === 0) i++; continue; }
+      seen.add(idx(f[0], f[1])); R.bal.push({ x0: p.x, y0: p.y, x: f[0], y: f[1], t: -0.12 * i }); i++;
+    }
+    Sfx.play('throw'); return;
+  }
+  if (c.k === 'truck') {
+    c.lanes.forEach((l, i) => R.trucks.push({ ...l, wait: i * 0.8, pos: l.dir > 0 ? -2.5 : (l.row ? COLS : ROWS) + 1.5, siren: 0 }));
+    nj.cd = Math.max(nj.cd, 2.4); nj.shurCd = Math.max(nj.shurCd, 1.8);
+  }
+}
+// l'eau : elle avance jusqu'au premier bloc, éteint les flammes, repousse les bombes et le joueur
+function ppJetTick(p, dt) {
+  const nj = G.nj, R = ppState(), J = R.jet, me = G.players[0], P = Math.min(nj.phase, 3);
+  J.t += dt; p.moving = false; p.x = J.x; p.y = J.y; p.face = faceOf(J.dx, J.dy);
+  const ray = njRay(J.x, J.y, J.dx, J.dy); J.len = Math.min(ray.length, J.len + PP_JET_V * dt); J.full = J.len >= ray.length;
+  const inJet = (x, y, w) => { const a = (x - J.x) * J.dx + (y - J.y) * J.dy, q = Math.abs((x - J.x) * J.dy) + Math.abs((y - J.y) * J.dx); return a > 0.3 && a <= J.len + 0.3 && q <= w; };
+  for (let s = 0; s < Math.floor(J.len); s++) { const [x, y] = ray[s], k = idx(x, y); if (G.flameT[k] > 0) { G.flameT[k] = 0; G.flameBits[k] = 0; ppSteam(x, y, 3); } }
+  for (const b of G.bombs) {
+    if (!inJet(b.x + b.mdx * b.prog, b.y + b.mdy * b.prog, 0.4)) continue;
+    if (!b.mdx && !b.mdy) {
+      if (bombBlocked(b.x + J.dx, b.y + J.dy, b)) continue;
+      b.mdx = J.dx; b.mdy = J.dy; b.prog = 0; b.stopReq = false; b.passers.clear(); b.kickBy = undefined; fx('kick', b.x, b.y, J.dx, J.dy);
+    } else if (b.mdx === -J.dx && b.mdy === -J.dy) {   // elle arrivait sur Pimpona : demi-tour
+      b.x += b.mdx; b.y += b.mdy; b.mdx = J.dx; b.mdy = J.dy; b.prog = 1 - b.prog; b.stopReq = false; b.kickBy = undefined; njText({ x: b.x, y: b.y }, 'Renvoyée !', '#9fdcff', 14);
+    } else if (b.mdx === J.dx && b.mdy === J.dy) b.prog = Math.min(0.98, b.prog + PP_JET_BOMB * dt);
+  }
+  rebuildBombAt();
+  if (me.alive && inJet(me.x, me.y, 0.3)) {
+    if (!J.hit) { J.hit = true; njText(me, 'Repoussé !', '#9fdcff', 16); }
+    const kick = me.kick, thr = me.throw; me.kick = me.throw = false;   // poussé contre une bombe : il ne la lance pas
+    tryMove(me, J.dx ? 'x' : 'y', J.dx || J.dy, PP_PUSH * dt);
+    me.kick = kick; me.throw = thr;
+    me.wetT = Math.max(me.wetT || 0, G.t + PP_WET_JET);
+    if (Math.random() < dt * 40) ppDrops(me.x, me.y - 0.2, 2);
+  }
+  // éclaboussures au bout du jet
+  if (Math.random() < dt * 60) ppDrops(J.x + J.dx * (J.len + 0.3), J.y + J.dy * (J.len + 0.3), 2, 90);
+  if (J.t < PP_JET_T) return;
+  for (let s = 1; s <= J.len; s += 2) R.pud.push({ x: J.x + J.dx * s, y: J.y + J.dy * s, t: 0, r: 0.8 });
+  R.jet = null; p.ai.cd = 0; nj.shurCd = PP_JET_CD[P] * (0.85 + Math.random() * 0.3); nj.cd = Math.max(nj.cd, 0.8);
+  // à partir de 2 PV : un deuxième jet, plus vite, si tu es encore aligné
+  if (P >= 2 && !J.second) { const d = njAim(p); if (d) njStartCast(p, { k: 'jet', dx: d[0], dy: d[1], second: true }, 0.55); }
+}
+function ppSplash(R, b) {
+  const me = G.players[0], near = (x, y) => Math.abs(x - b.x) + Math.abs(y - b.y) < 1.4;
+  Sfx.play('splash'); ppDrops(b.x, b.y, 14, 150); R.pud.push({ x: b.x, y: b.y, t: 0, r: 1.25 });
+  if (me.alive && near(me.x, me.y)) ppWet(me, PP_WET);
+  for (let i = G.bombs.length - 1; i >= 0; i--) {
+    const o = G.bombs[i], x = o.x + o.mdx * o.prog, y = o.y + o.mdy * o.prog; if (!near(x, y)) continue;
+    G.bombs.splice(i, 1); o.owner.active = Math.max(0, (o.owner.active | 0) - 1); ppSteam(x, y, 8); Sfx.play('fizz'); njText({ x, y: y + 0.4 }, 'Pschitt…', '#d8eef8', 14);
+  }
+  for (const [dx, dy] of [[0, 0], ...NB]) { const k = idx(b.x + dx, b.y + dy); if (G.flameT[k] > 0) { G.flameT[k] = 0; G.flameBits[k] = 0; ppSteam(b.x + dx, b.y + dy, 3); } }
+  rebuildBombAt();
+}
+function ppTruckTick(p, dt) {
+  const R = ppState(), me = G.players[0];
+  for (let i = R.trucks.length - 1; i >= 0; i--) {
+    const q = R.trucks[i]; if (q.wait > 0) { q.wait -= dt; continue; }
+    if (!q.siren) { q.siren = 1; Sfx.play('truck'); }
+    q.pos += q.dir * PP_TRUCK_V * dt; if (!reduceMotion) G.shake = Math.max(G.shake, 2.2);
+    const at = o => Math.abs((q.row ? o.x : o.y) - q.pos) < PP_TRUCK_HALF && Math.abs((q.row ? o.y : o.x) - q.at) < 0.7;
+    const f = Math.round(q.pos + q.dir * PP_TRUCK_HALF), x = q.row ? f : q.at, y = q.row ? q.at : f;
+    if (x >= 1 && y >= 1 && x <= COLS - 2 && y <= ROWS - 2) { const k = idx(x, y); if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', x, y); } }
+    for (const b of G.bombs) if (at({ x: b.x + b.mdx * b.prog, y: b.y + b.mdy * b.prog })) b.timer = Math.min(b.timer, 0);
+    if (me.alive && at(me)) kill(me, p.id);
+    if (q.pos < -3 || q.pos > (q.row ? COLS : ROWS) + 3) R.trucks.splice(i, 1);
+  }
+}
+// à chaque image ; vrai : elle est occupée (elle arrose, ou commence à casser une caisse)
+function ppTick(p, dt) {
+  const nj = G.nj, R = ppState(), P = Math.min(nj.phase, 3), me = G.players[0];
+  p.spMul = 0.86 + 0.04 * P; if (!R.lineT || (p.njCast && (p.njCast.k === 'jet' || p.njCast.k === 'echelle')) || !me.alive) R.lineT = G.t;
+  for (const [k, t] of R.hz) { if (t - dt <= 0) { R.hz.delete(k); continue; } R.hz.set(k, t - dt); if (me.alive && idx(Math.round(me.x), Math.round(me.y)) === k) kill(me, p.id); }
+  for (let i = R.pud.length - 1; i >= 0; i--) if ((R.pud[i].t += dt) > 4) R.pud.splice(i, 1);
+  if (R.ladder && (R.ladder.t += dt) > 0.55) R.ladder = null;
+  for (let i = R.bal.length - 1; i >= 0; i--) { const b = R.bal[i]; if ((b.t += dt) >= PP_BAL_FLY) { R.bal.splice(i, 1); ppSplash(R, b); } }
+  ppTruckTick(p, dt);
+  if (nj.salto) { R.jet = null; return false; }
+  if (p.njCast) { if (p.njCast.k === 'truck' && !p.njCast.snd) { p.njCast.snd = true; Sfx.play('siren'); } return false; }
+  if (R.jet) { ppJetTick(p, dt); return true; }
+  const sx = Math.round(p.x), sy = Math.round(p.y), br = R.brk;
+  if (br && me.alive && Math.abs(p.x - sx) + Math.abs(p.y - sy) < 0.14 && br.stand === idx(sx, sy)) {
+    if (G.grid[br.crate] === CRATE && G.burn[br.crate] <= 0) { njStartCast(p, { k: 'smash', tx: br.crate % COLS, ty: (br.crate / COLS) | 0 }, PP_DUR.smash); return true; }
+    R.brk = null;
+  }
+  return false;
+}
+// au sol : flaques, ligne du jet, cases de l'échelle, cibles des bombes à eau, passage du camion
+function drawPpGround(c, t) {
+  const nj = G.nj, R = nj && nj.pp, p = nj && nj.p; if (!nj || nj.kind !== 'pompier') return;
+  c.save();
+  if (R) for (const q of R.pud) {
+    const a = Math.min(1, q.t * 8) * Math.min(1, (4 - q.t) / 1.5), x = (q.x + 0.5) * T, y = (q.y + 0.5) * T + 8, r = q.r * T * 0.5;
+    c.fillStyle = `rgba(70,150,215,${(0.38 * a).toFixed(3)})`; c.beginPath(); c.ellipse(x, y, r, r * 0.6, 0, 0, TAU); c.ellipse(x + r * 0.7, y + 5, r * 0.45, r * 0.26, 0.2, 0, TAU); c.fill();
+    c.fillStyle = `rgba(220,245,255,${(0.45 * a).toFixed(3)})`; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.2, r * 0.3, r * 0.1, -0.2, 0, TAU); c.fill();
+  }
+  if (!p.alive || G.phase !== 'play') { c.restore(); return; }
+  const cs = p.njCast, q = cs ? Math.min(1, cs.t / cs.dur) : 0, cell = (k, col) => { c.fillStyle = col; c.fillRect((k % COLS) * T + 3, ((k / COLS) | 0) * T + 3, T - 6, T - 6); };
+  if (cs && cs.k === 'jet') {
+    const r = njRay(Math.round(p.x), Math.round(p.y), cs.dx, cs.dy), a = 0.16 + 0.3 * q;
+    r.forEach(([x, y], i) => {
+      cell(idx(x, y), `rgba(60,160,255,${a.toFixed(3)})`);
+      const cx = (x + 0.5) * T, cy = (y + 0.5) * T, off = ((t * 2.2 - i * 0.25) % 1 + 1) % 1 * 12 - 6;   // chevrons : dans quel sens ça pousse
+      c.save(); c.translate(cx + cs.dx * off, cy + cs.dy * off); c.rotate(Math.atan2(cs.dy, cs.dx)); c.strokeStyle = `rgba(225,245,255,${(0.35 + 0.5 * q).toFixed(3)})`; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-5, -9); c.lineTo(5, 0); c.lineTo(-5, 9); c.stroke(); c.restore();
+    });
+  }
+  if (cs && cs.k === 'echelle') for (const k of cs.cells) cell(k, `rgba(255,50,25,${((0.18 + 0.4 * q) * (0.8 + 0.2 * Math.sin(t * 24))).toFixed(3)})`);
+  if (R) for (const [k] of R.hz) cell(k, 'rgba(255,225,190,.7)');
+  const lanes = [...(cs && cs.k === 'truck' ? cs.lanes : []), ...(R ? R.trucks : [])];
+  for (const l of lanes) {
+    const n = l.row ? COLS : ROWS, a = 0.2 + 0.2 * Math.abs(Math.sin(t * 8));
+    for (let i = 1; i < n - 1; i++) {
+      const x = l.row ? i : l.at, y = l.row ? l.at : i;
+      if (l.pos !== undefined && (i - l.pos) * l.dir < 0) continue;   // le camion est déjà passé
+      cell(idx(x, y), `rgba(255,40,25,${a.toFixed(3)})`);
+      const off = ((t * 1.8 - i * l.dir * 0.2) % 1 + 1) % 1 * 14 - 7;
+      c.save(); c.translate((x + 0.5) * T + (l.row ? l.dir * off : 0), (y + 0.5) * T + (l.row ? 0 : l.dir * off)); c.rotate(l.row ? (l.dir > 0 ? 0 : Math.PI) : Math.PI / 2); c.strokeStyle = 'rgba(255,225,190,.75)'; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-5, -9); c.lineTo(5, 0); c.lineTo(-5, 9); c.stroke(); c.restore();
+    }
+  }
+  if (R) for (const b of R.bal) {
+    if (b.t < 0) continue;
+    const k = b.t / PP_BAL_FLY, x = (b.x + 0.5) * T, y = (b.y + 0.5) * T;
+    c.fillStyle = `rgba(60,160,255,${(0.14 + 0.2 * k).toFixed(3)})`; for (const [dx, dy] of [[0, 0], ...NB]) { const g = G.grid[idx(b.x + dx, b.y + dy)]; if (g === EMPTY) c.fillRect((b.x + dx) * T + 3, (b.y + dy) * T + 3, T - 6, T - 6); }
+    c.strokeStyle = 'rgba(190,232,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, T * (0.62 - 0.32 * k), 0, TAU); c.stroke();
+  }
+  c.restore();
+}
+// l'échelle : un vrai mât à deux montants, dressé (up = 1) ou couché (up = 0) dans la direction (dx, dy)
+function drawPpLadder(c, x, y, dx, dy, L, up) {
+  const f = up * Math.PI / 2, gx = dx * L * Math.cos(f), gy = dy * L * Math.cos(f) - L * Math.sin(f) * 0.85, len = Math.hypot(gx, gy) || 1, w = 9;
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(gy, gx)); c.lineCap = 'round';
+  for (const [col, lw, rw] of [['#3a2a20', 7, 6], ['#d9dfe6', 3.6, 3]]) {
+    c.strokeStyle = col; c.lineWidth = rw; c.beginPath(); for (let s = 10; s < len; s += 15) { c.moveTo(s, -w); c.lineTo(s, w); } c.stroke();
+    c.lineWidth = lw; c.beginPath(); c.moveTo(0, -w); c.lineTo(len, -w); c.moveTo(0, w); c.lineTo(len, w); c.stroke();
+  }
+  c.fillStyle = '#e2261c'; c.strokeStyle = '#3a1410'; c.lineWidth = 2; rr(c, len - 7, -w - 4, 11, w * 2 + 8, 3); c.fill(); c.stroke();
+  c.restore();
+}
+// le camion de profil (vers la droite, retourné sinon) ; (x, y) = milieu, au niveau du sol
+function drawPpTruck(c, x, y, dir, t) {
+  const O = '#2a0f0c', blink = Math.floor(t * 9) % 2;
+  c.save(); c.translate(x, y); if (dir < 0) c.scale(-1, 1);
+  c.fillStyle = 'rgba(10,10,10,.35)'; ell(c, 0, 1, 70, 10); c.fill();
+  c.translate(0, Math.sin(t * 40) * 0.8);
+  c.lineWidth = 2.5; c.strokeStyle = O; c.lineJoin = 'round';
+  // caisse arrière et cabine
+  const g = c.createLinearGradient(0, -56, 0, -8); g.addColorStop(0, '#ff5a45'); g.addColorStop(0.5, '#e2261c'); g.addColorStop(1, '#a81410');
+  c.fillStyle = g; rr(c, -66, -50, 88, 42, 5); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(24, -8); c.lineTo(24, -56); c.lineTo(48, -56); c.quadraticCurveTo(56, -56, 59, -46); c.lineTo(65, -28); c.lineTo(65, -8); c.closePath(); c.fill(); c.stroke();
+  // rideaux métalliques, bande jaune, pare-brise
+  for (const sx of [-60, -33, -6]) { c.fillStyle = '#c3cad2'; rr(c, sx, -44, 23, 19, 2); c.fill(); c.stroke(); c.strokeStyle = 'rgba(70,80,92,.55)'; c.lineWidth = 1; for (let j = 1; j < 5; j++) { c.beginPath(); c.moveTo(sx + 2, -44 + j * 3.8); c.lineTo(sx + 21, -44 + j * 3.8); c.stroke(); } c.strokeStyle = O; c.lineWidth = 2.5; }
+  c.fillStyle = '#ffd23e'; c.fillRect(-65, -21, 86, 5); c.fillRect(25, -21, 39, 5);
+  c.fillStyle = '#bfeaff'; c.beginPath(); c.moveTo(39, -50); c.lineTo(48, -50); c.quadraticCurveTo(52, -50, 54, -43); c.lineTo(58, -30); c.lineTo(39, -30); c.closePath(); c.fill(); c.stroke(); rr(c, 27, -50, 9, 20, 2); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(43, -48); c.lineTo(47, -48); c.lineTo(44, -32); c.lineTo(41, -32); c.closePath(); c.fill();
+  // échelle sur le toit
+  c.save(); c.translate(-62, -55); c.strokeStyle = O; c.lineWidth = 9; c.beginPath(); c.moveTo(0, 0); c.lineTo(94, -5); c.stroke(); c.strokeStyle = '#d9dfe6'; c.lineWidth = 2; for (const o of [-2.6, 2.6]) { c.beginPath(); c.moveTo(0, o); c.lineTo(94, -5 + o); c.stroke(); } c.beginPath(); for (let s = 6; s < 92; s += 8) { c.moveTo(s, -2.6 - s * 0.053); c.lineTo(s, 2.6 - s * 0.053); } c.stroke(); c.restore();
+  // pare-chocs, phare, roues
+  c.fillStyle = '#dfe5ea'; c.strokeStyle = O; c.lineWidth = 2; rr(c, 58, -14, 12, 8, 2); c.fill(); c.stroke();
+  c.fillStyle = '#fff4b0'; c.beginPath(); c.arc(63, -22, 4, 0, TAU); c.fill(); c.stroke();
+  const lg = c.createLinearGradient(66, 0, 120, 0); lg.addColorStop(0, 'rgba(255,245,180,.5)'); lg.addColorStop(1, 'rgba(255,245,180,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(66, -24); c.lineTo(120, -36); c.lineTo(120, -2); c.lineTo(66, -18); c.closePath(); c.fill();
+  for (const wx of [-44, 42]) { c.fillStyle = '#1c1a1c'; c.beginPath(); c.arc(wx, -7, 11, 0, TAU); c.fill(); c.fillStyle = '#c9d0d6'; c.beginPath(); c.arc(wx, -7, 5.5, 0, TAU); c.fill(); c.save(); c.translate(wx, -7); c.rotate(t * 22); c.fillStyle = '#5a626a'; c.fillRect(-1.2, -5, 2.4, 10); c.fillRect(-5, -1.2, 10, 2.4); c.restore(); }
+  // gyrophares
+  for (const [gx, on] of [[34, blink], [46, !blink]]) ppBlue(c, gx, -60, on);
+  c.restore();
+}
+function ppBlue(c, x, y, on) {
+  c.fillStyle = on ? '#6fd0ff' : '#1f5fb0'; c.strokeStyle = '#0c2038'; c.lineWidth = 1.6; rr(c, x - 5, y - 5, 10, 8, 3); c.fill(); c.stroke();
+  if (!on) return; const g = c.createRadialGradient(x, y, 1, x, y, 30); g.addColorStop(0, 'rgba(120,205,255,.85)'); g.addColorStop(1, 'rgba(60,140,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 30, 0, TAU); c.fill();
+}
+// le camion de face, qui descend ; (x, y) = milieu de l'avant, au niveau du sol
+function drawPpTruckFront(c, x, y, t) {
+  const O = '#2a0f0c', blink = Math.floor(t * 9) % 2;
+  c.save(); c.translate(x, y); c.fillStyle = 'rgba(10,10,10,.35)'; rr(c, -26, -104, 52, 106, 8); c.fill();
+  c.translate(Math.sin(t * 40) * 0.7, 0); c.strokeStyle = O; c.lineWidth = 2.5;
+  c.fillStyle = '#1c1a1c'; rr(c, -25, -16, 10, 18, 3); c.fill(); rr(c, 15, -16, 10, 18, 3); c.fill();
+  // toit et échelle, vus de dessus
+  c.fillStyle = '#e2261c'; rr(c, -22, -118, 44, 80, 5); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-19, -115, 6, 72);
+  c.strokeStyle = O; c.lineWidth = 6; c.beginPath(); c.moveTo(-7, -114); c.lineTo(-7, -46); c.moveTo(7, -114); c.lineTo(7, -46); c.stroke();
+  c.strokeStyle = '#d9dfe6'; c.lineWidth = 3; c.beginPath(); c.moveTo(-7, -114); c.lineTo(-7, -46); c.moveTo(7, -114); c.lineTo(7, -46); for (let s = -108; s < -46; s += 10) { c.moveTo(-7, s); c.lineTo(7, s); } c.stroke();
+  // l'avant
+  c.strokeStyle = O; c.lineWidth = 2.5; const g = c.createLinearGradient(0, -44, 0, -4); g.addColorStop(0, '#ff5a45'); g.addColorStop(1, '#b81812'); c.fillStyle = g; rr(c, -24, -44, 48, 42, 6); c.fill(); c.stroke();
+  c.fillStyle = '#bfeaff'; rr(c, -19, -40, 38, 15, 4); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(-12, -38); c.lineTo(-6, -38); c.lineTo(-10, -27); c.lineTo(-16, -27); c.closePath(); c.fill();
+  c.fillStyle = '#ffd23e'; c.fillRect(-22, -22, 44, 4);
+  c.fillStyle = '#2a2c30'; rr(c, -9, -16, 18, 7, 2); c.fill();
+  c.fillStyle = '#fff4b0'; for (const lx of [-16, 16]) { c.beginPath(); c.arc(lx, -13, 4.4, 0, TAU); c.fill(); c.stroke(); }
+  c.fillStyle = '#dfe5ea'; rr(c, -25, -8, 50, 7, 3); c.fill(); c.stroke();
+  ppBlue(c, -13, -46, blink); ppBlue(c, 13, -46, !blink);
+  c.restore();
+}
+// par-dessus : le jet, l'échelle, les bombes à eau, le camion, la mèche mouillée du joueur
+function drawPpTop(c, t) {
+  const nj = G.nj, R = nj && nj.pp, p = nj && nj.p; if (!nj || nj.kind !== 'pompier') return;
+  const me = G.players[0];
+  if (me && me.alive && me.wetT > G.t) {   // gouttes et bombe barrée, le temps que la mèche sèche
+    const left = me.wetT - G.t, x = (me.x + 0.5) * T, y = (me.y + 0.5) * T;
+    c.save(); c.fillStyle = 'rgba(130,210,255,.9)'; for (let j = 0; j < 4; j++) { const q = (t * 1.6 + j * 0.27) % 1, dx = [-12, 11, -4, 6][j]; c.beginPath(); c.ellipse(x + dx, y - 26 + q * 34, 1.8, 3.2, 0, 0, TAU); c.fill(); }
+    const by = y - 58; c.fillStyle = 'rgba(12,28,44,.85)'; c.beginPath(); c.arc(x, by, 12, 0, TAU); c.fill(); c.strokeStyle = '#6fc8ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, by, 12, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, left / PP_WET)); c.stroke();
+    c.fillStyle = '#e8eef4'; c.beginPath(); c.arc(x - 0.5, by + 1.5, 5, 0, TAU); c.fill(); c.strokeStyle = '#e8eef4'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 2.5, by - 3); c.quadraticCurveTo(x + 5, by - 7, x + 7, by - 5); c.stroke(); c.strokeStyle = '#ff5a4a'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 7, by - 7); c.lineTo(x + 7, by + 7); c.stroke(); c.restore();
+  }
+  if (!p.alive || G.phase !== 'play') return;
+  const cs = p.njCast, px = (p.x + 0.5) * T, py = (p.y + 0.5) * T;
+  if (cs && cs.k === 'echelle') { const q = Math.min(1, cs.t / cs.dur); drawPpLadder(c, px, py + 6, cs.dx, cs.dy, cs.cells.length * T * (0.35 + 0.65 * Math.min(1, q * 1.3)), q < 0.88 ? 1 : 1 - (q - 0.88) / 0.12); }
+  if (R && R.ladder) { const L = R.ladder; c.save(); c.globalAlpha = Math.min(1, (0.55 - L.t) / 0.2); drawPpLadder(c, (L.x + 0.5) * T, (L.y + 0.5) * T + 6, L.dx, L.dy, L.n * T + 12, 0); c.restore(); }
+  if ((cs && cs.k === 'jet') || (R && R.jet)) ppJetDraw(c, p, R && R.jet, cs, t);
+  if (R) for (const b of R.bal) {
+    if (b.t < 0) continue;
+    const q = b.t / PP_BAL_FLY, x = (b.x0 + (b.x - b.x0) * q + 0.5) * T, y = (b.y0 + (b.y - b.y0) * q + 0.5) * T, h = Math.sin(q * Math.PI) * T * 2.2;
+    c.save(); c.fillStyle = 'rgba(10,20,30,.28)'; ell(c, x, y + 10, 9, 3.5); c.fill(); c.translate(x, y - h - 6); c.rotate(q * 5);
+    const g = c.createRadialGradient(-4, -5, 1, 0, 0, 13); g.addColorStop(0, '#e8f8ff'); g.addColorStop(0.35, '#6cc4ff'); g.addColorStop(1, '#1d6fc4'); c.fillStyle = g; c.strokeStyle = '#0f3560'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 11.5 + Math.sin(t * 20) * 0.8, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#1d6fc4'; c.beginPath(); c.moveTo(-4, -16); c.lineTo(4, -16); c.lineTo(0, -10); c.closePath(); c.fill(); c.stroke(); c.restore();
+  }
+  if (R) for (const q of R.trucks) { if (q.wait > 0) continue; if (q.row) drawPpTruck(c, (q.pos + 0.5) * T, (q.at + 0.5) * T + 20, q.dir, t); else drawPpTruckFront(c, (q.at + 0.5) * T, (q.pos + 0.5 + PP_TRUCK_HALF) * T, t); }
+}
+// la lance dans ses mains et l'eau qui en sort
+function ppJetDraw(c, p, J, cs, t) {
+  const dx = J ? J.dx : cs.dx, dy = J ? J.dy : cs.dy, x = (p.x + 0.5) * T, y = (p.y + 0.5) * T + (dy ? 0 : 2);
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(dy, dx));
+  if (J) {
+    const L = (J.len + 0.42) * T, x0 = 26, fade = Math.min(1, (PP_JET_T - J.t) / 0.15); c.globalAlpha = Math.max(0, fade);
+    const edge = (w, k) => { c.beginPath(); c.moveTo(x0, -4); for (let s = x0; s <= L; s += 8) c.lineTo(s, -(5 + (w - 5) * Math.min(1, (s - x0) / 60)) - Math.sin(s * 0.09 * k - t * 34) * 2.4); for (let s = L; s >= x0; s -= 8) c.lineTo(s, (5 + (w - 5) * Math.min(1, (s - x0) / 60)) + Math.sin(s * 0.08 * k - t * 31 + 2) * 2.4); c.closePath(); c.fill(); };
+    if (L > x0) {
+      c.fillStyle = 'rgba(40,125,215,.55)'; edge(19, 1); c.fillStyle = 'rgba(105,195,255,.8)'; edge(14, 1.3); c.fillStyle = 'rgba(225,246,255,.85)'; edge(6, 1.7);
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.2; c.lineCap = 'round'; c.setLineDash([16, 26]); for (const [o, v] of [[-9, 620], [1, 760], [9, 560]]) { c.lineDashOffset = -t * v; c.beginPath(); c.moveTo(x0 + 6, o); c.lineTo(L, o); c.stroke(); } c.setLineDash([]);
+      // gerbe d'écume au bout
+      for (let j = 0; j < 9; j++) { const a = j * 2.4 + t * 9, r = 5 + 5 * Math.abs(Math.sin(t * 17 + j * 1.7)); c.fillStyle = j % 2 ? 'rgba(255,255,255,.85)' : 'rgba(170,222,255,.85)'; c.beginPath(); c.arc(L - 4 + Math.cos(a) * 9, Math.sin(a) * 19, r, 0, TAU); c.fill(); }
+    }
+    c.globalAlpha = 1;
+  } else {   // elle se prépare : quelques gouttes tombent de la lance
+    const q = (t * 3) % 1; c.fillStyle = 'rgba(140,215,255,.9)'; c.beginPath(); c.arc(30 + q * 10, 0, 3 * (1 - q) + 1, 0, TAU); c.fill();
+  }
+  c.strokeStyle = '#2a1a10'; c.lineWidth = 2; c.fillStyle = '#d8a12c'; c.beginPath(); c.moveTo(8, -6); c.lineTo(20, -4); c.lineTo(29, -6); c.lineTo(29, 6); c.lineTo(20, 4); c.lineTo(8, 6); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#c8281e'; c.fillRect(12, -4.4, 4, 8.8);
+  c.restore();
+}
+
 // il prépare une technique (et n'est pas en plein saut) : c'est le seul moment où une bombe poussée le touche
-const njOpen = () => { const nj = G.nj; return !!(nj && nj.p.alive && nj.p.njCast && !nj.salto); };
+const njOpen = () => { const nj = G.nj; return !!(nj && nj.p.alive && (nj.p.njCast || (nj.pp && nj.pp.jet)) && !nj.salto); };
 const njAt = (x, y) => { const nj = G.nj, p = nj && nj.p; return !!(p && p.alive && !nj.salto && Math.abs(p.x - x) < 0.9 && Math.abs(p.y - y) < 0.9); };
 const cloneAt = (x, y) => G.nj ? G.players.find(o => o.clone && o.alive && Math.abs(o.x - x) < 0.9 && Math.abs(o.y - y) < 0.9) || null : null;
 // une bombe poussée est collée contre lui
@@ -5326,6 +5649,7 @@ function njTick(p, dt) {
   if (!nj.intro && nj.kind === 'arcane') { nj.intro = true; G.rageMsg = ['Ozymar', 'Souffle-le avec tes explosions : sa magie brûle, glace et piège le sol']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'roller') { nj.intro = true; G.rageMsg = ['Riffa', 'Souffle-la 2 fois : elle file vite sur ses rollers']; G.rageFlash = 2.4; }
   if (!nj.intro && nj.kind === 'karate') { nj.intro = true; G.rageMsg = ['Dojiro', 'Souffle-le 3 fois : ne laisse pas tes bombes collées à lui, il les renvoie !']; G.rageFlash = 2.6; }
+  if (!nj.intro && nj.kind === 'pompier') { nj.intro = true; G.rageMsg = ['Pimpona', 'Souffle-la 4 fois : son jet d\'eau repousse tout, toi et tes bombes']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'reaper') { nj.intro = true; G.rageMsg = ['Ombrax', 'Souffle-le 6 fois : sa faux revient, et il fauche tout ce qui l\'approche']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'cowboy') { nj.intro = true; G.rageMsg = ['Rawlin', 'Souffle-le avec tes explosions : gare à son lasso, à ses balles et à sa dynamite']; G.rageFlash = 2.6; }
   if (!nj.intro) { nj.intro = true; G.rageMsg = ['Kagemi', 'Souffle-le, ou pousse-lui une bombe dessus quand il prépare une technique']; G.rageFlash = 2.6; }
@@ -5335,19 +5659,20 @@ function njTick(p, dt) {
   if (nj.kind === 'reaper' && rpTick(p, dt)) return;
   if (nj.kind === 'roller' && rlTick(p, dt)) return;
   if (nj.kind === 'karate' && krTick(p, dt)) return;
+  if (nj.kind === 'pompier' && ppTick(p, dt)) return;
   if (nj.salto) { njSaltoTick(p, dt); return; }
   if (p.njCast) { p.moving = false; p.njCast.t += dt; if (p.njCast.t >= p.njCast.dur) njFire(p); return; }
   nj.cd -= dt; nj.shurCd -= dt;
   const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), off = Math.abs(p.x - sx) + Math.abs(p.y - sy);
   if (me.alive && off < 0.14 && !njPressed(p)) {
-    const cb = nj.kind === 'cowboy', ar = nj.kind === 'arcane', rp = nj.kind === 'reaper', rl = nj.kind === 'roller', kr = nj.kind === 'karate', DUR = cb ? CB_DUR : ar ? AR_DUR : rp ? RP_DUR : rl ? RL_DUR : kr ? KR_DUR : NJ_DUR, K = (cb ? CB_CAST_K : ar ? AR_CAST_K : rp ? RP_CAST_K : rl ? RL_CAST_K : kr ? KR_CAST_K : NJ_CAST_K)[Math.min(nj.phase, rl ? 1 : kr ? 2 : 9)];
-    let c = nj.cd <= 0 ? (cb ? cbChoose(p) : ar ? arChoose(p) : rp ? rpChoose(p) : rl ? rlChoose(p) : kr ? krChoose(p) : njChoose(p)) : null;
+    const cb = nj.kind === 'cowboy', ar = nj.kind === 'arcane', rp = nj.kind === 'reaper', rl = nj.kind === 'roller', kr = nj.kind === 'karate', pp = nj.kind === 'pompier', DUR = cb ? CB_DUR : ar ? AR_DUR : rp ? RP_DUR : rl ? RL_DUR : kr ? KR_DUR : pp ? PP_DUR : NJ_DUR, K = (cb ? CB_CAST_K : ar ? AR_CAST_K : rp ? RP_CAST_K : rl ? RL_CAST_K : kr ? KR_CAST_K : pp ? PP_CAST_K : NJ_CAST_K)[Math.min(nj.phase, rl ? 1 : kr ? 2 : 9)];
+    let c = nj.cd <= 0 ? (cb ? cbChoose(p) : ar ? arChoose(p) : rp ? rpChoose(p) : rl ? rlChoose(p) : kr ? krChoose(p) : pp ? ppChoose(p) : njChoose(p)) : null;
     if (nj.cd <= 0 && !c) nj.cd = 0.35;
     if (c) { njStartCast(p, c, DUR[c.k] * K); return; }
-    const sk = cb ? 'shot' : ar ? 'fire' : rp ? 'scythe' : rl ? 'note' : kr ? 'ki' : 'shur';
-    if (nj.shurCd <= 0) { const d = njAim(p); if (d) { njStartCast(p, { k: sk, dx: d[0], dy: d[1] }, DUR[sk] * K); return; } }
+    const sk = cb ? 'shot' : ar ? 'fire' : rp ? 'scythe' : rl ? 'note' : kr ? 'ki' : pp ? 'jet' : 'shur';
+    if (nj.shurCd <= 0) { const d = pp ? ppAim(p) : njAim(p); if (d) { njStartCast(p, { k: sk, dx: d[0], dy: d[1] }, DUR[sk] * K); return; } }
   }
-  p.ai.cd -= dt; if (p.ai.cd <= 0) { if (nj.kind === 'roller') rlThink(p); else if (nj.kind === 'karate') krThink(p); else njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
+  p.ai.cd -= dt; if (p.ai.cd <= 0) { if (nj.kind === 'roller') rlThink(p); else if (nj.kind === 'karate') krThink(p); else if (nj.kind === 'pompier') ppThink(p); else njThink(p, 3, 5); p.ai.cd = 0.2 + Math.random() * 0.1; }
   aiFollow(p, dt);
 }
 function njThrow(p, dx, dy) {
@@ -5361,6 +5686,7 @@ function njFire(p) {
   if (nj.kind === 'reaper') { rpFire(p, c); return; }
   if (nj.kind === 'roller') { rlFire(p, c); return; }
   if (nj.kind === 'karate') { krFire(p, c); return; }
+  if (nj.kind === 'pompier') { ppFire(p, c); return; }
   const sx = Math.round(p.x), sy = Math.round(p.y);
   if (c.k === 'shur') { njThrow(p, c.dx, c.dy); Sfx.play('shur'); nj.shurCd = [2.1, 1.8, 1.5][nj.phase] * (0.85 + Math.random() * 0.35); nj.cd = Math.max(nj.cd, 0.7); return; }
   nj.cd = NJ_CD[nj.phase] * (0.85 + Math.random() * 0.3);
@@ -5407,7 +5733,7 @@ function njSaltoTick(p, dt) {
   if (q < 1) return;
   p.x = s.x1; p.y = s.y1; G.nj.salto = null; p.ai.path = []; p.ai.cd = 0; njPuff(s.x1, s.y1, 6);
   // après un coup encaissé : une seule pluie de shurikens, sa préparation la plus longue
-  if (s.rain) njStartCast(p, { k: 'rain' }, 1.3);
+  if (s.rain) { if (njKind() === 'pompier') njStartCast(p, ppTruckCast(p), PP_DUR.truck); else njStartCast(p, { k: 'rain' }, 1.3); }
 }
 function njParry(b) {
   if (b.njP) return; b.njP = 1;
@@ -5439,7 +5765,7 @@ function njDamage(by) {
   njText(p, `Touché ! ${nj.hp} PV`, '#ffd166', 20);
   nj.phase = nj.max - nj.hp;
   // pas de bandeau au milieu de l'arène : la pluie de shurikens qui suit doit rester bien visible
-  addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 20, vx: 0, vy: -22, life: 1.6, max: 1.6, size: 15, color: '#e6d6ff', text: nj.kind === 'cowboy' ? ['', 'Il dégaine ses deux revolvers !', 'Il sort toute sa dynamite !', 'Il roule de plus en plus vite !'][nj.phase] : nj.kind === 'arcane' ? ['', 'Il trace des runes !', 'Ses orbes tourbillonnent !', 'Il fait pleuvoir des météores !'][nj.phase] : nj.kind === 'roller' ? ['', 'Dernier couplet : elle file encore plus vite !'][Math.min(nj.phase, 1)] : nj.kind === 'karate' ? ['', 'Ceinture marron : il frappe plus vite !', 'Ceinture noire : sa tornade part dans 8 directions !'][Math.min(nj.phase, 2)] : nj.kind === 'reaper' ? ['', 'Il marche dans les ombres !', 'L\'heure de la moisson !', 'Il marque sa proie !', 'Ses âmes s\'agitent !', 'Dernier souffle : deux faux à la fois !'][nj.phase] : nj.phase === 1 ? 'Il sort ses kunais !' : 'Il appelle son clone !' });
+  addP({ kind: 'text', x: (p.x + 0.5) * T, y: (p.y + 0.5) * T - 20, vx: 0, vy: -22, life: 1.6, max: 1.6, size: 15, color: '#e6d6ff', text: nj.kind === 'cowboy' ? ['', 'Il dégaine ses deux revolvers !', 'Il sort toute sa dynamite !', 'Il roule de plus en plus vite !'][nj.phase] : nj.kind === 'arcane' ? ['', 'Il trace des runes !', 'Ses orbes tourbillonnent !', 'Il fait pleuvoir des météores !'][nj.phase] : nj.kind === 'roller' ? ['', 'Dernier couplet : elle file encore plus vite !'][Math.min(nj.phase, 1)] : nj.kind === 'karate' ? ['', 'Ceinture marron : il frappe plus vite !', 'Ceinture noire : sa tornade part dans 8 directions !'][Math.min(nj.phase, 2)] : nj.kind === 'pompier' ? ['', 'Elle appelle son camion !', 'Elle ouvre les vannes : deux jets de suite !', 'Alerte maximale : deux camions !'][Math.min(nj.phase, 3)] : nj.kind === 'reaper' ? ['', 'Il marche dans les ombres !', 'L\'heure de la moisson !', 'Il marque sa proie !', 'Ses âmes s\'agitent !', 'Dernier souffle : deux faux à la fois !'][nj.phase] : nj.phase === 1 ? 'Il sort ses kunais !' : 'Il appelle son clone !' });
   // salto vers une case libre, à distance du joueur, puis la pluie de shurikens
   const me = G.players[0], sx = Math.round(p.x), sy = Math.round(p.y), px = Math.round(me.x), py = Math.round(me.y), D = computeDanger(null);
   let best = [sx, sy], bs = -1e9;
@@ -5479,6 +5805,14 @@ function njShurTick(dt) {
       if (!s.back && (gone || s.went >= s.max)) { s.back = true; s.dx = -s.dx; s.dy = -s.dy; s.x += s.dx * st; s.y += s.dy * st; s.ret = s.went; s.went = 0; gone = false; }
       else if (s.back && (gone || s.went >= s.ret)) { G.shur.splice(i, 1); continue; }
     }
+    if (gone && s.bounce > 0) {   // plume de Plumacho devenu fou : elle rebondit une fois, et peut lui revenir dessus
+      s.bounce--; s.back1 = true; s.x -= s.dx * st; s.y -= s.dy * st;
+      const hx = Math.round(s.x + Math.sign(Math.round(s.dx))), hy = Math.round(s.y + Math.sign(Math.round(s.dy))), wall = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || G.grid[idx(x, y)] !== EMPTY;
+      const fx1 = hx !== Math.round(s.x) && wall(hx, Math.round(s.y)), fy1 = hy !== Math.round(s.y) && wall(Math.round(s.x), hy);
+      if (fx1 || !fy1) s.dx = -s.dx; if (fy1 || !fx1) s.dy = -s.dy;
+      s.ang = Math.atan2(s.dy, s.dx); gone = false; Sfx.play('tink');
+    }
+    if (!gone && s.back1 && s.boss && Math.abs(s.boss.x - s.x) < 0.7 && Math.abs(s.boss.y - s.y) < 0.7 && coqSelf(s.boss)) gone = true;
     if (!gone && !s.noBomb) for (const b of G.bombs) {
       const bx = b.x + b.mdx * b.prog, by = b.y + b.mdy * b.prog;
       if (Math.abs(bx - s.x) < 0.5 && Math.abs(by - s.y) < 0.5) { b.timer = Math.min(b.timer, 0); gone = true; break; }
@@ -5552,9 +5886,9 @@ function drawNjTop(c, t) {
   if (!cs || G.nj.salto) return;
   const q = Math.min(1, cs.t / cs.dur), x = (p.x + 0.5) * T, y = (p.y + 0.5) * T - 4, R = T * 0.62;
   c.save();
-  c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 16); c.fillStyle = '#9b6bff'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.globalAlpha = 1;
+  c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 16); const pim = G.nj.kind === 'pompier'; c.fillStyle = pim ? '#3fa8ff' : '#9b6bff'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.globalAlpha = 1;
   c.lineWidth = 4; c.strokeStyle = 'rgba(20,10,35,.55)'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
-  c.strokeStyle = '#c9a6ff'; c.beginPath(); c.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke();
+  c.strokeStyle = pim ? '#a6dcff' : '#c9a6ff'; c.beginPath(); c.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * q); c.stroke();
   if (!NJ_BASIC[cs.k]) {
     c.font = '800 14px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineWidth = 4; c.strokeStyle = 'rgba(25,15,8,.85)'; const nm = njNames()[cs.k]; c.strokeText(nm, x, y - R - 12); c.fillStyle = '#e6d6ff'; c.fillText(nm, x, y - R - 12);
@@ -5589,7 +5923,7 @@ function drawNjBar(c, t) {
   c.fillText(njName() + (cs && NM[cs.k] && !NJ_BASIC[cs.k] ? ' · ' + NM[cs.k] : ''), x, y + 1);
   c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${Math.max(0, nj.hp)} / ${nj.max} PV`, x + w, y + 1); c.textAlign = 'left';
   const gw = (w - 4 * (nj.max - 1)) / nj.max;
-  for (let i = 0; i < nj.max; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : nj.kind === 'cowboy' ? '#e0a050' : nj.kind === 'arcane' ? '#d48bff' : nj.kind === 'reaper' ? '#7ff0dc' : nj.kind === 'roller' ? '#ff8ad0' : nj.kind === 'karate' ? '#ffb14a' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
+  for (let i = 0; i < nj.max; i++) { c.fillStyle = i < nj.hp ? (nj.hitT > 0 ? '#ffffff' : nj.kind === 'cowboy' ? '#e0a050' : nj.kind === 'arcane' ? '#d48bff' : nj.kind === 'reaper' ? '#7ff0dc' : nj.kind === 'roller' ? '#ff8ad0' : nj.kind === 'karate' ? '#ffb14a' : nj.kind === 'pompier' ? '#ff5a3c' : '#9b6bff') : '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
   if (G.sv && nj.svMax && nj.hp > 0) {   // Survivor : la jauge qui protège le PV en cours
     const i = nj.hp - 1, q = clamp(nj.sv / nj.svMax, 0, 1); c.fillStyle = '#2a1f3a'; rr(c, x + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill();
     if (q > 0) { c.fillStyle = nj.hitT > 0 ? '#ffffff' : '#ffd166'; rr(c, x + i * (gw + 4), y + 19, Math.max(11, gw * q), 11, 5.5); c.fill(); }
@@ -6503,14 +6837,31 @@ const bossNearest = (B, team) => team.slice().sort((a, b) => Math.hypot(a.x - B.
 function bossCrush(B) { for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - B.x) < 0.8 && Math.abs(p.y - B.y) < 0.8) kill(p, BOSS_ID); }
 function bossWarn(B, cells, dur, fire, delay, bolt, move) { if (cells.length) G.warn.push({ cells, t: -(delay || 0), dur, fire, by: B, bolt: !!bolt, move }); }
 /* ---------- Campagne 1, défi 5 : Plumacho, coq de feu (2026-12-11). Un boss (G.bosses, kind 'coq') sur l'arène classique,
-   seul contre toi, 6 PV, dessiné avec la planche du perso Plumacho en grand (×1,6 ; débloqué, on le joue à taille normale).
+   seul contre toi, 8 PV (6 avant le 2026-12-22), dessiné avec la planche du perso Plumacho en grand (×1,6 ; débloqué, on le joue à taille normale).
    Il marche sur toi en écrasant les caisses ; ses coups, lents et annoncés :
    - plumes de feu : 3 plumes en éventail (5 quand il se déchaîne), annoncées par des pointillés ;
    - piqué : il s'envole et fond en ligne droite sur toi, la ligne est annoncée, il laisse une traînée de feu ;
    - pluie de braises : des cases rouges autour de toi, qui s'embrasent.
-   À la moitié de ses PV, il se déchaîne (plus rapide). Tes explosions le touchent, une bombe poussée contre lui : double dégât. ---------- */
+   À la moitié de ses PV, il devient fou (B.mad, 2026-12-22, demande du joueur) : il court vite dans tous les sens, lance ses sorts
+   n'importe où, ses plumes rebondissent, et il se touche parfois lui-même (coqSelf, jamais son dernier PV). Tes explosions le touchent, une bombe poussée contre lui : double dégât. ---------- */
 const CQ_V = [1.7, 2.2], CQ_CAST = [3.2, 2.3], CQ_FEATHER_V = 5.5, CQ_DIVE_V = 11, CQ_SCALE = 1.6;
+const CQ_MAD_V = 3.5, CQ_MAD_CAST = 1.5, CQ_MAD_SELF = 0.25, CQ_SELF_CD = 12;   // fou : vitesse, temps entre deux sorts, part des pluies de braises sur sa propre tête, délai entre deux « Aïe ! »
 const coqSkin = () => CHARS.findIndex(ch => ch.key === 'cocorico');
+// fou : il file tout droit dans une direction au hasard (2 à 5 cases), puis en change ; demi-tour seulement s'il est coincé
+function coqMadPath(B) {
+  const bx = Math.round(B.x), by = Math.round(B.y), o = B.mdir || [0, 0];
+  for (const [dx, dy] of shuffled(NB).sort((a, b) => (a[0] === -o[0] && a[1] === -o[1] ? 1 : 0) - (b[0] === -o[0] && b[1] === -o[1] ? 1 : 0))) {
+    const L = []; for (const k of bossLine(bx, by, dx, dy, 2 + ((Math.random() * 4) | 0), true)) { if (G.bombAt[k]) break; L.push(k); }
+    if (L.length) { B.mdir = [dx, dy]; return L; }
+  }
+  return [];
+}
+// fou : il se prend un de ses propres sorts (-1 PV, mais jamais le dernier : c'est à toi de l'achever)
+function coqSelf(B) {
+  if (!B.alive || !B.mad || B.hp <= 1 || B.selfT > G.t) return false;
+  B.selfT = G.t + CQ_SELF_CD; bossDamage(1, null, B); njText({ x: B.x, y: B.y - 0.75 }, 'Aïe !', '#fff3c8', 20); B.path = []; B.dive = null; B.cast = 0.7; B.castDur = 0.7; B.spell = 'land';
+  return true;
+}
 function coqTick(B, dt, team) {
   B.hitT = Math.max(0, B.hitT - dt);
   if (!B.alive) { B.deadT += dt; return; }
@@ -6520,29 +6871,31 @@ function coqTick(B, dt, team) {
   if (B.wake > 0) { B.wake -= dt; return; }   // défi 10 : il attend un peu avant de foncer
   if (B.cast > 0) { B.cast -= dt; if (B.cast <= 0) B.pose = ''; return; }
   B.castT -= dt;
-  if (B.castT <= 0 && team.length) { coqCast(B, team); B.castT = CQ_CAST[B.rage ? 1 : 0] * (B.castK || 1) * (0.85 + Math.random() * 0.3); return; }
+  if (B.castT <= 0 && team.length) { coqCast(B, team); B.castT = B.mad ? CQ_MAD_CAST * (B.castK || 1) * (0.6 + Math.random() * 0.8) : CQ_CAST[B.rage ? 1 : 0] * (B.castK || 1) * (0.85 + Math.random() * 0.3); return; }
   B.pathT -= dt;
-  if (B.pathT <= 0 || !B.path.length) { B.path = bossPath(B); B.pathT = 0.6; }
-  const sp = CQ_V[B.rage ? 1 : 0] * dt;
+  if (B.mad) { if (!B.path.length) B.path = coqMadPath(B); }
+  else if (B.pathT <= 0 || !B.path.length) { B.path = bossPath(B); B.pathT = 0.6; }
+  const sp = (B.mad ? CQ_MAD_V : CQ_V[B.rage ? 1 : 0]) * dt;
   if (B.path.length) {
     const k = B.path[0], nx = k % COLS, ny = (k / COLS) | 0;
-    if (G.grid[k] === CRATE) { if (G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', nx, ny); B.cast = 0.35; } }   // il écrase la caisse
+    if (G.grid[k] === CRATE) { if (G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', nx, ny); B.cast = B.mad ? 0.12 : 0.35; } }   // il écrase la caisse
     else if (!bossFree(k)) { B.path = []; B.stuck += dt; }
     else {
       const dx = nx - B.x, dy = ny - B.y, d = Math.hypot(dx, dy);
       if (d <= sp) { B.x = nx; B.y = ny; B.path.shift(); } else { B.x += dx / d * sp; B.y += dy / d * sp; }
       if (Math.abs(dx) > 0.01) B.face = Math.sign(dx);
       if (d > 0.01) B.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-      B.phase += dt * 7; B.stuck = 0; B.moving = true;
+      B.phase += dt * (B.mad ? 14 : 7); B.stuck = 0; B.moving = true;
     }
   } else B.stuck += dt;
   if (B.stuck > 2.5) { B.stuck = 0; coqCast(B, team, 'braises'); }
 }
 function coqCast(B, team, force) {
   const bx = Math.round(B.x), by = Math.round(B.y); B.x = bx; B.y = by; B.path = [];
-  const tg = bossNearest(B, team), tx = Math.round(tg.x), ty = Math.round(tg.y), dist = Math.max(Math.abs(tx - bx), Math.abs(ty - by));
+  // fou : il vise n'importe où (et, de temps en temps, fait pleuvoir ses braises sur sa propre tête)
+  const own = !!B.mad && B.hp > 1 && !(B.selfT > G.t) && Math.random() < CQ_MAD_SELF, tg = B.mad ? { x: 1 + Math.random() * (COLS - 3), y: 1 + Math.random() * (ROWS - 3) } : bossNearest(B, team), tx = Math.round(tg.x), ty = Math.round(tg.y), dist = Math.max(Math.abs(tx - bx), Math.abs(ty - by));
   const aligned = (tx === bx || ty === by) && dist >= 2;
-  const opts = [['plumes', 2.2], ['braises', 1.6], ['pique', aligned ? 3 : 0.8]];
+  const opts = B.mad ? [['plumes', 1.2], ['braises', 1.2], ['pique', 1]] : [['plumes', 2.2], ['braises', 1.6], ['pique', aligned ? 3 : 0.8]];
   let kind = force;
   if (!kind) { let r = Math.random() * opts.reduce((a, o) => a + o[1], 0); for (const [n, w] of opts) { r -= w; if (r <= 0) { kind = n; break; } } kind = kind || 'plumes'; }
   B.face = tx >= bx ? 1 : -1; B.spell = kind; B.spellT = G.t;
@@ -6551,12 +6904,13 @@ function coqCast(B, team, force) {
     // un éventail de plumes de feu vers toi (annoncé par des pointillés pendant qu'il se prépare)
     const a0 = Math.round(Math.atan2(ty - by, tx - bx) / (Math.PI / 4)) * (Math.PI / 4), wait = 0.7;
     const angs = R ? [0, -1, 1, -2, 2] : [0, -1, 1];
-    for (const j of angs) { const a = a0 + j * Math.PI / 4; G.shur.push({ x: bx, y: by, dx: Math.cos(a), dy: Math.sin(a), by: BOSS_ID, a: 0, kind: 'plume', v: CQ_FEATHER_V, wait, ang: a }); }
+    for (const j of angs) { const a = a0 + j * Math.PI / 4; G.shur.push({ x: bx, y: by, dx: Math.cos(a), dy: Math.sin(a), by: BOSS_ID, a: 0, kind: 'plume', v: CQ_FEATHER_V, wait, ang: a, boss: B, bounce: B.mad ? 1 : 0 }); }
     B.cast = wait; B.castDur = wait; B.dir = Math.abs(tx - bx) >= Math.abs(ty - by) ? (tx > bx ? 'right' : 'left') : (ty > by ? 'down' : 'up');
     njText(B, 'Plumes de feu !', '#ffd27a', 16); Sfx.play('throw');
   } else if (kind === 'pique') {
     // il s'envole et fond en ligne droite sur toi, en laissant une traînée de feu
-    const ax = Math.abs(tx - bx) >= Math.abs(ty - by), dx = ax ? Math.sign(tx - bx) || 1 : 0, dy = ax ? 0 : Math.sign(ty - by) || 1;
+    let ax = Math.abs(tx - bx) >= Math.abs(ty - by), dx = ax ? Math.sign(tx - bx) || 1 : 0, dy = ax ? 0 : Math.sign(ty - by) || 1;
+    if (B.mad) { const m = shuffled(NB).sort((a, b) => bossLine(bx, by, b[0], b[1], 3, true).length - bossLine(bx, by, a[0], a[1], 3, true).length)[0]; [dx, dy] = m; ax = !!dx; }
     const cells = bossLine(bx, by, dx, dy, 16, true); if (!cells.length) { coqCast(B, team, 'braises'); return; }
     B.dir = ax ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
     B.cast = R ? 0.8 : 1.0; B.castDur = B.cast;
@@ -6564,19 +6918,21 @@ function coqCast(B, team, force) {
     njText(B, 'Piqué !', '#ffd27a', 16); Sfx.play('halt');
   } else {
     // pluie de braises : des cases autour de toi (et de lui) qui s'embrasent
-    const n = R ? 8 : 5, cand = [];
-    for (let y = ty - 3; y <= ty + 3; y++) for (let x = tx - 3; x <= tx + 3; x++) {
+    const n = R ? 8 : 5, cand = [], ox = own ? bx : tx, oy = own ? by : ty;
+    for (let y = oy - 3; y <= oy + 3; y++) for (let x = ox - 3; x <= ox + 3; x++) {
       if (x < 1 || y < 1 || x >= COLS - 1 || y >= ROWS - 1) continue;
       const g = G.grid[idx(x, y)]; if (g === EMPTY || g === CRATE) cand.push(idx(x, y));
     }
     const cells = shuffled(cand).slice(0, n);
-    if (Math.random() < 0.6 && G.grid[idx(tx, ty)] === EMPTY && !cells.includes(idx(tx, ty))) cells[0] = idx(tx, ty);   // souvent ta case
-    B.cast = 0.6; B.castDur = 0.6;
+    if (own) { if (!cells.includes(idx(bx, by))) cells[0] = idx(bx, by); }
+    else if (Math.random() < 0.6 && G.grid[idx(tx, ty)] === EMPTY && !cells.includes(idx(tx, ty))) cells[0] = idx(tx, ty);   // souvent ta case
+    B.cast = B.castDur = own ? 1.3 : 0.6;   // sur sa tête : il reste là, à regarder en l'air
     bossWarn(B, cells, 1.25, () => {
+      if (B.mad && cells.includes(idx(Math.round(B.x), Math.round(B.y)))) coqSelf(B);
       for (const k of cells) { bossBurn(k); for (let i = 0; i < 4; i++) addP({ kind: 'spark', x: (k % COLS + 0.5) * T + (Math.random() - 0.5) * 20, y: ((k / COLS) | 0) * T + 4, vx: (Math.random() - 0.5) * 60, vy: 120 + Math.random() * 120, life: 0.4, max: 0.4, size: 3, color: '#ffb040' }); }
       Sfx.boom('classic', 0.6, earVol(tx, ty)); if (!reduceMotion) G.shake = Math.max(G.shake, 4);
     });
-    njText(B, 'Pluie de braises !', '#ffd27a', 16);
+    njText(B, own ? 'Pluie de… oh non !' : 'Pluie de braises !', '#ffd27a', 16);
   }
 }
 function coqDiveStep(B, dt) {
@@ -6603,8 +6959,17 @@ function drawCoq(c, B, t) {
   }
   if (B.hitT > 0) c.filter = 'brightness(2.4)';
   else if (B.rage) c.filter = `drop-shadow(0 0 ${(6 + 4 * Math.sin(t * 8)).toFixed(1)}px rgba(255,80,20,.95))`;
+  if (B.mad && B.alive) { c.translate(x, y + 15); c.rotate(Math.sin(t * 12) * 0.13); c.translate(-x, -(y + 15)); }
   drawChar(c, x, y - alt, coqSkin(), B.pal, B.dir, B.phase, B.moving, t, { scale: CQ_SCALE, noShadow: true });
   c.restore();
+  if (B.mad && B.alive) {
+    c.save(); c.strokeStyle = '#6a3a08'; c.lineWidth = 1.5;
+    for (let j = 0; j < 4; j++) {
+      const a = t * 5 + j * TAU / 4, sx = x + Math.cos(a) * 27, sy = y - alt - 70 + Math.sin(a) * 8, r = 5.5 + Math.sin(a) * 1.5;
+      c.fillStyle = j % 2 ? '#ffe27a' : '#ffffff'; c.beginPath(); for (let i = 0; i < 10; i++) { const q = i * Math.PI / 5 + t * 3, rr1 = i % 2 ? r * 0.45 : r; c.lineTo(sx + Math.cos(q) * rr1, sy + Math.sin(q) * rr1); } c.closePath(); c.fill(); c.stroke();
+    }
+    c.restore();
+  }
 }
 // plumes de feu : pointillés pendant la préparation, puis la plume qui file
 function drawCoqTop(c, t) {
@@ -7023,16 +7388,18 @@ function drawNimbra(c, B, t) {
     c.restore();
   }
 }
+// quelqu'un (joueur ou boss) sous la barre de PV, en haut de l'arène : elle s'efface pour ne rien cacher
+const bossBarFade = w => [...G.players, ...(G.bosses || [])].some(o => o.alive && o.y < 2.4 && Math.abs((o.x + 0.5) * T - (CAM_ON() ? G.cam.x : 0) - W / 2) < w / 2 + T) && !(CAM_ON() && G.cam.y > 2 * T);
 // barre en haut : les deux boss, leurs PV ; flèches vers ceux qui sont hors de l'écran
 function drawDuoBossBar(c, t) {
   const w = Math.min(460, W - 120), x = (W - w) / 2, y = 12, half = (w - 16) / 2;
-  c.save();
+  c.save(); if (bossBarFade(w)) c.globalAlpha = 0.35;
   c.fillStyle = 'rgba(10,14,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top';
   G.bosses.forEach((B, j) => {
     const bx = x + j * (half + 16);
     c.fillStyle = !B.alive ? 'rgba(243,229,192,.4)' : B.rage ? '#ff8a6a' : '#f3e5c0'; c.textAlign = 'left';
-    c.fillText(B.name + (B.alive && B.chan ? ' · soin' : B.alive && B.ash > 0 ? ' · en cendres' : B.alive && B.rage ? ((B.kind === 'sorciere' || B.kind === 'phx') ? ' · furieuse' : ' · furieux') : ''), bx, y + 1);
+    c.fillText(B.name + (B.alive && B.chan ? ' · soin' : B.alive && B.ash > 0 ? ' · en cendres' : B.alive && B.mad ? ' · devenu fou' : B.alive && B.rage ? ((B.kind === 'sorciere' || B.kind === 'phx') ? ' · furieuse' : ' · furieux') : ''), bx, y + 1);
     c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${B.hp} / ${B.max}`, bx + half, y + 1);
     c.fillStyle = '#2a1512'; rr(c, bx, y + 19, half, 11, 5.5); c.fill();
     const fq = B.hp / B.max, gr = c.createLinearGradient(bx, 0, bx + half, 0);
@@ -8906,7 +9273,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde') && !campFlag('volcano') && !campFlag('fire') && !campFlag('surv')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde') && !campFlag('volcano') && !campFlag('surv')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -8991,12 +9358,6 @@ function update(dt) {
     const me = G.players[0];
     if (G.vo.done) { G.vo.endT += dt; const k = G.vo.kab; if (G.vo.endT > 1.6 && (!k || k.st.vo === 'gone' || G.vo.endT > 6)) bossEnd(true); }   // avec Kaboum : la scène de sa fuite d'abord
     else if (!me.alive) { G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
-  } else if (G.phase === 'play' && G.fi) {
-    // campagne 1, défi 7 : gagné au 5e chaton libéré ; perdu quand 2 chatons se sont enfuis, si tu es soufflé ou au bout du temps
-    fiTick(dt);
-    const me = G.players[0], F = G.fi;
-    if (F.done) { F.endT += dt; if (F.endT > 1.3) bossEnd(true); }
-    else if (F.lost > FI_KITS - FI_GOAL || !me.alive || G.time <= 0) { if (!F.why) F.why = F.lost > FI_KITS - FI_GOAL ? 'fled' : me.alive ? 'time' : 'dead'; G.endTimer = G.endTimer || 1.5; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.hd) {
     // campagne 1, défi 2 : gagné au 10e Glouboum soufflé ; perdu si tu es soufflé (par un Glouboum qui explose ou ta bombe) ou au bout du temps
     hdTick(dt);
@@ -10464,7 +10825,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.twBots || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano || G.camp.fire)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.twBots || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -11675,10 +12036,9 @@ function render() {
   if (G.cd) drawCdGround(c, t);
   if (G.tw) drawTwGround(c, t);
   if (G.warn && G.warn.length) drawWarn(c, t);
-  if (G.nj) { drawNjGround(c, t); drawArGround(c, t); drawRpGround(c, t); drawRlGround(c, t); drawKrGround(c, t); }
+  if (G.nj) { drawNjGround(c, t); drawArGround(c, t); drawRpGround(c, t); drawRlGround(c, t); drawKrGround(c, t); drawPpGround(c, t); }
   if (G.lab) drawLabGround(c, t);
   if (G.vo) drawVoLava(c, t);
-  if (G.fi) drawFiGround(c, t);
   if (G.cu) drawCuGround(c, t);
   if (G.rf) drawRfGround(c, t);
   if (G.tombs && G.tombs.length) drawTombs(c, t);
@@ -11727,7 +12087,6 @@ function render() {
     if (G.dk && y === 1) drawDkBack(c, t);
     if (G.asc && G.asc.kegs.size) ascDrawRow(c, y, t);
     if (G.hd && G.hd.mobs.length) hdDrawRow(c, y, t);
-    if (G.fi) fiDrawRow(c, y, t);
     if (G.sv) svDrawRow(c, y, t, y === vy0, y === vy1);
     if (G.lab) labDrawRow(c, y, t);
     if (G.vo && y === G.vo.cy + 1) drawVolcano(c, t);
@@ -11779,12 +12138,11 @@ function render() {
     c.save(); c.translate(gx, gy - h * T); c.rotate((f.dx || f.dy) * f.t * 9); drawBomb(c, 0, 0, f.b, t); c.restore();
   }
   if (G.cn) drawCnTop(c, t);   // canons et boulets, sous les bombes en vol et sous Kaboum
-  if (G.vo) drawVoLavaTop(c, t);
-  if (G.fi) drawFiTop(c, t);   // le volcan : giclées de lave
+  if (G.vo) drawVoLavaTop(c, t);   // le volcan : giclées de lave
   if (G.lobs && G.lobs.length) drawLobs(c, t);
   if (G.camp && G.camp.npc && !G.camp.boss) drawNpcs(c, t);
   if (G.boss) drawBoss(c, t);
-  if (G.nj) { drawNjTop(c, t); drawArTop(c, t); drawRpTop(c, t); }
+  if (G.nj) { drawNjTop(c, t); drawArTop(c, t); drawRpTop(c, t); drawPpTop(c, t); }
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
   if (G.tw) drawTwTop(c, t);
@@ -11831,7 +12189,6 @@ function render() {
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('volcano')) drawBanner(c, 'Le volcan se réveille !', 'Tiens 1 minute sous la pluie de lave', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('surv')) drawBanner(c, 'Survivor', 'Tiens le plus longtemps possible : tes bombes ne te blessent pas', '#9fe6ff', (1.7 - tt) * 6);
-    else if (tt > 0.55 && campFlag('fire')) drawBanner(c, 'Au feu !', `Libère ${FI_GOAL} chatons avant que les flammes les atteignent`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('horde')) drawBanner(c, 'La marée de Glouboums', `Souffles-en ${HD_GOAL} : s'ils te touchent, ils explosent !`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve les 3 clés, puis la sortie. Gare à Bandelia !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
@@ -11859,10 +12216,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano || G.camp.fire)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.fi ? { fled: 'Deux chatons se sont enfuis', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.fi.why] : G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Grisoli est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Grisoli est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.fi ? `${G.fi.saved} chatons sauvés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Grisoli est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Grisoli est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.teamsOn) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), ts = teamScores(), sc = `${TEAM_NAMES[0]} ${ts[0]} – ${ts[1]} ${TEAM_NAMES[1]}`;
     if (G.lastWinner >= 0) { const tw = G.players[G.lastWinner].team | 0; drawBanner(c, `L'équipe ${TEAM_NAMES[tw].toLowerCase()} gagne la manche`, sc, TEAM_COLS[tw], a); }
@@ -11894,7 +12251,6 @@ function render() {
   if (G.cd && inGame()) drawCdBar(c, t);
   if (G.race && inGame()) drawRaceBar(c, t);
   if (G.hd && inGame()) drawHdBar(c, t);
-  if (G.fi && inGame()) drawFiBar(c, t);
   if (G.sv && inGame()) svDrawHud(c);
   if (G.lab && inGame()) drawLabBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
@@ -11983,17 +12339,6 @@ function drawPortrait(cv, pal, skin, v = 0) {
     const g = c.createRadialGradient(26, 22, 4, 26, 26, 30); g.addColorStop(0, '#3a3348'); g.addColorStop(1, '#14111c');
     c.fillStyle = g; c.fillRect(0, 0, 52, 52);
     c.fillStyle = '#c9b8f0'; c.font = '900 30px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 26, 28);
-    c.restore(); return;
-  }
-  if (skin === FIRE_SKIN) {   // campagne 1, défi 7 : une caisse en feu, un chaton effrayé qui dépasse du couvercle
-    const g2 = c.createRadialGradient(26, 30, 3, 26, 28, 32); g2.addColorStop(0, '#9a4214'); g2.addColorStop(1, '#1e0a04'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
-    fiFlame(c, 12, 36, 7, 26, 0.4); fiFlame(c, 40, 36, 7, 24, 2.1);
-    c.fillStyle = '#5e3414'; rr(c, 9, 30, 34, 20, 3); c.fill();
-    c.fillStyle = '#b87a3e'; rr(c, 9, 26, 34, 12, 3); c.fill();
-    c.strokeStyle = 'rgba(70,36,14,.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(20, 38); c.lineTo(20, 50); c.moveTo(32, 38); c.lineTo(32, 50); c.stroke();
-    c.fillStyle = '#2a170a'; c.beginPath(); c.ellipse(26, 31, 9, 3.4, 0, 0, TAU); c.fill();
-    c.save(); c.beginPath(); c.rect(0, 0, 52, 31); c.clip(); drawKitten(c, 26, 23, 1.05, FI_CAT[0], { scared: true }); c.restore();
-    fiFlame(c, 14, 44, 4, 12, 1.2); fiFlame(c, 38, 45, 4, 11, 3.3);
     c.restore(); return;
   }
   if (skin === VOL_SKIN) {   // campagne 1, défi 4 : un volcan qui crache de la lave
@@ -13927,6 +14272,10 @@ function bossDamage(n, by, B = G.boss) {
   B.hp = Math.max(0, B.hp - n); bossHitFx(B, n);
   if (B.chan) { B.chan = null; njText(B, 'Interrompue !', '#ffd166', 16); }   // Nimbra : un coup coupe son soin
   if (B.hp <= 0 && B.kind === 'phx' && !B.reborn) { phxAsh(B); return; }   // Tizzia : elle renaît une fois de ses cendres
+  if (B.kind === 'coq' && !B.mad && B.hp > 0 && B.hp <= B.max / 2) {   // Plumacho devient fou (même s'il était déjà furieux)
+    B.mad = B.rage = true; B.path = []; B.castT = 0.8; fx('snd', 'sudden');
+    G.rageFlash = 2.4; G.rageMsg = [`${B.name} devient fou !`, 'Il court partout et lance ses sorts n\'importe où : il peut même se toucher !'];
+  }
   if (!B.rage && B.hp <= B.max / 2) { B.rage = true; bossRageFx(B); fx('snd', 'sudden'); }
   if (B.hp <= 0) {
     B.alive = false; B.deadT = 0; B.chg = null; G.bossBlock = null; bossDeathFx(B);
@@ -14678,10 +15027,10 @@ function drawBossBar(c, t) {
   if (G.bosses.length > 1) { drawDuoBossBar(c, t); return; }
   const B = G.boss; if (!B) return;
   const w = Math.min(440, W - 180), x = (W - w) / 2, y = 12;
-  c.save();
+  c.save(); if (bossBarFade(w)) c.globalAlpha = 0.35;
   c.fillStyle = 'rgba(10,14,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = B.rage ? '#ff8a6a' : '#f3e5c0';
-  c.fillText(B.name + (B.rage ? ' · déchaîné' : ''), x, y + 1);
+  c.fillText(B.name + (B.mad ? ' · devenu fou' : B.rage ? ' · déchaîné' : ''), x, y + 1);
   c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(`${B.hp} / ${B.max} PV`, x + w, y + 1); c.textAlign = 'left';
   c.fillStyle = '#2a1512'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
   const f = B.hp / B.max, gr = c.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#ff3b2f'); gr.addColorStop(1, '#ffb03b');
@@ -15346,323 +15695,6 @@ function drawHdBar(c, t) {
   c.textAlign = 'right'; c.fillText(`${n}/${HD_GOAL}`, x + w, y + 16);
   const px = x + 82, pw = (w - 82 - 46) / HD_GOAL;
   for (let j = 0; j < HD_GOAL; j++) { c.fillStyle = j < n ? '#4cc3ff' : 'rgba(255,255,255,.14)'; rr(c, px + j * pw + 1, y + 10, pw - 3, 12, 4); c.fill(); }
-  c.restore();
-}
-/* ---------- Campagne 1, défi 7 : Au feu ! (2026-12-22, débloque Pimpona, la pompière). Six chatons sont coincés dans des caisses
-   (leur tête dépasse d'un trou du couvercle). Des caisses prennent feu et le feu gagne de caisse en caisse : une caisse en feu
-   enflamme ses voisines au bout de FI_SPREAD s et s'effondre au bout de FI_BURN s. Fais sauter la caisse d'un chaton pour le
-   libérer ; si le feu l'effondre avant, le chaton s'enfuit, couvert de suie (pas sauvé). Une caisse en feu qu'on fait sauter
-   s'éteint : c'est un coupe-feu. Au début, deux feux, à 3 ou 4 caisses de deux chatons (celui le plus près de toi et un autre) ;
-   puis, toutes les FI_SPARK_EVERY s, une braise tombe à 2 ou 3 caisses d'un chaton que le feu ne menace pas encore.
-   Gagné au 5e chaton libéré ; perdu au 2e qui s'enfuit, si tu es soufflé ou au bout du temps. Le feu ne blesse pas. ---------- */
-const FI_KITS = 6, FI_GOAL = 5, FI_SPREAD = 8, FI_BURN = 15, FI_SPARK_AT = 12, FI_SPARK_EVERY = 12, FI_WARN = 1.3, FI_MAX_FIRES = 10;
-// pelage et rayures des chatons (roux, gris, crème, noir, sable, roux et noir) ; FI_SOOT : couvert de suie
-const FI_CAT = [['#f2a04a', '#c2661f'], ['#a3abb5', '#6b737d'], ['#f6eee0', '#cdbb9c'], ['#4a4044', '#2a2427'], ['#e6c08a', '#b08240'], ['#f2a04a', '#4a4044']];
-const FI_SOOT = ['#5a5254', '#2e2729'];
-const fiXY = k => [k % COLS, (k / COLS) | 0];
-const fiMd = (a, b) => { const [ax, ay] = fiXY(a), [bx, by] = fiXY(b); return Math.abs(ax - bx) + Math.abs(ay - by); };
-function fiInit() {
-  const g = G.grid, n = g.length, [sx, sy] = spawnOf(0), sk = idx(sx, sy), crates = [];
-  for (let k = 0; k < n; k++) if (g[k] === CRATE) crates.push(k);
-  // les chatons : loin de ton départ (5 cases ou plus), bien écartés les uns des autres
-  let kits = [];
-  for (let tries = 0; tries < 400 && kits.length < FI_KITS; tries++) {
-    const gap = tries < 200 ? 4 : 3; kits = [];
-    for (const k of shuffled(crates)) if (fiMd(k, sk) >= 5 && kits.every(o => fiMd(o, k) >= gap)) { kits.push(k); if (kits.length === FI_KITS) break; }
-  }
-  // (presque impossible) pas assez de caisses : on en pose sur des cases libres
-  for (let k = 0; k < n && kits.length < FI_KITS; k++) if (g[k] === EMPTY && fiMd(k, sk) >= 5 && kits.every(o => fiMd(o, k) >= 3)) { g[k] = CRATE; kits.push(k); }
-  const F = { age: new Float32Array(n), spread: new Uint8Array(n), list: [], kits: [], embers: [], ash: [], saved: 0, lost: 0, done: false, endT: 0, why: '', flash: 0, t: 0, sparkT: FI_SPARK_AT, meowT: 2.5 };
-  kits.forEach((k, i) => { G.hidden[k] = -1; const [x, y] = fiXY(k); F.kits.push({ k, x, y, st: 'in', t0: 0, col: FI_CAT[i % FI_CAT.length], ph: Math.random() * 6, dx: 0, dy: 0 }); });
-  // les deux premiers feux, à 3 ou 4 caisses d'un chaton : celui le plus près de toi (s'il a des caisses autour), puis un autre parmi les 3 suivants
-  const near = F.kits.slice().sort((a, b) => fiMd(a.k, sk) - fiMd(b.k, sk)), done = new Set();
-  for (const pool of [near, shuffled(near.slice(1, 4)).concat(near)]) {
-    for (const kit of pool) { if (done.has(kit) || fiThreatened(F, kit)) continue; const k = fiTarget(F, kit, 3, 4); if (k !== null) { fiIgnite(F, k, true); done.add(kit); break; } }
-  }
-  for (const [a, b] of [[2, 2], [1, 1]]) for (const kit of near) { if (F.list.length >= 2) break; if (done.has(kit)) continue; const k = fiTarget(F, kit, a, b); if (k !== null) { fiIgnite(F, k, true); done.add(kit); } }
-  if (!F.list.length) { const far = shuffled(crates).find(k => fiMd(k, sk) >= 8 && !kits.includes(k)); if (far !== undefined) fiIgnite(F, far, true); }
-  return F;
-}
-// une caisse à dmin..dmax caisses d'un chaton (en passant de caisse en caisse), pas en feu, pas trop près de toi ; la plus loin possible
-function fiTarget(F, kit, dmin, dmax) {
-  const g = G.grid, me = G.players[0], px = me ? Math.round(me.x) : 1, py = me ? Math.round(me.y) : 1;
-  const dep = new Map([[kit.k, 0]]), q = [kit.k], out = [];
-  for (let i = 0; i < q.length; i++) {
-    const k = q[i], d = dep.get(k), [x, y] = fiXY(k);
-    // pas à 2 cases ou moins d'un autre chaton (le feu le prendrait par surprise)
-    if (d >= dmin && F.age[k] === 0 && (d === 0 || !F.kits.some(o => o.k === k && o.st === 'in')) && Math.abs(x - px) + Math.abs(y - py) >= 3 && !F.embers.some(e => e.k === k)
-      && F.kits.every(o => o === kit || o.st !== 'in' || fiMd(o.k, k) >= 3)) out.push([k, d]);
-    if (d >= dmax) continue;
-    for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (!dep.has(m) && g[m] === CRATE && !(G.burn[m] > 0)) { dep.set(m, d + 1); q.push(m); } }
-  }
-  if (!out.length) return null;
-  const best = Math.max(...out.map(o => o[1])), pool = out.filter(o => o[1] === best);
-  return pool[(Math.random() * pool.length) | 0][0];
-}
-// le feu menace-t-il déjà ce chaton ? (une caisse en feu ou une braise à 5 caisses ou moins)
-function fiThreatened(F, kit) {
-  const g = G.grid, dep = new Map([[kit.k, 0]]), q = [kit.k];
-  for (let i = 0; i < q.length; i++) {
-    const k = q[i], d = dep.get(k), [x, y] = fiXY(k);
-    if (F.age[k] > 0 || F.embers.some(e => e.k === k)) return true;
-    if (d >= 5) continue;
-    for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (!dep.has(m) && g[m] === CRATE && !(G.burn[m] > 0)) { dep.set(m, d + 1); q.push(m); } }
-  }
-  return false;
-}
-function fiIgnite(F, k, quiet) {
-  if (F.age[k] > 0) return;
-  F.age[k] = 0.001; F.spread[k] = 0; F.list.push(k);
-  const [x, y] = fiXY(k);
-  for (let j = 0; j < 8; j++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 50 + Math.random() * 90; addP({ kind: 'spark', x: (x + 0.5) * T, y: y * T + 14, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5, max: 0.5, size: 2.4, color: j % 2 ? '#ffd166' : '#ff7a2f' }); }
-  if (!quiet) Sfx.play('fwoosh');
-  const kit = F.kits.find(o => o.k === k && o.st === 'in');
-  if (kit) { kit.hotT = G.t; if (!quiet) Sfx.play('meow'); addP({ kind: 'text', x: (x + 0.5) * T, y: y * T - 20, vx: 0, vy: -22, life: 1.2, max: 1.2, size: 15, color: '#ffb08a', text: 'Miaou !' }); }
-}
-// une braise tombe près d'un chaton que le feu ne menace pas encore (sinon, nulle part)
-function fiSpark(F) {
-  if (F.list.length >= FI_MAX_FIRES) return;
-  const free = F.kits.filter(o => o.st === 'in' && !fiThreatened(F, o));
-  // de préférence à 2 ou 3 caisses ; sinon sur une caisse qui le touche ; sinon (chaton sans caisse autour) sur sa caisse
-  for (const [a, b] of [[2, 3], [1, 1], [0, 0]]) for (const kit of shuffled(free)) {
-    const k = fiTarget(F, kit, a, b); if (k === null) continue;
-    F.embers.push({ k, t: FI_WARN }); return;
-  }
-}
-function fiFree(F, kit) {
-  const me = G.players[0];
-  kit.st = 'free'; kit.t0 = G.t; F.saved++; F.flash = 0.5; Sfx.play('meow');
-  const cx = (kit.x + 0.5) * T, cy = kit.y * T + 10;
-  for (let j = 0; j < 10; j++) { const a = Math.random() * TAU, sp = 40 + Math.random() * 90; addP({ kind: 'spark', x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, life: 0.7, max: 0.7, size: 2.6, color: j % 2 ? '#ff8fb1' : '#fff1a8' }); }
-  addP({ kind: 'text', x: cx, y: cy - 30, vx: 0, vy: -24, life: 1.2, max: 1.2, size: 16, color: '#a6f08a', text: `Sauvé ! ${Math.min(F.saved, FI_GOAL)}/${FI_GOAL}` });
-  if (F.saved >= FI_GOAL && !F.done) { F.done = true; if (me) me.shield = 9; G.rageMsg = [`${FI_GOAL} chatons sauvés !`, 'Pimpona te remercie']; G.rageFlash = 1.6; Sfx.play('win'); }
-}
-// la caisse s'effondre : un chaton dedans s'enfuit (pas sauvé) ; un bonus caché apparaît ; il reste une trace de cendres
-function fiCollapse(F, k) {
-  const g = G.grid, [x, y] = fiXY(k), me = G.players[0];
-  F.age[k] = 0; g[k] = EMPTY;
-  if (G.hidden[k] >= 0) { G.items[k] = G.hidden[k]; G.itemAge[k] = 0; G.hidden[k] = -1; }
-  F.ash.push({ x, y, r: 0.8 + Math.random() * 0.4, a: Math.random() * TAU });
-  Sfx.play('crumble');
-  for (let j = 0; j < 9; j++) addP({ kind: 'smoke', x: (x + 0.5) * T + (Math.random() - 0.5) * 30, y: (y + 0.5) * T + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 50, life: 1.1, max: 1.1, size: 9, color: '70,60,58' });
-  for (let j = 0; j < 6; j++) addP({ kind: 'chip', x: (x + 0.5) * T, y: (y + 0.5) * T, vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 90, g: 380, life: 0.6, max: 0.6, size: 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, color: '#3a2416' });
-  const kit = F.kits.find(o => o.k === k && o.st === 'in');
-  if (kit) {
-    kit.st = 'fled'; kit.t0 = G.t; F.lost++; Sfx.play('lost');
-    // il file vers le bord le plus proche, à l'opposé de toi si possible
-    const ax = me ? me.x - x : 0, ay = me ? me.y - y : 0;
-    const dirs = [[1, 0, COLS - 1 - x], [-1, 0, x], [0, 1, ROWS - 1 - y], [0, -1, y]].filter(([dx, dy]) => dx * ax + dy * ay <= 0);
-    dirs.sort((a, b) => a[2] - b[2]); [kit.dx, kit.dy] = dirs[0] || [1, 0];
-    addP({ kind: 'text', x: (x + 0.5) * T, y: y * T - 18, vx: 0, vy: -22, life: 1.3, max: 1.3, size: 15, color: '#d8d0cc', text: 'Il s\'enfuit !' });
-  }
-}
-function fiTick(dt) {
-  const F = G.fi, g = G.grid;
-  if (F.why) return;   // défi raté : tout s'arrête pendant le bandeau
-  F.t += dt; if (F.flash > 0) F.flash -= dt;
-  // une explosion a fait sauter la caisse d'un chaton : il est libre (même si elle brûlait)
-  for (const kit of F.kits) if (kit.st === 'in' && (g[kit.k] !== CRATE || G.burn[kit.k] > 0)) fiFree(F, kit);
-  // le feu
-  for (let i = F.list.length - 1; i >= 0; i--) {
-    const k = F.list[i], [x, y] = fiXY(k);
-    if (g[k] !== CRATE || G.burn[k] > 0) {   // soufflée : la caisse saute et le feu s'éteint
-      F.age[k] = 0; F.list.splice(i, 1); Sfx.play('fizz');
-      for (let j = 0; j < 6; j++) addP({ kind: 'smoke', x: (x + 0.5) * T + (Math.random() - 0.5) * 24, y: y * T + 14, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 40, life: 0.9, max: 0.9, size: 8, color: '200,200,205' });
-      continue;
-    }
-    F.age[k] += dt;
-    if (!F.spread[k] && F.age[k] >= FI_SPREAD) {
-      F.spread[k] = 1; let n = 0;
-      for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (g[m] === CRATE && !(G.burn[m] > 0) && F.age[m] === 0) { fiIgnite(F, m, n > 0); n++; } }
-    } else if (!F.spread[k] && F.age[k] > FI_SPREAD - 1.8 && Math.random() < dt * 5) {
-      // de la fumée sur les caisses qui vont prendre feu
-      for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (g[m] === CRATE && F.age[m] === 0 && Math.random() < 0.5) addP({ kind: 'smoke', x: (x + dx + 0.5) * T + (Math.random() - 0.5) * 20, y: (y + dy) * T + 6, vx: (Math.random() - 0.5) * 20, vy: -25 - Math.random() * 25, life: 0.9, max: 0.9, size: 6, color: '120,110,105' }); }
-    }
-    if (F.age[k] >= FI_BURN) { F.list.splice(i, 1); fiCollapse(F, k); if (F.lost > FI_KITS - FI_GOAL) return; continue; }   // 2e chaton enfui : on s'arrête là
-    if (Math.random() < dt * 5) addP({ kind: 'spark', x: (x + 0.5) * T + (Math.random() - 0.5) * 30, y: y * T + 4, vx: (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 60, life: 0.7, max: 0.7, size: 1.8, color: Math.random() < 0.5 ? '#ffb347' : '#ffe28a' });
-  }
-  // les braises qui tombent
-  for (let i = F.embers.length - 1; i >= 0; i--) {
-    const e = F.embers[i]; e.t -= dt;
-    if (e.t <= 0) { F.embers.splice(i, 1); if (g[e.k] === CRATE && !(G.burn[e.k] > 0)) fiIgnite(F, e.k); }
-  }
-  if (F.done) return;
-  if ((F.sparkT -= dt) <= 0) { F.sparkT = FI_SPARK_EVERY; fiSpark(F); }
-  // un petit « miaou » de temps en temps, pour qu'on les repère
-  if ((F.meowT -= dt) <= 0) {
-    F.meowT = 3.5 + Math.random() * 3;
-    const ins = F.kits.filter(o => o.st === 'in');
-    if (ins.length) { const kit = ins[(Math.random() * ins.length) | 0]; addP({ kind: 'text', x: (kit.x + 0.5) * T + 14, y: kit.y * T - 22, vx: 6, vy: -16, life: 1.1, max: 1.1, size: 12, color: '#fff3c8', text: 'miaou' }); }
-  }
-}
-// une tête de chaton, centrée en (x, y) ; o.scared : yeux ronds, bouche ouverte ; o.happy : yeux plissés
-function drawKitten(c, x, y, s, col, o = {}) {
-  const [fur, dark] = col;
-  c.save(); c.translate(x, y); c.scale(s, s);
-  c.fillStyle = fur;
-  c.beginPath(); c.moveTo(-9, -2); c.lineTo(-7.6, -12.6); c.lineTo(-1.6, -7.4); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(9, -2); c.lineTo(7.6, -12.6); c.lineTo(1.6, -7.4); c.closePath(); c.fill();
-  c.fillStyle = '#f2a3b3';
-  c.beginPath(); c.moveTo(-7, -4.5); c.lineTo(-6.6, -10); c.lineTo(-3.4, -7.2); c.closePath(); c.fill();
-  c.beginPath(); c.moveTo(7, -4.5); c.lineTo(6.6, -10); c.lineTo(3.4, -7.2); c.closePath(); c.fill();
-  c.fillStyle = fur; c.beginPath(); c.ellipse(0, 0, 9.6, 8.3, 0, 0, TAU); c.fill();
-  c.strokeStyle = dark; c.lineWidth = 1.4; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(0, -7.8); c.lineTo(0, -4.6); c.moveTo(-3.2, -7.2); c.lineTo(-2.5, -4.8); c.moveTo(3.2, -7.2); c.lineTo(2.5, -4.8); c.stroke();
-  c.fillStyle = 'rgba(255,250,240,.8)'; c.beginPath(); c.ellipse(0, 3.4, 4.8, 3.3, 0, 0, TAU); c.fill();
-  if (o.happy) {
-    c.strokeStyle = '#2a1c14'; c.lineWidth = 1.3;
-    c.beginPath(); c.arc(-3.6, -0.4, 1.9, Math.PI * 1.1, Math.PI * 1.9); c.moveTo(5.5, -0.4); c.arc(3.6, -0.4, 1.9, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
-  } else if (o.scared) {
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(-3.7, -1, 2.7, 0, TAU); c.arc(3.7, -1, 2.7, 0, TAU); c.fill();
-    c.fillStyle = '#1e1410'; c.beginPath(); c.arc(-3.5, -0.8, 1.1, 0, TAU); c.arc(3.5, -0.8, 1.1, 0, TAU); c.fill();
-  } else {
-    c.fillStyle = '#2a1c14'; c.beginPath(); c.ellipse(-3.6, -0.8, 1.6, 2.1, 0, 0, TAU); c.ellipse(3.6, -0.8, 1.6, 2.1, 0, 0, TAU); c.fill();
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(-3.1, -1.6, 0.6, 0, TAU); c.arc(4.1, -1.6, 0.6, 0, TAU); c.fill();
-  }
-  c.fillStyle = '#e8708a'; c.beginPath(); c.moveTo(-1.3, 1.6); c.lineTo(1.3, 1.6); c.lineTo(0, 3); c.closePath(); c.fill();
-  c.strokeStyle = '#3a2a22'; c.lineWidth = 0.9;
-  if (o.scared) { c.fillStyle = '#5a2030'; c.beginPath(); c.ellipse(0, 5, 1.6, 1.9, 0, 0, TAU); c.fill(); }
-  else { c.beginPath(); c.moveTo(0, 3); c.quadraticCurveTo(-1.2, 4.8, -2.6, 4); c.moveTo(0, 3); c.quadraticCurveTo(1.2, 4.8, 2.6, 4); c.stroke(); }
-  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.7;
-  c.beginPath(); c.moveTo(-4.5, 3); c.lineTo(-11, 1.6); c.moveTo(-4.5, 4.2); c.lineTo(-11, 5); c.moveTo(4.5, 3); c.lineTo(11, 1.6); c.moveTo(4.5, 4.2); c.lineTo(11, 5); c.stroke();
-  c.restore();
-}
-// un chaton entier, les pattes en (x, y) ; dir : -1 regarde à gauche
-function drawKittenFull(c, x, y, s, col, o = {}) {
-  const [fur, dark] = col, ph = o.ph || 0;
-  c.save(); c.translate(x, y); c.scale(s, s);
-  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, 9, 3, 0, 0, TAU); c.fill();
-  c.save(); if (o.dir < 0) c.scale(-1, 1);
-  c.strokeStyle = fur; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(-13, -8, -12, -16 + Math.sin(ph * 6) * 2); c.stroke();
-  c.fillStyle = dark; for (const lx of [-4.5, 4.5]) { c.beginPath(); c.ellipse(lx + Math.sin(ph * 14 + lx) * (o.run ? 1.6 : 0), -1.4, 2.2, 1.8, 0, 0, TAU); c.fill(); }
-  c.fillStyle = fur; c.beginPath(); c.ellipse(0, -6, 8, 5.8, 0, 0, TAU); c.fill();
-  c.strokeStyle = dark; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-2, -11); c.lineTo(-2.6, -7.5); c.moveTo(1.5, -11.4); c.lineTo(1, -7.8); c.stroke();
-  c.restore();
-  drawKitten(c, (o.dir < 0 ? -1 : 1) * 4, -15, 0.95, col, o);
-  c.restore();
-}
-// une flamme dont la base est en (x, y) : trois couches (rouge, orange, cœur jaune)
-function fiFlame(c, x, y, w, h, ph) {
-  const f = 0.85 + 0.15 * Math.sin(ph * 2.3), hh = h * f, sw = Math.sin(ph * 1.7) * w * 0.3;
-  for (const [k, col] of [[1, 'rgba(232,74,24,.9)'], [0.68, 'rgba(255,150,40,.95)'], [0.36, 'rgba(255,232,150,.95)']]) {
-    const ww = w * k, hk = hh * (0.35 + 0.65 * k);
-    c.fillStyle = col; c.beginPath(); c.moveTo(x - ww, y);
-    c.bezierCurveTo(x - ww * 1.1, y - hk * 0.5, x - ww * 0.3 + sw, y - hk * 0.65, x + sw * k, y - hk);
-    c.bezierCurveTo(x + ww * 0.3 + sw, y - hk * 0.65, x + ww * 1.1, y - hk * 0.5, x + ww, y);
-    c.quadraticCurveTo(x, y + ww * 0.5, x - ww, y); c.fill();
-  }
-}
-// caisse noircie (même forme que la caisse, teintée de charbon), gardée pour chaque variante de caisse
-const FI_CHAR = new WeakMap();
-function fiCharSpr(s) {
-  let o = FI_CHAR.get(s);
-  if (!o) {
-    o = makeSprite(s.w, s.h, s.ox, s.oy, c => {
-      c.drawImage(s.c, s.ox, s.oy, s.w, s.h); c.globalCompositeOperation = 'source-atop';
-      c.fillStyle = 'rgba(28,14,8,.86)'; c.fillRect(s.ox, s.oy, s.w, s.h);
-      c.fillStyle = 'rgba(255,90,20,.18)'; c.fillRect(s.ox, s.oy + s.h * 0.55, s.w, s.h * 0.45);
-    });
-    FI_CHAR.set(s, o);
-  }
-  return o;
-}
-// au sol : les traces de cendres des caisses effondrées
-function drawFiGround(c, t) {
-  for (const a of G.fi.ash) {
-    const x = (a.x + 0.5) * T, y = (a.y + 0.5) * T + 4;
-    c.save(); c.translate(x, y); c.rotate(a.a);
-    c.fillStyle = 'rgba(58,52,49,.72)'; c.beginPath(); c.ellipse(0, 0, 19 * a.r, 13 * a.r, 0, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(96,90,85,.6)'; c.beginPath(); c.ellipse(9 * a.r, 5, 8, 5, 0.6, 0, TAU); c.ellipse(-10 * a.r, -4, 7, 4, -0.4, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(190,184,176,.65)'; for (let j = 0; j < 7; j++) { c.beginPath(); c.arc(Math.cos(j * 2.4) * 10 * a.r, Math.sin(j * 1.7) * 6, 1.4, 0, TAU); c.fill(); }
-    c.restore();
-  }
-}
-// rangée y : caisses en feu, chatons dans leur caisse, chatons libres ou qui s'enfuient
-function fiDrawRow(c, y, t) {
-  const F = G.fi;
-  for (const k of F.list) {
-    if (((k / COLS) | 0) !== y || G.grid[k] !== CRATE || G.burn[k] > 0) continue;
-    const x = k % COLS, px = x * T, py = y * T, age = F.age[k], q = Math.min(1, age / FI_BURN), grow = Math.min(1, age / 2.2);
-    const spr = sprites.crate[(x * 3 + y * 5) % 3], end = age > FI_BURN - 1.6, hasKit = F.kits.some(o => o.k === k && o.st === 'in');
-    c.save(); c.globalCompositeOperation = 'lighter';
-    const gl = c.createRadialGradient(px + 24, py + 16, 2, px + 24, py + 16, 40); gl.addColorStop(0, `rgba(255,120,30,${(0.28 + 0.08 * Math.sin(t * 11 + x)).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,80,20,0)');
-    c.fillStyle = gl; c.fillRect(px - 20, py - 30, 88, 96); c.restore();
-    c.save(); c.globalAlpha = 0.12 + q * 0.8; drawSpr(fiCharSpr(spr), px + (end ? Math.sin(t * 40) * 1.2 : 0), py); c.restore();
-    const ph = t * 6 + x * 1.7 + y, H = (12 + 18 * grow) * (end ? 0.85 + 0.15 * Math.sin(t * 20) : 1);
-    if (hasKit) { fiFlame(c, px + 9, py + 26, 6.5 * grow + 2, H * 0.9, ph); fiFlame(c, px + 39, py + 26, 6.5 * grow + 2, H * 0.85, ph + 2); }
-    else { fiFlame(c, px + 11, py + 28, 6 * grow + 2, H * 0.8, ph + 1); fiFlame(c, px + 37, py + 27, 6 * grow + 2, H * 0.75, ph + 3); fiFlame(c, px + 24, py + 22, 8 * grow + 2, H, ph); }
-  }
-  for (const kit of F.kits) {
-    if (kit.st === 'in') {
-      if (kit.y !== y || G.grid[kit.k] !== CRATE) continue;
-      const px = kit.x * T, py = kit.y * T, hx = px + 24, hy = py + 10, hot = F.age[kit.k] > 0;
-      const bob = hot ? -Math.abs(Math.sin(t * 13 + kit.ph)) * 2.4 : Math.sin(t * 2.6 + kit.ph) * 1.1;
-      c.fillStyle = '#2a170a'; c.beginPath(); c.ellipse(hx, hy + 7, 11.5, 4.6, 0, 0, TAU); c.fill();
-      c.save(); c.beginPath(); c.rect(px - 16, py - 40, 80, hy + 7 - (py - 40)); c.clip();
-      drawKitten(c, hx, hy - 2 + bob, 1.15, kit.col, { scared: hot });
-      c.restore();
-      c.strokeStyle = 'rgba(90,52,22,.95)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(hx, hy + 7, 11.5, 4.6, 0, 0.15, Math.PI - 0.15); c.stroke();
-      if (hot) {   // le temps qu'il reste avant que sa caisse s'effondre
-        const left = Math.max(0, 1 - F.age[kit.k] / FI_BURN);
-        c.strokeStyle = 'rgba(30,10,6,.55)'; c.lineWidth = 4; c.beginPath(); c.arc(hx, hy - 3, 17, 0, TAU); c.stroke();
-        c.strokeStyle = left < 0.3 && Math.sin(t * 16) > 0 ? '#ffffff' : '#ff4a2a'; c.lineWidth = 2.6; c.beginPath(); c.arc(hx, hy - 3, 17, -Math.PI / 2, -Math.PI / 2 + TAU * left); c.stroke();
-      }
-    } else {
-      const d = t - kit.t0; if (d > 1.9) continue;
-      let x = (kit.x + 0.5) * T, yy = (kit.y + 0.5) * T + 14, a = 1, col = kit.col, o = { ph: t };
-      if (kit.st === 'free') {   // il bondit hors de la caisse, content, puis disparaît dans un petit éclat
-        yy -= Math.abs(Math.sin(Math.min(d, 1.6) * 5.5)) * 14 * Math.max(0, 1 - d / 1.6); o.happy = true; o.dir = 1;
-        a = d < 1.3 ? 1 : Math.max(0, 1 - (d - 1.3) / 0.5);
-      } else {   // couvert de suie, il file vers le bord
-        const dd = Math.max(0, d - 0.25) * 4.2; x += kit.dx * dd * T; yy += kit.dy * dd * T; col = FI_SOOT; o.run = true; o.dir = kit.dx < 0 ? -1 : 1; o.scared = true;
-        a = d < 1.3 ? 1 : Math.max(0, 1 - (d - 1.3) / 0.6);
-      }
-      if (Math.round(yy / T - 0.8) !== y) continue;
-      c.save(); c.globalAlpha = a; drawKittenFull(c, x, yy, 1, col, o); c.restore();
-      if (kit.st === 'free' && d < 1.4) {   // un cœur
-        const hy = yy - 40 - d * 18; c.save(); c.globalAlpha = Math.max(0, 1 - d / 1.4); c.fillStyle = '#ff6f91';
-        c.beginPath(); c.moveTo(x, hy + 4); c.bezierCurveTo(x - 9, hy - 3, x - 4, hy - 10, x, hy - 5); c.bezierCurveTo(x + 4, hy - 10, x + 9, hy - 3, x, hy + 4); c.fill(); c.restore();
-      }
-    }
-  }
-}
-// par-dessus tout : les braises qui tombent du ciel, et le rond qui montre où
-function drawFiTop(c, t) {
-  for (const e of G.fi.embers) {
-    const [x, y] = fiXY(e.k), q = 1 - Math.max(0, e.t) / FI_WARN, tx = (x + 0.5) * T, ty = y * T + 12;
-    c.save();
-    c.strokeStyle = `rgba(255,120,40,${(0.45 + 0.4 * Math.abs(Math.sin(t * 9))).toFixed(3)})`; c.lineWidth = 2.4; c.setLineDash([5, 4]);
-    c.beginPath(); c.ellipse(tx, ty + 6, 17 - q * 5, 8 - q * 2, 0, 0, TAU); c.stroke(); c.setLineDash([]);
-    const ex = tx - 40 * (1 - q), ey = ty - 170 * (1 - q * q);
-    c.strokeStyle = 'rgba(255,140,50,.35)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - 10, ey - 34); c.stroke();
-    const gl = c.createRadialGradient(ex, ey, 1, ex, ey, 13); gl.addColorStop(0, 'rgba(255,240,170,1)'); gl.addColorStop(0.4, 'rgba(255,140,40,.85)'); gl.addColorStop(1, 'rgba(255,80,20,0)');
-    c.fillStyle = gl; c.beginPath(); c.arc(ex, ey, 13, 0, TAU); c.fill();
-    c.restore();
-  }
-}
-// en haut : les chatons (sauvés, encore coincés, en danger, enfuis) et le compte sur 5
-function drawFiBar(c, t) {
-  const F = G.fi, w = Math.min(320, W - 160), x = (W - w) / 2, y = 10;
-  c.save();
-  c.fillStyle = 'rgba(10,14,10,.74)'; rr(c, x - 14, y - 4, w + 28, 40, 12); c.fill();
-  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
-  c.fillStyle = F.flash > 0 ? '#ffffff' : '#fff3c8'; c.textAlign = 'left'; c.fillText('Chatons', x, y + 16);
-  c.textAlign = 'right'; c.fillText(`${Math.min(F.saved, FI_GOAL)}/${FI_GOAL}`, x + w, y + 16);
-  const px = x + 70, pw = (w - 70 - 40) / FI_KITS;
-  F.kits.forEach((kit, j) => {
-    const cx = px + pw * (j + 0.5), cy = y + 17, hot = kit.st === 'in' && F.age[kit.k] > 0;
-    if (kit.st === 'free') {
-      drawKitten(c, cx, cy, 0.95, kit.col, { happy: true });
-      c.fillStyle = '#7ee07a'; c.beginPath(); c.arc(cx + 9, cy + 7, 4.2, 0, TAU); c.fill();
-      c.strokeStyle = '#123a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(cx + 7, cy + 7); c.lineTo(cx + 8.6, cy + 8.8); c.lineTo(cx + 11.2, cy + 5.4); c.stroke();
-    } else if (kit.st === 'fled') {
-      c.globalAlpha = 0.5; drawKitten(c, cx, cy, 0.95, FI_SOOT, { scared: true }); c.globalAlpha = 1;
-      c.strokeStyle = '#ff5a4a'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + 5, cy + 3); c.lineTo(cx + 12, cy + 10); c.moveTo(cx + 12, cy + 3); c.lineTo(cx + 5, cy + 10); c.stroke();
-    } else {
-      c.globalAlpha = hot ? 0.65 + 0.35 * Math.abs(Math.sin(t * 8)) : 0.42; drawKitten(c, cx, cy, 0.95, kit.col, { scared: hot }); c.globalAlpha = 1;
-      if (hot) { c.strokeStyle = '#ff4a2a'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, 13, 0, TAU); c.stroke(); }
-    }
-  });
   c.restore();
 }
 /* ---------- Ancien défi 2 de la campagne 1 (inutilisé depuis le 2026-12-10, remplacé par la marée de Glouboums) : la course aux bonus. Toi contre Roukine (un ordi qui ne cherche pas à te souffler) :
@@ -16845,7 +16877,7 @@ function startCamp(i, note) {
   if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.fire ? '#ff8a3d' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.fire ? `À sauver : ${FI_GOAL} chatons sur ${FI_KITS}` : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : c.duelist === 'pompier' ? PP_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : c.allies ? `Toi + ${c.allies} allié${c.allies > 1 ? 's' : ''}` : 'Toi';
@@ -16899,13 +16931,6 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
     // campagne 1, défi 4 : seul face au volcan
     setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
     newRound(); setupHud();
-    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
-    blurActive(); return;
-  }
-  if (c.fire) {
-    // campagne 1, défi 7 : seul face à l'incendie, 2 bombes de portée 2 (les caisses cachent des bonus)
-    setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
-    newRound(); me.maxBombs = 2; me.range = 2; setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -17206,12 +17231,12 @@ function campResText(c, won) {
     : c.duelist === 'arcane' ? (won ? 'Ozymar est à court de magie !' : `Ozymar avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Rawlin mord la poussière !' : `Rawlin avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.volcano ? (won ? 'Le volcan s\'est calmé, et Kaboum a pris la fuite : tu as tenu une minute !' : G.vo && G.vo.why === 'lava' ? `Brûlé par la lave au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : quand des pointillés rouges partent du volcan, écarte-toi de leur chemin.` : `Soufflé au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : cache-toi derrière les piliers et ne reste pas sous les ombres.`)
-    : c.fire ? (won ? `Tu as sauvé ${G.fi ? G.fi.saved : FI_GOAL} chatons sur ${FI_KITS} : Pimpona te remercie !` : !G.fi || G.fi.why === 'fled' ? 'Deux chatons se sont enfuis, effrayés par les flammes. Libère d\'abord ceux dont la caisse brûle, et fais sauter les caisses en feu pour arrêter l\'incendie.' : G.fi.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : `Le temps est écoulé : ${G.fi.saved} chaton${G.fi.saved > 1 ? 's' : ''} sauvé${G.fi.saved > 1 ? 's' : ''} sur ${FI_GOAL}.`)
     : c.horde ? (won ? `Tu as soufflé ${HD_GOAL} Glouboums en ${Math.floor((G.hd ? G.hd.t : 0) / 60)} min ${String(Math.round((G.hd ? G.hd.t : 0) % 60)).padStart(2, '0')} !` : (G.hd && G.hd.why === 'boom' ? 'Un Glouboum t\'a explosé dessus : souffle-les de loin, et méfie-toi, soufflés, ils explosent aussi.' : G.hd && G.hd.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé.') + (G.hd ? ` ${G.hd.killed} Glouboum${G.hd.killed > 1 ? 's' : ''} soufflé${G.hd.killed > 1 ? 's' : ''} sur ${HD_GOAL}.` : ''))
     : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.stuns ? ` Bandelia a été assommée ${G.lab.stuns} fois.` : '') + (G.lab && G.lab.caught ? ` Attrapé ${G.lab.caught} fois.` : '') : (G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : (G.lab && G.lab.caught ? 'Le temps est écoulé : quand Bandelia arrive, pose une bombe, elle s\'arrête devant et l\'explosion l\'assomme 5 s.' : 'Le temps est écoulé.')) + (G.lab ? ` ${G.lab.got} clé${G.lab.got > 1 ? 's' : ''} sur ${LAB_KEYS}.` : ''))
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
     : c.duelist === 'roller' ? (won ? 'Riffa range ses rollers !' : `Riffa avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RL_HP}.`)
     : c.duelist === 'karate' ? (won ? 'Dojiro s\'incline et te salue !' : `Dojiro avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${KR_HP}.`)
+    : c.duelist === 'pompier' ? (won ? 'Pimpona range sa lance : tu l\'as épatée !' : `Pimpona avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${PP_HP}.`)
     : c.duelist === 'reaper' ? (won ? 'Ombrax retourne dans l\'ombre !' : `Ombrax avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RP_HP}.`)
     : c.ninja ? (won ? 'Kagemi est vaincu !' : `Kagemi avait encore ${G.nj ? G.nj.hp : '?'} PV sur 3.`)
     : c.split ? (won ? 'Les 7 Gloop ont éclaté !' : `Il restait ${G.players.filter(o => o.team === 1 && o.alive).length} Gloop.`)
