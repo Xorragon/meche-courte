@@ -370,3 +370,20 @@ Emotes	Emotes
 Coup spécial	Special move
 Par défaut	Default
 Terminé	Done
+Au feu !	Fire!
+L'incendie	The Fire
+Pimpona la pompière a besoin de toi : six chatons sont coincés dans des caisses, et le feu gagne de caisse en caisse ! Fais sauter leurs caisses pour les libérer avant que les flammes les atteignent. Une caisse en feu qu'on fait sauter s'éteint. Sauves-en 5 !	Pimpona the firefighter needs you: six kittens are stuck in crates, and the fire is spreading from crate to crate! Blow up their crates to free them before the flames reach them. A burning crate you blow up goes out. Save 5 of them!
+Libère {0} chatons avant que les flammes les atteignent	Free {0} kittens before the flames reach them
+À sauver : {0} chatons sur {1}	To save: {0} kittens out of {1}
+Chatons	Kittens
+Miaou !	Meow!
+miaou	meow
+Il s'enfuit !	It ran away!
+Sauvé ! {0}	Saved! {0}
+chatons sauvés	kittens saved
+chatons sauvés !	kittens saved!
+Pimpona te remercie	Pimpona thanks you
+Deux chatons se sont enfuis	Two kittens ran away
+Tu as sauvé {0} chatons sur {1} : Pimpona te remercie !	You saved {0} kittens out of {1}: Pimpona thanks you!
+Deux chatons se sont enfuis, effrayés par les flammes. Libère d'abord ceux dont la caisse brûle, et fais sauter les caisses en feu pour arrêter l'incendie.	Two kittens ran away, scared by the flames. Free the ones whose crate is burning first, and blow up burning crates to stop the fire.
+Le temps est écoulé : {0} chaton{1} sauvé{2} sur {3}.	Time's up: {0} kitten{1} saved out of {3}.

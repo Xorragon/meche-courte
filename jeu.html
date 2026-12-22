@@ -2196,7 +2196,7 @@ const CHARS = [
   { key: 'cocorico', name: 'Plumacho', camp: 5, campBy: 'Plumacho' },   // campagne 1, boss du défi 5
   { key: 'peintre', name: 'Gouachi', shop: 1 },
   { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (défi 10, avec Plumacho)
-  { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1 (défi à créer)
+  { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1, défi 7 (Au feu !)
   // persos à code secret (code: true) : débloqués par un code de la fenêtre « Code secret » (empreinte dans SECRET_CODES)
   { key: 'sylve', name: 'Sylve', code: true, art: '' },
   { key: 'prospecteur', name: 'Prospecteur', code: true },
@@ -2212,7 +2212,7 @@ const SHOP_TIERS = [null,
   { name: 'Épique', price: 2500, c: '#c58cff' },
   { name: 'Légendaire', price: 4000, c: '#ffc94a' }];
 const shopPrice = ch => ch && ch.shop ? SHOP_TIERS[ch.shop].price : 0;
-const CHAR_ART = {'mariee': 'la ', 'fee': 'la ', 'pompiere': 'la ', 'rockeuse': 'la ', 'robotte': 'la ', 'momie': 'la ', 'dryade': 'la ', 'ondine': 'la ', 'amazone': "l'", 'elfe': "l'", 'olympien': "l'", 'orc': "l'", 'ange': "l'", 'arcaniste': "l'", 'azteque': "l'"};
+const CHAR_ART = { prospecteur: 'le ' };   // article devant le nom : depuis que les persos ont un nom propre (Dojiro, Pimpona…), presque plus aucun
 // Couleurs de perso : variante n = planche assets/perso-<clé>-<n>.png, mêmes cadres que l'originale (n = 0)
 const CHAR_VARS = {
   capuche: [['Gris', '#9b9ba3'], ['Rouge', '#b8322f'], ['Bleu', '#2f62b8'], ['Vert', '#2f9a46'], ['Violet', '#7a4ab8'], ['Moutarde', '#c49a22'], ['Rose', '#d47aa8'], ['Noir', '#2a2a30']],
@@ -2314,6 +2314,7 @@ function allySafe(p, owner) {
   return false;
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
+const FIRE_SKIN = 81;  // icône du défi 7 de la campagne 1 (Au feu !) : une caisse en feu et un chaton
 const VOL_SKIN = 82;   // icône du volcan (campagne 1, défi 4)
 const GLB_SKIN = 83;   // icône du Glouboum (campagne 1, défi 2) : un monstre, pas un perso jouable
 const LAB_SKIN = 84;   // icône du labyrinthe (campagne 1, défi 4) : un labyrinthe et sa sortie dorée
@@ -2341,7 +2342,11 @@ const CAMP = [
   // défi 5 (2026-12-11) : Plumacho, boss (le battre le débloque)
   { name: 'Plumacho', desc: 'Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le six fois, et pousse-lui tes bombes dessus : double dégât !',
     foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Plumacho', boss: true, coq: true, hp: 6, allies: 0, wins: 1, crates: 0.4, time: 240 },
-  { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN }, { foe: Q_SKIN },
+  { foe: Q_SKIN },
+  // défi 7 (2026-12-22) : Au feu ! des chatons coincés dans des caisses, le feu gagne de caisse en caisse (le réussir débloque Pimpona)
+  { name: 'Au feu !', desc: 'Pimpona la pompière a besoin de toi : six chatons sont coincés dans des caisses, et le feu gagne de caisse en caisse ! Fais sauter leurs caisses pour les libérer avant que les flammes les atteignent. Une caisse en feu qu\'on fait sauter s\'éteint. Sauves-en 5 !',
+    foe: FIRE_SKIN, dname: 'L\'incendie', fire: true, wins: 1, inset: 0, crates: 0.55, time: 150 },
+  { foe: Q_SKIN }, { foe: Q_SKIN },
   // défi 10 (2026-12-16) : Plumacho et Tizzia ensemble, dans le désert (débloque Tizzia et le décor Désert)
   { name: 'Plumacho et Tizzia', desc: 'Au bout du désert, le nid ! Plumacho et Tizzia, les deux phénix, t\'attendent ensemble. Souffle-les tous les deux… mais méfie-toi : Tizzia renaît une fois de ses cendres.',
     foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Plumacho et Tizzia', dname: 'Plumacho et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 5, hp2: 4, allies: 0, wins: 1, crates: 0.35, time: 300 },
@@ -3081,7 +3086,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null; G.fi = null;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = []; G.teamsOn = false;
@@ -3193,6 +3198,11 @@ const Sfx = {
         case 'rain': this.tone('sine', 1400, 500, RAIN_FALL, 0.1); break;
         case 'thud': this.tone('sine', 95, 38, 0.3, 0.55); this.noise(0.18, 0.3, 900, 120); break;
         case 'sudden': this.tone('sawtooth', 220, 440, 0.45, 0.18); this.tone('sawtooth', 220, 440, 0.45, 0.18, 0.5); break;
+        case 'meow': this.tone('triangle', 820, 1250, 0.13, 0.12); this.tone('triangle', 1250, 640, 0.26, 0.11, 0.12); break;
+        case 'lost': this.tone('triangle', 700, 420, 0.3, 0.1); this.tone('triangle', 520, 300, 0.4, 0.1, 0.22); break;
+        case 'fwoosh': this.noise(0.4, 0.16, 500, 2600, 0, 'bandpass', 0.8); break;
+        case 'fizz': this.noise(0.45, 0.13, 6000, 2600, 0, 'highpass', 0.7); break;
+        case 'crumble': this.noise(0.35, 0.26, 900, 150); this.tone('sine', 130, 60, 0.25, 0.2); break;
         case 'match': [392, 523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, 0.24, 0.25, i * 0.12)); break;
       }
     } catch (e) {}
@@ -3314,6 +3324,7 @@ function newRound() {
   G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
   G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
+  G.fi = campFlag('fire') ? fiInit() : null;   // campagne 1, défi 7
   if (G.camp && G.camp.itw) twApply();   // Tour infinie : bonus de départ et boosts
   if (!boostsOn()) document.body.classList.remove('has-spec');
   if (bpOn() && NET.role === 'host') bpNewRound();   // mode en ligne « Boosts » : choix du boost de la manche
@@ -8893,7 +8904,7 @@ function update(dt) {
     if (G.time <= 0) {
       G.time = 0;
       // défi de survie : pas de mort subite, c'est Kaboum qui explose
-      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde') && !campFlag('volcano') && !campFlag('surv')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
+      if (!G.sudden && !campFlag('survive') && !campFlag('boss') && !campFlag('targets') && !campFlag('climb') && !campFlag('escort') && !campFlag('tower') && !campFlag('clockBoss') && !campFlag('race') && !campFlag('maze') && !campFlag('horde') && !campFlag('volcano') && !campFlag('fire') && !campFlag('surv')) { G.sudden = true; G.suddenFlash = 1.8; G.sdTimer = 0.8; fx('snd', 'sudden'); }
     }
     if (G.sudden) {
       G.sdTimer -= dt;
@@ -8978,6 +8989,12 @@ function update(dt) {
     const me = G.players[0];
     if (G.vo.done) { G.vo.endT += dt; const k = G.vo.kab; if (G.vo.endT > 1.6 && (!k || k.st.vo === 'gone' || G.vo.endT > 6)) bossEnd(true); }   // avec Kaboum : la scène de sa fuite d'abord
     else if (!me.alive) { G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
+  } else if (G.phase === 'play' && G.fi) {
+    // campagne 1, défi 7 : gagné au 5e chaton libéré ; perdu quand 2 chatons se sont enfuis, si tu es soufflé ou au bout du temps
+    fiTick(dt);
+    const me = G.players[0], F = G.fi;
+    if (F.done) { F.endT += dt; if (F.endT > 1.3) bossEnd(true); }
+    else if (F.lost > FI_KITS - FI_GOAL || !me.alive || G.time <= 0) { if (!F.why) F.why = F.lost > FI_KITS - FI_GOAL ? 'fled' : me.alive ? 'time' : 'dead'; G.endTimer = G.endTimer || 1.5; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.hd) {
     // campagne 1, défi 2 : gagné au 10e Glouboum soufflé ; perdu si tu es soufflé (par un Glouboum qui explose ou ta bombe) ou au bout du temps
     hdTick(dt);
@@ -10445,7 +10462,7 @@ function endRound() {
   fx('snd', done ? 'match' : w >= 0 ? 'win' : 'draw');
 }
 function afterRound() {
-  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.twBots || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
+  if (G.camp && (G.camp.boss || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.twBots || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano || G.camp.fire)) { G.phase = 'matchEnd'; showEnd(); return; }   // défis en une seule manche (boss, stand de tir)
   if (G.pointsMode) {
     if (G.round >= POINT_ROUNDS) {
       if (G.mode === 'match') { G.phase = 'matchEnd'; showEnd(); return; }
@@ -11659,6 +11676,7 @@ function render() {
   if (G.nj) { drawNjGround(c, t); drawArGround(c, t); drawRpGround(c, t); drawRlGround(c, t); drawKrGround(c, t); }
   if (G.lab) drawLabGround(c, t);
   if (G.vo) drawVoLava(c, t);
+  if (G.fi) drawFiGround(c, t);
   if (G.cu) drawCuGround(c, t);
   if (G.rf) drawRfGround(c, t);
   if (G.tombs && G.tombs.length) drawTombs(c, t);
@@ -11707,6 +11725,7 @@ function render() {
     if (G.dk && y === 1) drawDkBack(c, t);
     if (G.asc && G.asc.kegs.size) ascDrawRow(c, y, t);
     if (G.hd && G.hd.mobs.length) hdDrawRow(c, y, t);
+    if (G.fi) fiDrawRow(c, y, t);
     if (G.sv) svDrawRow(c, y, t, y === vy0, y === vy1);
     if (G.lab) labDrawRow(c, y, t);
     if (G.vo && y === G.vo.cy + 1) drawVolcano(c, t);
@@ -11758,7 +11777,8 @@ function render() {
     c.save(); c.translate(gx, gy - h * T); c.rotate((f.dx || f.dy) * f.t * 9); drawBomb(c, 0, 0, f.b, t); c.restore();
   }
   if (G.cn) drawCnTop(c, t);   // canons et boulets, sous les bombes en vol et sous Kaboum
-  if (G.vo) drawVoLavaTop(c, t);   // le volcan : giclées de lave
+  if (G.vo) drawVoLavaTop(c, t);
+  if (G.fi) drawFiTop(c, t);   // le volcan : giclées de lave
   if (G.lobs && G.lobs.length) drawLobs(c, t);
   if (G.camp && G.camp.npc && !G.camp.boss) drawNpcs(c, t);
   if (G.boss) drawBoss(c, t);
@@ -11809,6 +11829,7 @@ function render() {
     else if (tt > 0.55 && campFlag('survive')) drawBanner(c, `Tiens ${campFlag('survive') % 60 ? campFlag('survive') + ' s' : campFlag('survive') / 60 + ' minute'} !`, 'Évite les bombes de Kaboum', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('volcano')) drawBanner(c, 'Le volcan se réveille !', 'Tiens 1 minute sous la pluie de lave', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('surv')) drawBanner(c, 'Survivor', 'Tiens le plus longtemps possible : tes bombes ne te blessent pas', '#9fe6ff', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('fire')) drawBanner(c, 'Au feu !', `Libère ${FI_GOAL} chatons avant que les flammes les atteignent`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('horde')) drawBanner(c, 'La marée de Glouboums', `Souffles-en ${HD_GOAL} : s'ils te touchent, ils explosent !`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve les 3 clés, puis la sortie. Gare à Bandelia !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
@@ -11836,10 +11857,10 @@ function render() {
     if (G.lastWinner === 0) drawBanner(c, 'Ton équipe gagne la manche', sc, '#ffd36e', a);
     else if (G.lastWinner === 1) drawBanner(c, `${foeName(G.camp)} gagnent la manche`, sc, '#f3e5c0', a);
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
-  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) {
+  } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano || G.camp.fire)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Grisoli est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Grisoli est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.fi ? { fled: 'Deux chatons se sont enfuis', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.fi.why] : G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Grisoli est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Grisoli est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.fi ? `${G.fi.saved} chatons sauvés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.teamsOn) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), ts = teamScores(), sc = `${TEAM_NAMES[0]} ${ts[0]} – ${ts[1]} ${TEAM_NAMES[1]}`;
     if (G.lastWinner >= 0) { const tw = G.players[G.lastWinner].team | 0; drawBanner(c, `L'équipe ${TEAM_NAMES[tw].toLowerCase()} gagne la manche`, sc, TEAM_COLS[tw], a); }
@@ -11871,6 +11892,7 @@ function render() {
   if (G.cd && inGame()) drawCdBar(c, t);
   if (G.race && inGame()) drawRaceBar(c, t);
   if (G.hd && inGame()) drawHdBar(c, t);
+  if (G.fi && inGame()) drawFiBar(c, t);
   if (G.sv && inGame()) svDrawHud(c);
   if (G.lab && inGame()) drawLabBar(c, t);
   if (G.tg && inGame()) drawTgtBar(c, t);
@@ -11959,6 +11981,17 @@ function drawPortrait(cv, pal, skin, v = 0) {
     const g = c.createRadialGradient(26, 22, 4, 26, 26, 30); g.addColorStop(0, '#3a3348'); g.addColorStop(1, '#14111c');
     c.fillStyle = g; c.fillRect(0, 0, 52, 52);
     c.fillStyle = '#c9b8f0'; c.font = '900 30px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 26, 28);
+    c.restore(); return;
+  }
+  if (skin === FIRE_SKIN) {   // campagne 1, défi 7 : une caisse en feu, un chaton effrayé qui dépasse du couvercle
+    const g2 = c.createRadialGradient(26, 30, 3, 26, 28, 32); g2.addColorStop(0, '#9a4214'); g2.addColorStop(1, '#1e0a04'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
+    fiFlame(c, 12, 36, 7, 26, 0.4); fiFlame(c, 40, 36, 7, 24, 2.1);
+    c.fillStyle = '#5e3414'; rr(c, 9, 30, 34, 20, 3); c.fill();
+    c.fillStyle = '#b87a3e'; rr(c, 9, 26, 34, 12, 3); c.fill();
+    c.strokeStyle = 'rgba(70,36,14,.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(20, 38); c.lineTo(20, 50); c.moveTo(32, 38); c.lineTo(32, 50); c.stroke();
+    c.fillStyle = '#2a170a'; c.beginPath(); c.ellipse(26, 31, 9, 3.4, 0, 0, TAU); c.fill();
+    c.save(); c.beginPath(); c.rect(0, 0, 52, 31); c.clip(); drawKitten(c, 26, 23, 1.05, FI_CAT[0], { scared: true }); c.restore();
+    fiFlame(c, 14, 44, 4, 12, 1.2); fiFlame(c, 38, 45, 4, 11, 3.3);
     c.restore(); return;
   }
   if (skin === VOL_SKIN) {   // campagne 1, défi 4 : un volcan qui crache de la lave
@@ -15313,6 +15346,323 @@ function drawHdBar(c, t) {
   for (let j = 0; j < HD_GOAL; j++) { c.fillStyle = j < n ? '#4cc3ff' : 'rgba(255,255,255,.14)'; rr(c, px + j * pw + 1, y + 10, pw - 3, 12, 4); c.fill(); }
   c.restore();
 }
+/* ---------- Campagne 1, défi 7 : Au feu ! (2026-12-22, débloque Pimpona, la pompière). Six chatons sont coincés dans des caisses
+   (leur tête dépasse d'un trou du couvercle). Des caisses prennent feu et le feu gagne de caisse en caisse : une caisse en feu
+   enflamme ses voisines au bout de FI_SPREAD s et s'effondre au bout de FI_BURN s. Fais sauter la caisse d'un chaton pour le
+   libérer ; si le feu l'effondre avant, le chaton s'enfuit, couvert de suie (pas sauvé). Une caisse en feu qu'on fait sauter
+   s'éteint : c'est un coupe-feu. Au début, deux feux, à 3 ou 4 caisses de deux chatons (celui le plus près de toi et un autre) ;
+   puis, toutes les FI_SPARK_EVERY s, une braise tombe à 2 ou 3 caisses d'un chaton que le feu ne menace pas encore.
+   Gagné au 5e chaton libéré ; perdu au 2e qui s'enfuit, si tu es soufflé ou au bout du temps. Le feu ne blesse pas. ---------- */
+const FI_KITS = 6, FI_GOAL = 5, FI_SPREAD = 8, FI_BURN = 15, FI_SPARK_AT = 12, FI_SPARK_EVERY = 12, FI_WARN = 1.3, FI_MAX_FIRES = 10;
+// pelage et rayures des chatons (roux, gris, crème, noir, sable, roux et noir) ; FI_SOOT : couvert de suie
+const FI_CAT = [['#f2a04a', '#c2661f'], ['#a3abb5', '#6b737d'], ['#f6eee0', '#cdbb9c'], ['#4a4044', '#2a2427'], ['#e6c08a', '#b08240'], ['#f2a04a', '#4a4044']];
+const FI_SOOT = ['#5a5254', '#2e2729'];
+const fiXY = k => [k % COLS, (k / COLS) | 0];
+const fiMd = (a, b) => { const [ax, ay] = fiXY(a), [bx, by] = fiXY(b); return Math.abs(ax - bx) + Math.abs(ay - by); };
+function fiInit() {
+  const g = G.grid, n = g.length, [sx, sy] = spawnOf(0), sk = idx(sx, sy), crates = [];
+  for (let k = 0; k < n; k++) if (g[k] === CRATE) crates.push(k);
+  // les chatons : loin de ton départ (5 cases ou plus), bien écartés les uns des autres
+  let kits = [];
+  for (let tries = 0; tries < 400 && kits.length < FI_KITS; tries++) {
+    const gap = tries < 200 ? 4 : 3; kits = [];
+    for (const k of shuffled(crates)) if (fiMd(k, sk) >= 5 && kits.every(o => fiMd(o, k) >= gap)) { kits.push(k); if (kits.length === FI_KITS) break; }
+  }
+  // (presque impossible) pas assez de caisses : on en pose sur des cases libres
+  for (let k = 0; k < n && kits.length < FI_KITS; k++) if (g[k] === EMPTY && fiMd(k, sk) >= 5 && kits.every(o => fiMd(o, k) >= 3)) { g[k] = CRATE; kits.push(k); }
+  const F = { age: new Float32Array(n), spread: new Uint8Array(n), list: [], kits: [], embers: [], ash: [], saved: 0, lost: 0, done: false, endT: 0, why: '', flash: 0, t: 0, sparkT: FI_SPARK_AT, meowT: 2.5 };
+  kits.forEach((k, i) => { G.hidden[k] = -1; const [x, y] = fiXY(k); F.kits.push({ k, x, y, st: 'in', t0: 0, col: FI_CAT[i % FI_CAT.length], ph: Math.random() * 6, dx: 0, dy: 0 }); });
+  // les deux premiers feux, à 3 ou 4 caisses d'un chaton : celui le plus près de toi (s'il a des caisses autour), puis un autre parmi les 3 suivants
+  const near = F.kits.slice().sort((a, b) => fiMd(a.k, sk) - fiMd(b.k, sk)), done = new Set();
+  for (const pool of [near, shuffled(near.slice(1, 4)).concat(near)]) {
+    for (const kit of pool) { if (done.has(kit) || fiThreatened(F, kit)) continue; const k = fiTarget(F, kit, 3, 4); if (k !== null) { fiIgnite(F, k, true); done.add(kit); break; } }
+  }
+  for (const [a, b] of [[2, 2], [1, 1]]) for (const kit of near) { if (F.list.length >= 2) break; if (done.has(kit)) continue; const k = fiTarget(F, kit, a, b); if (k !== null) { fiIgnite(F, k, true); done.add(kit); } }
+  if (!F.list.length) { const far = shuffled(crates).find(k => fiMd(k, sk) >= 8 && !kits.includes(k)); if (far !== undefined) fiIgnite(F, far, true); }
+  return F;
+}
+// une caisse à dmin..dmax caisses d'un chaton (en passant de caisse en caisse), pas en feu, pas trop près de toi ; la plus loin possible
+function fiTarget(F, kit, dmin, dmax) {
+  const g = G.grid, me = G.players[0], px = me ? Math.round(me.x) : 1, py = me ? Math.round(me.y) : 1;
+  const dep = new Map([[kit.k, 0]]), q = [kit.k], out = [];
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], d = dep.get(k), [x, y] = fiXY(k);
+    // pas à 2 cases ou moins d'un autre chaton (le feu le prendrait par surprise)
+    if (d >= dmin && F.age[k] === 0 && (d === 0 || !F.kits.some(o => o.k === k && o.st === 'in')) && Math.abs(x - px) + Math.abs(y - py) >= 3 && !F.embers.some(e => e.k === k)
+      && F.kits.every(o => o === kit || o.st !== 'in' || fiMd(o.k, k) >= 3)) out.push([k, d]);
+    if (d >= dmax) continue;
+    for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (!dep.has(m) && g[m] === CRATE && !(G.burn[m] > 0)) { dep.set(m, d + 1); q.push(m); } }
+  }
+  if (!out.length) return null;
+  const best = Math.max(...out.map(o => o[1])), pool = out.filter(o => o[1] === best);
+  return pool[(Math.random() * pool.length) | 0][0];
+}
+// le feu menace-t-il déjà ce chaton ? (une caisse en feu ou une braise à 5 caisses ou moins)
+function fiThreatened(F, kit) {
+  const g = G.grid, dep = new Map([[kit.k, 0]]), q = [kit.k];
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], d = dep.get(k), [x, y] = fiXY(k);
+    if (F.age[k] > 0 || F.embers.some(e => e.k === k)) return true;
+    if (d >= 5) continue;
+    for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (!dep.has(m) && g[m] === CRATE && !(G.burn[m] > 0)) { dep.set(m, d + 1); q.push(m); } }
+  }
+  return false;
+}
+function fiIgnite(F, k, quiet) {
+  if (F.age[k] > 0) return;
+  F.age[k] = 0.001; F.spread[k] = 0; F.list.push(k);
+  const [x, y] = fiXY(k);
+  for (let j = 0; j < 8; j++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 50 + Math.random() * 90; addP({ kind: 'spark', x: (x + 0.5) * T, y: y * T + 14, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5, max: 0.5, size: 2.4, color: j % 2 ? '#ffd166' : '#ff7a2f' }); }
+  if (!quiet) Sfx.play('fwoosh');
+  const kit = F.kits.find(o => o.k === k && o.st === 'in');
+  if (kit) { kit.hotT = G.t; if (!quiet) Sfx.play('meow'); addP({ kind: 'text', x: (x + 0.5) * T, y: y * T - 20, vx: 0, vy: -22, life: 1.2, max: 1.2, size: 15, color: '#ffb08a', text: 'Miaou !' }); }
+}
+// une braise tombe près d'un chaton que le feu ne menace pas encore (sinon, nulle part)
+function fiSpark(F) {
+  if (F.list.length >= FI_MAX_FIRES) return;
+  const free = F.kits.filter(o => o.st === 'in' && !fiThreatened(F, o));
+  // de préférence à 2 ou 3 caisses ; sinon sur une caisse qui le touche ; sinon (chaton sans caisse autour) sur sa caisse
+  for (const [a, b] of [[2, 3], [1, 1], [0, 0]]) for (const kit of shuffled(free)) {
+    const k = fiTarget(F, kit, a, b); if (k === null) continue;
+    F.embers.push({ k, t: FI_WARN }); return;
+  }
+}
+function fiFree(F, kit) {
+  const me = G.players[0];
+  kit.st = 'free'; kit.t0 = G.t; F.saved++; F.flash = 0.5; Sfx.play('meow');
+  const cx = (kit.x + 0.5) * T, cy = kit.y * T + 10;
+  for (let j = 0; j < 10; j++) { const a = Math.random() * TAU, sp = 40 + Math.random() * 90; addP({ kind: 'spark', x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, life: 0.7, max: 0.7, size: 2.6, color: j % 2 ? '#ff8fb1' : '#fff1a8' }); }
+  addP({ kind: 'text', x: cx, y: cy - 30, vx: 0, vy: -24, life: 1.2, max: 1.2, size: 16, color: '#a6f08a', text: `Sauvé ! ${Math.min(F.saved, FI_GOAL)}/${FI_GOAL}` });
+  if (F.saved >= FI_GOAL && !F.done) { F.done = true; if (me) me.shield = 9; G.rageMsg = [`${FI_GOAL} chatons sauvés !`, 'Pimpona te remercie']; G.rageFlash = 1.6; Sfx.play('win'); }
+}
+// la caisse s'effondre : un chaton dedans s'enfuit (pas sauvé) ; un bonus caché apparaît ; il reste une trace de cendres
+function fiCollapse(F, k) {
+  const g = G.grid, [x, y] = fiXY(k), me = G.players[0];
+  F.age[k] = 0; g[k] = EMPTY;
+  if (G.hidden[k] >= 0) { G.items[k] = G.hidden[k]; G.itemAge[k] = 0; G.hidden[k] = -1; }
+  F.ash.push({ x, y, r: 0.8 + Math.random() * 0.4, a: Math.random() * TAU });
+  Sfx.play('crumble');
+  for (let j = 0; j < 9; j++) addP({ kind: 'smoke', x: (x + 0.5) * T + (Math.random() - 0.5) * 30, y: (y + 0.5) * T + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 50, life: 1.1, max: 1.1, size: 9, color: '70,60,58' });
+  for (let j = 0; j < 6; j++) addP({ kind: 'chip', x: (x + 0.5) * T, y: (y + 0.5) * T, vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 90, g: 380, life: 0.6, max: 0.6, size: 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, color: '#3a2416' });
+  const kit = F.kits.find(o => o.k === k && o.st === 'in');
+  if (kit) {
+    kit.st = 'fled'; kit.t0 = G.t; F.lost++; Sfx.play('lost');
+    // il file vers le bord le plus proche, à l'opposé de toi si possible
+    const ax = me ? me.x - x : 0, ay = me ? me.y - y : 0;
+    const dirs = [[1, 0, COLS - 1 - x], [-1, 0, x], [0, 1, ROWS - 1 - y], [0, -1, y]].filter(([dx, dy]) => dx * ax + dy * ay <= 0);
+    dirs.sort((a, b) => a[2] - b[2]); [kit.dx, kit.dy] = dirs[0] || [1, 0];
+    addP({ kind: 'text', x: (x + 0.5) * T, y: y * T - 18, vx: 0, vy: -22, life: 1.3, max: 1.3, size: 15, color: '#d8d0cc', text: 'Il s\'enfuit !' });
+  }
+}
+function fiTick(dt) {
+  const F = G.fi, g = G.grid;
+  if (F.why) return;   // défi raté : tout s'arrête pendant le bandeau
+  F.t += dt; if (F.flash > 0) F.flash -= dt;
+  // une explosion a fait sauter la caisse d'un chaton : il est libre (même si elle brûlait)
+  for (const kit of F.kits) if (kit.st === 'in' && (g[kit.k] !== CRATE || G.burn[kit.k] > 0)) fiFree(F, kit);
+  // le feu
+  for (let i = F.list.length - 1; i >= 0; i--) {
+    const k = F.list[i], [x, y] = fiXY(k);
+    if (g[k] !== CRATE || G.burn[k] > 0) {   // soufflée : la caisse saute et le feu s'éteint
+      F.age[k] = 0; F.list.splice(i, 1); Sfx.play('fizz');
+      for (let j = 0; j < 6; j++) addP({ kind: 'smoke', x: (x + 0.5) * T + (Math.random() - 0.5) * 24, y: y * T + 14, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 40, life: 0.9, max: 0.9, size: 8, color: '200,200,205' });
+      continue;
+    }
+    F.age[k] += dt;
+    if (!F.spread[k] && F.age[k] >= FI_SPREAD) {
+      F.spread[k] = 1; let n = 0;
+      for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (g[m] === CRATE && !(G.burn[m] > 0) && F.age[m] === 0) { fiIgnite(F, m, n > 0); n++; } }
+    } else if (!F.spread[k] && F.age[k] > FI_SPREAD - 1.8 && Math.random() < dt * 5) {
+      // de la fumée sur les caisses qui vont prendre feu
+      for (const [dx, dy] of NB) { const m = idx(x + dx, y + dy); if (g[m] === CRATE && F.age[m] === 0 && Math.random() < 0.5) addP({ kind: 'smoke', x: (x + dx + 0.5) * T + (Math.random() - 0.5) * 20, y: (y + dy) * T + 6, vx: (Math.random() - 0.5) * 20, vy: -25 - Math.random() * 25, life: 0.9, max: 0.9, size: 6, color: '120,110,105' }); }
+    }
+    if (F.age[k] >= FI_BURN) { F.list.splice(i, 1); fiCollapse(F, k); if (F.lost > FI_KITS - FI_GOAL) return; continue; }   // 2e chaton enfui : on s'arrête là
+    if (Math.random() < dt * 5) addP({ kind: 'spark', x: (x + 0.5) * T + (Math.random() - 0.5) * 30, y: y * T + 4, vx: (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 60, life: 0.7, max: 0.7, size: 1.8, color: Math.random() < 0.5 ? '#ffb347' : '#ffe28a' });
+  }
+  // les braises qui tombent
+  for (let i = F.embers.length - 1; i >= 0; i--) {
+    const e = F.embers[i]; e.t -= dt;
+    if (e.t <= 0) { F.embers.splice(i, 1); if (g[e.k] === CRATE && !(G.burn[e.k] > 0)) fiIgnite(F, e.k); }
+  }
+  if (F.done) return;
+  if ((F.sparkT -= dt) <= 0) { F.sparkT = FI_SPARK_EVERY; fiSpark(F); }
+  // un petit « miaou » de temps en temps, pour qu'on les repère
+  if ((F.meowT -= dt) <= 0) {
+    F.meowT = 3.5 + Math.random() * 3;
+    const ins = F.kits.filter(o => o.st === 'in');
+    if (ins.length) { const kit = ins[(Math.random() * ins.length) | 0]; addP({ kind: 'text', x: (kit.x + 0.5) * T + 14, y: kit.y * T - 22, vx: 6, vy: -16, life: 1.1, max: 1.1, size: 12, color: '#fff3c8', text: 'miaou' }); }
+  }
+}
+// une tête de chaton, centrée en (x, y) ; o.scared : yeux ronds, bouche ouverte ; o.happy : yeux plissés
+function drawKitten(c, x, y, s, col, o = {}) {
+  const [fur, dark] = col;
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = fur;
+  c.beginPath(); c.moveTo(-9, -2); c.lineTo(-7.6, -12.6); c.lineTo(-1.6, -7.4); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(9, -2); c.lineTo(7.6, -12.6); c.lineTo(1.6, -7.4); c.closePath(); c.fill();
+  c.fillStyle = '#f2a3b3';
+  c.beginPath(); c.moveTo(-7, -4.5); c.lineTo(-6.6, -10); c.lineTo(-3.4, -7.2); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(7, -4.5); c.lineTo(6.6, -10); c.lineTo(3.4, -7.2); c.closePath(); c.fill();
+  c.fillStyle = fur; c.beginPath(); c.ellipse(0, 0, 9.6, 8.3, 0, 0, TAU); c.fill();
+  c.strokeStyle = dark; c.lineWidth = 1.4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, -7.8); c.lineTo(0, -4.6); c.moveTo(-3.2, -7.2); c.lineTo(-2.5, -4.8); c.moveTo(3.2, -7.2); c.lineTo(2.5, -4.8); c.stroke();
+  c.fillStyle = 'rgba(255,250,240,.8)'; c.beginPath(); c.ellipse(0, 3.4, 4.8, 3.3, 0, 0, TAU); c.fill();
+  if (o.happy) {
+    c.strokeStyle = '#2a1c14'; c.lineWidth = 1.3;
+    c.beginPath(); c.arc(-3.6, -0.4, 1.9, Math.PI * 1.1, Math.PI * 1.9); c.moveTo(5.5, -0.4); c.arc(3.6, -0.4, 1.9, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+  } else if (o.scared) {
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-3.7, -1, 2.7, 0, TAU); c.arc(3.7, -1, 2.7, 0, TAU); c.fill();
+    c.fillStyle = '#1e1410'; c.beginPath(); c.arc(-3.5, -0.8, 1.1, 0, TAU); c.arc(3.5, -0.8, 1.1, 0, TAU); c.fill();
+  } else {
+    c.fillStyle = '#2a1c14'; c.beginPath(); c.ellipse(-3.6, -0.8, 1.6, 2.1, 0, 0, TAU); c.ellipse(3.6, -0.8, 1.6, 2.1, 0, 0, TAU); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-3.1, -1.6, 0.6, 0, TAU); c.arc(4.1, -1.6, 0.6, 0, TAU); c.fill();
+  }
+  c.fillStyle = '#e8708a'; c.beginPath(); c.moveTo(-1.3, 1.6); c.lineTo(1.3, 1.6); c.lineTo(0, 3); c.closePath(); c.fill();
+  c.strokeStyle = '#3a2a22'; c.lineWidth = 0.9;
+  if (o.scared) { c.fillStyle = '#5a2030'; c.beginPath(); c.ellipse(0, 5, 1.6, 1.9, 0, 0, TAU); c.fill(); }
+  else { c.beginPath(); c.moveTo(0, 3); c.quadraticCurveTo(-1.2, 4.8, -2.6, 4); c.moveTo(0, 3); c.quadraticCurveTo(1.2, 4.8, 2.6, 4); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.7;
+  c.beginPath(); c.moveTo(-4.5, 3); c.lineTo(-11, 1.6); c.moveTo(-4.5, 4.2); c.lineTo(-11, 5); c.moveTo(4.5, 3); c.lineTo(11, 1.6); c.moveTo(4.5, 4.2); c.lineTo(11, 5); c.stroke();
+  c.restore();
+}
+// un chaton entier, les pattes en (x, y) ; dir : -1 regarde à gauche
+function drawKittenFull(c, x, y, s, col, o = {}) {
+  const [fur, dark] = col, ph = o.ph || 0;
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, 9, 3, 0, 0, TAU); c.fill();
+  c.save(); if (o.dir < 0) c.scale(-1, 1);
+  c.strokeStyle = fur; c.lineWidth = 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(-13, -8, -12, -16 + Math.sin(ph * 6) * 2); c.stroke();
+  c.fillStyle = dark; for (const lx of [-4.5, 4.5]) { c.beginPath(); c.ellipse(lx + Math.sin(ph * 14 + lx) * (o.run ? 1.6 : 0), -1.4, 2.2, 1.8, 0, 0, TAU); c.fill(); }
+  c.fillStyle = fur; c.beginPath(); c.ellipse(0, -6, 8, 5.8, 0, 0, TAU); c.fill();
+  c.strokeStyle = dark; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-2, -11); c.lineTo(-2.6, -7.5); c.moveTo(1.5, -11.4); c.lineTo(1, -7.8); c.stroke();
+  c.restore();
+  drawKitten(c, (o.dir < 0 ? -1 : 1) * 4, -15, 0.95, col, o);
+  c.restore();
+}
+// une flamme dont la base est en (x, y) : trois couches (rouge, orange, cœur jaune)
+function fiFlame(c, x, y, w, h, ph) {
+  const f = 0.85 + 0.15 * Math.sin(ph * 2.3), hh = h * f, sw = Math.sin(ph * 1.7) * w * 0.3;
+  for (const [k, col] of [[1, 'rgba(232,74,24,.9)'], [0.68, 'rgba(255,150,40,.95)'], [0.36, 'rgba(255,232,150,.95)']]) {
+    const ww = w * k, hk = hh * (0.35 + 0.65 * k);
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - ww, y);
+    c.bezierCurveTo(x - ww * 1.1, y - hk * 0.5, x - ww * 0.3 + sw, y - hk * 0.65, x + sw * k, y - hk);
+    c.bezierCurveTo(x + ww * 0.3 + sw, y - hk * 0.65, x + ww * 1.1, y - hk * 0.5, x + ww, y);
+    c.quadraticCurveTo(x, y + ww * 0.5, x - ww, y); c.fill();
+  }
+}
+// caisse noircie (même forme que la caisse, teintée de charbon), gardée pour chaque variante de caisse
+const FI_CHAR = new WeakMap();
+function fiCharSpr(s) {
+  let o = FI_CHAR.get(s);
+  if (!o) {
+    o = makeSprite(s.w, s.h, s.ox, s.oy, c => {
+      c.drawImage(s.c, s.ox, s.oy, s.w, s.h); c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = 'rgba(28,14,8,.86)'; c.fillRect(s.ox, s.oy, s.w, s.h);
+      c.fillStyle = 'rgba(255,90,20,.18)'; c.fillRect(s.ox, s.oy + s.h * 0.55, s.w, s.h * 0.45);
+    });
+    FI_CHAR.set(s, o);
+  }
+  return o;
+}
+// au sol : les traces de cendres des caisses effondrées
+function drawFiGround(c, t) {
+  for (const a of G.fi.ash) {
+    const x = (a.x + 0.5) * T, y = (a.y + 0.5) * T + 4;
+    c.save(); c.translate(x, y); c.rotate(a.a);
+    c.fillStyle = 'rgba(58,52,49,.72)'; c.beginPath(); c.ellipse(0, 0, 19 * a.r, 13 * a.r, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(96,90,85,.6)'; c.beginPath(); c.ellipse(9 * a.r, 5, 8, 5, 0.6, 0, TAU); c.ellipse(-10 * a.r, -4, 7, 4, -0.4, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(190,184,176,.65)'; for (let j = 0; j < 7; j++) { c.beginPath(); c.arc(Math.cos(j * 2.4) * 10 * a.r, Math.sin(j * 1.7) * 6, 1.4, 0, TAU); c.fill(); }
+    c.restore();
+  }
+}
+// rangée y : caisses en feu, chatons dans leur caisse, chatons libres ou qui s'enfuient
+function fiDrawRow(c, y, t) {
+  const F = G.fi;
+  for (const k of F.list) {
+    if (((k / COLS) | 0) !== y || G.grid[k] !== CRATE || G.burn[k] > 0) continue;
+    const x = k % COLS, px = x * T, py = y * T, age = F.age[k], q = Math.min(1, age / FI_BURN), grow = Math.min(1, age / 2.2);
+    const spr = sprites.crate[(x * 3 + y * 5) % 3], end = age > FI_BURN - 1.6, hasKit = F.kits.some(o => o.k === k && o.st === 'in');
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const gl = c.createRadialGradient(px + 24, py + 16, 2, px + 24, py + 16, 40); gl.addColorStop(0, `rgba(255,120,30,${(0.28 + 0.08 * Math.sin(t * 11 + x)).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,80,20,0)');
+    c.fillStyle = gl; c.fillRect(px - 20, py - 30, 88, 96); c.restore();
+    c.save(); c.globalAlpha = 0.12 + q * 0.8; drawSpr(fiCharSpr(spr), px + (end ? Math.sin(t * 40) * 1.2 : 0), py); c.restore();
+    const ph = t * 6 + x * 1.7 + y, H = (12 + 18 * grow) * (end ? 0.85 + 0.15 * Math.sin(t * 20) : 1);
+    if (hasKit) { fiFlame(c, px + 9, py + 26, 6.5 * grow + 2, H * 0.9, ph); fiFlame(c, px + 39, py + 26, 6.5 * grow + 2, H * 0.85, ph + 2); }
+    else { fiFlame(c, px + 11, py + 28, 6 * grow + 2, H * 0.8, ph + 1); fiFlame(c, px + 37, py + 27, 6 * grow + 2, H * 0.75, ph + 3); fiFlame(c, px + 24, py + 22, 8 * grow + 2, H, ph); }
+  }
+  for (const kit of F.kits) {
+    if (kit.st === 'in') {
+      if (kit.y !== y || G.grid[kit.k] !== CRATE) continue;
+      const px = kit.x * T, py = kit.y * T, hx = px + 24, hy = py + 10, hot = F.age[kit.k] > 0;
+      const bob = hot ? -Math.abs(Math.sin(t * 13 + kit.ph)) * 2.4 : Math.sin(t * 2.6 + kit.ph) * 1.1;
+      c.fillStyle = '#2a170a'; c.beginPath(); c.ellipse(hx, hy + 7, 11.5, 4.6, 0, 0, TAU); c.fill();
+      c.save(); c.beginPath(); c.rect(px - 16, py - 40, 80, hy + 7 - (py - 40)); c.clip();
+      drawKitten(c, hx, hy - 2 + bob, 1.15, kit.col, { scared: hot });
+      c.restore();
+      c.strokeStyle = 'rgba(90,52,22,.95)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(hx, hy + 7, 11.5, 4.6, 0, 0.15, Math.PI - 0.15); c.stroke();
+      if (hot) {   // le temps qu'il reste avant que sa caisse s'effondre
+        const left = Math.max(0, 1 - F.age[kit.k] / FI_BURN);
+        c.strokeStyle = 'rgba(30,10,6,.55)'; c.lineWidth = 4; c.beginPath(); c.arc(hx, hy - 3, 17, 0, TAU); c.stroke();
+        c.strokeStyle = left < 0.3 && Math.sin(t * 16) > 0 ? '#ffffff' : '#ff4a2a'; c.lineWidth = 2.6; c.beginPath(); c.arc(hx, hy - 3, 17, -Math.PI / 2, -Math.PI / 2 + TAU * left); c.stroke();
+      }
+    } else {
+      const d = t - kit.t0; if (d > 1.9) continue;
+      let x = (kit.x + 0.5) * T, yy = (kit.y + 0.5) * T + 14, a = 1, col = kit.col, o = { ph: t };
+      if (kit.st === 'free') {   // il bondit hors de la caisse, content, puis disparaît dans un petit éclat
+        yy -= Math.abs(Math.sin(Math.min(d, 1.6) * 5.5)) * 14 * Math.max(0, 1 - d / 1.6); o.happy = true; o.dir = 1;
+        a = d < 1.3 ? 1 : Math.max(0, 1 - (d - 1.3) / 0.5);
+      } else {   // couvert de suie, il file vers le bord
+        const dd = Math.max(0, d - 0.25) * 4.2; x += kit.dx * dd * T; yy += kit.dy * dd * T; col = FI_SOOT; o.run = true; o.dir = kit.dx < 0 ? -1 : 1; o.scared = true;
+        a = d < 1.3 ? 1 : Math.max(0, 1 - (d - 1.3) / 0.6);
+      }
+      if (Math.round(yy / T - 0.8) !== y) continue;
+      c.save(); c.globalAlpha = a; drawKittenFull(c, x, yy, 1, col, o); c.restore();
+      if (kit.st === 'free' && d < 1.4) {   // un cœur
+        const hy = yy - 40 - d * 18; c.save(); c.globalAlpha = Math.max(0, 1 - d / 1.4); c.fillStyle = '#ff6f91';
+        c.beginPath(); c.moveTo(x, hy + 4); c.bezierCurveTo(x - 9, hy - 3, x - 4, hy - 10, x, hy - 5); c.bezierCurveTo(x + 4, hy - 10, x + 9, hy - 3, x, hy + 4); c.fill(); c.restore();
+      }
+    }
+  }
+}
+// par-dessus tout : les braises qui tombent du ciel, et le rond qui montre où
+function drawFiTop(c, t) {
+  for (const e of G.fi.embers) {
+    const [x, y] = fiXY(e.k), q = 1 - Math.max(0, e.t) / FI_WARN, tx = (x + 0.5) * T, ty = y * T + 12;
+    c.save();
+    c.strokeStyle = `rgba(255,120,40,${(0.45 + 0.4 * Math.abs(Math.sin(t * 9))).toFixed(3)})`; c.lineWidth = 2.4; c.setLineDash([5, 4]);
+    c.beginPath(); c.ellipse(tx, ty + 6, 17 - q * 5, 8 - q * 2, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+    const ex = tx - 40 * (1 - q), ey = ty - 170 * (1 - q * q);
+    c.strokeStyle = 'rgba(255,140,50,.35)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - 10, ey - 34); c.stroke();
+    const gl = c.createRadialGradient(ex, ey, 1, ex, ey, 13); gl.addColorStop(0, 'rgba(255,240,170,1)'); gl.addColorStop(0.4, 'rgba(255,140,40,.85)'); gl.addColorStop(1, 'rgba(255,80,20,0)');
+    c.fillStyle = gl; c.beginPath(); c.arc(ex, ey, 13, 0, TAU); c.fill();
+    c.restore();
+  }
+}
+// en haut : les chatons (sauvés, encore coincés, en danger, enfuis) et le compte sur 5
+function drawFiBar(c, t) {
+  const F = G.fi, w = Math.min(320, W - 160), x = (W - w) / 2, y = 10;
+  c.save();
+  c.fillStyle = 'rgba(10,14,10,.74)'; rr(c, x - 14, y - 4, w + 28, 40, 12); c.fill();
+  c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
+  c.fillStyle = F.flash > 0 ? '#ffffff' : '#fff3c8'; c.textAlign = 'left'; c.fillText('Chatons', x, y + 16);
+  c.textAlign = 'right'; c.fillText(`${Math.min(F.saved, FI_GOAL)}/${FI_GOAL}`, x + w, y + 16);
+  const px = x + 70, pw = (w - 70 - 40) / FI_KITS;
+  F.kits.forEach((kit, j) => {
+    const cx = px + pw * (j + 0.5), cy = y + 17, hot = kit.st === 'in' && F.age[kit.k] > 0;
+    if (kit.st === 'free') {
+      drawKitten(c, cx, cy, 0.95, kit.col, { happy: true });
+      c.fillStyle = '#7ee07a'; c.beginPath(); c.arc(cx + 9, cy + 7, 4.2, 0, TAU); c.fill();
+      c.strokeStyle = '#123a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(cx + 7, cy + 7); c.lineTo(cx + 8.6, cy + 8.8); c.lineTo(cx + 11.2, cy + 5.4); c.stroke();
+    } else if (kit.st === 'fled') {
+      c.globalAlpha = 0.5; drawKitten(c, cx, cy, 0.95, FI_SOOT, { scared: true }); c.globalAlpha = 1;
+      c.strokeStyle = '#ff5a4a'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + 5, cy + 3); c.lineTo(cx + 12, cy + 10); c.moveTo(cx + 12, cy + 3); c.lineTo(cx + 5, cy + 10); c.stroke();
+    } else {
+      c.globalAlpha = hot ? 0.65 + 0.35 * Math.abs(Math.sin(t * 8)) : 0.42; drawKitten(c, cx, cy, 0.95, kit.col, { scared: hot }); c.globalAlpha = 1;
+      if (hot) { c.strokeStyle = '#ff4a2a'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, 13, 0, TAU); c.stroke(); }
+    }
+  });
+  c.restore();
+}
 /* ---------- Ancien défi 2 de la campagne 1 (inutilisé depuis le 2026-12-10, remplacé par la marée de Glouboums) : la course aux bonus. Toi contre Roukine (un ordi qui ne cherche pas à te souffler) :
    le premier à ramasser 10 bonus gagne. Beaucoup de caisses cachent un bonus ; certains sont dorés et comptent pour 3.
    Soufflé (par sa bombe ou par la tienne), on repart de son coin avec un bouclier. Au bout du temps : le plus de bonus gagne. ---------- */
@@ -16475,7 +16825,7 @@ function startCamp(i, note) {
   if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.fire ? '#ff8a3d' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.fire ? `À sauver : ${FI_GOAL} chatons sur ${FI_KITS}` : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : c.allies ? `Toi + ${c.allies} allié${c.allies > 1 ? 's' : ''}` : 'Toi';
@@ -16529,6 +16879,13 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
     // campagne 1, défi 4 : seul face au volcan
     setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
     newRound(); setupHud();
+    menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
+    blurActive(); return;
+  }
+  if (c.fire) {
+    // campagne 1, défi 7 : seul face à l'incendie, 2 bombes de portée 2 (les caisses cachent des bonus)
+    setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
+    newRound(); me.maxBombs = 2; me.range = 2; setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
     blurActive(); return;
   }
@@ -16829,6 +17186,7 @@ function campResText(c, won) {
     : c.duelist === 'arcane' ? (won ? 'Ozymar est à court de magie !' : `Ozymar avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
     : c.duelist === 'cowboy' ? (won ? 'Rawlin mord la poussière !' : `Rawlin avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.volcano ? (won ? 'Le volcan s\'est calmé, et Kaboum a pris la fuite : tu as tenu une minute !' : G.vo && G.vo.why === 'lava' ? `Brûlé par la lave au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : quand des pointillés rouges partent du volcan, écarte-toi de leur chemin.` : `Soufflé au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : cache-toi derrière les piliers et ne reste pas sous les ombres.`)
+    : c.fire ? (won ? `Tu as sauvé ${G.fi ? G.fi.saved : FI_GOAL} chatons sur ${FI_KITS} : Pimpona te remercie !` : !G.fi || G.fi.why === 'fled' ? 'Deux chatons se sont enfuis, effrayés par les flammes. Libère d\'abord ceux dont la caisse brûle, et fais sauter les caisses en feu pour arrêter l\'incendie.' : G.fi.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : `Le temps est écoulé : ${G.fi.saved} chaton${G.fi.saved > 1 ? 's' : ''} sauvé${G.fi.saved > 1 ? 's' : ''} sur ${FI_GOAL}.`)
     : c.horde ? (won ? `Tu as soufflé ${HD_GOAL} Glouboums en ${Math.floor((G.hd ? G.hd.t : 0) / 60)} min ${String(Math.round((G.hd ? G.hd.t : 0) % 60)).padStart(2, '0')} !` : (G.hd && G.hd.why === 'boom' ? 'Un Glouboum t\'a explosé dessus : souffle-les de loin, et méfie-toi, soufflés, ils explosent aussi.' : G.hd && G.hd.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé.') + (G.hd ? ` ${G.hd.killed} Glouboum${G.hd.killed > 1 ? 's' : ''} soufflé${G.hd.killed > 1 ? 's' : ''} sur ${HD_GOAL}.` : ''))
     : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.stuns ? ` Bandelia a été assommée ${G.lab.stuns} fois.` : '') + (G.lab && G.lab.caught ? ` Attrapé ${G.lab.caught} fois.` : '') : (G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : (G.lab && G.lab.caught ? 'Le temps est écoulé : quand Bandelia arrive, pose une bombe, elle s\'arrête devant et l\'explosion l\'assomme 5 s.' : 'Le temps est écoulé.')) + (G.lab ? ` ${G.lab.got} clé${G.lab.got > 1 ? 's' : ''} sur ${LAB_KEYS}.` : ''))
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
@@ -17826,7 +18184,7 @@ const SECRET_CODES = {
   a49d29536fa8cc704f0f3800d64e44ad991686fd641c6fa87d42c1fed0beee79: { id: 'c-sylve', once: false, apply: () => codeUnlock('sylve') },
   '0421ac277aa224d073284dca5f5aa8d536c7a02e6ecf195708cb3d7eca7f33bf': { id: 'c-prospecteur', once: false, apply: () => codeUnlock('prospecteur') },
 };
-const artName = ch => (ch.art ?? CHAR_ART[ch.key] ?? 'le ') + ch.name;
+const artName = ch => (ch.art ?? CHAR_ART[ch.key] ?? '') + ch.name;
 function codeUnlock(key) {
   const ch = CHARS.find(c => c.key === key), nm = artName(ch);
   if (settings.unl[key]) return `Tu as déjà débloqué ${nm}.`;
@@ -19949,7 +20307,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { update: dt => update(dt), reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
