@@ -7920,6 +7920,8 @@ function computeDanger(extra) {
   err = null;
   // bombes en vol (Kaboum, Grondor) : comptées comme des bombes déjà posées sur leur case d'arrivée
   for (const l of G.lobs || []) add(l.k % COLS, (l.k / COLS) | 0, l.range || 2, Math.max(0, l.dur - l.t) + l.fuse);
+  // coups spéciaux Bouquet et Dynamite (tour infinie, mode Boosts) : les ordis voient où ils vont tomber dès le lancer
+  for (const l of G.bland || []) add(l.x, l.y, l.R, Math.max(0, l.t) + (l.fz || 0.01));
   // bombes lancées au gant : les bons ordis savent où elles vont retomber
   if (G.aiPredict) for (const f of G.thrown) {
     if (slideMiss(f)) continue;   // il ne devine pas où elle va retomber
@@ -15664,7 +15666,7 @@ FX.bshot = (x, y, c, d) => {
   Sfx.play(kind ? 'kick' : 'throw');
 };
 // en vol (bouquet ; petites bombes de la fragmentation, que l'hôte dessine déjà)
-FX.blob = (x0, y0, k, mini) => { if (mini === 1 && NET.role !== 'guest') return; (G.bfx || (G.bfx = [])).push({ k: ['lob', 'mini', 'dyna'][mini | 0], x0, y0, x1: k % COLS, y1: (k / COLS) | 0, t: G.t, d: mini === 1 ? 0.45 : mini === 2 ? 0.4 : 0.6 }); if (mini !== 1) Sfx.play('throw'); };
+FX.blob = (x0, y0, k, mini) => { if (mini === 1 && NET.role !== 'guest') return; (G.bfx || (G.bfx = [])).push({ k: ['lob', 'mini', 'dyna'][mini | 0], x0, y0, x1: k % COLS, y1: (k / COLS) | 0, t: G.t, d: mini === 1 ? 0.45 : mini === 2 ? 0.4 : 0.9 }); if (mini !== 1) Sfx.play('throw'); };
 const bFoe = (p, o) => o !== p && o.alive && !o.npc && !o.mirror && !o.dummy && !o.escort && !(G.teamsOn && o.team === p.team);
 function bprojTick(dt) {
   const L = G.bproj; if (!L || !L.length) return;
@@ -15781,7 +15783,8 @@ function twSpecUse(p, k) {
   } else if (k === 'bouquet') {
     let t = null;
     for (let d = 4; d >= 2 && !t; d--) { const x = cx + dx * d, y = cy + dy * d; if (x > 0 && y > 0 && x < COLS - 1 && y < ROWS - 1 && G.grid[idx(x, y)] === EMPTY) t = [x, y]; }
-    if (t) { (G.bland || (G.bland = [])).push({ x: t[0], y: t[1], t: 0.6, R: v, p }); fx('blob', cx, cy, idx(t[0], t[1]), 0); ok = true; }
+    // bouquet : 0,9 s de vol puis 0,35 s au sol ; les ordis le voient venir (computeDanger) et un bon ordi a le temps de s'écarter
+    if (t) { (G.bland || (G.bland = [])).push({ x: t[0], y: t[1], t: 0.9, R: v, p, fz: 0.35 }); fx('blob', cx, cy, idx(t[0], t[1]), 0); ok = true; }
     else fx('bsp', p.id, 1);
   } else if (k === 'frag') {
     if (p.fragNext) fx('bsp', p.id, 9); else { p.fragNext = true; ok = true; fx('bsp', p.id, 8); }
