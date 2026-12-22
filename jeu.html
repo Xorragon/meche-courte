@@ -8897,7 +8897,7 @@ function update(dt) {
     if (NET.role === 'host') applyGuestInput();
     // ordre tournant : quand le budget de réflexion est atteint, ce ne sont pas toujours les mêmes ordis qui attendent
     const P = G.players, n = P.length, o0 = G.tick % n;
-    for (let j = 0; j < n; j++) { const p = P[(j + o0) % n]; if (!p.alive) continue; if (p.ai) updateAI(p, dt); else if (!p.remote) updateHuman(p, dt); }
+    for (let j = 0; j < n; j++) { const p = P[(j + o0) % n]; if (!p.alive) continue; if (p.stunT > G.t) { p.moving = false; p.bombQueued = false; continue; } if (p.ai) updateAI(p, dt); else if (!p.remote) updateHuman(p, dt); }
     const w = G.players.find(p => (p.pts | 0) >= BR_GOAL);
     if (w) { brWin(w); return; }
   } else if (G.phase === 'play') {
@@ -8926,7 +8926,7 @@ function update(dt) {
       }
     }
     if (NET.role === 'host') applyGuestInput();
-    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.escort) { if (G.esc) escTick(p, dt); continue; } if (p.duo) { if (G.duo) duoTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
+    for (const p of G.players) { if (!p.alive || p.dummy) continue; if (p.stunT > G.t) { p.moving = false; p.bombQueued = false; continue; } if (p.npc) { npcTick(p, dt); continue; } if (p.ninja || p.clone) { if (G.nj) njTick(p, dt); continue; } if (p.mirror) { if (G.rf) rfTick(p, dt); continue; } if (p.escort) { if (G.esc) escTick(p, dt); continue; } if (p.duo) { if (G.duo) duoTick(p, dt); continue; } if (p.ai) { if (!(G.cu && cuAI(p, dt))) updateAI(p, dt); } else if (!p.remote) updateHuman(p, dt); }
   } else {
     for (const p of G.players) p.moving = false;
   }
@@ -15930,14 +15930,14 @@ const TW_BOOSTS = [
   { k: 'shur', ico: '🥷', name: 'Shuriken', by: 'Kagemi', kind: 'spe', rar: 3, v: [1, 1], cd: [8, 6], t: (v, cd) => `Lance un shuriken : il souffle le premier adversaire touché et fait sauter les bombes. Recharge ${cd} s` },
   { k: 'dyna', ico: '🤠', name: 'Dynamite', by: 'Rawlin', kind: 'spe', rar: 2, v: [1, 2, 3], cd: [7, 6, 5], t: (v, cd) => `${v > 1 ? `Lance ${v} bâtons de dynamite` : 'Lance un bâton de dynamite'} sur l'adversaire le plus proche (6 cases au plus) : ${v > 1 ? 'ils sautent' : 'il saute'} 1,2 s plus tard. Recharge ${cd} s` },
   { k: 'bouquet', ico: '💐', name: 'Bouquet', by: 'Choupette', kind: 'spe', rar: 2, v: [2, 2, 3], cd: [6, 5, 4], t: (v, cd) => `Lance un bouquet par-dessus les murs, 4 cases devant toi : il éclate en croix (portée ${v}). Recharge ${cd} s` },
-  { k: 'champ', ico: '🍾', name: 'Champagne', by: 'Choupin', kind: 'spe', rar: 2, v: [2, 3, 4], cd: [6, 5, 4], t: (v, cd) => `Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de ${v} cases. Recharge ${cd} s` },
+  { k: 'champ', ico: '🍾', name: 'Champagne', by: 'Choupin', kind: 'spe', rar: 2, v: [2, 3, 4], st: [0.5, 0.9, 1.3], cd: [6, 5, 4], t: (v, cd, st) => `Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de ${v} cases et l'étourdit ${String(st).replace('.', ',')} s. Recharge ${cd} s` },   // étourdissement : 2026-12-22, demande du joueur (« l'amélioration n'est pas assez forte »)
   { k: 'frag', ico: '🧨', name: 'Fragmentation', by: 'Kaboum', kind: 'spe', rar: 3, v: [1, 1, 1], cd: [10, 8, 6], t: (v, cd) => `Ta prochaine bombe éclate en 4 petites bombes autour d'elle. Recharge ${cd} s` },
 ];
 const TW_RAR = ['', 'Commun', 'Rare', 'Épique'];
 const TW_KIND = { def: 'Défense', atk: 'Attaque', spe: 'Spécial' };
 const twBoostOf = v => v ? TW_BOOSTS.find(b => b.k === String(v).split(':')[0]) : null;
 const twLvOf = v => Math.max(1, +String(v).split(':')[1] || 1);
-const twTxt = (b, L) => b.t(b.v[L - 1], b.cd && b.cd[L - 1]);
+const twTxt = (b, L) => b.t(b.v[L - 1], b.cd && b.cd[L - 1], b.st && b.st[L - 1]);
 const twBlock = n => 5 * Math.floor((n - 1) / 5) + 1;   // 1er étage après le dernier boss
 // boosts valables à l'étage n : tous ceux choisis à la fin des étages réussis depuis le dernier boss, sous n ; { clé: niveau }
 // (2026-12-20, le joueur : « les boosts de fin d'étage, on les garde jusqu'au boss ; ceux des boîtes, on ne les garde pas ».
@@ -16042,7 +16042,10 @@ function bprojTick(dt) {
           let tx = ox, ty = oy;
           for (let k = 1; k <= pV(own, 'champ') && twFree(ox + ax * k, oy + ay * k, o); k++) { tx = ox + ax * k; ty = oy + ay * k; }
           if (tx !== ox || ty !== oy) { fx('bdash', o.x, o.y, tx, ty); twMove(o, tx, ty); }
-          if (o.ai) o.ai.cd = Math.max(o.ai.cd, 0.6);
+          const L = pN(own, 'champ'), sb = twBoostOf('champ'), stun = L && sb && sb.st ? sb.st[Math.min(L, sb.st.length) - 1] : 0.6;
+          o.stunT = G.t + stun; o.moving = false; o.bombQueued = false;   // étourdi : ni pas ni bombe
+          if (o.ai) o.ai.cd = Math.max(o.ai.cd, stun);
+          njText(o, 'Étourdi !', '#ffd166', 14);
         }
       }
       gone = true; break;
@@ -16228,6 +16231,13 @@ function twDrawTop(c, t) {
     else { c.save(); c.translate(x, y); c.rotate(Math.atan2(s.dy, s.dx)); c.fillStyle = 'rgba(255,250,230,.55)'; for (let j = 1; j <= 3; j++) { c.beginPath(); c.arc(-j * 7, Math.sin(s.a + j) * 2, 4 - j * 0.8, 0, TAU); c.fill(); } c.fillStyle = '#c9925a'; c.strokeStyle = '#6e4a26'; c.lineWidth = 1.5; rr(c, -6, -5, 12, 10, 3); c.fill(); c.stroke(); c.restore(); }
   }
   const me = G.players[localIdx()];
+  for (const p of G.players) {   // étourdi par le bouchon : trois étoiles qui tournent
+    if (!p.alive || !(p.stunT > G.t)) continue;
+    const x = ((p.rx ?? p.x) + 0.5) * T, y = ((p.ry ?? p.y) + 0.5) * T - 46;
+    c.save(); c.fillStyle = '#ffd166'; c.strokeStyle = 'rgba(40,24,6,.8)'; c.lineWidth = 3; c.font = '800 15px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let j = 0; j < 3; j++) { const a = t * 6 + j * TAU / 3, sx = x + Math.cos(a) * 15, sy = y + Math.sin(a) * 5; c.strokeText('★', sx, sy); c.fillText('★', sx, sy); }
+    c.restore();
+  }
   for (const p of G.players) {
     if (!p.alive || !p.bst || !(p.bShield > 0 || p.twStartT > 0)) continue;
     if (p !== me && p.twInvisT > G.t && bpOn()) continue;
@@ -16250,7 +16260,7 @@ const BP_TXT = {
   invis: (v, cd) => `Tu deviens presque invisible pour les autres ${v} s. Recharge ${cd} s`,
   push: (v, cd) => `Repousse les bombes et les joueurs à ${v} cases autour de toi. Recharge ${cd} s`,
 };
-const bpTxt = b => (BP_TXT[b.k] || b.t)(b.v[0], b.cd && b.cd[0]);
+const bpTxt = b => (BP_TXT[b.k] || b.t)(b.v[0], b.cd && b.cd[0], b.st && b.st[0]);
 // hôte, début de manche
 function bpNewRound() {
   G.bp = { o: boostOffer({}), k: G.players.map(p => p.ai ? (Math.random() * 3) | 0 : -1), l: 0, rd: G.round };
@@ -16271,7 +16281,7 @@ function bpTick() {
 // état envoyé aux invités : boosts proposés, choix, figé ?, et par joueur [recharge, invisible, caisses, protégé, bouclier, déplacé d'office]
 function bpSnap() {
   const B = G.bp;
-  return { o: B.o, k: B.k, l: B.l ? 1 : 0, x: G.players.map(p => [Math.round((p.twSpecCd || 0) * 10), p.twInvisT > G.t ? Math.max(1, Math.round((p.twInvisT - G.t) * 10)) : 0, p.crateLeft | 0, Math.max(0, Math.round((p.twStartT || 0) * 10)), p.bShield | 0, p.tpSeq | 0]) };
+  return { o: B.o, k: B.k, l: B.l ? 1 : 0, x: G.players.map(p => [Math.round((p.twSpecCd || 0) * 10), p.twInvisT > G.t ? Math.max(1, Math.round((p.twInvisT - G.t) * 10)) : 0, p.crateLeft | 0, Math.max(0, Math.round((p.twStartT || 0) * 10)), p.bShield | 0, p.tpSeq | 0, p.stunT > G.t ? Math.max(1, Math.round((p.stunT - G.t) * 10)) : 0]) };
 }
 // invité
 function bpDecode(b) {
@@ -16287,6 +16297,7 @@ function bpDecode(b) {
   if (b.l && !G.bp.l) { G.bp.l = 1; G.players.forEach((p, i) => { const k = G.bp.o[G.bp.k[i]]; p.bst = k ? { [k]: 1 } : null; if (p.bst) boostFlags(p); }); }
   if (Array.isArray(b.x)) G.players.forEach((p, i) => {
     const x = b.x[i]; if (!Array.isArray(x)) return;
+    p.stunT = num(x[6]) ? G.t + num(x[6]) / 10 : 0;
     p.twSpecCd = num(x[0]) / 10; p.twInvisT = num(x[1]) ? G.t + num(x[1]) / 10 : 0; p.crateLeft = num(x[2]) | 0; p.twStartT = num(x[3]) / 10;
     const sh = num(x[4]) | 0; if (sh < (p.bShield | 0)) p.shield = 1.2; p.bShield = sh;
     if (i === NET.me) { const tp = num(x[5]) | 0; if (tp !== (NET.tpSeen | 0)) { NET.tpSeen = tp; NET.tpForce = true; } }
@@ -19729,7 +19740,7 @@ function updateGuest(dt) {
   if (G.suddenFlash > 0) G.suddenFlash -= dt;
   if (G.phase === 'play' && bpOn()) boostTick(dt);   // mode « Boosts » : recharges, coup spécial demandé, Passe-caisse
   const me = G.players[NET.me];
-  if (me) { if (G.phase === 'play' && me.alive) updateHuman(me, dt); else me.moving = false; }
+  if (me) { if (G.phase === 'play' && me.alive && !(me.stunT > G.t)) updateHuman(me, dt); else { me.moving = false; me.bombQueued = false; } }
   for (const p of G.players) { if (p.alive) { if (p.moving) p.phase += dt * speedOf(p) * 3.3; } else p.deathT += dt; }
   smoothRemote(dt);
   // défi de campagne : le boss glisse vers sa position reçue, les tombes et les cases d'alerte avancent
