@@ -3601,7 +3601,7 @@ function stopKicked(p) {
 function placeBomb(p) {
   if (!p.alive || p.active >= p.maxBombs) return false;
   const cx = Math.round(p.x), cy = Math.round(p.y), k = idx(cx, cy);
-  if (G.bombAt[k] || G.grid[k] !== EMPTY) return false;
+  if (G.bombAt[k] || (G.grid[k] !== EMPTY && !(G.grid[k] === CRATE && p.twPass && boostsOn()))) return false;   // Passe-caisse : on peut poser dans la caisse où l'on est (2026-12-22, demande du joueur)
   if (G.tg && p.id === 0) { if (G.tg.ammo <= 0) { if (!G.tg.emptyMsg) { G.tg.emptyMsg = true; xpToast('Plus de bombes !', true); } return false; } G.tg.ammo--; }
   p.placeT = G.t;
   if (G.train && p === G.players[0]) { G.train.bombs++; trainStatsSoon(); }
@@ -3629,6 +3629,7 @@ function explode(b) {
   const hurt = G.boss && G.bosses.some(B => B.alive) && (!G.bosses.includes(b.owner) || b.kickBy !== undefined);
   if (hurt) G.bossHit = new Set();
   igniteCell(k0, 16, who);
+  if (G.grid[k0] === CRATE && G.burn[k0] <= 0) { G.burn[k0] = FLAME_DUR; fx('crate', cx, cy); }   // bombe posée dans une caisse (Passe-caisse) : la caisse brûle aussi
   for (const [dx, dy, bit] of NB) {
     let prev = k0;
     for (let s = 1; s <= b.range; s++) {
