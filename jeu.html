@@ -12254,7 +12254,7 @@ function syncPhoneBtns() {
   const z = $('#btn-zoom'), f = $('#btn-fs'), ins = $('#btn-install'), zoom = settings.zoomView !== false;
   if (z) { z.textContent = zoom ? '🗺️' : '🔍'; z.title = z.ariaLabel = zoom ? 'Voir toute la carte' : 'Vue rapprochée'; z.setAttribute('aria-pressed', zoom); }
   if (f) { f.hidden = isApp(); f.title = f.ariaLabel = fsOn() ? 'Quitter le plein écran' : 'Plein écran'; }
-  if (ins) ins.hidden = isApp() || !(installEvt || (isIOS() && document.body.classList.contains('touch')));
+  if (ins) ins.hidden = isApp() || !document.body.classList.contains('touch') || !(installEvt || isIOS());   // téléphone et tablette seulement (Chrome le propose aussi sur ordinateur)
 }
 function fsHelp() { if (inGame() && !G.paused) pause(); const h = $('#fs-help'); h.hidden = false; $('#fs-help-ok').focus(); }
 $('#fs-help-ok').addEventListener('click', () => { $('#fs-help').hidden = true; });
