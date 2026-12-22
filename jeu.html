@@ -8825,11 +8825,22 @@ function updateHuman(p, dt) {
   }
   updateHumanActions(p);
 }
+// Bombe demandée mais impossible tout de suite (souvent : la case est encore celle de la bombe qu'on vient de pousser,
+// qui ne la quitte qu'à mi-chemin) : on réessaie pendant 0,25 s au lieu d'oublier l'appui.
+const BOMB_BUF = 0.25;
+function bombTry(p) { if (placeBomb(p)) { p.bombBuf = 0; return true; } p.bombBuf = G.t + BOMB_BUF; return false; }
+function bombBufTick() {
+  for (const p of G.players) {
+    if (!p.bombBuf) continue;
+    if (G.t > p.bombBuf || !p.alive || G.phase !== 'play') { p.bombBuf = 0; continue; }
+    if (placeBomb(p)) { p.bombBuf = 0; if (p.id === localIdx()) statAdd('b', 1); if (p.remote) NET.urgent = true; }
+  }
+}
 function updateHumanActions(p) {
   if (p.bombQueued) {
     p.bombQueued = false; const mine = p.id === localIdx();
     if (NET.role === 'guest') { NET.bombSeq++; NET.sendT = 0; if (mine) guestPredictBomb(p); if (mine && p.active < p.maxBombs) statAdd('b', 1); }
-    else { const a0 = p.active; placeBomb(p); if (mine && p.active > a0) statAdd('b', 1); if (G.rf && p === G.players[0]) for (const q of rfList()) if (q.alive) placeBomb(q); }
+    else { const a0 = p.active; bombTry(p); if (mine && p.active > a0) statAdd('b', 1); if (G.rf && p === G.players[0]) for (const q of rfList()) if (q.alive) placeBomb(q); }
   }
   if (p.stopQueued) { p.stopQueued = false; if (NET.role === 'guest') { NET.stopSeq++; NET.sendT = 0; } else { stopKicked(p); if (G.rf && p === G.players[0]) for (const q of rfList()) stopKicked(q); } }
 }
@@ -8866,6 +8877,7 @@ function update(dt) {
     return;
   }
   rebuildBombAt();
+  if (G.phase === 'play' && NET.role !== 'guest') bombBufTick();   // appuis sur « bombe » gardés un court instant
   if (G.phase === 'play' && G.mode === 'br') {
     brTick(dt);
     if (NET.role === 'host') applyGuestInput();
@@ -19072,7 +19084,7 @@ function applyGuestInput() {
         if (gi !== L.ginUsed) { L.ginUsed = gi; if (gi.gt && L.clk) { p.nclk = L.clk; netSample(p, gi.gt, gi.x, gi.y); } }
       }
       if (gi.sp > (L.lastSpec | 0)) { L.lastSpec = gi.sp; p.specQueued = true; NET.urgent = true; }
-      if (gi.b > L.lastBomb) { L.lastBomb = gi.b; placeBomb(p); NET.urgent = true; }
+      if (gi.b > L.lastBomb) { L.lastBomb = gi.b; bombTry(p); NET.urgent = true; }
       if (gi.k && gi.k[0] > L.lastKick) { L.lastKick = gi.k[0]; if (p.kick) doKick(gi.k[1], gi.k[2], Math.sign(gi.k[3]), Math.sign(gi.k[4]), p); NET.urgent = true; }
       if (gi.st > L.lastStop) { L.lastStop = gi.st; stopKicked(p); NET.urgent = true; }
       if (gi.tw && gi.tw[0] > L.lastThrow) { L.lastThrow = gi.tw[0]; doThrow(gi.tw[1], gi.tw[2], Math.sign(gi.tw[3]), Math.sign(gi.tw[4]), p); NET.urgent = true; }
