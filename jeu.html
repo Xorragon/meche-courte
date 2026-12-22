@@ -1125,7 +1125,8 @@ body.pad-nav .ccard.lock:focus-within{filter:saturate(.45) brightness(.9)}
 .tw-trail .camp-node{width:76px;transform:translate(-50%,-50%)}
 .tw-trail .camp-node.boss{width:104px}
 .tw-trail .tw-med{width:56px}
-.tw-med i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font:800 19px/1 var(--font-body);font-style:normal;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55);background:radial-gradient(circle at 50% 30%,hsl(var(--h) 55% 42%),hsl(var(--h) 60% 14%))}
+.tw-med i{display:grid;place-items:center;align-content:center;width:100%;height:100%;border-radius:50%;font:800 19px/1 var(--font-body);font-style:normal;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55);background:radial-gradient(circle at 50% 30%,hsl(var(--h) 55% 42%),hsl(var(--h) 60% 14%))}
+.tw-med i small{display:block;margin-top:1px;font:800 9px/1 var(--font-body);letter-spacing:.02em;color:rgba(255,255,255,.82);text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .tw-node.tw-hid .tw-med i{background:#0b0d14;color:rgba(255,255,255,.45)}
 .tw-node.tw-hid{cursor:default}
 .tw-pips{display:flex;gap:3px;height:6px}
@@ -12083,7 +12084,7 @@ function setupHud() {
     card.hidden = !p; if (!p) continue;
     card.querySelector('.nm').textContent = nameOf(p.id); card.querySelector('.nm').title = nameOf(p.id);
     card.classList.toggle('tm0', !!G.teamsOn && !(p.team | 0)); card.classList.toggle('tm1', !!G.teamsOn && (p.team | 0) === 1);
-    card.querySelector('.ptag').textContent = G.teamsOn ? TEAM_NAMES[p.team | 0] : p.npc ? 'Boss' : G.camp && (G.camp.boss || (G.camp.team && p.team === 0)) && (p.ai || p.isBot) ? 'Allié' : G.camp && NET.role && !p.ai && !p.isBot && i !== localIdx() ? 'Ami' : G.mode === 'br' ? (NET.spec ? 'Suivi' : 'Toi') : NET.role ? (i === localIdx() ? 'Toi' : (p.ai || p.isBot) ? 'Ordi' : 'Pote') : G.mode === 'demo' ? 'Démo' : p.ai ? 'Ordi' : (i === 0 ? 'J1' : 'J2');
+    card.querySelector('.ptag').textContent = G.teamsOn ? TEAM_NAMES[p.team | 0] : G.camp && G.camp.twBots && p.ai ? `Niv. ${G.camp.lv + 1}` : p.npc ? 'Boss' : G.camp && (G.camp.boss || (G.camp.team && p.team === 0)) && (p.ai || p.isBot) ? 'Allié' : G.camp && NET.role && !p.ai && !p.isBot && i !== localIdx() ? 'Ami' : G.mode === 'br' ? (NET.spec ? 'Suivi' : 'Toi') : NET.role ? (i === localIdx() ? 'Toi' : (p.ai || p.isBot) ? 'Ordi' : 'Pote') : G.mode === 'demo' ? 'Démo' : p.ai ? 'Ordi' : (i === 0 ? 'J1' : 'J2');
     drawPortrait(card.querySelector('.portrait'), p.pal, p.skin, (p.cs && p.cs[7]) | 0);
     const pips = card.querySelector('.pips'); pips.innerHTML = '';
     if (G.pointsMode || G.mode === 'br') { const s = document.createElement('span'); s.className = 'pts'; s.textContent = '0 pt'; pips.appendChild(s); continue; }
@@ -16189,7 +16190,7 @@ function specTxt(p) {   // tous ses coups spéciaux, chacun avec sa touche
 }
 function twHudTxt() {
   const me = G.players[0] || {};
-  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, me.bShield ? `🛡️ ${me.bShield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : '', specTxt(me)].filter(Boolean).join(' · ');
+  return [`Tour infinie · étage ${G.camp ? G.camp.n : ''}`, G.camp && G.camp.twBots ? `ordis niv. ${G.camp.lv + 1}` : '', me.bShield ? `🛡️ ${me.bShield}` : '', me.twPass ? `👻 ${twCdTxt(me.twCrateCd)}` : '', specTxt(me)].filter(Boolean).join(' · ');
 }
 // Flair : jusqu'où iront les flammes de chaque bombe posée (plus rouge quand la mèche arrive au bout)
 function twDrawFlair(c, t) {
@@ -16492,7 +16493,7 @@ function twRender(meFrom, reveal) {
         + (n === s.min - 1 ? '<span class="tw-flag" title="Plancher : tu ne retombes pas sous ce boss">🚩</span>' : '');
       const cv = b.querySelector('canvas'); if (hid) drawShadow(cv, f.foe); else drawPortrait(cv, palFor(1), f.foe);
     } else {
-      b.innerHTML = `<span class="camp-med tw-med" style="--h:${130 - (f.lv - 1) * 14}"><i>${hid ? '?' : n}</i></span>` + (hid ? '' : `<span class="tw-pips" aria-hidden="true">${'<i></i>'.repeat(f.foes)}</span>`);
+      b.innerHTML = `<span class="camp-med tw-med" style="--h:${130 - (f.lv - 1) * 14}"><i>${hid ? '?' : `${n}<small>niv. ${f.lv}</small>`}</i></span>` + (hid ? '' : `<span class="tw-pips" aria-hidden="true">${'<i></i>'.repeat(f.foes)}</span>`);
     }
     const bk = n < s.cur && n >= twBlock(s.cur) && twBoostOf(s.boosts[n]);   // le boost de chaque étage depuis le dernier boss
     if (bk) b.insertAdjacentHTML('beforeend', `<span class="tw-bst" title="${bk.name}">${bk.ico}</span>`);
