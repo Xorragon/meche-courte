@@ -1167,7 +1167,12 @@ body.pad-nav .ccard.lock:focus-within{filter:saturate(.45) brightness(.9)}
 .bp-title{margin:0;font:30px/1.1 "Bagel Fat One",sans-serif;color:#ffcf5a;text-shadow:0 3px 0 #2a1508;text-align:center}
 .bp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:16px;justify-content:center;width:100%;perspective:900px}
 .bp-cards .ab-card{min-height:250px;padding-bottom:30px}
-.bp-cards .ab-card.mine{border-color:#ffcf5a;transform:translateY(-8px);box-shadow:0 0 0 3px #ffcf5a,0 18px 40px rgba(0,0,0,.5)}
+.bp-cards .ab-card{animation:none}
+.bp-cards .ab-card.mine{border-color:#ffcf5a;transform:translateY(-8px) scale(1.03);box-shadow:0 0 0 3px #ffcf5a,0 11px 0 #07030f,0 22px 40px rgba(0,0,0,.55)}
+.bp-cards .ab-card:not(.mine):hover{transform:none}
+.bp-have{margin:-6px 0 0;font:800 15px/1.2 var(--font-body);color:#f3e5c0}
+.bp-have[hidden]{display:none}
+.bp-have sup{font-size:10px;color:#9cff9c}
 .bp-pick.locked .ab-card.off{opacity:.3;filter:grayscale(.7)}
 .bp-pick.locked .ab-card{pointer-events:none}
 .ab-card .bp-who{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:22px;margin-top:auto}
@@ -1441,7 +1446,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       </div>
     </div>
   </footer>
-  <div id="bp-pick" class="bp-pick" hidden><p class="bp-title" id="bp-title"></p><div class="bp-cards" id="bp-cards"></div><div class="bp-time"><i id="bp-bar"></i></div></div>
+  <div id="bp-pick" class="bp-pick" hidden><p class="bp-title" id="bp-title"></p><p class="bp-have" id="bp-have" hidden></p><div class="bp-cards" id="bp-cards"></div><div class="bp-time"><i id="bp-bar"></i></div></div>
   <div id="bp-hud" class="bp-hud" role="status" hidden></div>
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
@@ -16190,7 +16195,7 @@ function boostTick(dt) {
     if (p.twStartT > 0) p.twStartT -= dt;
     if (p.twSpecCd > 0) p.twSpecCd = Math.max(0, p.twSpecCd - dt);
     if (p.twCds) for (const k in p.twCds) if (p.twCds[k] > 0) p.twCds[k] = Math.max(0, p.twCds[k] - dt);
-    if (p.specQueued) { const k = p.specQueued; p.specQueued = false; if (!guest) twSpecUse(p, k === true ? null : k); else if (p.twSpec) { NET.specSeq = (NET.specSeq | 0) + 1; NET.sendT = 0; } }
+    if (p.specQueued) { const k = p.specQueued; p.specQueued = false; if (!guest) twSpecUse(p, k === true ? null : k); else if (p.twSpec) { NET.specSeq = (NET.specSeq | 0) + 1; NET.specKey = k === true ? '' : k; NET.sendT = 0; } }
     if (!p.alive) continue;
     const mover = guest ? p === G.players[NET.me] : !p.remote, mx = Math.round(p.x), my = Math.round(p.y);
     if (p.twPass && mover) {   // la recharge part en sortant de la caisse
@@ -16284,8 +16289,9 @@ function twDrawTop(c, t) {
 /* ---------- Mode en ligne « Boosts » (expérimental, 2026-12-20, demande du joueur) ----------
    Partie publique en Bo5, comme la classée, mais sans classement. Au début de chaque manche, l'hôte tire 3 boosts de la tour
    infinie (les mêmes pour tout le monde, niveau 1) ; chacun a 5 s pour en choisir un, et voit en direct le choix des autres
-   (on peut prendre le même). Sans choix, c'est l'un des 3 au hasard. Le boost vaut pour la manche. */
-const BP_PICK = 5, BP_SHOW = 1.6;   // durée du choix, puis les choix restent affichés jusqu'à 1 s du départ
+   (on peut prendre le même). Sans choix, c'est l'un des 3 au hasard. Les boosts choisis se cumulent pour toute la partie
+   (G.bpAcc) ; reprendre un boost qu'on a déjà le fait passer au niveau suivant. Les bonus des caisses repartent à zéro à chaque manche. */
+const BP_PICK = 7, BP_SHOW = 1.6;   // durée du choix, puis les choix restent affichés jusqu'à 1 s du départ
 function bpOn() { return !!(NET.exp && (NET.role === 'host' || NET.role === 'guest') && !NET.spec && G.mode === 'match' && !G.camp); }
 function boostsOn() { return !!((G.camp && G.camp.itw) || bpOn()); }
 // textes des cartes en ligne (« par manche », « les autres joueurs »)
@@ -16295,10 +16301,13 @@ const BP_TXT = {
   invis: (v, cd) => `Tu deviens presque invisible pour les autres ${v} s. Recharge ${cd} s`,
   push: (v, cd) => `Repousse les bombes et les joueurs à ${v} cases autour de toi. Recharge ${cd} s`,
 };
-const bpTxt = b => (BP_TXT[b.k] || b.t)(b.v[0], b.cd && b.cd[0], b.st && b.st[0]);
+const bpTxt = (b, L = 1) => (BP_TXT[b.k] || b.t)(b.v[L - 1], b.cd && b.cd[L - 1], b.st && b.st[L - 1]);
 // hôte, début de manche
+// cumul d'une partie : { clé: niveau } par joueur ; prendre un boost qu'on a déjà = niveau suivant (jusqu'au maximum)
+function bpAdd(acc, key) { const b = twBoostOf(key); if (!b) return acc; const o = { ...(acc || {}) }; o[b.k] = Math.min(b.v.length, (o[b.k] | 0) + 1); return o; }
 function bpNewRound() {
-  G.bp = { o: boostOffer({}), k: G.players.map(p => p.ai ? (Math.random() * 3) | 0 : -1), l: 0, rd: G.round };
+  if (G.round <= 1 || !G.bpAcc || G.bpAcc.mi !== NET.mi) G.bpAcc = { mi: NET.mi, p: [] };   // nouvelle partie : plus aucun boost
+  G.bp = { o: boostOffer({}), k: G.players.map(p => p.ai ? (Math.random() * 3) | 0 : -1), l: 0, rd: G.round, have: G.players.map((_, i) => G.bpAcc.p[i] || {}) };
   G.phaseT = BP_PICK + BP_SHOW; NET.bpPick = -1;
   for (const p of G.players) { p.bst = null; p.twSpec = null; p.bShield = 0; p.twStartT = 0; p.twInvisT = 0; }
   TW.mag = []; G.bfx = []; G.bproj = []; G.bland = []; document.body.classList.remove('has-spec');
@@ -16310,13 +16319,13 @@ function bpTick() {
   if (NET.bpPick >= 0) B.k[localIdx()] = NET.bpPick;
   if (G.phaseT <= BP_SHOW) {
     B.l = 1; B.k = B.k.map(v => v >= 0 && v <= 2 ? v : (Math.random() * 3) | 0);
-    G.players.forEach((p, i) => { p.bst = { [B.o[B.k[i]]]: 1 }; boostApply(p); });
+    G.players.forEach((p, i) => { G.bpAcc.p[i] = bpAdd(G.bpAcc.p[i], B.o[B.k[i]]); p.bst = { ...G.bpAcc.p[i] }; boostApply(p); });
   }
 }
 // état envoyé aux invités : boosts proposés, choix, figé ?, et par joueur [recharge, invisible, caisses, protégé, bouclier, déplacé d'office]
 function bpSnap() {
   const B = G.bp;
-  return { o: B.o, k: B.k, l: B.l ? 1 : 0, x: G.players.map(p => [Math.round((p.twSpecCd || 0) * 10), p.twInvisT > G.t ? Math.max(1, Math.round((p.twInvisT - G.t) * 10)) : 0, p.crateLeft | 0, Math.max(0, Math.round((p.twStartT || 0) * 10)), p.bShield | 0, p.tpSeq | 0, p.stunT > G.t ? Math.max(1, Math.round((p.stunT - G.t) * 10)) : 0]) };
+  return { o: B.o, k: B.k, l: B.l ? 1 : 0, h: G.players.map((p, i) => B.l ? p.bst || {} : B.have[i] || {}), c: G.players.map(p => (p.twSpecs || []).map(k => Math.round(specCd(p, k) * 10))), x: G.players.map(p => [Math.round((p.twSpecCd || 0) * 10), p.twInvisT > G.t ? Math.max(1, Math.round((p.twInvisT - G.t) * 10)) : 0, p.crateLeft | 0, Math.max(0, Math.round((p.twStartT || 0) * 10)), p.bShield | 0, p.tpSeq | 0, p.stunT > G.t ? Math.max(1, Math.round((p.stunT - G.t) * 10)) : 0]) };
 }
 // invité
 function bpDecode(b) {
@@ -16324,12 +16333,16 @@ function bpDecode(b) {
   if (o.length !== 3) return;
   NET.exp = true;
   if (!G.bp || G.bp.rd !== G.round || G.bp.o.join() !== o.join()) {
-    G.bp = { o, k: [], l: 0, rd: G.round }; NET.bpPick = -1; TW.mag = []; G.bfx = []; G.bproj = []; G.bland = [];
+    G.bp = { o, k: [], l: 0, rd: G.round, have: [] }; NET.bpPick = -1; TW.mag = []; G.bfx = []; G.bproj = []; G.bland = [];
     for (const p of G.players) { p.bst = null; p.twSpec = null; p.bShield = 0; p.twStartT = 0; p.twInvisT = 0; }
     document.body.classList.remove('has-spec');
   }
   G.bp.k = G.players.map((_, i) => clamp(num(Array.isArray(b.k) ? b.k[i] : -1) | 0, -1, 2));
-  if (b.l && !G.bp.l) { G.bp.l = 1; G.players.forEach((p, i) => { const k = G.bp.o[G.bp.k[i]]; p.bst = k ? { [k]: 1 } : null; if (p.bst) boostFlags(p); }); }
+  // boosts de chaque joueur, envoyés par l'hôte (clé connue, niveau 1 à 3)
+  const hv = G.players.map((_, i) => { const o = {}, h = Array.isArray(b.h) && b.h[i]; if (h && typeof h === 'object') for (const k in h) { const t = twBoostOf(k); if (t) o[k] = clamp(num(h[k]) | 0, 1, t.v.length); } return o; });
+  if (!G.bp.l) G.bp.have = hv;
+  if (b.l && !G.bp.l) { G.bp.l = 1; G.players.forEach((p, i) => { p.bst = Object.keys(hv[i]).length ? hv[i] : null; if (p.bst) boostFlags(p); }); }
+  if (G.bp.l && Array.isArray(b.c)) G.players.forEach((p, i) => { const c = b.c[i]; if (Array.isArray(c) && p.twSpecs) p.twSpecs.forEach((k, j) => { if (k !== p.twSpec) specCdSet(p, k, num(c[j]) / 10); }); });
   if (Array.isArray(b.x)) G.players.forEach((p, i) => {
     const x = b.x[i]; if (!Array.isArray(x)) return;
     p.stunT = num(x[6]) ? G.t + num(x[6]) / 10 : 0;
@@ -16340,7 +16353,7 @@ function bpDecode(b) {
 }
 // écran de choix
 const bpEl = $('#bp-pick'), bpCardsEl = $('#bp-cards'), bpBarEl = $('#bp-bar'), bpHudEl = $('#bp-hud');
-let bpSig = '', bpHudSig = '';
+let bpSig = '', bpLive = '', bpHudSig = '';
 function bpPicking() { return bpOn() && G.phase === 'intro' && !!G.bp && !G.bp.l && G.phaseT > BP_SHOW; }
 function bpMine() { const B = G.bp, me = localIdx(); if (!B) return -1; if (!B.l && NET.bpPick >= 0) return NET.bpPick; return B.k[me] ?? -1; }
 function bpSet(i) {
@@ -16354,22 +16367,33 @@ function bpUi() {
   if (bpEl.hidden === show) { bpEl.hidden = !show; if (!show) bpSig = ''; }
   bpHud();
   if (!show) return;
-  const B = G.bp, me = localIdx(), mine = bpMine();
-  const sig = [G.round, B.o.join(), B.k.join(), mine, B.l].join('|');
-  if (sig !== bpSig) {
-    bpSig = sig;
+  const B = G.bp, me = localIdx(), mine = bpMine(), have = (B.have && B.have[me]) || {};
+  const sig = [G.round, B.o.join()].join('|');
+  if (sig !== bpSig) {   // nouvelle manche : on construit les cartes une seule fois
+    bpSig = sig; bpLive = '';
     $('#bp-title').textContent = `Manche ${G.round} · Choisis ton boost`;
-    bpEl.classList.toggle('locked', !!B.l);
+    const hb = Object.keys(have).map(k => { const t = twBoostOf(k); return t ? `${t.ico}${have[k] > 1 ? `<sup>${have[k]}</sup>` : ''}` : ''; }).join(' ');
+    $('#bp-have').innerHTML = hb ? `<b>Tes boosts</b> ${hb}` : ''; $('#bp-have').hidden = !hb;
     bpCardsEl.innerHTML = '';
     B.o.forEach((k, i) => {
       const b = twBoostOf(k); if (!b) return;
+      const L = (have[b.k] | 0) + 1, max = L > b.v.length;   // déjà pris : on propose le niveau suivant
       const key = b.kind === 'spe' ? `Touche ${twSpecLabel(b.k)}` : '';
-      const who = G.players.map((p, j) => j !== me && B.k[j] === i ? `<span class="bp-chip" style="--c:${(p.pal && p.pal.ui) || palFor(j).ui || '#fff'}">${esc(p.nick || palFor(j).name)}</span>` : '').join('');
       const e = document.createElement('button'); e.type = 'button'; e.tabIndex = -1;
-      e.className = `ab-card ${b.kind} r${b.rar}${mine === i ? ' mine' : ''}${B.l && mine !== i ? ' off' : ''}`;
-      e.innerHTML = `<em>${TW_KIND[b.kind]}</em>${b.rar > 1 ? `<small class="ab-rar">${TW_RAR[b.rar]}</small>` : ''}<span class="ab-ico" aria-hidden="true">${b.ico}</span><b>${b.name}</b>${b.by ? `<small class="ab-by">${b.by}</small>` : ''}<span>${bpTxt(b)}</span>${key ? `<small class="ab-key">${key}</small>` : ''}<span class="bp-who">${mine === i ? '<span class="bp-chip me">Toi</span>' : ''}${who}</span><kbd class="bp-num" aria-hidden="true">${i + 1}</kbd>`;
+      e.className = `ab-card ${b.kind} r${b.rar}${L > 1 && !max ? ' up' : ''}`;
+      e.innerHTML = `<em>${TW_KIND[b.kind]}</em>${b.rar > 1 ? `<small class="ab-rar">${TW_RAR[b.rar]}</small>` : ''}<span class="ab-ico" aria-hidden="true">${b.ico}</span><b>${b.name}${L > 1 ? ` <i>${max ? 'max' : 'niv. ' + L}</i>` : ''}</b>${b.by ? `<small class="ab-by">${b.by}</small>` : ''}<span>${bpTxt(b, Math.min(L, b.v.length))}</span>${key ? `<small class="ab-key">${key}</small>` : ''}<span class="bp-who"></span><kbd class="bp-num" aria-hidden="true">${i + 1}</kbd>`;
       e.addEventListener('click', () => bpSet(i));
       bpCardsEl.appendChild(e);
+    });
+  }
+  const live = [B.k.join(), mine, B.l].join('|');
+  if (live !== bpLive) {   // choix des joueurs : seulement les classes et les pastilles
+    bpLive = live;
+    bpEl.classList.toggle('locked', !!B.l);
+    [...bpCardsEl.children].forEach((e, i) => {
+      e.classList.toggle('mine', mine === i); e.classList.toggle('off', !!B.l && mine !== i);
+      const who = G.players.map((p, j) => j !== me && B.k[j] === i ? `<span class="bp-chip" style="--c:${(p.pal && p.pal.ui) || palFor(j).ui || '#fff'}">${esc(p.nick || palFor(j).name)}</span>` : '').join('');
+      const w = e.querySelector('.bp-who'); if (w) w.innerHTML = (mine === i ? '<span class="bp-chip me">Toi</span>' : '') + who;
     });
   }
   bpBarEl.style.width = `${clamp((G.phaseT - BP_SHOW) / BP_PICK, 0, 1) * 100}%`;
@@ -16379,9 +16403,10 @@ function bpHud() {
   const show = bpOn() && G.phase === 'play' && !!G.bp && !!G.bp.l;
   let txt = '';
   if (show) {
-    const me = G.players[localIdx()], mb = me && me.bst && twBoostOf(Object.keys(me.bst)[0]);
-    const others = G.players.filter(p => p !== me && p.bst).map(p => { const b = twBoostOf(Object.keys(p.bst)[0]); return b ? `${p.nick || ''} ${b.ico}` : ''; }).filter(Boolean);
-    txt = [mb ? `${mb.ico} ${mb.name}${me.twSpec ? ' · ' + specTxt(me).replace(/^\S+ /, '') : me.bShield ? ' · ' + me.bShield : ''}` : '', ...others].filter(Boolean).join('   ·   ');
+    const me = G.players[localIdx()], icos = p => Object.keys(p.bst || {}).map(k => { const b = twBoostOf(k); return b ? b.ico + (p.bst[k] > 1 ? p.bst[k] : '') : ''; }).join('');
+    const others = G.players.filter(p => p !== me && p.bst).map(p => `${p.nick || ''} ${icos(p)}`);
+    const mine = me && me.bst ? [me.twSpecs && me.twSpecs.length ? specTxt(me) : '', me.bShield ? '🛡️ ' + me.bShield : '', icos(me)].filter(Boolean).join(' · ') : '';
+    txt = [mine, ...others].filter(Boolean).join('   ·   ');
   }
   if (bpHudEl.hidden === !!txt) bpHudEl.hidden = !txt;
   if (txt !== bpHudSig) { bpHudSig = txt; bpHudEl.textContent = txt; }
@@ -19477,7 +19502,7 @@ function readGuest(pr) {
     aid: typeof pr.aid === 'string' && /^[a-z0-9]{12}$/.test(pr.aid) ? pr.aid : '', el: clamp(num(pr.el) | 0, 0, 9999),
     sk: clamp(num(pr.sk) | 0, 0, CHARS.length - 1), au: clamp(num(pr.au) | 0, 0, 10), cl: clamp(num(pr.cl) | 0, 0, 999), lf: num(pr.lf) | 0,
     cs: cosClean(pr.cs), em: Array.isArray(pr.em) && pr.em.length === 2 ? [num(pr.em[0]) | 0, num(pr.em[1]) | 0] : null,
-    gt: num(pr.gt), sp: num(pr.sp) | 0, bp: Number.isInteger(pr.bp) ? clamp(pr.bp, -1, 2) : -1, tp: num(pr.tp) | 0,
+    gt: num(pr.gt), sp: num(pr.sp) | 0, sk: typeof pr.sk === 'string' && pr.sk.length < 12 ? pr.sk : '', bp: Number.isInteger(pr.bp) ? clamp(pr.bp, -1, 2) : -1, tp: num(pr.tp) | 0,
   };
 }
 function applyGuestInput() {
@@ -19488,7 +19513,7 @@ function applyGuestInput() {
         p.x = gi.x; p.y = gi.y; p.face = FACES[gi.f] || 'down'; p.moving = !!gi.m;
         if (gi !== L.ginUsed) { L.ginUsed = gi; if (gi.gt && L.clk) { p.nclk = L.clk; netSample(p, gi.gt, gi.x, gi.y); } }
       }
-      if (gi.sp > (L.lastSpec | 0)) { L.lastSpec = gi.sp; p.specQueued = true; NET.urgent = true; }
+      if (gi.sp > (L.lastSpec | 0)) { L.lastSpec = gi.sp; p.specQueued = gi.sk && p.twSpecs && p.twSpecs.includes(gi.sk) ? gi.sk : true; NET.urgent = true; }
       if (gi.b > L.lastBomb) { L.lastBomb = gi.b; bombTry(p); NET.urgent = true; }
       if (gi.k && gi.k[0] > L.lastKick) { L.lastKick = gi.k[0]; if (p.kick) doKick(gi.k[1], gi.k[2], Math.sign(gi.k[3]), Math.sign(gi.k[4]), p); NET.urgent = true; }
       if (gi.st > L.lastStop) { L.lastStop = gi.st; stopKicked(p); NET.urgent = true; }
@@ -19804,7 +19829,7 @@ function sendGuest() {
       f: Math.max(0, FACES.indexOf(me.face)), m: me.moving ? 1 : 0, b: NET.bombSeq, k: NET.kickReq, st: NET.stopSeq, tw: NET.throwReq,
       nk: settings.name, pid: settings.pid, aid: myAid(), el: ELO.me ? ELO.me.elo | 0 : 0, sk: settings.skin, au: me.aura | 0, cl: levelOf(settings.skin), lf: me.life | 0,
       cs: myCos(), em: [NET.emSeq | 0, NET.emN | 0],
-      sp: NET.specSeq | 0, bp: NET.bpPick ?? -1, tp: NET.tpSeen | 0,   // mode « Boosts » : coup spécial, choix du boost, déplacement d'office reçu
+      sp: NET.specSeq | 0, sk: NET.specKey || '', bp: NET.bpPick ?? -1, tp: NET.tpSeen | 0,   // mode « Boosts » : coup spécial, choix du boost, déplacement d'office reçu
     };
     // hôte à jour : les infos fixes ne partent que quand elles changent, et une fois sur 10
     if (NET.hostPv >= 2) {
