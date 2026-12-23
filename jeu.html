@@ -2499,12 +2499,12 @@ const AI_LV = [
   { n: 2,  react: 0.44, lineErr: 0.4, attn: 2, slideErr: 0, greed: 0.3, turns: 1, dash: 0.3, think: 0.25, margin: 0.02,     sight: 5,  panic: 0.22, blunder: 0.01,  bombRate: 1,    aggro: 0.30, chase: 0.25, item: 0.55, noise: 2.4,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.32, spam: 0.13, bombMin: 1,   rangeErr: 0.4, chainBlind: 1, timeErr: 0.8 },
   { n: 3,  react: 0.38, lineErr: 0.35, attn: 2, slideErr: 0, greed: 0.26, turns: 1, dash: 0.25, think: 0.24, margin: 0.08,  sight: 7,  panic: 0.08, blunder: 0,  bombRate: 0.95, aggro: 0.40, chase: 0.35, item: 0.70, noise: 1.8,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.20, spam: 0.08, bombMin: 1.5, rangeErr: 0.15, chainBlind: 0, timeErr: 0.3 },
   { n: 4,  react: 0.32, lineErr: 0.3, attn: 2, slideErr: 0, greed: 0.22, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
-  { n: 5,  react: 0.27, farm: 0.5, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
-  { n: 6,  react: 0.22, farm: 0.6, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
-  { n: 7,  react: 0.17, combo: 0.4, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
-  { n: 8,  react: 0.12, combo: 0.65, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
-  { n: 9,  react: 0.08, combo: 0.85, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
-  { n: 10, react: 0.05, combo: 1, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
+  { n: 5,  riposte: 0.3, press: 0.25, react: 0.27, farm: 0.5, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
+  { n: 6,  ekick: 0.65, riposte: 0.5, press: 0.4, react: 0.22, farm: 0.6, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
+  { n: 7,  ekick: 0.75, riposte: 0.6, press: 0.45, react: 0.17, combo: 0.4, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
+  { n: 8,  ekick: 0.85, riposte: 0.7, press: 0.5, react: 0.12, combo: 0.65, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
+  { n: 9,  ekick: 0.95, riposte: 0.8, press: 0.55, react: 0.08, combo: 0.85, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
+  { n: 10, ekick: 1, riposte: 0.85, press: 0.6, react: 0.05, combo: 1, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
 ];
 const LV_NAMES = ['Endormi', 'Maladroit', 'Distrait', 'Prudent', 'Rusé', 'Malin', 'Coriace', 'Redoutable', 'Expert', 'Légende'];
 const LV_DESC = [
@@ -8608,6 +8608,14 @@ function aiFoes(p) {
 const isMate = (p, o) => o !== p && sideMode() && o.team === p.team;
 // valeur d'une bombe qui finira en (x, y) (poussée, lancée…), qui explose dans `timer` secondes ;
 // 0 si elle risque de souffler un coéquipier
+function aiPressure(p, x, y, range, eks, bset) {   // le souffle passe à 1 case d'un adversaire proche (il lui coupe le passage)
+  const cells = blast(x, y, range, bset);
+  for (const ek of eks) {
+    const ex = ek % COLS, ey = (ek / COLS) | 0; if (Math.abs(ex - x) + Math.abs(ey - y) > range + 2) continue;
+    if (cells.some(k => Math.abs(k % COLS - ex) + Math.abs(((k / COLS) | 0) - ey) === 1)) return true;
+  }
+  return false;
+}
 function aiHitValue(p, x, y, timer, range, eks, bset) {
   const cells = blast(x, y, range, bset);
   for (const o of G.players) if (o.alive && isMate(p, o) && cells.includes(idx(Math.round(o.x), Math.round(o.y)))) return 0;
@@ -8656,6 +8664,24 @@ function aiKickChoice(p, sx, sy, eks, bset) {
       if (D2.S[idx(sx, sy)] !== Infinity && !findEscape(sx, sy, 0, 1 / speedOf(p), lv.margin + KICK_MARGIN, D2, -1, true, p.ai.nb, null, lv.sight)) continue;
       best = { b, dx, dy, v, stop: i < last ? cells[i] : -1 };
     }
+  }
+  return best;
+}
+// Coup de pied pour s'échapper (niveau 6 et plus, 2026-12-23, demande du joueur : « ils ne savent toujours pas pousser une bombe pour
+// s'échapper quand je les enferme ») : sans fuite possible, il pousse une bombe voisine (la sienne ou celle d'un autre) et file
+// par la case qu'elle libère ou ailleurs. Il vérifie la fuite avec la bombe sur toute sa glissade.
+function aiEscapeKick(p, sx, sy, step, avoid) {
+  const lv = p.ai.lv; let best = null;
+  for (const [dx, dy] of NB) {
+    const k = idx(sx + dx, sy + dy), b = G.bombAt[k];
+    if (!b || b.mdx || b.mdy || b.x !== sx + dx || b.y !== sy + dy || b.timer < 0.2) continue;
+    const cells = slideCells(b.x, b.y, dx, dy, b); if (!cells.length) continue;
+    const last = cells.length - 1;
+    G.aiSkip = b; const D2 = computeDanger(kickPath(b.x, b.y, cells, last, b.range, b.timer)); G.aiSkip = null;
+    G.bombAt[k] = null;   // la case de la bombe se libère : il peut repartir derrière elle
+    const esc = findEscape(sx, sy, 0.05, step, Math.max(0, lv.margin), D2, -1, true, null, avoid, lv.sight);
+    G.bombAt[k] = b;
+    if (esc && (!best || esc.length < best.esc.length)) best = { b, dx, dy, esc };
   }
   return best;
 }
@@ -8748,15 +8774,35 @@ function thinkInner(p) {
     if (lv.combo && aiComboStep(p, sx, sy, sk, off, step, D, avoid)) return;
     // erreur humaine : menacé par la bombe d'un autre, il fuit tout droit dans sa ligne au lieu de tourner, et s'y tient un moment
     if (!ai.dEp) {
-      ai.dEp = true; ai.lineT = 0;
+      ai.dEp = true; ai.lineT = 0; ai.ekOk = Math.random() < (lv.ekick ?? 1);   // voit-il, cette fois, qu'il peut pousser pour s'échapper ?
       const lp = lv.lineErr && Math.random() < lv.lineErr ? aiLineFlee(p, sx, sy) : null;
       if (lp) { ai.lineT = G.t + 0.9; setPath(p, lp, sx, sy); return; }
     }
     if (G.t < ai.lineT && ai.path.length) return;
+    // riposte (niveau 5 et plus) : menacé, avec un adversaire tout près, il pose quand même une bombe qui le gêne, s'il garde une fuite
+    // (un humain répond plutôt que de seulement fuir ; 2026-12-23, demande du joueur : les ordis étaient trop prudents)
+    if (lv.riposte && off < 0.12 && p.active < p.maxBombs && !G.bombAt[sk] && G.t >= (ai.ripT || 0)) {
+      ai.ripT = G.t + 0.3;
+      const fs = aiFoes(p).filter(o => !(o.shield > 0) && Math.abs(o.x - sx) + Math.abs(o.y - sy) <= p.range + 2);
+      if (fs.length && Math.random() < lv.riposte * aiSty(p).aggro) {
+        const ek = fs.map(o => idx(Math.round(o.x), Math.round(o.y))), bs = currentBombSet();
+        const v = aiHitValue(p, sx, sy, FUSE, p.range, ek, bs) + (aiPressure(p, sx, sy, p.range, ek, bs) ? 3 : 0);
+        if (v >= 5) {
+          const D2 = computeDanger({ x: sx, y: sy, r: p.range, t: FUSE });
+          const esc = findEscape(sx, sy, 0, step, lv.margin + 0.25, D2, -1, true, ai.nb, avoid, lv.sight);   // marge en plus : il est déjà menacé
+          if (esc && esc.length && esc.length <= 6) { p.x = sx; p.y = sy; aiPlace(p, sk); ai.nRip = (ai.nRip | 0) + 1; setPath(p, esc, sx, sy); return; }
+        }
+      }
+    }
     // fuite : d'abord avec la marge de prudence, puis sans, puis au plus serré
     const t0 = off * step;
     let path = findEscape(sx, sy, t0, step, lv.margin, D, -1, true, ai.nb, avoid, lv.sight)
       || findEscape(sx, sy, t0, step, lv.dash ? -Math.random() * lv.dash : 0, D, -1, true, ai.nb, avoid, lv.sight);
+    // enfermé : pousser une bombe voisine pour se faire un passage (niveau 6 et plus, s'il a la botte)
+    if (!path && lv.kick >= 2 && p.kick && ai.ekOk && off < 0.12 && G.t - ai.kickT > 0.3) {
+      const ek = aiEscapeKick(p, sx, sy, step, avoid);
+      if (ek) { p.x = sx; p.y = sy; ek.b.passers.delete(p.id); doKick(ek.b.x, ek.b.y, ek.dx, ek.dy, p); ai.kickT = G.t; ai.nKick++; ai.nEsc = (ai.nEsc | 0) + 1; setPath(p, ek.esc, sx, sy); return; }
+    }
     // pas de fuite simple en vue : il cherche un moment (il continue sur sa lancée), puis voit les chemins compliqués
     if (!path && G.aiTurns != null) { ai.deep = true; ai.cdNext = lv.react; return; }
     path = path || findEscape(sx, sy, t0, step, -0.08, D, -1, false, ai.nb, avoid, lv.sight);
@@ -8822,7 +8868,10 @@ function thinkInner(p) {
       ai.chainT = G.t + 0.4;
       if (Math.random() < lv.combo * 0.5 * aiSty(p).start && aiChainStart(p, sx, sy, sk, step, eks, bset, avoid)) { ai.chainT = G.t + 3; return; }
     }
-    const want = bv >= (lv.bombMin ?? 2.5) || (lv.spam && bv > -1 && Math.random() < lv.spam);
+    // pression (niveau 5 et plus) : même sans toucher, une bombe qui coupe le passage d'un adversaire proche (comme un humain)
+    const press = lv.press && eks.length && bv < (lv.bombMin ?? 2.5) && bv > -1 && Math.random() < lv.press * aiSty(p).aggro && aiPressure(p, sx, sy, p.range, eks.slice(0, 3), bset);
+    if (press) ai.nPress = (ai.nPress | 0) + 1;
+    const want = press || bv >= (lv.bombMin ?? 2.5) || (lv.spam && bv > -1 && Math.random() < lv.spam);
     if (want && Math.random() < lv.bombRate) {
       const D2 = computeDanger({ x: sx, y: sy, r: p.range, t: FUSE });
       const esc = findEscape(sx, sy, 0, step, lv.margin + 0.1, D2, -1, true, ai.nb, avoid, lv.sight);
@@ -15839,9 +15888,9 @@ function twFloorCfg(n) {
   return {
     n, lv, q,
     foes: q < 0.25 ? 1 : q < 0.7 ? 2 : 3,                 // dents de scie : le nombre d'ordis repart à 1 quand le niveau monte
-    sty: q < 0.34 ? 2 : q < 0.67 ? 1 : 0,                 // prudent, puis équilibré, puis agressif
+    sty: q < 0.5 ? 1 : 0,                                 // équilibré, puis agressif (plus de prudent : trop passif, 2026-12-23)
     bombs: 1 + up(2 + (lv >= 7 ? 1 : 0)), range: 2 + up(2 + (lv >= 7 ? 1 : 0)),
-    speed: up(lv >= 5 ? 2 : lv >= 3 ? 1 : 0), kick: lv >= 6 && j >= 1, glove: lv >= 8 && j >= 3,
+    speed: up(lv >= 5 ? 2 : lv >= 3 ? 1 : 0), kick: lv >= 6, glove: lv >= 8 && j >= 3,
     crates: Math.max(top ? 0.15 : 0.25, 0.6 - 0.3 * q - (top ? 0.15 * q : 0)),   // moins de caisses : arène plus ouverte, ordis plus durs
   };
 }
@@ -20408,7 +20457,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { update: dt => update(dt), reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { update: dt => update(dt), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
