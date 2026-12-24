@@ -2495,16 +2495,16 @@ function spawnOf(i) {
 //  combo : chance, déjà dans le souffle d'une bombe, d'en poser une autre (ou de la pousser) qui sautera avec elle vers un adversaire
 //  trap : cherche à enfermer (bombe qui ne laisse aucun abri) · lob : lance ses bombes avec le gant
 const AI_LV = [
-  { n: 1,  react: 0.5, lineErr: 0.45, attn: 1, slideErr: 0, greed: 0.35, turns: 1, dash: 0.35, think: 0.26, margin: -0.04, sight: 4,  panic: 0.35, blunder: 0.02,  bombRate: 1,    aggro: 0.20, chase: 0.15, item: 0.40, noise: 3.0,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.45, spam: 0.2, bombMin: 0.5, rangeErr: 0.6, chainBlind: 1, timeErr: 1.2 },
-  { n: 2,  react: 0.44, lineErr: 0.4, attn: 2, slideErr: 0, greed: 0.3, turns: 1, dash: 0.3, think: 0.25, margin: 0.02,     sight: 5,  panic: 0.22, blunder: 0.01,  bombRate: 1,    aggro: 0.30, chase: 0.25, item: 0.55, noise: 2.4,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.32, spam: 0.13, bombMin: 1,   rangeErr: 0.4, chainBlind: 1, timeErr: 0.8 },
-  { n: 3,  react: 0.38, lineErr: 0.35, attn: 2, slideErr: 0, greed: 0.26, turns: 1, dash: 0.25, think: 0.24, margin: 0.08,  sight: 7,  panic: 0.08, blunder: 0,  bombRate: 0.95, aggro: 0.40, chase: 0.35, item: 0.70, noise: 1.8,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.20, spam: 0.08, bombMin: 1.5, rangeErr: 0.15, chainBlind: 0, timeErr: 0.3 },
-  { n: 4,  react: 0.32, lineErr: 0.3, attn: 2, slideErr: 0, greed: 0.22, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
-  { n: 5,  riposte: 0.3, press: 0.25, react: 0.27, farm: 0.5, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
-  { n: 6,  ekick: 0.65, riposte: 0.5, press: 0.4, react: 0.22, farm: 0.6, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
-  { n: 7,  ekick: 0.75, riposte: 0.6, press: 0.45, react: 0.17, combo: 0.4, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
-  { n: 8,  ekick: 0.85, riposte: 0.7, press: 0.5, react: 0.12, combo: 0.65, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
-  { n: 9,  ekick: 0.95, riposte: 0.8, press: 0.55, react: 0.08, combo: 0.85, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
-  { n: 10, ekick: 1, riposte: 0.85, press: 0.6, react: 0.05, combo: 1, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
+  { n: 1,  fidget: 0.9, react: 0.5, lineErr: 0.45, attn: 1, slideErr: 0, greed: 0.35, turns: 1, dash: 0.35, think: 0.26, margin: -0.04, sight: 4,  panic: 0.35, blunder: 0.02,  bombRate: 1,    aggro: 0.20, chase: 0.15, item: 0.40, noise: 3.0,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.45, spam: 0.2, bombMin: 0.5, rangeErr: 0.6, chainBlind: 1, timeErr: 1.2 },
+  { n: 2,  fidget: 0.85, react: 0.44, lineErr: 0.4, attn: 2, slideErr: 0, greed: 0.3, turns: 1, dash: 0.3, think: 0.25, margin: 0.02,     sight: 5,  panic: 0.22, blunder: 0.01,  bombRate: 1,    aggro: 0.30, chase: 0.25, item: 0.55, noise: 2.4,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.32, spam: 0.13, bombMin: 1,   rangeErr: 0.4, chainBlind: 1, timeErr: 0.8 },
+  { n: 3,  fidget: 0.8, react: 0.38, lineErr: 0.35, attn: 2, slideErr: 0, greed: 0.26, turns: 1, dash: 0.25, think: 0.24, margin: 0.08,  sight: 7,  panic: 0.08, blunder: 0,  bombRate: 0.95, aggro: 0.40, chase: 0.35, item: 0.70, noise: 1.8,  kick: 0, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.20, spam: 0.08, bombMin: 1.5, rangeErr: 0.15, chainBlind: 0, timeErr: 0.3 },
+  { n: 4,  fidget: 0.7, react: 0.32, lineErr: 0.3, attn: 2, slideErr: 0, greed: 0.22, turns: 2, dash: 0.2, think: 0.25, margin: 0.12,  sight: 10, panic: 0.02, blunder: 0,     bombRate: 0.92, aggro: 0.55, chase: 0.55, item: 0.85, noise: 1.3,  kick: 1, predict: 0, chain: 0, trap: 0,   lob: 0, wander: 0.10, spam: 0.03, bombMin: 2,   rangeErr: 0.03, chainBlind: 0, timeErr: 0.06 },
+  { n: 5,  fidget: 0.6, riposte: 0.3, press: 0.25, react: 0.27, farm: 0.5, lineErr: 0.25, attn: 3, slideErr: 0.35, greed: 0.18, turns: 2, dash: 0.16, think: 0.20, margin: 0.12,  sight: 16, panic: 0,    blunder: 0,     bombRate: 0.95, aggro: 0.75, chase: 0.80, item: 1.00, noise: 1.0,  kick: 1, predict: 1, chain: 0, trap: 0,   lob: 0 },
+  { n: 6,  fidget: 0.5, ekick: 0.65, riposte: 0.5, press: 0.4, react: 0.22, farm: 0.6, lineErr: 0.2, attn: 3, slideErr: 0.28, greed: 0.14, turns: 2, dash: 0.12, think: 0.17, margin: 0.11,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.85, chase: 0.95, item: 1.05, noise: 0.8,  kick: 2, predict: 1, chain: 0, trap: 0,   lob: 1 },
+  { n: 7,  fidget: 0.4, ekick: 0.75, riposte: 0.6, press: 0.45, react: 0.17, combo: 0.4, farm: 0.75, lineErr: 0.14, attn: 4, slideErr: 0.2, greed: 0.1, turns: 3, dash: 0.08, think: 0.15, margin: 0.10,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 0.90, chase: 1.05, item: 1.10, noise: 0.6,  kick: 2, predict: 1, chain: 1, trap: 0.5, lob: 1 },
+  { n: 8,  fidget: 0.3, ekick: 0.85, riposte: 0.7, press: 0.5, react: 0.12, combo: 0.65, farm: 0.85, lineErr: 0.09, attn: 5, slideErr: 0.12, greed: 0.06, turns: 3, dash: 0.04, think: 0.12, margin: 0.08,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.00, chase: 1.30, item: 1.20, noise: 0.45, kick: 3, predict: 1, chain: 1, trap: 0.8, lob: 1 },
+  { n: 9,  fidget: 0.2, ekick: 0.95, riposte: 0.8, press: 0.55, react: 0.08, combo: 0.85, farm: 0.95, lineErr: 0.04, attn: 7, slideErr: 0.06, greed: 0.03, think: 0.10, margin: 0.08, sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.15, chase: 1.40, item: 1.25, noise: 0.3,  kick: 4, predict: 1, chain: 1, trap: 1,   lob: 1 },
+  { n: 10, fidget: 0.15, ekick: 1, riposte: 0.85, press: 0.6, react: 0.05, combo: 1, farm: 1, lineErr: 0.01, slideErr: 0.02, greed: 0.01, think: 0.08, margin: 0.07,  sight: 16, panic: 0,    blunder: 0,     bombRate: 1,    aggro: 1.30, chase: 1.50, item: 1.30, noise: 0.15, kick: 4, predict: 1, chain: 1, trap: 1.3, lob: 1 },
 ];
 const LV_NAMES = ['Endormi', 'Maladroit', 'Distrait', 'Prudent', 'Rusé', 'Malin', 'Coriace', 'Redoutable', 'Expert', 'Légende'];
 const LV_DESC = [
@@ -9512,6 +9512,36 @@ function updateAI(p, dt) {
   // réflexions limitées par image (AI_BUDGET ms) : au-delà, celle-ci attend l'image suivante (pas d'à-coup avec 30 ordis)
   if (ai.cd <= 0 && !(ai.pend && G.t < ai.pendT) && !(G.aiN > 0 && performance.now() - G.aiT0 > AI_BUDGET)) { G.aiN = (G.aiN | 0) + 1; ai.cdNext = undefined; think(p); ai.cd = ai.cdNext ?? ai.lv.think + Math.random() * 0.08; }
   aiFollow(p, dt);
+  if (!ai.path.length && !p.moving && G.phase === 'play') aiFidget(p, dt); else ai.fid = null;
+}
+// petits mouvements de panique (2026-12-24, demande du joueur) : au lieu de rester planté pendant qu'il réfléchit ou qu'il n'a pas
+// encore « vu » une bombe (temps de réaction), il trépigne dans sa case : un petit pas d'un côté puis retour, sans en sortir
+// (moins d'une demi-case, donc jamais dans une flamme ni sur une autre case). Surtout les bas niveaux (fidget : 0,9 au niveau 1 → 0,15 au 10).
+function aiFidget(p, dt) {
+  const ai = p.ai, lv = ai.lv;
+  if (!ai.fid) {
+    const wait = Math.max(ai.cd, ai.pend ? ai.pendT - G.t : 0);
+    if (wait < 0.12 || G.t < (ai.fidT || 0) || p.dummy || G.aiZone) return;
+    ai.fidT = G.t + 0.2 + Math.random() * 0.25;
+    if (Math.random() >= (lv.fidget ?? 0)) return;
+    const cx = Math.round(p.x), cy = Math.round(p.y), opts = [];
+    if (Math.abs(p.x - cx) > 0.05 || Math.abs(p.y - cy) > 0.05) return;
+    for (const [dx, dy] of NB) { const k = idx(cx + dx, cy + dy); if (!blockedFor(p, cx + dx, cy + dy) && !(G.flameT[k] > 0)) opts.push([dx, dy]); }
+    if (!opts.length) return;
+    const [dx, dy] = opts[(Math.random() * opts.length) | 0];
+    ai.fid = { cx, cy, dx, dy, amp: 0.15 + Math.random() * 0.2, out: true, n: Math.random() < 0.5 ? 2 : 1 };
+  }
+  const f = ai.fid, ax = f.dx ? 'x' : 'y', d = f.dx || f.dy;
+  const goal = (ax === 'x' ? f.cx : f.cy) + (f.out ? d * f.amp : 0), cur = p[ax], dir = Math.sign(goal - cur);
+  if (!dir || Math.abs(goal - cur) < 1e-3) {
+    if (f.out) f.out = false;
+    else if (--f.n > 0) { f.dx = -f.dx; f.dy = -f.dy; f.out = true; }   // 2e petit pas, de l'autre côté
+    else { p[ax] = ax === 'x' ? f.cx : f.cy; ai.fid = null; }
+    return;
+  }
+  const m = tryMove(p, ax, dir, Math.min(speedOf(p) * dt * 0.8, Math.abs(goal - cur)));
+  if (m < 1e-6) { p[ax] = ax === 'x' ? f.cx : f.cy; ai.fid = null; return; }
+  p.face = ax === 'x' ? (dir > 0 ? 'right' : 'left') : (dir > 0 ? 'down' : 'up'); p.moving = true;
 }
 // un ordi suit le chemin qu'il a choisi
 function aiFollow(p, dt) {
