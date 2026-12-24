@@ -2144,71 +2144,71 @@ const SKIN = '#f2c79d';
 const CHARS = [
   { key: 'artificier', name: 'Fuzo', gone: true },   // retiré du jeu (2026-12-10) : place gardée (les indices circulent en ligne), plus jamais choisi ni montré ; un ancien choix ou un ancien joueur qui l'envoie → DEF_SKIN
   { key: 'robot', name: 'Astro', ph: 68 },
-  { key: 'renard', name: 'Roukine' },
+  { key: 'renard', name: 'Fenko' },
   { key: 'mage', name: 'Barbazar', ph: 78 },
-  { key: 'gamin', name: 'Ticho' },
-  { key: 'ours', name: 'Brumo' },
-  { key: 'chevalier', name: 'Ferlan' },
+  { key: 'gamin', name: 'Gamino' },
+  { key: 'ours', name: 'Grizzo' },
+  { key: 'chevalier', name: 'Chevalo' },
   { key: 'sorciere', name: 'Flambelle' },
   { key: 'slime', name: 'Gloop', ph: 60 },
-  { key: 'aigle', name: 'Kyrro' },
-  { key: 'ninja', name: 'Kagemi' },
-  { key: 'rodeur', name: 'Ravik', rev: true },
-  { key: 'astral', name: 'Stellan', elo: 1100, ph: 92, py: 12 },   // perso à débloquer : 1100 Elo au classement
-  // persos à débloquer en battant Zinzolo et Blanquin (défi 3 de la campagne) ; dessinés avec les planches du joueur (SHEET_SKINS)
-  { key: 'clown', name: 'Zinzolo', sheet: 97, camp: 14, campBy: 'Zinzolo et Blanquin' },   // sheet : CLOWN_SKIN
-  { key: 'mime', name: 'Blanquin', sheet: 96, camp: 14, campBy: 'Zinzolo et Blanquin' },     // sheet : MIME_SKIN
+  { key: 'aigle', name: 'Rapax' },
+  { key: 'ninja', name: 'Ninjiro' },
+  { key: 'rodeur', name: 'Rodrak', rev: true },
+  { key: 'astral', name: 'Stralo', elo: 1100, ph: 92, py: 12 },   // perso à débloquer : 1100 Elo au classement
+  // persos à débloquer en battant Klownzo et Mimo (défi 3 de la campagne) ; dessinés avec les planches du joueur (SHEET_SKINS)
+  { key: 'clown', name: 'Klownzo', sheet: 97, camp: 14, campBy: 'Klownzo et Mimo' },   // sheet : CLOWN_SKIN
+  { key: 'mime', name: 'Mimo', sheet: 96, camp: 14, campBy: 'Klownzo et Mimo' },     // sheet : MIME_SKIN
   // nouveaux persos (planches du joueur, 2026-11-23) : verrouillés (soon) en attendant leur façon de se débloquer
   { key: 'capuche', name: 'Kapu', shop: 1 },
-  { key: 'amazone', name: 'Talyra', shop: 3 },
+  { key: 'amazone', name: 'Mazona', shop: 3 },
   { key: 'ange', name: 'Nubio', soon: true },
   { key: 'faucheur', name: 'Ombrax', art: '', tower: 100 },   // perso secret : étage 100 de la Tour infinie (TW_SECRET_AT)
-  { key: 'matou', name: 'Mistou', shop: 3 },
+  { key: 'matou', name: 'Matoun', shop: 3 },
   { key: 'petardier', name: 'Pétrik', soon: true },
-  { key: 'salpetre', name: 'Salvio', soon: true },
-  { key: 'barde', name: 'Lirio', shop: 2 },
+  { key: 'salpetre', name: 'Salpéto', soon: true },
+  { key: 'barde', name: 'Bardini', shop: 2 },
   { key: 'azteque', name: 'Chimal', shop: 2 },
-  { key: 'chatbotte', name: 'Mirlo', shop: 3 },
-  { key: 'gobelin', name: 'Grizzik', shop: 2 },
-  { key: 'cramoisi', name: 'Carmo', soon: true },
-  { key: 'karateka', name: 'Dojiro', camp: 3, campBy: 'Dojiro' },   // campagne 1, défi 3
+  { key: 'chatbotte', name: 'Chabotto', shop: 3 },
+  { key: 'gobelin', name: 'Goblik', shop: 2 },
+  { key: 'cramoisi', name: 'Cramozi', soon: true },
+  { key: 'karateka', name: 'Karato', camp: 3, campBy: 'Karato' },   // campagne 1, défi 3
   { key: 'bombot', name: 'Bombot', soon: true },
-  { key: 'pilote', name: 'Rafal', shop: 1 },
-  { key: 'commando', name: 'Brakk', shop: 2 },
-  { key: 'cowboy', name: 'Rawlin', camp: 28, campBy: 'Rawlin' },   // débloqué au défi 8 de la campagne 3
-  { key: 'mineur', name: 'Piochon', shop: 2 },
+  { key: 'pilote', name: 'Pilotto', shop: 1 },
+  { key: 'commando', name: 'Komandor', shop: 2 },
+  { key: 'cowboy', name: 'Cowlin', camp: 28, campBy: 'Cowlin' },   // débloqué au défi 8 de la campagne 3
+  { key: 'mineur', name: 'Minéro', shop: 2 },
   { key: 'dryade', name: 'Brindelle', soon: true },
   // 2e lot (2026-11-23). Attention : les indices 94 à 99 sont pris par les planches spéciales (DEMON_SKIN…), rester en dessous
   { key: 'sac', name: 'Sakko', shop: 1 },
-  { key: 'marechal', name: 'Forgio', shop: 3 },
+  { key: 'marechal', name: 'Maréchio', shop: 3 },
   { key: 'lutin', name: 'Pikrou', shop: 2 },
   { key: 'golem', name: 'Rokkar', shop: 4 },
-  { key: 'magma', name: 'Lavik', soon: true },
+  { key: 'magma', name: 'Magmo', soon: true },
   { key: 'paladin', name: 'Bouclor', soon: true },
-  { key: 'mecha', name: 'Boulonix', shop: 4 },
-  { key: 'rockeuse', name: 'Riffa', shop: 2 },
-  { key: 'robotte', name: 'Bipette', shop: 3 },
-  { key: 'hacker', name: 'Glitcho', shop: 3 },
+  { key: 'mecha', name: 'Mékaro', shop: 4 },
+  { key: 'rockeuse', name: 'Rockia', shop: 2 },
+  { key: 'robotte', name: 'Robetta', shop: 3 },
+  { key: 'hacker', name: 'Haxo', shop: 3 },
   { key: 'arcaniste', name: 'Ozymar', shop: 4 },
-  { key: 'olympien', name: 'Laurio', shop: 3 },
-  { key: 'koala', name: 'Moufi', shop: 3 },
-  { key: 'legionnaire', name: 'Gladiax', shop: 2 },
-  { key: 'parrain', name: 'Fumarelli', shop: 2 },
-  { key: 'sable', name: 'Dunéo', soon: true },
+  { key: 'olympien', name: 'Lympio', shop: 3 },
+  { key: 'koala', name: 'Koalou', shop: 3 },
+  { key: 'legionnaire', name: 'Légio', shop: 2 },
+  { key: 'parrain', name: 'Parrino', shop: 2 },
+  { key: 'sable', name: 'Sablo', soon: true },
   { key: 'elfe', name: 'Rubielle', shop: 3 },
-  { key: 'mandarin', name: 'Jadeo', shop: 2 },
-  { key: 'marie', name: 'Choupin', camp: 24, campBy: 'les jeunes mariés' },     // débloqués au défi 4 de la campagne 3
-  { key: 'mariee', name: 'Choupette', camp: 24, campBy: 'les jeunes mariés' },
+  { key: 'mandarin', name: 'Mandaro', shop: 2 },
+  { key: 'marie', name: 'Marivo', camp: 24, campBy: 'les jeunes mariés' },     // débloqués au défi 4 de la campagne 3
+  { key: 'mariee', name: 'Marivette', camp: 24, campBy: 'les jeunes mariés' },
   // 3e lot (2026-11-23)
   { key: 'bricolo', name: 'Bricolo', shop: 2 },
   { key: 'momie', name: 'Bandelia', shop: 2 },
   { key: 'fee', name: 'Libellia', shop: 3 },
-  { key: 'orc', name: 'Grodak', shop: 2 },
+  { key: 'orc', name: 'Morko', shop: 2 },
   { key: 'ondine', name: 'Maréva', soon: true },
-  { key: 'papy', name: 'Grisoli', camp: 22, campHow: 'en réussissant l\'escorte' },   // débloqué au défi 2 de la campagne 3
-  { key: 'cocorico', name: 'Plumacho', camp: 5, campBy: 'Plumacho' },   // campagne 1, boss du défi 5
-  { key: 'peintre', name: 'Gouachi', shop: 1 },
-  { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (défi 10, avec Plumacho)
+  { key: 'papy', name: 'Papino', camp: 22, campHow: 'en réussissant l\'escorte' },   // débloqué au défi 2 de la campagne 3
+  { key: 'cocorico', name: 'Cocorik', camp: 5, campBy: 'Cocorik' },   // campagne 1, boss du défi 5
+  { key: 'peintre', name: 'Pintello', shop: 1 },
+  { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (défi 10, avec Cocorik)
   { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1, défi 7
   // persos à code secret (code: true) : débloqués par un code de la fenêtre « Code secret » (empreinte dans SECRET_CODES)
   { key: 'sylve', name: 'Sylve', code: true, art: '' },
@@ -2225,7 +2225,7 @@ const SHOP_TIERS = [null,
   { name: 'Épique', price: 2500, c: '#c58cff' },
   { name: 'Légendaire', price: 4000, c: '#ffc94a' }];
 const shopPrice = ch => ch && ch.shop ? SHOP_TIERS[ch.shop].price : 0;
-const CHAR_ART = { prospecteur: 'le ' };   // article devant le nom : depuis que les persos ont un nom propre (Dojiro, Pimpona…), presque plus aucun
+const CHAR_ART = { prospecteur: 'le ' };   // article devant le nom : depuis que les persos ont un nom propre (Karato, Pimpona…), presque plus aucun
 // Couleurs de perso : variante n = planche assets/perso-<clé>-<n>.png, mêmes cadres que l'originale (n = 0)
 const CHAR_VARS = {
   capuche: [['Gris', '#9b9ba3'], ['Rouge', '#b8322f'], ['Bleu', '#2f62b8'], ['Vert', '#2f9a46'], ['Violet', '#7a4ab8'], ['Moutarde', '#c49a22'], ['Rose', '#d47aa8'], ['Noir', '#2a2a30']],
@@ -2334,36 +2334,36 @@ const Q_SKIN = 91;     // icône d'un défi pas encore créé (campagne 2)
 const MIRROR_SKIN = 90, CURSE_SKIN = 89, BRIDGE_SKIN = 88, DUOB_SKIN = 87, TOWER_SKIN = 86, CADRAN_SKIN = 85;   // icône de « Ton reflet » (campagne 2, défi 1) : ton perso assombri
 const DEMON_SKIN = 94, TARGET8_SKIN = 93;   // TARGET8_SKIN : icône du défi 8 (cible dorée ×4)   // défi 10 : Brasimir, le Chevalier des braises (planche du joueur)
 const NPC_SKIN = 99, BOSS_SKIN = 98, BOSS_ID = 9, CLOWN_SKIN = 97, MIME_SKIN = 96, TARGET_SKIN = 95;   // TARGET_SKIN : icône du défi 4 (cible)
-   // Zinzolo et Blanquin (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
+   // Klownzo et Mimo (défi 3) : planches du joueur ; portraits des personnages non jouables de la campagne (Kaboum, Grondor) ; BOSS_ID : propriétaire de ses flammes
 const CAMP = [
   // Ordre depuis le 2026-12-02 : CAMP[0..9] = nouvelle campagne 1 (plus facile, à créer) ; CAMP[10..19] = campagne 2 (l'ancienne campagne 1,
   // de « Premier duel » à Brasimir) ; CAMP[20..29] = campagne 3 (l'ancienne campagne 2, de « Ton reflet » à Cadranor). L'ancienne campagne 3
   // (extrême, Ombrax) a été supprimée. Dans les commentaires du code, « campagne 1 / 2 » veut souvent dire l'ancienne numérotation.
-  // ---------- campagne 1 (CAMP[0] à CAMP[9]) : plus facile ; boss : Plumacho (défi 5) et Tizzia (défi 10) ----------
-  { name: 'Riffa en roller', desc: 'Riffa débarque sur ses rollers, sa guitare à la main. Elle file vite, mais ses notes de musique sont lentes. Souffle-la deux fois !',
+  // ---------- campagne 1 (CAMP[0] à CAMP[9]) : plus facile ; boss : Cocorik (défi 5) et Tizzia (défi 10) ----------
+  { name: 'Rockia en roller', desc: 'Rockia débarque sur ses rollers, sa guitare à la main. Elle file vite, mais ses notes de musique sont lentes. Souffle-la deux fois !',
     foe: CHARS.findIndex(ch => ch.key === 'rockeuse'), lv: 3, ninja: true, duelist: 'roller', wins: 1, inset: 2, crates: 0.45, time: 180 },
-  // défi 2 (2026-12-10) : la marée de Glouboums (remplace la course aux bonus contre Roukine, jugée nulle par le joueur ; son moteur reste, inutilisé)
+  // défi 2 (2026-12-10) : la marée de Glouboums (remplace la course aux bonus contre Fenko, jugée nulle par le joueur ; son moteur reste, inutilisé)
   { name: 'La marée de Glouboums', desc: 'Des Glouboums, des slimes avec une bombe sur le dos, envahissent la grande carte ! Souffles-en 10 avant la fin du temps. S\'ils te touchent, ils explosent… et toi avec.',
     foe: GLB_SKIN, dname: 'Les Glouboums', horde: true, brMap: true, cols: 45, rows: 39, wins: 1, time: 120 },   // carte : genBrMap ; monstres : G.hd (2026-12-10 : les Glouboums remplacent les Gloop)
-  // défi 3 (2026-12-10) : Dojiro, il renvoie tes bombes d'un coup de pied
-  { name: 'Dojiro', desc: 'Dojiro renvoie d\'un coup de pied les bombes qu\'on lui colle. Pose-les à distance, ou piège-le quand il frappe. Souffle-le trois fois !',
+  // défi 3 (2026-12-10) : Karato, il renvoie tes bombes d'un coup de pied
+  { name: 'Karato', desc: 'Karato renvoie d\'un coup de pied les bombes qu\'on lui colle. Pose-les à distance, ou piège-le quand il frappe. Souffle-le trois fois !',
     foe: CHARS.findIndex(ch => ch.key === 'karateka'), lv: 3, ninja: true, duelist: 'karate', wins: 1, inset: 2, crates: 0.45, time: 180 },
   // défi 4 (2026-12-11) : le volcan, survie (remplace le labyrinthe ; son moteur reste, inutilisé)
   { name: 'Le volcan', desc: 'Le volcan se réveille : il crache des bombes de lave et des coulées brûlantes ! Cache-toi derrière les piliers et tiens une minute… mais méfie-toi, quelque chose dort au fond du cratère.',
     foe: VOL_SKIN, dname: 'Le volcan', volcano: true, wins: 1, noCrates: true, inset: 0, time: 60 },
-  // défi 5 (2026-12-11) : Plumacho, boss (le battre le débloque)
-  { name: 'Plumacho', desc: 'Plumacho, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le huit fois, et pousse-lui tes bombes dessus : double dégât !',
-    foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Plumacho', boss: true, coq: true, hp: 8, allies: 0, wins: 1, crates: 0.4, time: 240 },
+  // défi 5 (2026-12-11) : Cocorik, boss (le battre le débloque)
+  { name: 'Cocorik', desc: 'Cocorik, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le huit fois, et pousse-lui tes bombes dessus : double dégât !',
+    foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Cocorik', boss: true, coq: true, hp: 8, allies: 0, wins: 1, crates: 0.4, time: 240 },
   { foe: Q_SKIN },
   // défi 7 (2026-12-22) : Pimpona, la pompière (remplace « Au feu ! », les chatons à sauver, jugé mauvais par le joueur le jour même)
   { name: 'Pimpona', desc: 'Pimpona, la pompière, n\'aime pas qu\'on joue avec le feu ! Son jet d\'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.',
     foe: CHARS.findIndex(ch => ch.key === 'pompiere'), lv: 4, ninja: true, duelist: 'pompier', wins: 1, crates: 0.35, time: 240 },
   { foe: Q_SKIN }, { foe: Q_SKIN },
-  // défi 10 (2026-12-16) : Plumacho et Tizzia ensemble, dans le désert (débloque Tizzia et le décor Désert)
-  { name: 'Plumacho et Tizzia', desc: 'Au bout du désert, le nid ! Plumacho et Tizzia, les deux phénix, t\'attendent ensemble. Souffle-les tous les deux… mais méfie-toi : Tizzia renaît une fois de ses cendres.',
-    foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Plumacho et Tizzia', dname: 'Plumacho et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 7, hp2: 5, allies: 0, wins: 1, crates: 0.35, time: 300 },
+  // défi 10 (2026-12-16) : Cocorik et Tizzia ensemble, dans le désert (débloque Tizzia et le décor Désert)
+  { name: 'Cocorik et Tizzia', desc: 'Au bout du désert, le nid ! Cocorik et Tizzia, les deux phénix, t\'attendent ensemble. Souffle-les tous les deux… mais méfie-toi : Tizzia renaît une fois de ses cendres.',
+    foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Cocorik et Tizzia', dname: 'Cocorik et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 7, hp2: 5, allies: 0, wins: 1, crates: 0.35, time: 300 },
   // ---------- campagne 2 (CAMP[10] à CAMP[19]) : l'ancienne campagne 1 ----------
-  { name: 'Premier duel', desc: 'Ticho, un débutant malin, t\'attend sur une petite arène. Gare à son lance-pierre, et ne marche pas sur ses billes !', foe: 4, lv: 2, inset: 2, wins: 2, ticho: true },
+  { name: 'Premier duel', desc: 'Gamino, un débutant malin, t\'attend sur une petite arène. Gare à son lance-pierre, et ne marche pas sur ses billes !', foe: 4, lv: 2, inset: 2, wins: 2, ticho: true },
   // le stand de tir est le défi 2 depuis le 2026-12-10 (il était le 4e ; la pluie de bombes et le deux contre deux passent 3e et 4e)
   { name: 'Le tireur d\'élite', desc: 'Un stand de tir : derrière la corde, des cibles en bois. Pousse tes bombes, arrête-les au bon endroit, enchaîne-les en combo, déjoue les boucliers, vise les cibles éclair et déclenche une réaction en chaîne. Sept vagues de plus en plus dures, avec des bombes comptées.',
     foe: TARGET_SKIN, wins: 1, time: 240, ammo: 30, fuse: 4.5, noCrates: true, fence: 9,
@@ -2387,15 +2387,15 @@ const CAMP = [
     spawns: { 0: [3, 5, 'right'] } },
   { name: 'La pluie de bombes', desc: 'Kaboum, l\'artificier fou, tourne autour de l\'arène et te lance des bombes dans tous les sens. Tiens une minute sans te faire souffler !',
     foe: NPC_SKIN, npc: 'Kaboum', survive: 60, rageAt: 30, noCrates: true, inset: 0, wins: 1 },
-  { name: 'Deux contre deux', desc: 'Fais équipe avec Ferlan contre Zinzolo et Blanquin, deux inséparables : si l\'un tombe, l\'autre devient tout triste. Un équipier soufflé laisse une petite tombe : marche dessus à temps pour le relever ! La première équipe à 2 manches gagnantes remporte le défi.',
-    foe: CLOWN_SKIN, team: true, ally: 6, foes: [CLOWN_SKIN, MIME_SKIN], foesTxt: 'Zinzolo et Blanquin', lv: 4, wins: 2, tomb: 4,
+  { name: 'Deux contre deux', desc: 'Fais équipe avec Chevalo contre Klownzo et Mimo, deux inséparables : si l\'un tombe, l\'autre devient tout triste. Un équipier soufflé laisse une petite tombe : marche dessus à temps pour le relever ! La première équipe à 2 manches gagnantes remporte le défi.',
+    foe: CLOWN_SKIN, team: true, ally: 6, foes: [CLOWN_SKIN, MIME_SKIN], foesTxt: 'Klownzo et Mimo', lv: 4, wins: 2, tomb: 4,
     // les deux équipiers partent ensemble dans le même coin, avec de la place (pas de caisse dans ces rectangles)
     spawns: { 0: [1, 1, 'right'], 2: [3, 1, 'down'], 1: [13, 11, 'left'], 3: [11, 11, 'up'] }, clear: [[1, 1, 5, 3], [9, 9, 13, 11]] },
   { name: 'Le colosse de poudre', desc: 'Grondor, un golem géant bourré de poudre, arpente une grande arène. Avec tes 3 alliés, fais-le sauter à coups de bombes. Une bombe poussée contre lui le frappe de plein fouet : double dégât !',
     foe: BOSS_SKIN, npc: 'Grondor', boss: true, hp: 32, cols: 23, rows: 17, crates: 0.5, spawnRoom: 2, allies: 3, allyLv: 3, wins: 1, time: 600, tomb: 4, allyDmg: 0.3 },
   { name: 'Gloop se divise', desc: 'Gloop est plus gros que d\'habitude, et un peu plus lent. Souffle-le : il se divise en deux Gloop plus petits et plus rapides, qui se divisent encore une fois. Les plus petits, eux, éclatent pour de bon. Il y a 7 Gloop à souffler en tout.',
     foe: 8, lv: 2, split: true, wins: 1, crates: 0.4 },   // moitié moins de caisses, autant de bonus cachés (le sac de bonus est fixe)
-  { name: 'L\'ombre de Kagemi', desc: 'Kagemi ne pose jamais de bombe, mais il est vif : il permute avec tes bombes, saute par-dessus les murs et lance des shurikens. Souffle-le avec tes explosions, ou pousse-lui une bombe dessus quand il prépare une technique. Trois coups pour le vaincre !',
+  { name: 'L\'ombre de Ninjiro', desc: 'Ninjiro ne pose jamais de bombe, mais il est vif : il permute avec tes bombes, saute par-dessus les murs et lance des shurikens. Souffle-le avec tes explosions, ou pousse-lui une bombe dessus quand il prépare une technique. Trois coups pour le vaincre !',
     foe: 10, lv: 6, ninja: true, wins: 1, crates: 0.35, time: 240 },
   { name: 'Le maître artificier', desc: 'Le grand stand de tir, version maître : jusqu\'à 4 bombes à la fois, et des cibles qu\'il faut faire tomber toutes ensemble, d\'une seule réaction en chaîne. Arrête tes bombes pile au bon endroit et enchaîne-les en une seule explosion géante.',
     foe: TARGET8_SKIN, stand: 'Le grand stand', intro: 'Jusqu\'à 4 bombes à la fois : fais tout sauter d\'un coup', winSub: 'Maître artificier !',
@@ -2428,11 +2428,11 @@ const CAMP = [
   // ---------- campagne 3 (CAMP[20] à CAMP[29]) : l'ancienne campagne 2 ; elle s'ouvre quand les campagnes 1 et 2 sont finies ----------
   { name: 'Ton reflet', desc: 'Trois reflets de toi sortent du miroir : ils ont tes pouvoirs et copient tous tes gestes, chacun dans son miroir (gauche-droite, haut-bas, ou les deux). Tu poses une bombe, ils en posent une. Mais l\'arène, elle, n\'est pas symétrique : sers-toi des caisses et des blocs de pierre pour les coincer. Une fois brisés, ils se reforment une dernière fois… et savent esquiver.',
     foe: MIRROR_SKIN, dname: 'Tes reflets', mirror: true, wins: 1, inset: 2, crates: 0.55, stones: 4, time: 180, spawns: { 0: [3, 3, 'right'], 1: [11, 3, 'left'], 2: [3, 9, 'right'], 3: [11, 9, 'left'] } },   // toute petite arène : 9 × 7
-  { name: 'L\'escorte', desc: 'Grisoli veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Grisoli a trois cœurs, et tes bombes ne le blessent pas.',
-    foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Grisoli', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
+  { name: 'L\'escorte', desc: 'Papino veut rentrer à son refuge, au bout d\'une longue vallée. Il marche lentement, ne passe pas les caisses et ne s\'éloigne jamais trop de toi : à toi de lui ouvrir le chemin. Mais des bandits l\'attendent en embuscade tout le long de la route. Papino a trois cœurs, et tes bombes ne le blessent pas.',
+    foe: CHARS.findIndex(ch => ch.key === 'papy'), dname: 'Papino', escort: true, lv: 4, wins: 1, cols: 37, rows: 13, crates: 0.55, time: 300, spawns: { 0: [2, 5, 'right'], 1: [1, 7, 'right'] } },
   { name: 'La bombe maudite', desc: 'Chacun pour soi contre trois ordis rusés, et une bombe maudite qui passe de main en main. Celui qui la porte court plus vite, mais elle saute au bout de quelques secondes, de moins en moins à chaque fois. Pour t\'en débarrasser, touche un adversaire… et quand c\'est un ordi qui l\'a, fuis !',
     foe: CURSE_SKIN, dname: 'La bombe maudite', curse: true, vsBots: true, lv: 6, bots: 3, wins: 2, crates: 0.4, time: 180 },
-  { name: 'Les jeunes mariés', desc: 'Choupin et Choupette ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
+  { name: 'Les jeunes mariés', desc: 'Marivo et Marivette ne se quittent jamais, même pour se battre. Lui fait sauter les bouchons de champagne et tire des feux d\'artifice, elle lance son bouquet et fait pleuvoir le riz. Quand l\'un est en danger, ils valsent et échangent leurs places. Il faut les souffler tous les deux… et gare au survivant.',
     foe: CHARS.findIndex(ch => ch.key === 'mariee'), foes: [CHARS.findIndex(ch => ch.key === 'marie'), CHARS.findIndex(ch => ch.key === 'mariee')], foesTxt: 'les jeunes mariés', dname: 'Les jeunes mariés', duo: true, lv: 5, wins: 1, crates: 0.35, time: 240,
     spawns: { 0: [1, 1, 'right'], 1: [13, 11, 'left'], 2: [13, 9, 'left'] } },
   { name: 'Le colosse et la sorcière', desc: 'Sur la route de Cadranor, deux gardiens t\'attendent : Brisefer, un colosse en armure qui fonce droit devant lui et fait trembler le sol, et Nimbra, une sorcière des orages qui fait tomber la foudre et veille sur lui. Avec tes trois alliés, abats-les tous les deux.',
@@ -2442,7 +2442,7 @@ const CAMP = [
     foe: BRIDGE_SKIN, dname: 'Le pont suspendu', bridge: true, vsBots: true, lv: 9, bots: 2, wins: 2, noCrates: true, boosts: { bombs: 3, range: 3, speed: 1 }, time: 180 },
   { name: 'Le retour de Kaboum', desc: 'Kaboum est de retour, et il s\'est installé dans un vieux fort. Il court sur les remparts, allume les canons en passant à côté et te lance ses nouvelles bombes : des bombes brûlantes dont le feu reste au sol, des bombes qui éclatent en petites bombes… et pire encore. Tiens une minute et demie !',
     foe: NPC_SKIN, npc: 'Kaboum', survive: 90, rageAt: 30, fort: true, noCrates: true, inset: 0, wins: 1, spawns: { 0: [7, 6, 'down'] } },
-  { name: 'Rawlin', desc: 'Rawlin est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
+  { name: 'Cowlin', desc: 'Cowlin est la gâchette la plus rapide de l\'Ouest. Ses balles filent en ligne droite et font sauter les bombes qu\'elles touchent, son lasso t\'attrape et te tire vers lui avant un tir à bout portant, il lance des bâtons de dynamite à mèche courte, et il esquive tes explosions d\'une roulade. Ne reste jamais dans sa ligne de mire.',
     foe: CHARS.findIndex(ch => ch.key === 'cowboy'), lv: 6, ninja: true, duelist: 'cowboy', wins: 1, crates: 0.35, time: 240 },
   { name: 'La tour de l\'horloge', desc: 'Te voilà au pied de la tour de Cadranor. Pour atteindre son cadran, tout en haut, il faut traverser ses rayons, ses aiguilles de feu, ses pistons et ses grilles brûlantes, et faire sauter les interrupteurs qui ouvrent le passage. Et vite : Cadranor n\'aime pas qu\'on le fasse attendre.',
     foe: TOWER_SKIN, dname: 'La tour de l\'horloge', tower: true, wins: 1, rows: 68, noCrates: true, time: 105, spawns: { 0: [7, 66, 'up'] } },   // carte dessinée à la main : TW_MAP
@@ -3335,7 +3335,7 @@ function newRound() {
   G.lab = campFlag('maze') ? labInit() : null;   // campagne 1, défi 4
   G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
   G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
-  G.ti = campFlag('ticho') ? tiInit() : null;   // campagne 2, défi 1 : les petits sorts de Ticho
+  G.ti = campFlag('ticho') ? tiInit() : null;   // campagne 2, défi 1 : les petits sorts de Gamino
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
   if (G.camp && G.camp.itw) twApply();   // Tour infinie : bonus de départ et boosts
   if (!boostsOn()) document.body.classList.remove('has-spec');
@@ -3687,7 +3687,7 @@ function updateBombs(dt) {
       const tg = G.tg && tgtFront(b);
       if (tg) { if (tgtShieldBlocks(tg, -b.mdx, -b.mdy)) { tgtBlocked(tg); tgtBounce(b); } else { b.hitTgt = tg; stopBomb(b); } }
       else if (bossAt(nx, ny) || bossAt(b.x, b.y)) boom();
-      // défi 7 : contre Kagemi qui prépare une technique, la bombe le frappe ; sinon il la pare et elle reste collée contre lui
+      // défi 7 : contre Ninjiro qui prépare une technique, la bombe le frappe ; sinon il la pare et elle reste collée contre lui
       else if (G.nj && njOpen() && njAt(nx, ny)) { b.hitNinja = true; stopBomb(b); }
       else if (G.dk && ny === DK_Y1 && dkBodyAt(nx, ny) && b.mdy < 0) { b.hitDk = dkOpen() && dkHeartAt(nx, ny) ? 'heart' : 'kick'; stopBomb(b); }
       else if (G.nj && cloneAt(nx, ny)) cloneGone(cloneAt(nx, ny));
@@ -3783,7 +3783,7 @@ function kill(p, by) {
   if (p.ninja && G.nj && p.alive && p.god) { if (by >= 0 && by !== p.id && (!G.sv || svBossHit(p, by))) njFlame(p, by); return; }
   if (p.mirror && G.rf && p.alive && p.god) { rfFlame(p, by); return; }
   if (p.duo && G.duo && p.alive && p.god) { if (by !== p.id) duoHurt(p, by); return; }   // campagne 2, défi 6 : les mariés (2 PV chacun)
-  if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Grisoli (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
+  if (p.escort && G.esc && p.alive && p.god) { if (by !== 0) escHurt(p, by); return; }   // campagne 2, défi 5 : Papino (tes bombes ne le blessent pas)   // campagne 2, défi 1 : toute explosion le blesse (1 PV)   // défi 7 : une explosion le blesse (1 PV, puis 1,2 s d'invulnérabilité)
   if (p.alive && cdSafe(p)) { G.cd.bubble = 0.45; return; }   // campagne 2, défi 10 : les coins sont des abris
   if (G.sv && p.alive && !p.god && svHit(p, by)) return;   // la Grande Marée : PV, et tes bombes ne te blessent pas
   if (boostsOn() && p.bst && p.alive && !p.god && !(p.shield > 0) && twHit(p)) return;   // bouclier, entrée protégée (tour infinie, mode « Boosts »)
@@ -4661,7 +4661,7 @@ function drawDkBar(c, t) {
   c.fillStyle = 'rgba(10,8,14,.8)'; for (const q of [1 / 3, 2 / 3]) c.fillRect(x + w * q - 1, y + 19, 2, 11);   // seuils de rage
   c.restore();
 }
-/* ---------- Défi 7 : Kagemi. Tes explosions le blessent, et une bombe poussée sur lui pendant
+/* ---------- Défi 7 : Ninjiro. Tes explosions le blessent, et une bombe poussée sur lui pendant
    qu'il prépare une technique le touche (3 coups). Il lance des shurikens, qui soufflent et font sauter les bombes ---------- */
 const NJ_HP = 3, NJ_SHUR_V = 7.5, NJ_CD = [3.3, 2.7, 2.2], NJ_CAST_K = [1, 0.92, 0.85];
 const NJ_NAMES = { perm: 'Permutation', jump: 'Saut de l\'ombre', kunai: 'Kunai explosif', clone: 'Clone d\'ombre', rain: 'Pluie de shurikens', shur: 'Shuriken' };
@@ -4673,7 +4673,7 @@ function njInit(p, kind = 'ninja') {
   const hp = kind === 'cowboy' ? CB_HP : kind === 'arcane' ? AR_HP : kind === 'reaper' ? RP_HP : kind === 'roller' ? RL_HP : kind === 'karate' ? KR_HP : kind === 'pompier' ? PP_HP : NJ_HP;
   return { p, kind, hp, max: hp, phase: 0, cd: kind === 'cowboy' ? 3 : kind === 'arcane' ? 3.5 : kind === 'reaper' ? 3 : kind === 'roller' ? 4 : kind === 'karate' ? 4 : kind === 'pompier' ? 4.5 : 7, shurCd: kind === 'cowboy' ? 3.5 : kind === 'arcane' ? 3 : kind === 'reaper' ? 2.4 : kind === 'roller' ? 3 : kind === 'karate' ? 3 : kind === 'pompier' ? 2.5 : 5, salto: null, intro: false, parryT: 0, hitT: 0, rollCd: 3, rollT: 0, pull: null };
 }
-/* ---------- Campagne 2, défi 2 : Rawlin (même moteur que Kagemi, G.nj.kind = 'cowboy') : coups de revolver en ligne
+/* ---------- Campagne 2, défi 2 : Cowlin (même moteur que Ninjiro, G.nj.kind = 'cowboy') : coups de revolver en ligne
    (ils soufflent et font sauter les bombes), lasso qui te tire vers lui (suivi d'un tir rapide), dynamite, roulade d'esquive ;
    4 PV ; double tir après le 1er coup, barrage de dynamite après le 2e, roulades plus fréquentes après le 3e ; fusillade après chaque coup ---------- */
 const CB_HP = 4, CB_BULLET_V = 11, CB_CD = [3.0, 2.6, 2.2, 1.9], CB_CAST_K = [1, 0.93, 0.86, 0.8], CB_SHOT_CD = [1.9, 1.65, 1.4, 1.2];
@@ -4681,7 +4681,7 @@ const CB_ROLL_CD = [5, 4.3, 3.6, 2.8], CB_DYNA_T = 1.5, CB_LASSO_MAX = 7;
 const CB_NAMES = { shot: 'Coup de feu', lasso: 'Lasso', dyna: 'Dynamite', barrage: 'Barrage de dynamite', rain: 'Fusillade', breach: 'Place nette' };
 const CB_DUR = { shot: 0.42, lasso: 0.8, dyna: 0.75, barrage: 1.0, breach: 0.55 };
 const njKind = () => (G.nj && G.nj.kind) || 'ninja';
-const njName = () => njKind() === 'cowboy' ? 'Rawlin' : njKind() === 'arcane' ? 'Ozymar' : njKind() === 'reaper' ? 'Ombrax' : njKind() === 'roller' ? 'Riffa' : njKind() === 'karate' ? 'Dojiro' : njKind() === 'pompier' ? 'Pimpona' : 'Kagemi';
+const njName = () => njKind() === 'cowboy' ? 'Cowlin' : njKind() === 'arcane' ? 'Ozymar' : njKind() === 'reaper' ? 'Ombrax' : njKind() === 'roller' ? 'Rockia' : njKind() === 'karate' ? 'Karato' : njKind() === 'pompier' ? 'Pimpona' : 'Ninjiro';
 const njNames = () => ({ cowboy: CB_NAMES, arcane: AR_NAMES, reaper: RP_NAMES, roller: RL_NAMES, karate: KR_NAMES, pompier: PP_NAMES })[njKind()] || NJ_NAMES;
 const NJ_BASIC = { shur: 1, shot: 1, fire: 1, scythe: 1, note: 1, ki: 1 };   // attaque de base (pas de nom affiché)
 function cbChoose(p) {
@@ -4788,7 +4788,7 @@ function cbTick(p, dt) {
   }
   return false;
 }
-/* ---------- Campagne 2, défi 6 : Ozymar (moteur de Kagemi, G.nj.kind = 'arcane'). Plein de sorts pour te tuer, aucun
+/* ---------- Campagne 2, défi 6 : Ozymar (moteur de Ninjiro, G.nj.kind = 'arcane'). Plein de sorts pour te tuer, aucun
    ne touche à tes bombes ni aux caisses (sa magie ne fait que brûler les joueurs) : boule de feu, éclair de givre qui ralentit,
    mur de flammes, puis runes piégées, orbes tourbillonnants, pluie de météores ; il se téléporte pour esquiver ; 4 PV ---------- */
 const AR_HP = 4, AR_FIRE_V = 7, AR_FROST_V = 9, AR_CD = [3.0, 2.6, 2.2, 1.9], AR_CAST_K = [1, 0.93, 0.86, 0.8], AR_SHOT_CD = [2.0, 1.75, 1.5, 1.3];
@@ -4962,7 +4962,7 @@ function drawDyna(c, x, y, b, t) {
   c.restore();
 }
 
-/* ---------- Campagne 3, défi 1 : Ombrax (moteur de Kagemi, G.nj.kind = 'reaper'). Niveau extrême : 6 PV.
+/* ---------- Campagne 3, défi 1 : Ombrax (moteur de Ninjiro, G.nj.kind = 'reaper'). Niveau extrême : 6 PV.
    Sa faux volante revient comme un boomerang, il fauche tout autour de lui quand tu t'approches, ses âmes errantes te suivent,
    et le pas de l'ombre lui sert à esquiver les explosions. À chaque coup encaissé, un tour de plus : pas de l'ombre derrière toi
    (puis il fauche), moisson (des faux géantes balaient des rangées entières), marque de la mort, puis deux faux à la fois. ---------- */
@@ -5180,7 +5180,7 @@ function drawRpTop(c, t) {
   c.restore();
 }
 
-/* ---------- Campagne 1, défi 1 : Riffa en roller (moteur de Kagemi, G.nj.kind = 'roller'). Facile : 2 PV, sorts lents et
+/* ---------- Campagne 1, défi 1 : Rockia en roller (moteur de Ninjiro, G.nj.kind = 'roller'). Facile : 2 PV, sorts lents et
    bien annoncés. Elle file vite sur ses roulettes ; ses notes de musique avancent doucement en ligne ; « Power chord » autour d'elle
    quand tu es tout près ; « Slalom » pour esquiver une explosion ; après un coup, un « Solo » de 4 notes en croix ; enfermée,
    elle casse une caisse d'un « Coup de guitare » (elle ne se téléporte plus près de toi). ---------- */
@@ -5292,7 +5292,7 @@ function drawRlGround(c, t) {
   c.restore();
 }
 
-/* ---------- Campagne 1, défi 3 : Dojiro (moteur de Kagemi, G.nj.kind = 'karate'). Facile : 3 PV, il réagit tard aux explosions.
+/* ---------- Campagne 1, défi 3 : Karato (moteur de Ninjiro, G.nj.kind = 'karate'). Facile : 3 PV, il réagit tard aux explosions.
    Son truc : il renvoie tes bombes d'un coup de pied (« Hi-yah ! ») quand elles restent collées à lui. « Tsuki » : un coup de poing
    sur les 2 cases devant lui (bien annoncé) ; « Kiaï » : un cri qui te repousse d'une case sans te blesser ; une boule de ki lente
    quand tu es aligné avec lui ; après un coup, une « Tornade » de boules de ki ; enfermé, il casse une caisse (« Tameshiwari »). ---------- */
@@ -5302,7 +5302,7 @@ const KR_REACT = 0.7, KR_MISS = 0.3, KR_KICK_SEE = 0.5;   // il ne renvoie une b
 const KR_NAMES = { ki: 'Boule de ki', tsuki: 'Tsuki', kiai: 'Kiaï', smash: 'Tameshiwari', rain: 'Tornade' };
 const KR_DUR = { ki: 0.65, tsuki: 0.8, kiai: 0.6, smash: 0.6 };
 function krState() { const nj = G.nj; if (!nj.kr) nj.kr = { hz: new Map(), kickCd: 2.5, push: null, ring: null, brk: null }; return nj.kr; }
-// déplacement : comme Riffa, il reste près de toi (2 à 4 cases), voit tard les explosions et parfois pas du tout
+// déplacement : comme Rockia, il reste près de toi (2 à 4 cases), voit tard les explosions et parfois pas du tout
 function krThink(p) {
   const R = krState();
   // une bombe collée à lui et son coup de pied prêt : il ne fuit pas, il attend de la renvoyer
@@ -5429,7 +5429,7 @@ function drawKrGround(c, t) {
   c.restore();
 }
 
-/* ---------- Campagne 2, défi 1 : les deux petits sorts de Ticho (2026-12-23, demande du joueur : « 2 p'tits spells pas trop forts »).
+/* ---------- Campagne 2, défi 1 : les deux petits sorts de Gamino (2026-12-23, demande du joueur : « 2 p'tits spells pas trop forts »).
    Il reste un ordi débutant qui pose des bombes ; en plus, quand il est à l'abri :
    - « Lance-pierre » : aligné avec toi, un caillou lent (annoncé) qui t'étourdit un court instant ; blocs et bombes l'arrêtent ;
    - « Billes » : trois billes autour de toi ; marche dessus et tu glisses de deux cases au plus.
@@ -5545,8 +5545,8 @@ function drawTiTop(c, t) {
   }
 }
 
-/* ---------- Campagne 1, défi 7 : Pimpona, la pompière (2026-12-22 ; moteur de Kagemi, G.nj.kind = 'pompier'). 4 PV, elle réagit
-   tard aux explosions, comme Dojiro. « Jet d'eau » : alignée avec toi (ou avec une bombe), elle arrose toute la ligne jusqu'au
+/* ---------- Campagne 1, défi 7 : Pimpona, la pompière (2026-12-22 ; moteur de Ninjiro, G.nj.kind = 'pompier'). 4 PV, elle réagit
+   tard aux explosions, comme Karato. « Jet d'eau » : alignée avec toi (ou avec une bombe), elle arrose toute la ligne jusqu'au
    premier bloc : tout ce qui s'y trouve est repoussé, toi et les bombes, même celles qui arrivent sur elle ; il ne blesse pas,
    et elle ne bouge plus pendant qu'elle arrose. « Bombes à eau » : elles mouillent ta mèche (pas de bombe pendant un moment) et
    éteignent les bombes posées. « Grande échelle » : elle s'abat sur 4 cases devant elle (mortelle). « Pin-pon ! » : son camion
@@ -5993,12 +5993,12 @@ function njTick(p, dt) {
   if (p.clone) { cloneTick(p, dt); return; }
   const nj = G.nj; if (!nj || nj.p !== p) return;
   if (!nj.intro && nj.kind === 'arcane') { nj.intro = true; G.rageMsg = ['Ozymar', 'Souffle-le avec tes explosions : sa magie brûle, glace et piège le sol']; G.rageFlash = 2.6; }
-  if (!nj.intro && nj.kind === 'roller') { nj.intro = true; G.rageMsg = ['Riffa', 'Souffle-la 2 fois : elle file vite sur ses rollers']; G.rageFlash = 2.4; }
-  if (!nj.intro && nj.kind === 'karate') { nj.intro = true; G.rageMsg = ['Dojiro', 'Souffle-le 3 fois : ne laisse pas tes bombes collées à lui, il les renvoie !']; G.rageFlash = 2.6; }
+  if (!nj.intro && nj.kind === 'roller') { nj.intro = true; G.rageMsg = ['Rockia', 'Souffle-la 2 fois : elle file vite sur ses rollers']; G.rageFlash = 2.4; }
+  if (!nj.intro && nj.kind === 'karate') { nj.intro = true; G.rageMsg = ['Karato', 'Souffle-le 3 fois : ne laisse pas tes bombes collées à lui, il les renvoie !']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'pompier') { nj.intro = true; G.rageMsg = ['Pimpona', 'Souffle-la 4 fois : son jet d\'eau repousse tout, toi et tes bombes']; G.rageFlash = 2.6; }
   if (!nj.intro && nj.kind === 'reaper') { nj.intro = true; G.rageMsg = ['Ombrax', 'Souffle-le 6 fois : sa faux revient, et il fauche tout ce qui l\'approche']; G.rageFlash = 2.6; }
-  if (!nj.intro && nj.kind === 'cowboy') { nj.intro = true; G.rageMsg = ['Rawlin', 'Souffle-le avec tes explosions : gare à son lasso, à ses balles et à sa dynamite']; G.rageFlash = 2.6; }
-  if (!nj.intro) { nj.intro = true; G.rageMsg = ['Kagemi', 'Souffle-le, ou pousse-lui une bombe dessus quand il prépare une technique']; G.rageFlash = 2.6; }
+  if (!nj.intro && nj.kind === 'cowboy') { nj.intro = true; G.rageMsg = ['Cowlin', 'Souffle-le avec tes explosions : gare à son lasso, à ses balles et à sa dynamite']; G.rageFlash = 2.6; }
+  if (!nj.intro) { nj.intro = true; G.rageMsg = ['Ninjiro', 'Souffle-le, ou pousse-lui une bombe dessus quand il prépare une technique']; G.rageFlash = 2.6; }
   nj.parryT = Math.max(0, nj.parryT - dt); nj.hitT = Math.max(0, nj.hitT - dt); nj.invT = Math.max(0, (nj.invT || 0) - dt);
   if (nj.kind === 'cowboy' && cbTick(p, dt)) return;
   if (nj.kind === 'arcane' && arTick(p, dt)) return;
@@ -6151,7 +6151,7 @@ function njShurTick(dt) {
       if (!s.back && (gone || s.went >= s.max)) { s.back = true; s.dx = -s.dx; s.dy = -s.dy; s.x += s.dx * st; s.y += s.dy * st; s.ret = s.went; s.went = 0; gone = false; }
       else if (s.back && (gone || s.went >= s.ret)) { G.shur.splice(i, 1); continue; }
     }
-    if (gone && s.bounce > 0) {   // plume de Plumacho devenu fou : elle rebondit une fois, et peut lui revenir dessus
+    if (gone && s.bounce > 0) {   // plume de Cocorik devenu fou : elle rebondit une fois, et peut lui revenir dessus
       s.bounce--; s.back1 = true; s.x -= s.dx * st; s.y -= s.dy * st;
       const hx = Math.round(s.x + Math.sign(Math.round(s.dx))), hy = Math.round(s.y + Math.sign(Math.round(s.dy))), wall = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || G.grid[idx(x, y)] !== EMPTY;
       const fx1 = hx !== Math.round(s.x) && wall(hx, Math.round(s.y)), fy1 = hy !== Math.round(s.y) && wall(Math.round(s.x), hy);
@@ -6606,11 +6606,11 @@ function drawPbGround(c, t, vx0, vx1, vy0, vy1) {
   }
   c.restore();
 }
-/* ---------- Campagne 2, défi 5 : l'escorte. Grisoli, lent, doit traverser une longue vallée jusqu'à son refuge (à droite).
+/* ---------- Campagne 2, défi 5 : l'escorte. Papino, lent, doit traverser une longue vallée jusqu'à son refuge (à droite).
    Il suit le chemin que tu ouvres (il ne passe pas les caisses), ne s'éloigne pas à plus de 4 colonnes devant toi,
    fuit les explosions des bandits (pas les tiennes, qui ne le blessent pas), et a 3 PV. Des bandits (ordis) tendent des embuscades le long du chemin ---------- */
 const ESC_HP = 3, ESC_SPEED = 0.6, ESC_LEAD = 4, ESC_INV = 2;
-const ESC_AMBUSH = [[8, 2], [15, 2], [22, 2], [28, 3]];   // [colonne que Grisoli dépasse, nombre de bandits]
+const ESC_AMBUSH = [[8, 2], [15, 2], [22, 2], [28, 3]];   // [colonne que Papino dépasse, nombre de bandits]
 const ESC_ROOM = 8;   // cases libres au moins autour d'un bandit qui apparaît (2026-12-24 : ils naissaient parfois coincés entre des caisses)
 const ESC_GANG = ['gobelin', 'orc', 'cramoisi', 'commando', 'parrain'];
 function escInit(c) {
@@ -6673,7 +6673,7 @@ function escSpawnGang(n, col) {
     G.players.push(o); G.scores.push(0); G.firsts.push(0);
     njPuff(x, y, 12);
   }
-  if (picked.length) { G.rageMsg = ['Embuscade !', `${picked.length} bandits sortent des fourrés : protège Grisoli`]; G.rageFlash = 1.6; Sfx.play('njcast'); }
+  if (picked.length) { G.rageMsg = ['Embuscade !', `${picked.length} bandits sortent des fourrés : protège Papino`]; G.rageFlash = 1.6; Sfx.play('njcast'); }
 }
 function escTick(p, dt) {
   const E = G.esc, me = G.players[0];
@@ -6718,7 +6718,7 @@ function escTick(p, dt) {
   }
   aiFollow(p, dt);
 }
-// le refuge de Grisoli, au bout de la vallée, et la zone d'arrivée
+// le refuge de Papino, au bout de la vallée, et la zone d'arrivée
 function drawEscGround(c, t) {
   const x0 = (COLS - 3) * T, y0 = T, h = (ROWS - 2) * T;
   c.save(); c.fillStyle = `rgba(140,255,120,${(0.1 + 0.05 * Math.sin(t * 3)).toFixed(3)})`; c.fillRect(x0, y0, 2 * T, h);
@@ -6734,12 +6734,12 @@ function drawEscBar(c, t) {
   c.save();
   c.fillStyle = 'rgba(10,14,10,.72)'; rr(c, x - 12, y - 4, w + 24, 40, 12); c.fill();
   c.font = '800 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'top'; c.fillStyle = '#fff3c8';
-  c.fillText(`Grisoli · ${'♥'.repeat(Math.max(0, E.hp))}${'♡'.repeat(Math.max(0, ESC_HP - E.hp))}`, x, y + 1);
+  c.fillText(`Papino · ${'♥'.repeat(Math.max(0, E.hp))}${'♡'.repeat(Math.max(0, ESC_HP - E.hp))}`, x, y + 1);
   c.textAlign = 'right'; c.fillStyle = 'rgba(243,229,192,.8)'; c.fillText(E.won ? 'Au refuge !' : `refuge : ${Math.round(q * 100)} %`, x + w, y + 1); c.textAlign = 'left';
   c.fillStyle = '#2a2416'; rr(c, x, y + 19, w, 11, 5.5); c.fill();
   c.fillStyle = E.hitT > 0 ? '#ffffff' : '#9fdc6a'; if (q > 0) { rr(c, x, y + 19, Math.max(11, w * q), 11, 5.5); c.fill(); }
   c.restore();
-  // Grisoli hors de l'écran : une flèche vers lui
+  // Papino hors de l'écran : une flèche vers lui
   if (!p.alive) return;
   const sx = (p.x + 0.5) * T - G.cam.x, sy = (p.y + 0.5) * T - G.cam.y;
   if (sx > 0 && sx < W && sy > 0 && sy < H) return;
@@ -6749,8 +6749,8 @@ function drawEscBar(c, t) {
   c.beginPath(); c.moveTo(16, 0); c.lineTo(-8, -11); c.lineTo(-3, 0); c.lineTo(-8, 11); c.closePath(); c.fill(); c.stroke(); c.restore();
 }
 /* ---------- Campagne 2, défi 6 : les jeunes mariés. Un duel contre un couple (2 PV chacun, il faut battre les deux).
-   Choupin : bouchon de champagne (tir en ligne), feu d'artifice (une ligne de feu vers toi).
-   Choupette : lancer de bouquet (il retombe sur toi et éclate en croix), pluie de riz.
+   Marivo : bouchon de champagne (tir en ligne), feu d'artifice (une ligne de feu vers toi).
+   Marivette : lancer de bouquet (il retombe sur toi et éclate en croix), pluie de riz.
    Ensemble : la valse (ils échangent leurs places pour esquiver). Seul, le survivant devient furieux.
    Leurs sorts ne touchent ni à tes bombes ni aux caisses : ils ne brûlent que les joueurs ---------- */
 const DUO_HP = 2, DUO_SHOT_V = 10, DUO_VALSE_CD = 7, DUO_FURY_K = 0.72;
@@ -6784,7 +6784,7 @@ function duoBreakTarget(p, D) {
   best.path = best.stand === sk ? [] : pathTo(prev, best.stand);
   return best;
 }
-const duoName = p => p.duoRole === 'groom' ? 'Choupin' : 'Choupette';
+const duoName = p => p.duoRole === 'groom' ? 'Marivo' : 'Marivette';
 function duoInit() {
   const list = G.players.filter(o => o.duo);
   list.forEach((p, j) => Object.assign(p, { god: true, spMul: 0.95, duoHp: DUO_HP, duoInv: 0, duoHit: 0, duoCast: null, duoBreak: null, duoCd: 3 + j * 1.6, duoShotCd: 2.5 + j * 0.8 }));
@@ -6837,7 +6837,7 @@ function duoHurt(p, by) {
   const mate = D.list.find(o => o !== p && o.alive);
   if (mate) {
     D.fury = true; mate.spMul = 1.1;
-    G.rageMsg = [mate.duoRole === 'groom' ? 'Choupin est furieux !' : 'Choupette est furieuse !', 'Plus vite, plus fort : il en reste un']; G.rageFlash = 2;
+    G.rageMsg = [mate.duoRole === 'groom' ? 'Marivo est furieux !' : 'Marivette est furieuse !', 'Plus vite, plus fort : il en reste un']; G.rageFlash = 2;
     njText(mate, 'Mon amour !', '#ffb0c8', 18);
   }
 }
@@ -6937,7 +6937,7 @@ function drawDuoBar(c, t) {
   const half = (w - 12) / 2;
   D.list.forEach((p, j) => {
     const bx = x + j * (half + 12);
-    c.fillStyle = p.alive ? '#ffe0ee' : 'rgba(255,224,238,.4)'; c.textAlign = 'left'; c.fillText(p.duoRole === 'groom' ? 'Choupin' : 'Choupette', bx, y + 1);
+    c.fillStyle = p.alive ? '#ffe0ee' : 'rgba(255,224,238,.4)'; c.textAlign = 'left'; c.fillText(p.duoRole === 'groom' ? 'Marivo' : 'Marivette', bx, y + 1);
     const gw = (half - 4) / DUO_HP;
     for (let i = 0; i < DUO_HP; i++) { c.fillStyle = i < p.duoHp && p.alive ? (p.duoHit > 0 ? '#ffffff' : '#ff8ac0') : '#33202a'; rr(c, bx + i * (gw + 4), y + 19, gw, 11, 5.5); c.fill(); }
   });
@@ -7178,14 +7178,14 @@ function drawCnBar(c, t) {
 const BF_V = [1.5, 1.9], BF_CHARGE_V = 9, BF_STUN = 1.4, BF_CAST = [3.6, 2.5];
 const NB_V = [2.2, 2.6], NB_CAST = [3.2, 2.2], NB_HEAL = 4, NB_HEAL_T = 2, NB_HEAL_CD = 9, NB_BLINK_CD = [5, 3.5];
 function makeBosses(c) {
-  if (c.coq) {   // campagne 1, défi 5 : Plumacho (place dégagée autour de lui au départ)
-    const B = Object.assign(makeBoss(c), { kind: 'coq', name: 'Plumacho', pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, dive: null, dir: 'down' });
+  if (c.coq) {   // campagne 1, défi 5 : Cocorik (place dégagée autour de lui au départ)
+    const B = Object.assign(makeBoss(c), { kind: 'coq', name: 'Cocorik', pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, dive: null, dir: 'down' });
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
     return [B];
   }
-  if (c.phxDuo) {   // campagne 1, défi 10 : Plumacho et Tizzia, au coin opposé au joueur ; ils attendent PX_WAKE s avant d'attaquer
+  if (c.phxDuo) {   // campagne 1, défi 10 : Cocorik et Tizzia, au coin opposé au joueur ; ils attendent PX_WAKE s avant d'attaquer
     const [fx0, fy0] = spawnOf(1), ax = fx0 - 2, ay = fy0, px = fx0, py = fy0 - 2;
-    const A = Object.assign(makeBoss(c), { kind: 'coq', name: 'Plumacho', x: ax, y: ay, tx: ax, ty: ay, wake: PX_WAKE, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, castK: 1.35, dive: null, dir: 'down' });
+    const A = Object.assign(makeBoss(c), { kind: 'coq', name: 'Cocorik', x: ax, y: ay, tx: ax, ty: ay, wake: PX_WAKE, hp: c.hp, max: c.hp, pal: { ...palFor(3), coat: '#c8501e', ui: '#ffb040' }, castT: 2.4, castK: 1.35, dive: null, dir: 'down' });
     const P = Object.assign(makeBoss(c), { kind: 'phx', name: 'Tizzia', x: px, y: py, tx: px, ty: py, wake: PX_WAKE + 0.6, hp: c.hp2, max: c.hp2, pal: { ...palFor(3), coat: '#e0402a', ui: '#ff7ab0' }, castT: 3.6, reborn: false, ash: 0, dir: 'down' });
     for (const B of [A, P]) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = idx(B.x + dx, B.y + dy); if (G.grid[k] === CRATE) { G.grid[k] = EMPTY; G.hidden[k] = -1; } }
     // plus de place au départ du joueur : pas de caisse à 3 cases ou moins de son coin
@@ -7227,8 +7227,8 @@ function bossFrameTick(dt) {
 const bossNearest = (B, team) => team.slice().sort((a, b) => Math.hypot(a.x - B.x, a.y - B.y) - Math.hypot(b.x - B.x, b.y - B.y))[0];
 function bossCrush(B) { for (const p of G.players) if (p.alive && !(p.shield > 0) && Math.abs(p.x - B.x) < 0.8 && Math.abs(p.y - B.y) < 0.8) kill(p, BOSS_ID); }
 function bossWarn(B, cells, dur, fire, delay, bolt, move) { if (cells.length) G.warn.push({ cells, t: -(delay || 0), dur, fire, by: B, bolt: !!bolt, move }); }
-/* ---------- Campagne 1, défi 5 : Plumacho, coq de feu (2026-12-11). Un boss (G.bosses, kind 'coq') sur l'arène classique,
-   seul contre toi, 8 PV (6 avant le 2026-12-22), dessiné avec la planche du perso Plumacho en grand (×1,6 ; débloqué, on le joue à taille normale).
+/* ---------- Campagne 1, défi 5 : Cocorik, coq de feu (2026-12-11). Un boss (G.bosses, kind 'coq') sur l'arène classique,
+   seul contre toi, 8 PV (6 avant le 2026-12-22), dessiné avec la planche du perso Cocorik en grand (×1,6 ; débloqué, on le joue à taille normale).
    Il marche sur toi en écrasant les caisses ; ses coups, lents et annoncés :
    - plumes de feu : 3 plumes en éventail (5 quand il se déchaîne), annoncées par des pointillés ;
    - piqué : il s'envole et fond en ligne droite sur toi, la ligne est annoncée, il laisse une traînée de feu ;
@@ -7385,8 +7385,8 @@ function drawCoqTop(c, t) {
     c.restore();
   }
 }
-/* ---------- Campagne 1, défi 10 : Plumacho et Tizzia, les deux phénix (2026-12-16), dans le désert (le réussir débloque le décor
-   Désert et Tizzia). Deux boss ensemble : Plumacho (kind 'coq', ses coups un peu moins souvent qu'au défi 5) et Tizzia (kind 'phx').
+/* ---------- Campagne 1, défi 10 : Cocorik et Tizzia, les deux phénix (2026-12-16), dans le désert (le réussir débloque le décor
+   Désert et Tizzia). Deux boss ensemble : Cocorik (kind 'coq', ses coups un peu moins souvent qu'au défi 5) et Tizzia (kind 'phx').
    Tizzia plane, garde ses distances (3 à 5 cases) et lance :
    - anneau de feu : quand tu es près d'elle, les cases autour d'elle (2 de rayon) s'embrasent ;
    - croix de soleil : une croix de feu centrée sur toi ;
@@ -8684,7 +8684,7 @@ function computeDanger(extra) {
   const S = poolArr('f', Infinity), E = poolArr('f', -Infinity);
   const bl = [];
   const F = G.mode === 'br' ? G.aiFocus : null;
-  // escorte : tes bombes ne blessent pas Grisoli, il ne compte pas leurs flammes (elles peuvent quand même faire sauter plus tôt celles des bandits)
+  // escorte : tes bombes ne blessent pas Papino, il ne compte pas leurs flammes (elles peuvent quand même faire sauter plus tôt celles des bandits)
   const safeOf = G.aiSafeOf; let own = null;
   // une bombe « possible » en (x, y) entre w0 et w1 : elle n'explose là que si sa mèche finit (ou une flamme la touche) pendant ce temps
   // joueur « nul » : il se trompe sur certaines bombes (une erreur fixe par bombe) ; moins sur les siennes
@@ -9847,7 +9847,7 @@ function update(dt) {
     if (G.tw.won) { if (G.tw.endT > 1.2) bossEnd(true); }
     else if (G.time <= 0 || G.tw.why === 'dead') { if (!G.tw.why) G.tw.why = 'time'; G.endTimer = G.endTimer || (G.tw.why === 'dead' ? 1.2 : 0.8); G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
   } else if (G.phase === 'play' && G.esc) {
-    // campagne 2, défi 5 : gagné quand Grisoli arrive au refuge ; perdu si Grisoli ou toi êtes soufflés, ou si le temps est écoulé
+    // campagne 2, défi 5 : gagné quand Papino arrive au refuge ; perdu si Papino ou toi êtes soufflés, ou si le temps est écoulé
     const E = G.esc, me = G.players[0];
     if (E.won) { E.endT += dt; if (E.endT > 1.4) bossEnd(true); }
     else if (!me.alive || !E.papy.alive || G.time <= 0) { if (!E.why) E.why = !E.papy.alive ? 'papy' : !me.alive ? 'dead' : 'time'; G.endTimer = G.endTimer || 1.1; G.endTimer -= dt; if (G.endTimer <= 0) bossEnd(false); }
@@ -11318,11 +11318,11 @@ const DECOR_THEMES = ['', 'foret', 'prairie', 'desert', 'volcan', 'neige', 'hopi
 const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital' };
 const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
 // chaque décor se débloque en réussissant un défi de la campagne, qui se joue dans ce décor (la Neige n'a pas encore de défi : verrouillée)
-const DECOR_BY = { foret: 'L\'ombre de Kagemi', prairie: 'L\'escorte', desert: 'Plumacho et Tizzia', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };   // désert : défi 10 de la campagne 1 (2026-12-16 ; avant, Rawlin)
-const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'], desert: ['Rawlin'] };   // autres défis joués dans ce décor (sans le débloquer)
+const DECOR_BY = { foret: 'L\'ombre de Ninjiro', prairie: 'L\'escorte', desert: 'Cocorik et Tizzia', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };   // désert : défi 10 de la campagne 1 (2026-12-16 ; avant, Cowlin)
+const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'], desert: ['Cowlin'] };   // autres défis joués dans ce décor (sans le débloquer)
 // la Neige, sans défi pour l'instant : ouverte à tous pour les tests
-// désert : débloqué aussi par Rawlin (l'ancien défi qui le donnait), pour ne pas le reprendre à ceux qui l'avaient (2026-12-19)
-const DECOR_BY_OLD = { desert: ['Rawlin'] };
+// désert : débloqué aussi par Cowlin (l'ancien défi qui le donnait), pour ne pas le reprendre à ceux qui l'avaient (2026-12-19)
+const DECOR_BY_OLD = { desert: ['Cowlin'] };
 const decorUnlocked = d => { if (!d || d === 'neige') return true; const L = [DECOR_BY[d], ...(DECOR_BY_OLD[d] || [])].filter(Boolean); return L.some(n => { const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); }); };
 const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR_BY) if (DECOR_BY[d] === c.name || (DECOR_ALSO[d] || []).includes(c.name)) return d; return null; };
 const decorTheme = () => {
@@ -12660,7 +12660,7 @@ function render() {
     else if (tt > 0.55 && campFlag('maze')) drawBanner(c, 'Le labyrinthe', 'Trouve les 3 clés, puis la sortie. Gare à Bandelia !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
-    else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Grisoli !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papino !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque dalle a 3 vies : un pas, une explosion ou trop d\'attente en enlève une', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('climb')) drawBanner(c, 'Grimpe jusqu\'à l\'antre !', 'La marée de braises monte : fais sauter les caisses et ne traîne pas', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, G.camp.duoBoss ? 'Pousse tes bombes contre eux : double dégât' : 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
@@ -12685,8 +12685,8 @@ function render() {
     else drawBanner(c, 'Égalité !', 'Personne ne marque', '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.camp && (G.camp.boss || G.camp.survive || G.camp.targets || G.camp.climb || G.camp.demon || G.camp.mirror || G.camp.escort || G.camp.tower || G.camp.clockBoss || G.camp.race || G.camp.maze || G.camp.horde || G.camp.volcano)) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), won = G.lastWinner === 0;
-    const why = G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Grisoli est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
-    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Grisoli est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
+    const why = G.vo ? (G.vo.why === 'lava' ? 'Brûlé par la lave' : 'Soufflé par une bombe') : G.hd ? { boom: 'Un Glouboum t\'a explosé dessus', dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.hd.why] : G.lab ? { dead: 'Soufflé par ta propre bombe', time: 'Temps écoulé' }[G.lab.why] : G.race ? (G.race.why === 'time' ? 'Temps écoulé' : `${G.camp.dname || 'L\'ordi'} a été plus rapide`) : G.tg ? { time: 'Temps écoulé', ammo: 'Plus de bombes', dead: 'Soufflé par ta propre bombe' }[G.tg.why] : G.asc ? { lava: 'Rattrapé par les braises', time: 'Temps écoulé', dead: 'Soufflé' }[G.asc.why] : G.esc ? { papy: 'Papino est tombé', time: 'Trop tard', dead: 'Tu as été soufflé' }[G.esc.why] : G.tw ? (G.tw.why === 'dead' ? 'Soufflé une deuxième fois' : 'Le temps est écoulé') : G.cd && (G.cd.why === 'time' ? 'Temps écoulé' : 'Tu as été soufflé');
+    drawBanner(c, won ? 'Défi réussi !' : 'Défi raté', won ? (G.camp.boss ? `${G.camp.npc} ${G.camp.duoBoss ? 'sont vaincus' : 'est vaincu'}` : G.camp.demon ? `${G.camp.dname} est vaincu` : G.camp.mirror ? 'Tes reflets ont volé en éclats' : G.esc ? 'Papino est arrivé à son refuge' : G.cn ? 'Kaboum a sauté !' : G.cd ? 'Cadranor est vaincu' : G.tw ? 'Tu as atteint le cadran de Cadranor' : G.asc ? 'Tu as atteint l\'antre de Brasimir' : G.race ? 'Tu as gagné la course' : G.lab ? 'Tu as échappé à Bandelia' : G.vo ? (G.vo.kab ? 'Kaboum a pris la fuite' : 'Tu as tenu une minute') : G.hd ? `${HD_GOAL} Glouboums soufflés` : G.tg ? G.camp.winSub || 'En plein dans le mille' : 'Tu as tenu bon') : why || (G.camp.boss && G.time <= 0 ? 'Temps écoulé' : 'Tu peux réessayer'), won ? '#ffd36e' : '#f3e5c0', a);
   } else if (G.phase === 'roundEnd' && G.teamsOn) {
     const a = Math.min(1, (2.8 - G.phaseT) * 4), ts = teamScores(), sc = `${TEAM_NAMES[0]} ${ts[0]} – ${ts[1]} ${TEAM_NAMES[1]}`;
     if (G.lastWinner >= 0) { const tw = G.players[G.lastWinner].team | 0; drawBanner(c, `L'équipe ${TEAM_NAMES[tw].toLowerCase()} gagne la manche`, sc, TEAM_COLS[tw], a); }
@@ -13585,7 +13585,7 @@ function svSpawnTick(dt) {
   S.spawnT -= dt;
   while (S.spawnT <= 0) { S.spawnT += Math.max(0.05, 0.55 / (1 + 0.45 * min)); if (S.mobs.length < want) svSpawn(svPickType(min), 9, 14); }
 }
-// ---- toutes les 3 minutes, un boss de la campagne (moteur de Kagemi : ses sorts, ses PV) ; chaque PV est protégé par une jauge
+// ---- toutes les 3 minutes, un boss de la campagne (moteur de Ninjiro : ses sorts, ses PV) ; chaque PV est protégé par une jauge
 const SV_BOSS_T = 180, SV_BOSSES = [['roller', 'rockeuse', 3], ['karate', 'karateka', 3], ['ninja', 'ninja', 6], ['cowboy', 'cowboy', 6]];
 function svBossSpawn() {
   const S = G.sv, me = G.players[0], px = Math.round(me.x), py = Math.round(me.y);
@@ -14698,11 +14698,11 @@ const DK_IMG = loadSheet('assets/boss-demon.png', SHEET_FR4), DK_BOMB = new Imag
 const sheetReady = im => im.complete && im.naturalWidth > 0, bossReady = () => sheetReady(BOSS_IMG);
 // persos joueurs dessinés avec une planche (version joyeuse, et version triste quand leur coéquipier est tombé)
 const SHEET_SKINS = {
-  [CLOWN_SKIN]: { name: 'Zinzolo', happy: loadSheet('assets/npc-clown.png', SHEET_FR4), sad: loadSheet('assets/npc-clown-triste.png', SHEET_FR4) },
-  [MIME_SKIN]: { name: 'Blanquin', happy: loadSheet('assets/npc-mime.png', SHEET_FR4), sad: loadSheet('assets/npc-mime-triste.png', SHEET_FR4) },
+  [CLOWN_SKIN]: { name: 'Klownzo', happy: loadSheet('assets/npc-clown.png', SHEET_FR4), sad: loadSheet('assets/npc-clown-triste.png', SHEET_FR4) },
+  [MIME_SKIN]: { name: 'Mimo', happy: loadSheet('assets/npc-mime.png', SHEET_FR4), sad: loadSheet('assets/npc-mime-triste.png', SHEET_FR4) },
   [DEMON_SKIN]: { name: 'Brasimir', happy: DK_IMG, sad: DK_IMG },   // débloqué en battant le défi 10
 };
-const CAST_T = 0.13;   // durée de la pose « bombe posée » des persos à planche (Zinzolo, Blanquin)
+const CAST_T = 0.13;   // durée de la pose « bombe posée » des persos à planche (Klownzo, Mimo)
 function drawSheetChar(c, x, y, SS, pal, face, phase, moving, t, o) {
   const p = o.p, sad = !!(p && p.alive && G.camp && G.camp.team && G.players.some(q => q !== p && q.team === p.team && !q.alive));
   const img = sad && sheetReady(SS.sad) ? SS.sad : SS.happy;
@@ -14740,7 +14740,7 @@ function bossDamage(n, by, B = G.boss) {
   B.hp = Math.max(0, B.hp - n); bossHitFx(B, n);
   if (B.chan) { B.chan = null; njText(B, 'Interrompue !', '#ffd166', 16); }   // Nimbra : un coup coupe son soin
   if (B.hp <= 0 && B.kind === 'phx' && !B.reborn) { phxAsh(B); return; }   // Tizzia : elle renaît une fois de ses cendres
-  if (B.kind === 'coq' && !B.mad && B.hp > 0 && B.hp <= B.max / 2) {   // Plumacho devient fou (même s'il était déjà furieux)
+  if (B.kind === 'coq' && !B.mad && B.hp > 0 && B.hp <= B.max / 2) {   // Cocorik devient fou (même s'il était déjà furieux)
     B.mad = B.rage = true; B.path = []; B.castT = 0.8; fx('snd', 'sudden');
     G.rageFlash = 2.4; G.rageMsg = [`${B.name} devient fou !`, 'Il court partout et lance ses sorts n\'importe où : il peut même se toucher !'];
   }
@@ -14794,7 +14794,7 @@ function tombTick(dt) {
   }
 }
 function teamKickTick(dt) {
-  // l'allié (Ferlan) pousse vers les adversaires les bombes alignées avec eux
+  // l'allié (Chevalo) pousse vers les adversaires les bombes alignées avec eux
   for (const p of G.players) {
     if (!p.alive || !p.ai || p.team !== 0 || !(p.ai.lv.kick >= 1)) continue;
     p.kickCd = (p.kickCd || 0) - dt; if (p.kickCd > 0) continue;
@@ -16169,12 +16169,12 @@ function drawHdBar(c, t) {
   for (let j = 0; j < HD_GOAL; j++) { c.fillStyle = j < n ? '#4cc3ff' : 'rgba(255,255,255,.14)'; rr(c, px + j * pw + 1, y + 10, pw - 3, 12, 4); c.fill(); }
   c.restore();
 }
-/* ---------- Ancien défi 2 de la campagne 1 (inutilisé depuis le 2026-12-10, remplacé par la marée de Glouboums) : la course aux bonus. Toi contre Roukine (un ordi qui ne cherche pas à te souffler) :
+/* ---------- Ancien défi 2 de la campagne 1 (inutilisé depuis le 2026-12-10, remplacé par la marée de Glouboums) : la course aux bonus. Toi contre Fenko (un ordi qui ne cherche pas à te souffler) :
    le premier à ramasser 10 bonus gagne. Beaucoup de caisses cachent un bonus ; certains sont dorés et comptent pour 3.
    Soufflé (par sa bombe ou par la tienne), on repart de son coin avec un bouclier. Au bout du temps : le plus de bonus gagne. ---------- */
 const RACE_GOAL = 10, RACE_DROP = 0.62, RACE_GOLD = 0.12, RACE_SHIELD = 1.6;
 const RACE_AI = { ...AI_LV[2], aggro: 0, chase: 0, item: 1.1, sight: 6, farm: 0.3, react: 0.5, think: 0.4, wander: 0.3 };
-const RACE_FOE_SPEED = 0.8, RACE_EAT = 1.3;   // RACE_EAT : il s'arrête 1,3 s pour grignoter chaque bonus   // Roukine court un peu moins vite que toi (débutants)
+const RACE_FOE_SPEED = 0.8, RACE_EAT = 1.3;   // RACE_EAT : il s'arrête 1,3 s pour grignoter chaque bonus   // Fenko court un peu moins vite que toi (débutants)
 function raceInit() {
   const R = { score: [0, 0], gold: new Set(), spawn: {}, done: null, endT: 0, why: '', flash: [0, 0] };
   for (let k = 0; k < G.grid.length; k++) if (G.grid[k] === CRATE) {
@@ -16190,7 +16190,7 @@ function raceGot(p, k) {
   const gold = R.gold.delete(k), n = gold ? 3 : 1, s = p.id === 0 ? 0 : 1;
   R.score[s] += n; R.flash[s] = 0.5;
   njText(p, `+${n}`, gold ? '#ffd66e' : '#fff3c8', gold ? 18 : 15);
-  if (p.raceSlow) { p.raceEat = RACE_EAT; p.spMul = 0.01; setTimeout(() => { if (G.race === R && p.raceEat > 0) njText(p, 'Miam !', '#ffd0a0', 13); }, 250); }   // Roukine s'arrête pour grignoter
+  if (p.raceSlow) { p.raceEat = RACE_EAT; p.spMul = 0.01; setTimeout(() => { if (G.race === R && p.raceEat > 0) njText(p, 'Miam !', '#ffd0a0', 13); }, 250); }   // Fenko s'arrête pour grignoter
   if (gold) Sfx.play('win');
   if (R.score[s] >= RACE_GOAL) { R.done = { w: s }; R.endT = 0; if (s === 0) p.shield = 9; }
 }
@@ -16434,10 +16434,10 @@ const TW_BOOSTS = [
   { k: 'invis', ico: '🌫️', name: 'Invisibilité', kind: 'spe', rar: 3, v: [4, 6, 8], cd: [12, 10, 8], t: (v, cd) => `Les ordis te perdent de vue ${v} s. Recharge ${cd} s` },
   { k: 'push', ico: '🌀', name: 'Onde de choc', kind: 'spe', rar: 3, v: [2, 3, 4], cd: [10, 8, 6], t: (v, cd) => `Repousse les bombes et les ordis à ${v} cases autour de toi. Recharge ${cd} s` },
   // coups spéciaux des persos de la campagne (2026-12-20) : by = celui à qui on l'emprunte
-  { k: 'shur', ico: '🥷', name: 'Shuriken', by: 'Kagemi', kind: 'spe', rar: 3, v: [1, 1], cd: [8, 6], t: (v, cd) => `Lance un shuriken : il souffle le premier adversaire touché et fait sauter les bombes. Recharge ${cd} s` },
-  { k: 'dyna', ico: '🤠', name: 'Dynamite', by: 'Rawlin', kind: 'spe', rar: 2, v: [1, 2, 3], cd: [7, 6, 5], t: (v, cd) => `${v > 1 ? `Lance ${v} bâtons de dynamite` : 'Lance un bâton de dynamite'} sur l'adversaire le plus proche (6 cases au plus) : ${v > 1 ? 'ils sautent' : 'il saute'} 1,2 s plus tard. Recharge ${cd} s` },
-  { k: 'bouquet', ico: '💐', name: 'Bouquet', by: 'Choupette', kind: 'spe', rar: 2, v: [2, 2, 3], cd: [6, 5, 4], t: (v, cd) => `Lance un bouquet par-dessus les murs, 4 cases devant toi : il éclate en croix (portée ${v}). Recharge ${cd} s` },
-  { k: 'champ', ico: '🍾', name: 'Champagne', by: 'Choupin', kind: 'spe', rar: 2, v: [2, 3, 4], st: [0.5, 0.9, 1.3], cd: [6, 5, 4], t: (v, cd, st) => `Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de ${v} cases et l'étourdit ${String(st).replace('.', ',')} s. Recharge ${cd} s` },   // étourdissement : 2026-12-22, demande du joueur (« l'amélioration n'est pas assez forte »)
+  { k: 'shur', ico: '🥷', name: 'Shuriken', by: 'Ninjiro', kind: 'spe', rar: 3, v: [1, 1], cd: [8, 6], t: (v, cd) => `Lance un shuriken : il souffle le premier adversaire touché et fait sauter les bombes. Recharge ${cd} s` },
+  { k: 'dyna', ico: '🤠', name: 'Dynamite', by: 'Cowlin', kind: 'spe', rar: 2, v: [1, 2, 3], cd: [7, 6, 5], t: (v, cd) => `${v > 1 ? `Lance ${v} bâtons de dynamite` : 'Lance un bâton de dynamite'} sur l'adversaire le plus proche (6 cases au plus) : ${v > 1 ? 'ils sautent' : 'il saute'} 1,2 s plus tard. Recharge ${cd} s` },
+  { k: 'bouquet', ico: '💐', name: 'Bouquet', by: 'Marivette', kind: 'spe', rar: 2, v: [2, 2, 3], cd: [6, 5, 4], t: (v, cd) => `Lance un bouquet par-dessus les murs, 4 cases devant toi : il éclate en croix (portée ${v}). Recharge ${cd} s` },
+  { k: 'champ', ico: '🍾', name: 'Champagne', by: 'Marivo', kind: 'spe', rar: 2, v: [2, 3, 4], st: [0.5, 0.9, 1.3], cd: [6, 5, 4], t: (v, cd, st) => `Le bouchon file devant toi : il pousse la bombe touchée, ou repousse un adversaire de ${v} cases et l'étourdit ${String(st).replace('.', ',')} s. Recharge ${cd} s` },   // étourdissement : 2026-12-22, demande du joueur (« l'amélioration n'est pas assez forte »)
   { k: 'frag', ico: '🧨', name: 'Fragmentation', by: 'Kaboum', kind: 'spe', rar: 3, v: [1, 1, 1], cd: [10, 8, 6], t: (v, cd) => `Ta prochaine bombe éclate en 4 petites bombes autour d'elle. Recharge ${cd} s` },
 ];
 const TW_RAR = ['', 'Commun', 'Rare', 'Épique'];
@@ -16629,7 +16629,7 @@ function twSpecUse(p, k) {
     }
   } else if (k === 'shur' || k === 'champ') {
     fx('bshot', cx, cy, (dx + 1) * 3 + dy + 1, (k === 'champ' ? 32 : 0) + p.id); ok = true;
-  } else if (k === 'dyna') {   // Rawlin : sur l'adversaire le plus proche, puis les cases libres à côté
+  } else if (k === 'dyna') {   // Cowlin : sur l'adversaire le plus proche, puis les cases libres à côté
     let foe = null, fd = 6.5;
     for (const o of G.players) { if (!bFoe(p, o)) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < fd) { fd = d; foe = o; } }
     if (foe) {
@@ -17494,8 +17494,8 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
     blurActive(); return;
   }
   if (c.duo) {
-    // campagne 2, défi 6 : toi contre Choupin et Choupette (équipe 1)
-    const groom = makePlayer(1, AI_LV[c.lv], 'Choupin'), bride = makePlayer(2, AI_LV[c.lv], 'Choupette');
+    // campagne 2, défi 6 : toi contre Marivo et Marivette (équipe 1)
+    const groom = makePlayer(1, AI_LV[c.lv], 'Marivo'), bride = makePlayer(2, AI_LV[c.lv], 'Marivette');
     Object.assign(groom, { skin: c.foes[0], team: 1, duo: true, duoRole: 'groom' }); Object.assign(bride, { skin: c.foes[1], team: 1, duo: true, duoRole: 'bride' }); me.team = 0;
     setPlayers([me, groom, bride]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
     newRound(); setupHud();
@@ -17503,8 +17503,8 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
     blurActive(); return;
   }
   if (c.escort) {
-    // campagne 2, défi 5 : toi et Grisoli (équipe 0) ; les bandits arrivent pendant la manche
-    const papy = makePlayer(1, AI_LV[3], 'Grisoli'); Object.assign(papy, { skin: c.foe, team: 0, escort: true }); me.team = 0;
+    // campagne 2, défi 5 : toi et Papino (équipe 0) ; les bandits arrivent pendant la manche
+    const papy = makePlayer(1, AI_LV[3], 'Papino'); Object.assign(papy, { skin: c.foe, team: 0, escort: true }); me.team = 0;
     setPlayers([me, papy]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
     newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
@@ -17519,7 +17519,7 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
     blurActive(); return;
   }
   if (c.race) {
-    // campagne 1, défi 2 : la course aux bonus contre Roukine (un ordi qui ne cherche pas à te souffler)
+    // campagne 1, défi 2 : la course aux bonus contre Fenko (un ordi qui ne cherche pas à te souffler)
     const fx1 = makePlayer(1, RACE_AI, skinName(c.foe)); fx1.skin = c.foe; fx1.raceSlow = true;
     setPlayers([me, fx1]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
     newRound(); setupHud();
@@ -17536,7 +17536,7 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
     blurActive(); return;
   }
   if (c.ninja) {
-    // défi 7 : duel contre Kagemi (équipe 1) ; son clone s'ajoute à la liste des joueurs pendant la manche
+    // défi 7 : duel contre Ninjiro (équipe 1) ; son clone s'ajoute à la liste des joueurs pendant la manche
     const nj = makePlayer(1, AI_LV[c.lv], skinName(c.foe)); nj.skin = c.foe;
     me.team = 0; nj.team = 1;
     setPlayers([me, nj]); G.pointsMode = false; G.round = 1; G.winsNeeded = c.wins;
@@ -17634,7 +17634,7 @@ function guestCampEnd(d) {
     NET.campEndMi = NET.mi; campXp(won);   // l'ami invité gagne aussi l'XP du défi
     NET.campCredit = won && !campIsDone(i) && campReady(i);   // c'était aussi ton prochain défi : il est validé pour toi
     if (NET.campCredit) { campMark(i); syncCampBtn(); syncScrollBtns(); campReward(i); }
-    if (won) campUnlock(i);   // battre Zinzolo et Blanquin avec un ami les débloque aussi
+    if (won) campUnlock(i);   // battre Klownzo et Mimo avec un ami les débloque aussi
     guestToLobby('');
     $('#net-title').textContent = 'Campagne de ton ami';
   }
@@ -17738,22 +17738,22 @@ function campResText(c, won) {
     : c.boss ? (won ? `${c.npc} est vaincu !` : G.time <= 0 ? `Temps écoulé : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.` : `${G.players.some(o => o.remote) ? 'Toute l\'équipe a été soufflée' : c.tomb ? 'Tu as été soufflé et personne n\'a pu te relever' : 'Tu as été soufflé'} : ${c.npc} avait encore ${G.boss ? G.boss.hp : '?'} PV sur ${c.hp}.`)
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
     : c.demon ? (won ? `${c.dname} est vaincu ! La campagne 2 est terminée !` : G.time <= 0 ? `Temps écoulé : ${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.` : `${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.`)
-    : c.escort ? (won ? `Grisoli est arrivé à son refuge${G.esc ? ` avec ${G.esc.hp} cœur${G.esc.hp > 1 ? 's' : ''}` : ''} !` : `Grisoli a fait ${G.esc ? Math.round(clamp((G.esc.best - 1) / (COLS - 4), 0, 1) * 100) : 0} % du chemin · ${G.esc && G.esc.why === 'papy' ? 'il est tombé' : G.esc && G.esc.why === 'time' ? 'trop tard' : 'tu as été soufflé'}.`)
+    : c.escort ? (won ? `Papino est arrivé à son refuge${G.esc ? ` avec ${G.esc.hp} cœur${G.esc.hp > 1 ? 's' : ''}` : ''} !` : `Papino a fait ${G.esc ? Math.round(clamp((G.esc.best - 1) / (COLS - 4), 0, 1) * 100) : 0} % du chemin · ${G.esc && G.esc.why === 'papy' ? 'il est tombé' : G.esc && G.esc.why === 'time' ? 'trop tard' : 'tu as été soufflé'}.`)
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Tes reflets ont volé en éclats !' : `Il restait ${G.rf ? rfList().filter(o => o.alive).length || 3 : '?'} reflet(s)${G.rf && G.rf.wave === 2 ? ', reformés' : ''}.`)
     : c.duo ? (won ? 'Les jeunes mariés sont partis en voyage de noces !' : `Il restait ${G.duo ? G.duo.list.filter(o => o.alive).map(duoName).join(' et ') || 'personne' : '?'}.`)
     : c.duelist === 'arcane' ? (won ? 'Ozymar est à court de magie !' : `Ozymar avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${AR_HP}.`)
-    : c.duelist === 'cowboy' ? (won ? 'Rawlin mord la poussière !' : `Rawlin avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
+    : c.duelist === 'cowboy' ? (won ? 'Cowlin mord la poussière !' : `Cowlin avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${CB_HP}.`)
     : c.volcano ? (won ? 'Le volcan s\'est calmé, et Kaboum a pris la fuite : tu as tenu une minute !' : G.vo && G.vo.why === 'lava' ? `Brûlé par la lave au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : quand des pointillés rouges partent du volcan, écarte-toi de leur chemin.` : `Soufflé au bout de ${Math.max(0, Math.round((campFlag('time') || 60) - G.time))} s : cache-toi derrière les piliers et ne reste pas sous les ombres.`)
     : c.horde ? (won ? `Tu as soufflé ${HD_GOAL} Glouboums en ${Math.floor((G.hd ? G.hd.t : 0) / 60)} min ${String(Math.round((G.hd ? G.hd.t : 0) % 60)).padStart(2, '0')} !` : (G.hd && G.hd.why === 'boom' ? 'Un Glouboum t\'a explosé dessus : souffle-les de loin, et méfie-toi, soufflés, ils explosent aussi.' : G.hd && G.hd.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : 'Le temps est écoulé.') + (G.hd ? ` ${G.hd.killed} Glouboum${G.hd.killed > 1 ? 's' : ''} soufflé${G.hd.killed > 1 ? 's' : ''} sur ${HD_GOAL}.` : ''))
     : c.maze ? (won ? `Tu es sorti du labyrinthe en ${Math.floor((G.lab ? G.lab.t : 0) / 60)} min ${String(Math.round((G.lab ? G.lab.t : 0) % 60)).padStart(2, '0')} !` + (G.lab && G.lab.stuns ? ` Bandelia a été assommée ${G.lab.stuns} fois.` : '') + (G.lab && G.lab.caught ? ` Attrapé ${G.lab.caught} fois.` : '') : (G.lab && G.lab.why === 'dead' ? 'Soufflé par ta propre bombe : recule bien après l\'avoir posée.' : (G.lab && G.lab.caught ? 'Le temps est écoulé : quand Bandelia arrive, pose une bombe, elle s\'arrête devant et l\'explosion l\'assomme 5 s.' : 'Le temps est écoulé.')) + (G.lab ? ` ${G.lab.got} clé${G.lab.got > 1 ? 's' : ''} sur ${LAB_KEYS}.` : ''))
     : c.race ? (won ? `Tu as ramassé ${G.race ? G.race.score[0] : RACE_GOAL} bonus avant ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} !` : (G.race && G.race.why === 'time' ? (G.race.score[0] === G.race.score[1] ? `Temps écoulé : égalité, ${G.race.score[0]} bonus partout.` : `Temps écoulé : ${(c.dname || 'l\'ordi').replace(/^Le /, 'le ')} mène ${G.race.score[1]} à ${G.race.score[0]}.`) : `${c.dname || 'L\'ordi'} a gagné la course${G.race ? `, ${G.race.score[1]} bonus à ${G.race.score[0]}` : ''}.`))
-    : c.duelist === 'roller' ? (won ? 'Riffa range ses rollers !' : `Riffa avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RL_HP}.`)
-    : c.duelist === 'karate' ? (won ? 'Dojiro s\'incline et te salue !' : `Dojiro avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${KR_HP}.`)
+    : c.duelist === 'roller' ? (won ? 'Rockia range ses rollers !' : `Rockia avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RL_HP}.`)
+    : c.duelist === 'karate' ? (won ? 'Karato s\'incline et te salue !' : `Karato avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${KR_HP}.`)
     : c.duelist === 'pompier' ? (won ? 'Pimpona range sa lance : tu l\'as épatée !' : `Pimpona avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${PP_HP}.`)
     : c.duelist === 'reaper' ? (won ? 'Ombrax retourne dans l\'ombre !' : `Ombrax avait encore ${G.nj ? G.nj.hp : '?'} PV sur ${RP_HP}.`)
-    : c.ninja ? (won ? 'Kagemi est vaincu !' : `Kagemi avait encore ${G.nj ? G.nj.hp : '?'} PV sur 3.`)
+    : c.ninja ? (won ? 'Ninjiro est vaincu !' : `Ninjiro avait encore ${G.nj ? G.nj.hp : '?'} PV sur 3.`)
     : c.split ? (won ? 'Les 7 Gloop ont éclaté !' : `Il restait ${G.players.filter(o => o.team === 1 && o.alive).length} Gloop.`)
     : c.team ? `Ton équipe ${G.scores[0]} – ${G.scores[1]} ${foeName(c)}.`
     : `${nameOf(0)} ${G.scores[0]} – ${G.scores[1]} ${nameOf(1)}`;
@@ -20851,7 +20851,7 @@ function boot(data) {
   else if (typeof settings.muted === 'boolean') Sfx.muted = settings.muted;   // son coupé : gardé d'une visite à l'autre
   buildStatics(); syncMenu(); syncMute(); syncMusicBtn(); syncRumble(); renderKeyHelp(); buildCharPicker();
   for (const ch of CHARS.slice(1)) {
-    if (ch.sheet != null) continue;   // Zinzolo, Blanquin : planches chargées avec SHEET_SKINS
+    if (ch.sheet != null) continue;   // Klownzo, Mimo : planches chargées avec SHEET_SKINS
     const im = new Image();
     im.onload = () => { charImg[ch.key] = im; warmImg(im); setupHud(); };
     im.src = 'assets/perso-' + ch.key + '.png?v=' + SPR_V;   // SPR_V : à changer quand les planches changent (sinon une planche en cache ne colle plus à CHAR_RECTS)

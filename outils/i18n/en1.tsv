@@ -222,12 +222,12 @@
 228	Graphics: {0}
 229	Graphics: {0}{1}
 230	challenge {0}{1}
-236	Zinzolo and Blanquin
-242	Dojiro
-243	Rawlin
+236	Klownzo and Mimo
+242	Karato
+243	Cowlin
 248	the newlyweds
 251	by completing the escort
-252	Plumacho
+252	Cocorik
 254	Tizzia
 256	Pimpona
 257	Brasimir, the Ember Knight
@@ -250,13 +250,13 @@
 274	Thrower's glove
 275	Hold the "Throw" key (Q by default, X on gamepad) and run into your bomb: it flies 3 tiles further, bounces off obstacles and wraps from one edge of the map to the other.
 276	Fuse
-277	Riffa on skates
-278	Riffa rolls in on her skates, guitar in hand. She's fast, but her music notes are slow. Blast her twice!
+277	Rockia on skates
+278	Rockia rolls in on her skates, guitar in hand. She's fast, but her music notes are slow. Blast her twice!
 279	The Glouboum tide
 280	Glouboums, slimes with a bomb on their back, are invading the big map! Blast 10 of them before time runs out. If they touch you, they explode… and you with them.
 281	The Glouboums
-282	Dojiro
-283	Dojiro kicks back any bomb you put next to him. Place them from a distance, or trap him while he strikes. Blast him three times!
+282	Karato
+283	Karato kicks back any bomb you put next to him. Place them from a distance, or trap him while he strikes. Blast him three times!
 284	The maze
 285	Find the 3 golden keys to open the maze exit. But Bandelia wakes up and follows you everywhere! If she catches you, back to the start. An explosion knocks her out for a few seconds.
 286	First duel
@@ -266,13 +266,13 @@
 290	Bomb rain
 291	Kaboum, the mad bomber, circles the arena and throws bombs in every direction. Hold out one minute without getting blasted!
 292	Two versus two
-293	Team up with Ferlan against Zinzolo and Blanquin, an inseparable pair: if one falls, the other gets all sad. A blasted teammate leaves a small grave: step on it in time to revive them! The first team to win 2 rounds wins the challenge.
+293	Team up with Chevalo against Klownzo and Mimo, an inseparable pair: if one falls, the other gets all sad. A blasted teammate leaves a small grave: step on it in time to revive them! The first team to win 2 rounds wins the challenge.
 294	The powder colossus
 295	Grondor, a giant golem stuffed with powder, roams a big arena. With your 3 allies, blow him up with bombs. A bomb kicked into him hits him head-on: double damage!
 296	Gloop splits
 297	Gloop is bigger than usual, and a bit slower. Blast him: he splits into two smaller, faster Gloops, which split once more. The smallest ones burst for good. There are 7 Gloops to blast in total.
-298	Kagemi's shadow
-299	Kagemi never places bombs, but he's quick: he swaps places with your bombs, jumps over walls and throws shurikens. Blast him with your explosions, or kick a bomb into him while he's preparing a technique. Three hits to beat him!
+298	Ninjiro's shadow
+299	Ninjiro never places bombs, but he's quick: he swaps places with your bombs, jumps over walls and throws shurikens. Blast him with your explosions, or kick a bomb into him while he's preparing a technique. Three hits to beat him!
 300	The master bomber
 301	The big shooting gallery, master edition: up to 4 bombs at once, and targets that must all go down together, in a single chain reaction. Stop your bombs right on the spot and chain them into one giant explosion.
 302	The big gallery
@@ -291,11 +291,11 @@
 315	Three reflections of you step out of the mirror: they have your powers and copy all your moves, each in its own mirror (left-right, up-down, or both). You place a bomb, they place one. But the arena isn't symmetrical: use the crates and stone blocks to trap them. Once shattered, they re-form one last time… and know how to dodge.
 316	Your reflections
 317	The escort
-318	Grisoli wants to get back to his shelter, at the end of a long valley. He walks slowly, can't get past crates and never strays too far from you: it's up to you to clear his way. But bandits lie in ambush all along the road. Grisoli has three hearts, and your bombs don't hurt him.
+318	Papino wants to get back to his shelter, at the end of a long valley. He walks slowly, can't get past crates and never strays too far from you: it's up to you to clear his way. But bandits lie in ambush all along the road. Papino has three hearts, and your bombs don't hurt him.
 319	The cursed bomb
 320	Every man for himself against three cunning bots, and a cursed bomb that passes from hand to hand. Whoever carries it runs faster, but it goes off after a few seconds, fewer each time. To get rid of it, touch an opponent… and when a bot has it, run!
 321	The newlyweds
-322	Choupin and Choupette never leave each other, not even to fight. He pops champagne corks and shoots fireworks, she throws her bouquet and showers rice. When one is in danger, they waltz and swap places. You must blast both of them… and watch out for the survivor.
+322	Marivo and Marivette never leave each other, not even to fight. He pops champagne corks and shoots fireworks, she throws her bouquet and showers rice. When one is in danger, they waltz and swap places. You must blast both of them… and watch out for the survivor.
 323	The colossus and the witch
 324	On the road to Cadranor, two guardians await you: Brisefer, an armored colossus who charges straight ahead and shakes the ground, and Nimbra, a storm witch who calls down lightning and watches over him. With your three allies, take them both down.
 325	Brisefer and Nimbra
@@ -303,8 +303,8 @@
 327	An old bridge of slabs above the void, without a single crate to hide behind. Every step wears down the slabs, so does every explosion, and a worn-out slab catches fire and falls: don't stand still too long, and don't run into the holes. The last one on the bridge wins the round.
 328	Kaboum returns
 329	Kaboum is back, and he has settled into an old fort. He runs along the ramparts, lights the cannons as he passes and throws his new bombs at you: burning bombs whose fire stays on the ground, bombs that burst into small bombs… and worse. Hold out a minute and a half!
-330	Rawlin
-331	Rawlin is the fastest gun in the West. His bullets fly in a straight line and set off the bombs they hit, his lasso grabs you and pulls you toward him before a point-blank shot, he throws short-fuse sticks of dynamite, and he rolls away from your explosions. Never stay in his line of fire.
+330	Cowlin
+331	Cowlin is the fastest gun in the West. His bullets fly in a straight line and set off the bombs they hit, his lasso grabs you and pulls you toward him before a point-blank shot, he throws short-fuse sticks of dynamite, and he rolls away from your explosions. Never stay in his line of fire.
 332	The clock tower
 333	Here you are at the foot of Cadranor's tower. To reach his clock face, at the very top, you have to get through his beams, his fiery hands, his pistons and his burning grates, and blow up the switches that open the way. And fast: Cadranor doesn't like to be kept waiting.
 334	At the top of his tower, Cadranor awaits: a clock colossus whose fiery hands sweep the whole room and set off the bombs they touch. He chimes the hours, releases his cuckoos, rolls his gears and turns back time. It's the last fight of campaign 3.
