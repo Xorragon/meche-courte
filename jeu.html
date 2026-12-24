@@ -6608,7 +6608,7 @@ function drawPbGround(c, t, vx0, vx1, vy0, vy1) {
 }
 /* ---------- Campagne 2, défi 5 : l'escorte. Grisoli, lent, doit traverser une longue vallée jusqu'à son refuge (à droite).
    Il suit le chemin que tu ouvres (il ne passe pas les caisses), ne s'éloigne pas à plus de 4 colonnes devant toi,
-   fuit les explosions, et a 3 PV. Des bandits (ordis) tendent des embuscades le long du chemin ---------- */
+   fuit les explosions des bandits (pas les tiennes, qui ne le blessent pas), et a 3 PV. Des bandits (ordis) tendent des embuscades le long du chemin ---------- */
 const ESC_HP = 3, ESC_SPEED = 0.6, ESC_LEAD = 4, ESC_INV = 2;
 const ESC_AMBUSH = [[8, 2], [15, 2], [22, 2], [28, 3]];   // [colonne que Grisoli dépasse, nombre de bandits]
 const ESC_GANG = ['gobelin', 'orc', 'cramoisi', 'commando', 'parrain'];
@@ -6660,9 +6660,10 @@ function escTick(p, dt) {
   E.thinkT -= dt;
   if (E.thinkT <= 0) {
     E.thinkT = 0.22;
-    const sx = Math.round(p.x), sy = Math.round(p.y), sk = idx(sx, sy), step = 1 / speedOf(p), off = Math.abs(p.x - sx) + Math.abs(p.y - sy), D = computeDanger(null);
+    const sx = Math.round(p.x), sy = Math.round(p.y), sk = idx(sx, sy), step = 1 / speedOf(p), off = Math.abs(p.x - sx) + Math.abs(p.y - sy);
+    G.aiSafeOf = me; const D = computeDanger(null); G.aiSafeOf = null;   // tes bombes ne lui font rien : il les ignore (demande du joueur, 2026-12-24)
     if (D.S[sk] !== Infinity) {
-      // une explosion arrive : il se met à l'abri
+      // une explosion des bandits arrive : il se met à l'abri
       const esc = findEscape(sx, sy, off * step, step, 0.15, D, -1, true, p.ai.nb, new Set(), 10) || findEscape(sx, sy, off * step, step, 0, D, -1, false, p.ai.nb, new Set(), 10);
       if (esc) setPath(p, esc, sx, sy);
     } else {
@@ -8656,6 +8657,8 @@ function computeDanger(extra) {
   const S = poolArr('f', Infinity), E = poolArr('f', -Infinity);
   const bl = [];
   const F = G.mode === 'br' ? G.aiFocus : null;
+  // escorte : tes bombes ne blessent pas Grisoli, il ne compte pas leurs flammes (elles peuvent quand même faire sauter plus tôt celles des bandits)
+  const safeOf = G.aiSafeOf; let own = null;
   // une bombe « possible » en (x, y) entre w0 et w1 : elle n'explose là que si sa mèche finit (ou une flamme la touche) pendant ce temps
   // joueur « nul » : il se trompe sur certaines bombes (une erreur fixe par bombe) ; moins sur les siennes
   const mis = G.aiMis; let err = null;
@@ -8666,7 +8669,7 @@ function computeDanger(extra) {
     if (err) { r = Math.max(1, r - err.r); t += err.t; }   // souffle vu trop court, explosion attendue trop tard
     let te = t >= w0 && t <= w1 ? t : Infinity;
     if (fl > 0 && w0 < fl) te = Math.min(te, w0);   // elle arrive (ou est) dans des flammes encore allumées : elle saute aussitôt
-    bl.push({ k, x, y, r, t: te, w0, w1, solid });
+    bl.push({ k, x, y, r, t: te, w0, w1, solid, safe: !!safeOf && own === safeOf });
   };
   const AF = G.aiFocus && G.aiFocus.ai, slideMiss = o => { if (!AF || !AF.lv.slideErr) return false; const m = AF.smis || (AF.smis = new WeakMap()); let v = m.get(o); if (v === undefined) { v = Math.random() < AF.lv.slideErr; m.set(o, v); } return v; };
   for (const b of G.bombs) {
@@ -8674,10 +8677,12 @@ function computeDanger(extra) {
     if (G.aiIgnore && G.aiIgnore.has(b)) continue;   // trop de bombes à surveiller : celle-ci, il ne la voit pas
     // les bons ordis suivent la glissade d'une bombe poussée : où elle sera à chaque instant, et où elle s'arrêtera
     if (mis) err = misOf(b);
+    own = b.owner;
     const br = AF && AF.shortB === b ? Math.min(b.range, 2) : b.range;   // fuite tout droit : il croit que son souffle s'arrête à 2 cases
     if (G.aiPredict && (b.mdx || b.mdy) && !slideMiss(b)) { for (const c of slidePath(b)) add(c[0], c[1], br, Math.max(0, b.timer), c[2], c[3], c[4]); continue; }
     const [x, y] = bombCell(b); add(x, y, br, Math.max(0, b.timer));
   }
+  own = null;
   if (mis) err = mis.misNew;   // la bombe qu'il envisage de poser : même erreur que quand il la posera
   if (extra) for (const e of Array.isArray(extra) ? extra : [extra]) add(e.x, e.y, e.r, e.t, e.w0 ?? 0, e.w1 ?? Infinity, e.solid ?? true);
   err = null;
@@ -8707,11 +8712,11 @@ function computeDanger(extra) {
     }
     if (!ch) break;
   }
-  for (let i = 0; i < bl.length; i++) if (bl[i].t !== Infinity) for (const k of cells[i]) {
+  for (let i = 0; i < bl.length; i++) if (bl[i].t !== Infinity && !bl[i].safe) for (const k of cells[i]) {
     if (bl[i].t < S[k]) S[k] = bl[i].t;
     const e = bl[i].t + FLAME_DUR; if (e > E[k]) E[k] = e;
   }
-  for (let k = 0; k < N; k++) if (G.flameT[k] > 0) { S[k] = 0; if (G.flameT[k] > E[k]) E[k] = G.flameT[k]; }
+  for (let k = 0; k < N; k++) if (G.flameT[k] > 0 && !(safeOf && G.flameOwner[k] === safeOf.id)) { S[k] = 0; if (G.flameT[k] > E[k]) E[k] = G.flameT[k]; }
   if (G.pb) {
     for (const [k, f] of G.pb.falling) { S[k] = Math.min(S[k], f); E[k] = Infinity; }   // pont : la dalle va tomber
     for (let k = 0; k < N; k++) if (G.pb.hp[k] === 1 && !G.pb.falling.has(k)) { S[k] = Math.min(S[k], PB_FALL); E[k] = Infinity; }   // plus qu'une vie : y entrer la fait tomber
