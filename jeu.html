@@ -2123,7 +2123,8 @@ const T = 48, VCOLS = 15, VROWS = 13;
 let W = VCOLS * T, H = VROWS * T;
 let COLS = VCOLS, ROWS = VROWS, N = COLS * ROWS;
 const EMPTY = 0, WALL = 1, PILLAR = 2, CRATE = 3, STONE = 4;
-const FUSE = 3.5, FLAME_DUR = 0.55, CHAIN_DELAY = 0.07, KICK_SPEED = 3.2; // bombe poussée : vitesse constante, plus lente que le perso de base
+const FUSE = 3.5, FLAME_DUR = 0.55, CHAIN_DELAY = 0.07, KICK_BASE = 3.2; // bombe poussée : vitesse constante, plus lente que le perso de base
+let KICK_SPEED = KICK_BASE;   // change seulement sur le lac gelé (campagne 1, défi 6), voir newRound
 const ROUND_TIME = 120, SD_STEP = 0.24, FALL_TIME = 0.5, SD_RINGS = 2, RAIN_EVERY = 7, RAIN_FALL = 0.9;
 const BASE_SPEED = 4, SPEED_STEP = 0.4, MAX_SPEED_LV = 5, MAX_BOMBS = 8, MAX_RANGE = 8;
 // Battle royale : vitesse 5 au plus (base comprise, donc 4 bonus), portée 5 cases, 8 bombes
@@ -2327,6 +2328,7 @@ function allySafe(p, owner) {
   return false;
 }
 const ASC_SKIN = 92;   // icône du défi 9 (falaise et braises)
+const ICE_SKIN = 81;   // icône du lac gelé (campagne 1, défi 6)
 const VOL_SKIN = 82;   // icône du volcan (campagne 1, défi 4)
 const GLB_SKIN = 83;   // icône du Glouboum (campagne 1, défi 2) : un monstre, pas un perso jouable
 const LAB_SKIN = 84;   // icône du labyrinthe (campagne 1, défi 4) : un labyrinthe et sa sortie dorée
@@ -2354,11 +2356,16 @@ const CAMP = [
   // défi 5 (2026-12-11) : Cocorik, boss (le battre le débloque)
   { name: 'Cocorik', desc: 'Cocorik, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le huit fois, et pousse-lui tes bombes dessus : double dégât !',
     foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Cocorik', boss: true, coq: true, hp: 8, allies: 0, wins: 1, crates: 0.4, time: 240 },
-  { foe: Q_SKIN },
+  // défi 6 (2026-12-24) : le lac gelé, contre 2 ordis ; tout glisse, les bombes poussées filent
+  { name: 'Le lac gelé', desc: 'Sur la glace, tout glisse : toi, Grizzo, Fenko… et surtout les bombes ! Pousse-les : elles filent jusqu\'au prochain obstacle, et une bombe qui en percute une autre lui passe son élan. Freine à temps !',
+    foe: ICE_SKIN, dname: 'Le lac gelé', ice: true, vsBots: true, lv: 3, lvx: { kick: 3, predict: 1, ekick: 0.6, aggro: 1, chase: 1, react: 0.28 }, bots: 2, botSkins: ['ours', 'renard'], wins: 2, crates: 0.4, boosts: { bombs: 2, range: 2, speed: 0 }, time: 150 },
   // défi 7 (2026-12-22) : Pimpona, la pompière (remplace « Au feu ! », les chatons à sauver, jugé mauvais par le joueur le jour même)
   { name: 'Pimpona', desc: 'Pimpona, la pompière, n\'aime pas qu\'on joue avec le feu ! Son jet d\'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.',
     foe: CHARS.findIndex(ch => ch.key === 'pompiere'), lv: 4, ninja: true, duelist: 'pompier', wins: 1, crates: 0.35, time: 240 },
-  { foe: Q_SKIN }, { foe: Q_SKIN },
+  // défi 8 (2026-12-24) : la mine de Minéro, contre Minéro et Goblik ; des wagons traversent l'arène et écrasent tout
+  { name: 'La mine de Minéro', desc: 'Bienvenue dans la mine de Minéro ! Des wagons remplis de minerai traversent l\'arène et écrasent tout sur leur passage : caisses, bombes, Goblik, Minéro… et toi. Écoute la cloche, et attire-les sur les rails au bon moment !',
+    foe: CHARS.findIndex(ch => ch.key === 'mineur'), dname: 'Minéro et Goblik', mine: true, vsBots: true, lv: 4, bots: 2, botSkins: ['mineur', 'gobelin'], wins: 2, crates: 0.5, boosts: { bombs: 2, range: 2, speed: 0 }, time: 150 },
+  { foe: Q_SKIN },
   // défi 10 (2026-12-16) : Cocorik et Tizzia ensemble, dans le désert (débloque Tizzia et le décor Désert)
   { name: 'Cocorik et Tizzia', desc: 'Au bout du désert, le nid ! Cocorik et Tizzia, les deux phénix, t\'attendent ensemble. Souffle-les tous les deux… mais méfie-toi : Tizzia renaît une fois de ses cendres.',
     foe: CHARS.findIndex(ch => ch.key === 'phenix'), npc: 'Cocorik et Tizzia', dname: 'Cocorik et Tizzia', boss: true, duoBoss: true, phxDuo: true, hp: 7, hp2: 5, allies: 0, wins: 1, crates: 0.35, time: 300 },
@@ -3098,7 +3105,7 @@ function assignChars(list) {
 }
 function setPlayers(list) {
   G.train = null;   // l'entraînement le remet juste après
-  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null; G.ti = null;
+  G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null; G.ti = null; G.ice = null; G.mn = null; KICK_SPEED = KICK_BASE;
   assignChars(list);
   G.players = list; G.scores = list.map(() => 0); G.firsts = list.map(() => 0);
   G.places = []; G.gains = []; G.pointsMode = list.length >= 3; G.ranking = []; G.matchWin = []; G.teamsOn = false;
@@ -3210,6 +3217,8 @@ const Sfx = {
         case 'rain': this.tone('sine', 1400, 500, RAIN_FALL, 0.1); break;
         case 'thud': this.tone('sine', 95, 38, 0.3, 0.55); this.noise(0.18, 0.3, 900, 120); break;
         case 'sudden': this.tone('sawtooth', 220, 440, 0.45, 0.18); this.tone('sawtooth', 220, 440, 0.45, 0.18, 0.5); break;
+        case 'bell': for (let i = 0; i < 4; i++) { this.tone('triangle', 1320, 1290, 0.24, 0.13, i * 0.26); this.tone('sine', 2640, 2600, 0.12, 0.05, i * 0.26); } break;
+        case 'cart': this.noise(1.5, 0.3, 320, 520); for (let i = 0; i < 9; i++) this.noise(0.05, 0.2, 1700, 700, i * 0.15); break;
         case 'water': this.noise(1.15, 0.3, 1500, 2600, 0, 'bandpass', 0.6); this.noise(1.0, 0.12, 5200, 3000, 0, 'highpass', 0.7); break;
         case 'splash': this.noise(0.28, 0.34, 2400, 350); this.tone('sine', 420, 130, 0.14, 0.14); break;
         case 'fizz': this.noise(0.45, 0.16, 6000, 2600, 0, 'highpass', 0.7); break;
@@ -3335,6 +3344,8 @@ function newRound() {
   G.lab = campFlag('maze') ? labInit() : null;   // campagne 1, défi 4
   G.hd = campFlag('horde') ? hdInit() : null;   // campagne 1, défi 2
   G.sv = campFlag('surv') ? svInit() : null;   // la Grande Marée (survivors)
+  G.ice = campFlag('ice') ? iceInit() : null; KICK_SPEED = G.ice ? ICE_KICK : KICK_BASE;   // campagne 1, défi 6
+  G.mn = campFlag('mine') ? mnInit() : null;   // campagne 1, défi 8
   G.ti = campFlag('ticho') ? tiInit() : null;   // campagne 2, défi 1 : les petits sorts de Gamino
   G.vo = campFlag('volcano') ? voInit() : null;   // campagne 1, défi 4
   if (G.camp && G.camp.itw) twApply();   // Tour infinie : bonus de départ et boosts
@@ -5427,6 +5438,221 @@ function drawKrGround(c, t) {
   if (R) for (const [k, o] of R.hz) fxBlast(c, k, FX_KI, o.t / 0.25, t);
   if (R && R.ring) { const q = R.ring.t / 0.45; fxRing(c, (R.ring.x + 0.5) * T, (R.ring.y + 0.5) * T, T * (0.6 + 1.8 * q), '255,180,70', q); }
   c.restore();
+}
+
+/* ---------- Campagne 1, défi 6 : le lac gelé (2026-12-24, idée choisie par le joueur). Un combat normal contre 2 ordis, mais sur la glace :
+   - toi : tu prends de l'élan (ICE_ACC), tu continues à glisser quand tu lâches (ICE_FRIC), tu freines en appuyant à l'opposé ;
+   - les ordis : ils glissent souvent d'une case de trop quand ils s'arrêtent, parfois du mauvais côté (ICE_SLIP) ;
+   - une bombe poussée file à ICE_KICK cases/s jusqu'au prochain obstacle ; si c'est une autre bombe, elle lui passe son élan. ---------- */
+const ICE_KICK = 8, ICE_MAX = 1.12, ICE_ACC = 9, ICE_FRIC = 7.5, ICE_BRAKE = 14, ICE_START = 1.8, ICE_SLIP = 0.12;
+const OPPD = { up: 'down', down: 'up', left: 'right', right: 'left' };
+function campBoosts() { const bo = G.camp && G.camp.boosts; if (bo) for (const p of G.players) { p.maxBombs = bo.bombs; p.range = bo.range; p.speedLv = bo.speed; p.kick = true; } }
+function iceInit() { campBoosts(); for (const p of G.players) p.ice = { d: null, v: 0, gl: 0, lx: p.x, ly: p.y }; return { tr: [], snow: Array.from({ length: 26 }, () => [Math.random(), Math.random(), 0.6 + Math.random() * 0.8]) }; }
+function iceHuman(p, dt) {
+  const I = p.ice, st = p.dirStack, max = speedOf(p) * ICE_MAX, go = (d, v) => tryMove(p, DIRV[d][0], DIRV[d][1], v * dt) > 1e-5;
+  p.moving = false;
+  let first = true;
+  for (let i = st.length - 1; i >= 0; i--) {
+    const d = st[i] === 'T' ? touchDir : st[i].startsWith('pad') ? padDir[st[i]] : keyDir(st[i]);
+    if (!d) continue;
+    if (first) { p.face = d; first = false; }
+    if (I.d === OPPD[d] && I.v > 0.7) {   // il freine : il glisse encore un peu dans l'ancien sens
+      I.v -= ICE_BRAKE * dt; if (!go(I.d, Math.max(I.v, 0))) I.v = 0; return;
+    }
+    const v = I.d === d ? Math.min(max, Math.max(I.v, ICE_START) + ICE_ACC * dt) : Math.min(max, Math.max(I.v * 0.75, ICE_START));
+    if (go(d, v)) { I.d = d; I.v = v; p.moving = true; p.face = d; return; }
+    if (I.d === d) I.v = 0;
+  }
+  // rien d'appuyé (ou le virage est bouché pour l'instant) : il continue sur sa lancée
+  if (I.d && I.v > 0) { I.v -= ICE_FRIC * (first ? 1 : 0.35) * dt; if (I.v < 0.35 || !go(I.d, I.v)) I.v = 0; }
+}
+// un ordi qui vient de s'arrêter glisse une case de plus (vers une case sûre, sauf quand il se trompe)
+function iceBot(p, dt) {
+  const I = p.ice, ai = p.ai;
+  if (I.gl > 0) { I.gl -= dt; if (!ai.path.length) I.gl = 0; else p.moving = false; return; }
+  if (p.moving) { I.run = (I.run || 0) + dt; I.d = p.face; I.still = 0; return; }
+  I.still = (I.still || 0) + dt;
+  if (I.still < 0.03 || !(I.run > 0.35) || ai.path.length) { if (I.still > 0.3) I.run = 0; return; }
+  I.run = 0;
+  const x = Math.round(p.x), y = Math.round(p.y), [ax, dir] = DIRV[I.d], nx = x + (ax === 'x' ? dir : 0), ny = y + (ax === 'y' ? dir : 0), k = idx(nx, ny);
+  if (G.bombAt[idx(x, y)] || !passableAI(k, -1)) return;
+  if (computeDanger(null).S[k] !== Infinity && Math.random() > ICE_SLIP) return;
+  ai.path = [{ x: nx, y: ny }]; I.gl = 0.5;
+}
+function iceTick(dt) {
+  const L = G.ice;
+  for (const p of G.players) {
+    if (!p.alive || !p.ice) continue; const I = p.ice;
+    if (Math.abs(p.x - I.lx) + Math.abs(p.y - I.ly) > 0.3) { if (Math.abs(p.x - I.lx) + Math.abs(p.y - I.ly) < 1.2) L.tr.push([I.lx, I.ly, p.x, p.y, 0, 1]); I.lx = p.x; I.ly = p.y; }
+  }
+  for (const b of G.bombs) {
+    if (b.mdx || b.mdy) {
+      const x = b.x + b.mdx * b.prog, y = b.y + b.mdy * b.prog; b.im = [b.mdx, b.mdy];
+      if (!b.lt || Math.abs(x - b.lt[0]) + Math.abs(y - b.lt[1]) > 0.4) { if (b.lt && Math.abs(x - b.lt[0]) + Math.abs(y - b.lt[1]) < 1.5) L.tr.push([b.lt[0], b.lt[1], x, y, 0, 2.2]); b.lt = [x, y]; }
+    } else if (b.im) {   // elle vient de s'arrêter : contre une autre bombe, elle lui passe son élan
+      const [dx, dy] = b.im; b.im = null; b.lt = null;
+      const o = G.bombAt[idx(b.x + dx, b.y + dy)];
+      if (o && o !== b && !o.mdx && !o.mdy && !bombBlocked(o.x + dx, o.y + dy, o)) { doKick(o.x, o.y, dx, dy, null); o.kickBy = b.kickBy; njText({ x: o.x, y: o.y }, 'Carambolage !', '#dff4ff', 15); }
+      for (let j = 0; j < 7; j++) addP({ kind: 'spark', x: (b.x + 0.5 + dx * 0.5) * T, y: (b.y + 0.5 + dy * 0.5) * T, vx: -dx * 60 + (Math.random() - 0.5) * 130, vy: -dy * 60 + (Math.random() - 0.5) * 130, life: 0.35, max: 0.35, size: 2.4, color: j % 2 ? '#ffffff' : '#bfe8ff' });
+    }
+  }
+  for (let i = L.tr.length - 1; i >= 0; i--) if ((L.tr[i][4] += dt) > 3) L.tr.splice(i, 1);
+  if (L.tr.length > 260) L.tr.splice(0, L.tr.length - 260);
+}
+let iceSpr = null, iceSeed = -1;
+function iceDrawLake(c) {
+  const r = mulberry(G.seed ^ 0x51ed), x0 = T, y0 = T, w = (COLS - 2) * T, h = (ROWS - 2) * T;
+  // le bord du lac, un peu irrégulier, avec un liseré de neige
+  const pts = [], per = 2 * (w + h), n = 72;
+  for (let i = 0; i < n; i++) {
+    let s = i / n * per, x, y; const o = 3 + r() * 7;
+    if (s < w) { x = x0 + s; y = y0 + o; } else if ((s -= w) < h) { x = x0 + w - o; y = y0 + s; } else if ((s -= h) < w) { x = x0 + w - s; y = y0 + h - o; } else { s -= w; x = x0 + o; y = y0 + h - s; }
+    pts.push([x, y]);
+  }
+  const path = () => { c.beginPath(); pts.forEach(([x, y], i) => { const [a, b] = pts[(i + 1) % n], mx = (x + a) / 2, my = (y + b) / 2; if (!i) c.moveTo(mx, my); else c.quadraticCurveTo(x, y, mx, my); }); const [x, y] = pts[0], [a, b] = pts[1]; c.quadraticCurveTo(x, y, (x + a) / 2, (y + b) / 2); c.closePath(); };
+  c.save(); path(); c.clip();
+  const g = c.createLinearGradient(x0, y0, x0 + w, y0 + h); g.addColorStop(0, '#a9ddf6'); g.addColorStop(0.5, '#8accee'); g.addColorStop(1, '#a2d9f5'); c.fillStyle = g; c.fillRect(x0, y0, w, h);
+  for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) if ((x + y) % 2) { c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(x * T, y * T, T, T); }
+  // profondeur : taches plus sombres sous la glace
+  for (let i = 0; i < 16; i++) { const x = x0 + r() * w, y = y0 + r() * h, R = 30 + r() * 60, q = c.createRadialGradient(x, y, 2, x, y, R); q.addColorStop(0, 'rgba(40,120,185,.2)'); q.addColorStop(1, 'rgba(40,120,185,0)'); c.fillStyle = q; c.fillRect(x - R, y - R, R * 2, R * 2); }
+  // reflets en biais
+  for (let i = 0; i < 26; i++) { const x = x0 + r() * w, y = y0 + r() * h, l = 14 + r() * 34; c.strokeStyle = `rgba(255,255,255,${(0.25 + r() * 0.35).toFixed(2)})`; c.lineWidth = 1.5 + r() * 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y - l * 0.7); c.stroke(); }
+  // fissures fines
+  for (let i = 0; i < 9; i++) {
+    let x = x0 + r() * w, y = y0 + r() * h, a = r() * TAU; c.strokeStyle = 'rgba(245,252,255,.7)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y);
+    for (let j = 0; j < 4; j++) { a += (r() - 0.5) * 1.3; const l = 8 + r() * 14, bx = x + Math.cos(a) * l, by = y + Math.sin(a) * l; c.lineTo(bx, by); if (r() < 0.5) { const e = a + (r() < 0.5 ? 0.9 : -0.9); c.lineTo(bx + Math.cos(e) * 9, by + Math.sin(e) * 9); c.moveTo(bx, by); } x = bx; y = by; }
+    c.stroke();
+  }
+  c.restore();
+  c.save(); path(); c.strokeStyle = 'rgba(70,140,195,.5)'; c.lineWidth = 7; c.stroke(); path(); c.strokeStyle = '#f6fbff'; c.lineWidth = 4; c.stroke(); c.restore();
+}
+function drawIceGround(c, t) {
+  if (!iceSpr || iceSeed !== G.seed) { iceSpr = makeSprite(COLS * T, ROWS * T, 0, 0, iceDrawLake); iceSeed = G.seed; }
+  c.drawImage(iceSpr.c, 0, 0, COLS * T, ROWS * T);
+  c.save(); c.lineCap = 'round';
+  for (const [x, y, a, b, k, w] of G.ice.tr) { c.strokeStyle = `rgba(255,255,255,${(0.75 * (1 - k / 3)).toFixed(3)})`; c.lineWidth = w; for (const o of w > 2 ? [-6, 6] : [-4, 4]) { const vx = a !== x ? 0 : 1, vy = a !== x ? 1 : 0; c.beginPath(); c.moveTo((x + 0.5) * T + vx * o, (y + 0.5) * T + vy * o + 12); c.lineTo((a + 0.5) * T + vx * o, (b + 0.5) * T + vy * o + 12); c.stroke(); } }
+  c.restore();
+}
+function drawIceTop(c, t) {
+  if (reduceMotion) return;
+  c.save(); c.fillStyle = 'rgba(255,255,255,.85)';
+  for (const [a, b, s] of G.ice.snow) { const y = ((b + t * 0.05 * s) % 1) * (H + 20) - 10, x = ((a + Math.sin(t * 0.5 * s + b * 9) * 0.02 + 1) % 1) * W; c.beginPath(); c.arc(x, y, 1.3 * s + 0.6, 0, TAU); c.fill(); }
+  c.restore();
+}
+
+/* ---------- Campagne 1, défi 8 : la mine de Minéro (2026-12-24, idée choisie par le joueur). Un combat normal contre 2 ordis, mais trois
+   voies ferrées traversent l'arène. Un convoi est annoncé MN_WARN s (cloche, feu rouge, rails qui clignotent, flèches), puis il file
+   à MN_V cases/s et écrase tout : joueurs, ordis, caisses, bonus ; une bombe sur les rails saute à son passage. Un ordi ne voit pas
+   un convoi sur trois (MN_MISS) : on peut l'attirer sur les rails. ---------- */
+const MN_RAILS = [{ row: true, at: 3 }, { row: true, at: 9 }, { row: false, at: 7 }];
+const MN_WARN = 1.7, MN_V = 9, MN_GAP = 1.3, MN_FIRST = 4, MN_EVERY = [5.6, 4.8, 4], MN_AT = [40, 80], MN_MISS = 0.3, MN_LATE = 0.35;
+function mnInit() { campBoosts(); return { q: [], next: MN_FIRST, t: 0, last: -1 }; }
+const mnLen = r => (r.row ? COLS : ROWS);
+function mnCall(M, i) {
+  const r = MN_RAILS[i], dir = Math.random() < 0.5 ? 1 : -1, lv = M.t > MN_AT[1] ? 2 : M.t > MN_AT[0] ? 1 : 0;
+  M.q.push({ i, row: r.row, at: r.at, dir, n: 1 + ((Math.random() * (lv + 1.6)) | 0), wait: MN_WARN, pos: dir > 0 ? -0.6 : mnLen(r) - 0.4, miss: new Map(), hue: (Math.random() * 3) | 0 });
+  M.last = i; Sfx.play('bell');
+}
+function mnTick(dt) {
+  const M = G.mn; M.t += dt;
+  if ((M.next -= dt) <= 0) {
+    const free = [0, 1, 2].filter(i => !M.q.some(q => q.i === i)), pick = free.filter(i => i !== M.last), lv = M.t > MN_AT[1] ? 2 : M.t > MN_AT[0] ? 1 : 0;
+    const L = shuffled(pick.length ? pick : free); if (L.length) { mnCall(M, L[0]); const o = MN_RAILS[L[0]].row ? free.find(i => i !== L[0] && MN_RAILS[i].row) : undefined; if (lv && o !== undefined && Math.random() < 0.2 * lv) mnCall(M, o); }   // deux convois à la fois : seulement sur les voies parallèles
+    M.next = MN_EVERY[lv] * (0.85 + Math.random() * 0.3);
+  }
+  for (let j = M.q.length - 1; j >= 0; j--) {
+    const q = M.q[j];
+    if (q.wait > 0) { if ((q.wait -= dt) <= 0) Sfx.play('cart'); continue; }
+    q.pos += q.dir * MN_V * dt; if (!reduceMotion) G.shake = Math.max(G.shake, 1.4);
+    const cars = Array.from({ length: q.n }, (_, i) => q.pos - q.dir * i * MN_GAP), at = (x, y, w = 0.72) => Math.abs((q.row ? y : x) - q.at) < 0.62 && cars.some(a => Math.abs((q.row ? x : y) - a) < w);
+    for (const p of G.players) if (p.alive && at(p.x, p.y) && !(p.shield > 0)) { njText(p, 'Écrasé !', '#ffd0a0', 18); kill(p, -1); }
+    for (const b of G.bombs) if (at(b.x + b.mdx * b.prog, b.y + b.mdy * b.prog, 0.85)) b.timer = Math.min(b.timer, 0);
+    const f = Math.round(q.pos + q.dir * 0.45), x = q.row ? f : q.at, y = q.row ? q.at : f;
+    if (f >= 1 && f <= mnLen(q) - 2) {
+      const k = idx(x, y);
+      if (G.grid[k] === CRATE && G.burn[k] <= 0) { G.burn[k] = FLAME_DUR; fx('crate', x, y); }
+      if (G.items[k] >= 0 && G.itemAge[k] > 0.2) { fx('poof', x, y, G.items[k]); G.items[k] = -1; }
+    }
+    if (Math.random() < dt * 30) addP({ kind: 'spark', x: ((q.row ? q.pos : q.at) + 0.5) * T, y: ((q.row ? q.at : q.pos) + 0.5) * T + 14, vx: (Math.random() - 0.5) * 80 - (q.row ? q.dir * 60 : 0), vy: -40 - Math.random() * 40, g: 300, life: 0.4, max: 0.4, size: 2, color: '#ffcf6a' });
+    if (cars.every(a => a < -1.2 || a > mnLen(q) + 0.2)) M.q.splice(j, 1);
+  }
+}
+// pour les ordis : quand le convoi passera sur chaque case de sa voie (un ordi distrait ne le voit qu'au dernier moment)
+function mnDanger(S, E) {
+  const p = G.aiFocus;
+  for (const q of G.mn.q) {
+    let miss = false; if (p) { if (!q.miss.has(p.id)) q.miss.set(p.id, Math.random() < MN_MISS); miss = q.miss.get(p.id); }
+    for (let i = 1; i < mnLen(q) - 1; i++) {
+      const d = (i - q.pos) * q.dir, a = Math.max(0, q.wait) + (d - 0.75) / MN_V, b = Math.max(0, q.wait) + (d + (q.n - 1) * MN_GAP + 0.8) / MN_V;
+      if (b < 0 || (miss && a > MN_LATE)) continue;
+      const k = q.row ? idx(i, q.at) : idx(q.at, i); S[k] = Math.min(S[k], Math.max(0, a)); E[k] = Math.max(E[k], b);
+    }
+  }
+}
+function drawMnGround(c, t) {
+  c.save();
+  for (const [i, r] of MN_RAILS.entries()) {
+    const n = mnLen(r), q = G.mn.q.find(o => o.i === i);
+    for (let j = 0; j < n; j++) {
+      const x = (r.row ? j : r.at) * T, y = (r.row ? r.at : j) * T;
+      c.save(); c.translate(x + T / 2, y + T / 2); if (!r.row) c.rotate(Math.PI / 2);
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-T / 2, -13, T, 28);
+      for (const o of [-16, 0, 16]) { c.fillStyle = '#3a2413'; c.fillRect(o - 4.5, -16, 9, 33); c.fillStyle = '#6e4826'; c.fillRect(o - 4, -16, 8, 30); c.fillStyle = 'rgba(255,220,170,.18)'; c.fillRect(o - 4, -16, 2, 30); }
+      for (const o of [-9, 9]) { c.fillStyle = '#23262c'; c.fillRect(-T / 2, o - 2.5, T, 6); c.fillStyle = '#aab4c0'; c.fillRect(-T / 2, o - 2.5, T, 3); c.fillStyle = '#eef3f8'; c.fillRect(-T / 2, o - 2.5, T, 1); }
+      if (q && (j - q.pos) * q.dir > -0.3) {   // annonce : la voie rougit, des flèches montrent le sens
+        c.fillStyle = `rgba(255,50,25,${(0.2 + 0.2 * Math.abs(Math.sin(t * 8))).toFixed(3)})`; c.fillRect(-T / 2, -20, T, 40);
+        if (j > 0 && j < n - 1) { const off = (((t * 2 - j * q.dir * 0.25) % 1) + 1) % 1 * 14 - 7; c.translate(q.dir * off, 0); c.scale(q.dir, 1); c.strokeStyle = 'rgba(255,232,190,.85)'; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-5, -8); c.lineTo(5, 0); c.lineTo(-5, 8); c.stroke(); }
+      }
+      c.restore();
+    }
+  }
+  c.restore();
+}
+// l'entrée du tunnel, dans le mur (side : l, r, u, d), et son feu qui clignote
+function mnPortal(c, x, y, side, on, t) {
+  const px = x * T, py = y * T, v = side === 'u' || side === 'd';
+  c.save(); c.translate(px + T / 2, py + T / 2);
+  c.fillStyle = '#2b1a0e'; rr(c, -25, -31, 50, 56, 7); c.fill();
+  c.fillStyle = '#8a5a2c'; rr(c, -23, -29, 46, 52, 6); c.fill(); c.fillStyle = 'rgba(255,220,160,.22)'; c.fillRect(-21, -28, 42, 3);
+  c.fillStyle = '#0b0705'; c.beginPath(); if (v) rr(c, -16, -20, 32, 45, 4); else { c.moveTo(-16, 24); c.lineTo(-16, -6); c.quadraticCurveTo(-16, -21, 0, -21); c.quadraticCurveTo(16, -21, 16, -6); c.lineTo(16, 24); c.closePath(); } c.fill();
+  c.fillStyle = '#5a3818'; for (const o of [-19.5, 19.5]) for (const q of [-14, 14]) { c.beginPath(); c.arc(o, q, 1.8, 0, TAU); c.fill(); }
+  const lit = on && Math.floor(t * 7) % 2 === 0; c.fillStyle = lit ? '#ff5030' : '#5a1810'; c.strokeStyle = '#1a0a06'; c.lineWidth = 2; c.beginPath(); c.arc(0, -29, 5.5, 0, TAU); c.fill(); c.stroke();
+  if (lit) { const g = c.createRadialGradient(0, -29, 1, 0, -29, 28); g.addColorStop(0, 'rgba(255,110,60,.8)'); g.addColorStop(1, 'rgba(255,60,20,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, -29, 28, 0, TAU); c.fill(); }
+  c.restore();
+}
+const MN_ORE = [['#ffd23e', '#c98a10'], ['#6fd8ff', '#2a86c4'], ['#ff7ad0', '#b03088']];
+function drawCart(c, x, y, row, dir, hue, t, lead) {
+  const O = '#1d120b', [o1, o2] = MN_ORE[hue], j = Math.sin(t * 38) * 0.9;
+  c.save(); c.translate(x, y); if (row && dir < 0) c.scale(-1, 1);
+  c.fillStyle = 'rgba(0,0,0,.35)'; ell(c, 0, 17, row ? 27 : 20, 6); c.fill(); c.translate(0, j);
+  // minerai
+  c.strokeStyle = O; c.lineWidth = 2; const w = row ? 21 : 15;
+  for (const [a, b, r] of [[-0.62, -18, 7], [0.55, -18, 8], [-0.05, -22, 9]]) { c.fillStyle = b < -20 ? o1 : o2; c.beginPath(); c.moveTo(a * w - r, b + r * 0.6); c.lineTo(a * w - r * 0.5, b - r * 0.7); c.lineTo(a * w + r * 0.5, b - r * 0.8); c.lineTo(a * w + r, b + r * 0.5); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.arc(a * w - r * 0.2, b - r * 0.3, 1.8, 0, TAU); c.fill(); }
+  // la benne
+  const g = c.createLinearGradient(0, -14, 0, 12); g.addColorStop(0, '#8b98a8'); g.addColorStop(1, '#46505e'); c.fillStyle = g; c.lineWidth = 2.5;
+  c.beginPath(); if (row) { c.moveTo(-26, -14); c.lineTo(26, -14); c.lineTo(19, 11); c.lineTo(-19, 11); } else { c.moveTo(-19, -14); c.lineTo(19, -14); c.lineTo(16, 12); c.lineTo(-16, 12); } c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#b06a30'; rr(c, row ? -27 : -20, -17, row ? 54 : 40, 7, 2); c.fill(); c.stroke();
+  c.fillStyle = '#2c333d'; for (const a of row ? [-14, 0, 14] : [-9, 9]) { c.beginPath(); c.arc(a, -3, 1.8, 0, TAU); c.fill(); }
+  // roues, lanterne
+  for (const a of row ? [-12, 12] : [-11, 11]) { c.fillStyle = '#1a1c20'; c.beginPath(); if (row) c.arc(a, 14, 7, 0, TAU); else c.rect(a - 3.5, 8, 7, 11); c.fill(); c.stroke(); if (row) { c.save(); c.translate(a, 14); c.rotate(t * 20); c.fillStyle = '#aab4c0'; c.fillRect(-1.2, -4.5, 2.4, 9); c.fillRect(-4.5, -1.2, 9, 2.4); c.restore(); } }
+  if (lead) { const lx = row ? 27 : 0, ly = row ? -8 : 2, h = c.createRadialGradient(lx, ly, 1, lx, ly, 26); h.addColorStop(0, 'rgba(255,240,170,.95)'); h.addColorStop(0.25, 'rgba(255,210,90,.55)'); h.addColorStop(1, 'rgba(255,190,60,0)'); c.fillStyle = h; c.beginPath(); c.arc(lx, ly, 26, 0, TAU); c.fill(); c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(lx, ly, 4, 0, TAU); c.fill(); c.stroke(); }
+  c.restore();
+}
+function mnDrawRow(c, y, t) {
+  const M = G.mn;
+  for (const [i, r] of MN_RAILS.entries()) {
+    const on = M.q.some(q => q.i === i);
+    if (r.row && r.at === y) { mnPortal(c, 0, y, 'l', on, t); mnPortal(c, COLS - 1, y, 'r', on, t); }
+    if (!r.row && (y === 0 || y === ROWS - 1)) mnPortal(c, r.at, y, y ? 'd' : 'u', on, t);
+  }
+  for (const q of M.q) {
+    if (q.wait > 0) continue;
+    for (let i = q.n - 1; i >= 0; i--) {
+      const a = q.pos - q.dir * i * MN_GAP; if ((q.row ? q.at : clamp(Math.round(a), 0, ROWS - 1)) !== y) continue;
+      c.save(); c.beginPath(); c.rect(T * 0.2, T * 0.1, (COLS - 0.4) * T, (ROWS - 0.35) * T); c.clip();
+      drawCart(c, ((q.row ? a : q.at) + 0.5) * T, ((q.row ? q.at : a) + 0.5) * T, q.row, q.dir, (q.hue + i) % 3, t, i === 0); c.restore();
+    }
+  }
 }
 
 /* ---------- Campagne 2, défi 1 : les deux petits sorts de Gamino (2026-12-23, demande du joueur : « 2 p'tits spells pas trop forts »).
@@ -8748,6 +8974,7 @@ function computeDanger(extra) {
     for (const [k, f] of G.pb.falling) { S[k] = Math.min(S[k], f); E[k] = Infinity; }   // pont : la dalle va tomber
     for (let k = 0; k < N; k++) if (G.pb.hp[k] === 1 && !G.pb.falling.has(k)) { S[k] = Math.min(S[k], PB_FALL); E[k] = Infinity; }   // plus qu'une vie : y entrer la fait tomber
   }
+  if (G.mn) mnDanger(S, E);   // campagne 1, défi 8 : wagons
   if (G.cn) cnDanger(S, E);   // campagne 2, défi 7 : boulets et feu au sol
   // cases annoncées par un sort du boss
   for (const w of G.warn || []) { const r = Math.max(0, w.dur - w.t); for (const k of w.cells) { S[k] = Math.min(S[k], r); E[k] = Math.max(E[k], r + FLAME_DUR); } }
@@ -9512,6 +9739,7 @@ function updateAI(p, dt) {
   // réflexions limitées par image (AI_BUDGET ms) : au-delà, celle-ci attend l'image suivante (pas d'à-coup avec 30 ordis)
   if (ai.cd <= 0 && !(ai.pend && G.t < ai.pendT) && !(G.aiN > 0 && performance.now() - G.aiT0 > AI_BUDGET)) { G.aiN = (G.aiN | 0) + 1; ai.cdNext = undefined; think(p); ai.cd = ai.cdNext ?? ai.lv.think + Math.random() * 0.08; }
   aiFollow(p, dt);
+  if (G.ice && p.ice) { ai.fid = null; iceBot(p, dt); return; }   // lac gelé : il glisse au lieu de trépigner
   if (!ai.path.length && !p.moving && G.phase === 'play') aiFidget(p, dt); else ai.fid = null;
 }
 // petits mouvements de panique (2026-12-24, demande du joueur) : au lieu de rester planté pendant qu'il réfléchit ou qu'il n'a pas
@@ -9689,6 +9917,7 @@ function updateHumanFree(p, dt) {
   p.moving = moved > 1e-5;
 }
 function updateHuman(p, dt) {
+  if (G.ice && p.ice) { iceHuman(p, dt); updateHumanActions(p); return; }   // campagne 1, défi 6 : il glisse
   if (G.mode === 'br' || G.tw || campFlag('brMap')) { updateHumanFree(p, dt); updateHumanActions(p); return; }   // battle royale, tour de l'horloge (campagne 2, défi 9) et tout défi sur la carte du battle royale (brMap) : déplacement libre, comme en battle royale
   const dist = speedOf(p) * dt, st = p.dirStack;
   p.moving = false;
@@ -9799,7 +10028,9 @@ function update(dt) {
   if (G.rf && G.phase === 'play') rfWaveTick(dt);
   if (G.pb && G.phase === 'play') pbTick(dt);
   if (G.cn && G.phase === 'play') cnTick(dt);
+  if (G.mn && G.phase === 'play') mnTick(dt);
   updateBombs(dt);
+  if (G.ice && G.phase === 'play') iceTick(dt);
   if (G.shur && G.shur.length && G.phase === 'play') njShurTick(dt);
   updateThrown(dt);
   if (G.lobs && G.lobs.length) updateLobs(dt);
@@ -11349,7 +11580,7 @@ const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: '
 const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
 // chaque décor se débloque en réussissant un défi de la campagne, qui se joue dans ce décor (la Neige n'a pas encore de défi : verrouillée)
 const DECOR_BY = { foret: 'L\'ombre de Ninjiro', prairie: 'L\'escorte', desert: 'Cocorik et Tizzia', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };   // désert : défi 10 de la campagne 1 (2026-12-16 ; avant, Cowlin)
-const DECOR_ALSO = { volcan: ['Le volcan', 'L\'ascension'], desert: ['Cowlin'] };   // autres défis joués dans ce décor (sans le débloquer)
+const DECOR_ALSO = { neige: ['Le lac gelé'], volcan: ['Le volcan', 'L\'ascension', 'La mine de Minéro'], desert: ['Cowlin'] };   // autres défis joués dans ce décor (sans le débloquer)
 // la Neige, sans défi pour l'instant : ouverte à tous pour les tests
 // désert : débloqué aussi par Cowlin (l'ancien défi qui le donnait), pour ne pas le reprendre à ceux qui l'avaient (2026-12-19)
 const DECOR_BY_OLD = { desert: ['Cowlin'] };
@@ -12525,6 +12756,8 @@ function render() {
   }
 
   if (G.pb) drawPbGround(c, t, vx0, vx1, vy0, vy1);
+  if (G.ice) drawIceGround(c, t);
+  if (G.mn) drawMnGround(c, t);
   if (G.esc) drawEscGround(c, t);
   if (G.duo) drawDuoGround(c, t);
   if (G.cn) drawCnGround(c, t);
@@ -12583,6 +12816,7 @@ function render() {
     if (G.dk && y === 1) drawDkBack(c, t);
     if (G.asc && G.asc.kegs.size) ascDrawRow(c, y, t);
     if (G.hd && G.hd.mobs.length) hdDrawRow(c, y, t);
+    if (G.mn) mnDrawRow(c, y, t);
     if (G.sv) svDrawRow(c, y, t, y === vy0, y === vy1);
     if (G.lab) labDrawRow(c, y, t);
     if (G.vo && y === G.vo.cy + 1) drawVolcano(c, t);
@@ -12640,6 +12874,7 @@ function render() {
   if (G.boss) drawBoss(c, t);
   if (G.nj) { drawNjTop(c, t); drawArTop(c, t); drawRpTop(c, t); drawPpTop(c, t); }
   if (G.ti) drawTiTop(c, t);
+  if (G.ice) drawIceTop(c, t);
   if (G.cu) drawCuTop(c, t);
   if (G.duo) drawDuoTop(c, t);
   if (G.tw) drawTwTop(c, t);
@@ -12691,6 +12926,8 @@ function render() {
     else if (tt > 0.55 && campFlag('race')) drawBanner(c, 'La course aux bonus', `Ramasse ${RACE_GOAL} bonus avant ${(G.camp.dname || 'l\'ordi').replace(/^Le /, 'le ')} : les dorés comptent pour 3`, '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('targets')) drawBanner(c, `Fais tomber les ${G.tg ? G.tg.total : 7} cibles !`, G.camp.intro || 'Pousse tes bombes de l\'autre côté de la corde', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('escort')) drawBanner(c, 'Escorte Papino !', 'Ouvre-lui le chemin jusqu\'à son refuge, tout à droite', '#f3e5c0', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('ice')) drawBanner(c, 'Le lac gelé', 'Tout glisse : freine à temps, et pousse tes bombes, elles filent !', '#dff4ff', (1.7 - tt) * 6);
+    else if (tt > 0.55 && campFlag('mine')) drawBanner(c, 'La mine de Minéro', 'Quand la cloche sonne, quitte les rails : les wagons écrasent tout !', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('bridge')) drawBanner(c, 'Le pont suspendu', 'Chaque dalle a 3 vies : un pas, une explosion ou trop d\'attente en enlève une', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('climb')) drawBanner(c, 'Grimpe jusqu\'à l\'antre !', 'La marée de braises monte : fais sauter les caisses et ne traîne pas', '#f3e5c0', (1.7 - tt) * 6);
     else if (tt > 0.55 && campFlag('boss')) drawBanner(c, `Abattez ${G.camp.npc} !`, G.camp.duoBoss ? 'Pousse tes bombes contre eux : double dégât' : 'Pousse tes bombes contre lui : double dégât', '#f3e5c0', (1.7 - tt) * 6);
@@ -12804,6 +13041,15 @@ function drawPortrait(cv, pal, skin, v = 0) {
     c.fillStyle = '#3b2a6a'; c.beginPath(); c.ellipse(38, 40, 12, 3.5, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(31, 40); c.quadraticCurveTo(36, 26, 46, 12); c.quadraticCurveTo(41, 26, 45, 40); c.fill();
     c.fillStyle = '#ffd166'; c.beginPath(); c.arc(39, 30, 1.6, 0, TAU); c.fill();
     c.fillStyle = '#7fd8ff'; c.beginPath(); c.arc(46, 46, 3, 0, TAU); c.fill();
+    c.restore(); return;
+  }
+  if (skin === ICE_SKIN) {   // le lac gelé : une bombe qui file sur la glace
+    const g2 = c.createLinearGradient(0, 0, 52, 52); g2.addColorStop(0, '#c4ebfb'); g2.addColorStop(1, '#5fb2e4'); c.fillStyle = g2; c.fillRect(0, 0, 52, 52);
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineCap = 'round'; for (const [x, y, l, w] of [[4, 17, 9, 2], [36, 14, 10, 3], [40, 46, 8, 2], [8, 48, 6, 2]]) { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y - l * 0.7); c.stroke(); }
+    c.lineWidth = 2.6; for (const o of [26, 33, 40]) { c.beginPath(); c.moveTo(3 + (o - 26) * 0.4, o); c.lineTo(20, o); c.stroke(); }
+    c.fillStyle = 'rgba(20,70,110,.35)'; ell(c, 33, 43, 12, 3.6); c.fill();
+    const g3 = c.createRadialGradient(28, 27, 1, 32, 31, 13); g3.addColorStop(0, '#7a828e'); g3.addColorStop(0.35, '#2c3038'); g3.addColorStop(1, '#0c0e12'); c.fillStyle = g3; c.beginPath(); c.arc(32, 32, 11.5, 0, TAU); c.fill();
+    c.strokeStyle = '#8a6a3a'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(27, 22); c.quadraticCurveTo(24, 15, 18, 16); c.stroke(); c.fillStyle = '#ffb12e'; c.beginPath(); c.arc(17, 16, 4, 0, TAU); c.fill(); c.fillStyle = '#fff3b0'; c.beginPath(); c.arc(17, 16, 1.9, 0, TAU); c.fill();
     c.restore(); return;
   }
   if (skin === BRIDGE_SKIN) {   // le pont suspendu : planches, cordes, une planche qui manque
@@ -17422,7 +17668,7 @@ function startCamp(i, note) {
   if (!campReady(i) && !RUN.on) return;
   const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
-    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : c.duelist === 'pompier' ? PP_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
+    + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.ice ? '#6fc8ff' : c.mine ? '#d9a23a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : c.duelist === 'pompier' ? PP_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
   const fr = campSeats(c);
   if (c.boss) vsEl.querySelector('.vs-side.l span').textContent = fr.length ? `Toi, ${fr.map(L => cleanNick(L.nick, 'Ami')).join(', ')}${c.allies > fr.length ? ` + ${c.allies - fr.length} allié${c.allies - fr.length > 1 ? 's' : ''}` : ''}` : c.allies ? `Toi + ${c.allies} allié${c.allies > 1 ? 's' : ''}` : 'Toi';
@@ -17542,7 +17788,10 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
   }
   if (c.vsBots) {
     // campagne 2, défis 3 et 4 : toi contre des ordis, chacun pour soi
-    const list = [me]; for (let j = 1; j <= c.bots; j++) list.push(makePlayer(j, AI_LV[c.lv]));
+    const list = [me]; for (let j = 1; j <= c.bots; j++) {
+      const sk = c.botSkins ? CHARS.findIndex(ch => ch.key === c.botSkins[j - 1]) : -1, o = makePlayer(j, c.lvx ? { ...AI_LV[c.lv], ...c.lvx } : AI_LV[c.lv], ...(sk >= 0 ? [skinName(sk)] : []));
+      if (sk >= 0) o.skin = sk; list.push(o);
+    }
     setPlayers(list); G.pointsMode = false; G.round = 1; G.winsNeeded = c.wins;
     newRound(); setupHud();
     menuEl.hidden = true; soloEl.hidden = true; endEl.hidden = true; pauseEl.hidden = true; campEl.hidden = true; vsEl.hidden = true;
@@ -17769,6 +18018,8 @@ function campResText(c, won) {
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
     : c.demon ? (won ? `${c.dname} est vaincu ! La campagne 2 est terminée !` : G.time <= 0 ? `Temps écoulé : ${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.` : `${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.`)
     : c.escort ? (won ? `Papino est arrivé à son refuge${G.esc ? ` avec ${G.esc.hp} cœur${G.esc.hp > 1 ? 's' : ''}` : ''} !` : `Papino a fait ${G.esc ? Math.round(clamp((G.esc.best - 1) / (COLS - 4), 0, 1) * 100) : 0} % du chemin · ${G.esc && G.esc.why === 'papy' ? 'il est tombé' : G.esc && G.esc.why === 'time' ? 'trop tard' : 'tu as été soufflé'}.`)
+    : c.ice ? (won ? `Tu es le roi de la glace, ${G.scores[0]} manches à ${G.scores[1]} !` : `Grizzo et Fenko l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
+    : c.mine ? (won ? `Tu es le maître de la mine, ${G.scores[0]} manches à ${G.scores[1]} !` : `Minéro et Goblik l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mirror ? (won ? 'Tes reflets ont volé en éclats !' : `Il restait ${G.rf ? rfList().filter(o => o.alive).length || 3 : '?'} reflet(s)${G.rf && G.rf.wave === 2 ? ', reformés' : ''}.`)
@@ -20898,7 +21149,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { update: dt => update(dt), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { AI_LV, update: dt => update(dt), kickV: () => KICK_SPEED, mnCall: i => mnCall(G.mn, i), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
