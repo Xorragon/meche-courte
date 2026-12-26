@@ -288,13 +288,15 @@ body.tuto #hud,body.tuto #hud-b,body.tuto #rotate-tip,body.tuto #temote,body.tut
 #tp-go{display:none;margin:16px 0 10px}
 body.touch:not(.haspad) .tp-dev{display:none}
 body.touch:not(.haspad) #tp-go{display:inline-flex}
-#tu-btns{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:8;display:flex;flex-direction:row-reverse;gap:8px}
-body.touch #tu-btns{flex-direction:column;align-items:flex-end}
-#tu-btns button{padding:8px 16px;border-radius:99px;border:1px solid rgba(243,229,192,.25);background:rgba(18,12,24,.6);color:var(--parchment);font:800 15px/1 var(--font-body);cursor:pointer;opacity:.75}
-#tu-btns button:hover,#tu-again{opacity:1}
-#tu-btns button[hidden]{display:none}
-#tu-again kbd{margin-left:4px}
-#tu-again kbd:empty,body.touch:not(.haspad) #tu-again kbd{display:none}
+#tu-skip{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:8;padding:8px 16px;border-radius:99px;border:1px solid rgba(243,229,192,.25);background:rgba(18,12,24,.6);color:var(--parchment);font:800 15px/1 var(--font-body);cursor:pointer;opacity:.75}
+#tu-skip:hover{opacity:1}
+#tu-skip[hidden]{display:none}
+#tu-film{display:none;position:fixed;z-index:7;pointer-events:none;border-radius:16px;border:3px solid var(--gold);background:#0c0910;box-shadow:0 8px 26px rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
+#tu-film.on{opacity:1}
+body.tuto #tu-film{display:block;right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
+body.tuto.touch #tu-film{right:calc(6px + env(safe-area-inset-right));top:calc(52px + env(safe-area-inset-top));transform:none}
+body.tuto.tfrow #tu-film{right:auto;left:10px;top:calc(8px + env(safe-area-inset-top));transform:none}
+body.tuto #stage{padding:var(--tf-t,0) var(--tf-r,0) 0 0}
 .tu-on{animation:tuOn 1s ease-in-out infinite}
 @keyframes tuOn{0%,100%{box-shadow:0 0 0 0 rgba(255,206,72,.9)}50%{box-shadow:0 0 0 12px rgba(255,206,72,.12)}}
 #pad.tu-on .knob{animation:tuKnob 1.5s ease-in-out infinite}
@@ -1493,7 +1495,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div id="bp-hud" class="bp-hud" role="status" hidden></div>
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
-  <div id="tu-btns"><button id="tu-skip" type="button" tabindex="-1" hidden>Passer</button><button id="tu-again" type="button" tabindex="-1" hidden><span>Revoir</span> <kbd></kbd></button></div>
+  <button id="tu-skip" type="button" tabindex="-1" hidden>Passer</button><canvas id="tu-film" aria-hidden="true"></canvas>
   <div id="touch" aria-hidden="true">
     <div id="pad" class="tctl"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span><span class="knob"></span></div>
     <div class="tright">
@@ -3621,7 +3623,7 @@ function tryKick(p, ax, dir, c, lane) {
   const bx = ax === 'x' ? c + dir : lane, by = ax === 'x' ? lane : c + dir;
   if (bx < 0 || by < 0 || bx >= COLS || by >= ROWS) return;
   const b = G.bombAt[idx(bx, by)];
-  if (!b || b.mdx || b.mdy || b.passers.has(p.id) || (G.tu && G.tu.demo)) return;
+  if (!b || b.mdx || b.mdy || b.passers.has(p.id)) return;
   const dx = ax === 'x' ? dir : 0, dy = ax === 'y' ? dir : 0;
   requestKick(bx, by, dx, dy, p);
 }
@@ -14816,7 +14818,7 @@ function startTuto(pad) {
 function tutoLevel(n, pad) {
   const me = G.players[0], foe = G.players[1], held = me.dirStack.slice();   // la direction tenue en passant la porte reste active
   const x0 = n === 2 ? 8 : 1;
-  G.tu = { lv: n, t: 0, moved: n > 1 ? 9 : 0, px: x0, py: TU_Y, open: 0, k: '', kt: 0, pad: !!pad };
+  G.tu = { lv: n, t: 0, moved: n > 1 ? 9 : 0, px: x0, py: TU_Y, open: 0, k: '', pad: !!pad };
   newRound(); setMapSize(TU_W, TU_H); G.phase = 'play'; G.phaseT = 0; G.sdOrder = [];
   G.hidden.fill(-1); G.items.fill(-1); G.burn.fill(0);
   const crates = [null, [[10, 2], [13, 2], [10, 6], [13, 6]], [[3, 2], [5, 2], [2, 6], [4, 6], [7, 6], [9, 6]], [[5, 2], [6, 6], [10, 2], [13, 2], [12, 6]]][n];
@@ -14827,42 +14829,105 @@ function tutoLevel(n, pad) {
   if (n === 1) { G.items[idx(3, TU_Y)] = 2; G.hidden[idx(TU_CRATES, TU_Y)] = 0; }   // un bonus de vitesse sur le chemin : il donne envie d'avancer ; une bombe de plus dans la caisse du milieu
   if (n === 3) G.items[idx(3, TU_Y)] = 4;   // le gant, dans un passage obligé
   G.itemAge.fill(1);
-  Object.assign(me, { x: x0, y: TU_Y, face: 'right', god: false, dirStack: held, speedLv: n > 1 ? 2 : 0, maxBombs: n === 2 ? 3 : 1 });
+  Object.assign(me, { x: x0, y: TU_Y, face: 'right', dirStack: held, speedLv: n > 1 ? 2 : 0, maxBombs: n === 2 ? 3 : 1 });
   Object.assign(foe, { x: TU_FOE[n], y: n === 2 ? 2 : TU_Y, face: 'left', dummy: true });
   document.body.classList.toggle('tu3', n === 3); groundDirty = true;
-  if (n === 2) tutoDemo();
+  G.tu.grid0 = G.grid.slice(); TF = null;
 }
-/* niveau 2 : un ami arrive, fait le combo sur Bombot, puis s'en va (2026-12-26, demande du joueur : « une petite anime où on voit quelqu'un
-   faire le combo et qui part, comme ça on sait qu'on doit faire pareil ; on peut rejouer l'anime si besoin »). Rien n'attend : le joueur
-   peut bouger pendant ce temps (rien ne le blesse), et poser une bombe arrête la démonstration. « Revoir » (R, ou Y à la manette) la relance. */
-const TU_PATH = [[11, 4], [11, 2, 1], [11, 4, 2], [13, 4, 3], [13, 6], [12, 6]];   // sa route ; 3e nombre : il pose là sa bombe n° 1, 2 ou 3
-const tuKeyR = () => !keyMap.KeyR || keyMap.KeyR.act === 'spec';   // R libre (le coup spécial ne sert pas ici)
-function tuDrop(L) { for (const b of L) { exitPuff(b.x, b.y, 5); G.bombs.splice(G.bombs.indexOf(b), 1); b.owner.active = 0; } rebuildBombAt(); }
-function tutoDemo() {
-  const U = G.tu, me = G.players[0]; if (!U || U.lv !== 2 || U.demo || U.won || G.exit || G.paused) return;
-  tuDrop([...G.bombs]); me.bombBuf = 0; me.bombQueued = false; me.god = true;
-  const p = makePlayer(2, null, ''); p.skin = CHARS.findIndex(ch => ch.key === (CHARS[me.skin].key === 'renard' ? 'ours' : 'renard'));
-  Object.assign(p, { x: 10, y: TU_Y, face: 'left', dummy: true, god: true, maxBombs: 3 });
-  G.players.push(p); if (U.seen) tuFoeBack(); U.demo = { p, i: 0, wait: U.seen ? 0.5 : 0.9 }; U.hot = false;
-  exitPuff(p.x, p.y, 8); njText(p, 'Regarde !', '#ffd36e', 20);
+/* Le film : sur le côté, en boucle, ce qu'il faut faire, avec les touches qui s'enfoncent (2026-12-26, demande du joueur : « quand on fait
+   le défi, sur le côté on voit la cinématique de ce qu'on est censé faire, on apprend plus vite en voyant qu'en lisant ; laisse les signes
+   au sol, enlève les commentaires »). Une petite scène jouée avec les vrais dessins du jeu, sur un morceau de la salle (7 cases de large à partir
+   de x0) ; le perso est celui du joueur. Étapes : go (marcher), bomb, push / throw (jusqu'à la colonne), boom, wait, foe (Bombot bouge), scare. */
+const TU_FILMS = {
+  caisses: { x0: 1, at: [1, 4], tg: [[4, 4]], s: [['wait', 0.3], ['go', 4, 4], ['bomb'], ['go', 3, 4], ['go', 3, 6], ['wait', 0.35], ['boom'], ['wait', 0.6], ['go', 3, 4], ['go', 7, 4]] },
+  herse: { x0: 6, at: [6, 4], foe: [12, 4], tg: [[7, 4]], s: [['wait', 0.3], ['go', 7, 4], ['bomb'], ['go', 6, 4], ['wait', 0.3], ['push', 11], ['boom'], ['wait', 1]] },
+  combo: { x0: 7, at: [8, 4], foe: [13, 2], tg: TU_TRIO, s: [['wait', 0.3], ['go', 11, 4], ['go', 11, 2], ['bomb'], ['foe', 13, 3], ['go', 11, 4], ['bomb'], ['go', 13, 4], ['bomb'], ['scare'], ['go', 13, 6], ['go', 12, 6], ['wait', 0.3], ['boom'], ['wait', 1]] },
+  gant: { x0: 5, at: [5, 4], foe: [11, 4], tg: [[7, 4]], s: [['wait', 0.3], ['go', 7, 4], ['bomb'], ['go', 6, 4], ['wait', 0.3], ['throw', 10], ['boom'], ['wait', 1]] },
+};
+const tuFilmEl = $('#tu-film'), TF_W = 7 * T, TF_H = Math.round(5.7 * T), tuTouch = () => document.body.classList.contains('touch') && !document.body.classList.contains('haspad');
+let TF = null, tfRow = false;   // film en cours ; tfRow : touches à droite de l'image (téléphone debout), sinon dessous
+const tfSize = () => tfRow ? [TF_W + 140, TF_H] : [TF_W, TF_H + 88];
+function tfNew(id) {
+  const D = TU_FILMS[id];
+  TF = { id, D, i: 0, w: 0, t: 0, end: 0, grid: G.tu.grid0.slice(), burn: {}, p: { x: D.at[0], y: D.at[1], face: 'right', phase: 0, moving: false }, foe: D.foe && { x: D.foe[0], y: D.foe[1], face: 'left', phase: 0, moving: false, goal: null, dead: -1 },
+    bombs: [], n: 0, ft: new Float32Array(N), fb: new Uint8Array(N), dir: '', bk: 0, hold: false };
 }
-function tuFoeBack() { const U = G.tu, foe = tuFoe(); Object.assign(foe, { alive: true, deathT: 0, x: TU_FOE[2], y: 2, face: 'left', shield: 1.1 }); exitPuff(foe.x, foe.y, 8); U.goal = undefined; U.panic = false; U.nb = 0; }
-function tutoDemoTick(dt) {
-  const U = G.tu, D = U.demo, p = D.p, foe = tuFoe(); p.moving = false;
-  if (tuMine().length || G.players[0].bombBuf) return tutoDemoEnd();   // il a compris : à lui (même s'il appuie sur une case déjà prise)
-  if (!foe.alive && !D.boom) { D.boom = true; foe.emote = null; njText(foe, 'Combo !', '#ffd36e', 22); }
-  if ((D.wait -= dt) > 0) return;
-  if (D.bye) return tutoDemoEnd();
-  const S = TU_PATH[D.i];
-  if (!S) { p.face = 'up'; if (!foe.alive && foe.deathT > 0.8) { D.bye = true; D.wait = 0.9; p.face = 'left'; njText(p, 'À toi !', '#ffd36e', 20); } return; }
-  const dx = S[0] - p.x, dy = S[1] - p.y, v = 5 * dt;
-  if (Math.abs(dx) + Math.abs(dy) > v) { p.moving = true; if (Math.abs(dx) > 0.01) { p.x += Math.sign(dx) * v; p.face = dx > 0 ? 'right' : 'left'; } else { p.y += Math.sign(dy) * v; p.face = dy > 0 ? 'down' : 'up'; } return; }
-  p.x = S[0]; p.y = S[1]; D.i++;
-  if (S[2]) { placeBomb(p); G.bombs.forEach((b, i) => { b.timer = S[2] < 3 ? 5 : 1.5 + i * 0.12; }); njText(p, String(S[2]), '#fff6dc', 26); D.wait = 0.16; }
+function tfWalk(o, x, y, v, dt) {   // un pas vers la case ; vrai quand elle est atteinte
+  const dx = x - o.x, dy = y - o.y, d = v * dt; if (Math.abs(dx) + Math.abs(dy) <= d) { o.x = x; o.y = y; return true; }
+  if (Math.abs(dx) > 0.01) { o.x += Math.sign(dx) * Math.min(d, Math.abs(dx)); o.face = dx > 0 ? 'right' : 'left'; } else { o.y += Math.sign(dy) * d; o.face = dy > 0 ? 'down' : 'up'; }
+  o.moving = true; o.phase += dt * v * 3.3; return false;
 }
-function tutoDemoEnd() {
-  const U = G.tu, p = U.demo.p; exitPuff(p.x, p.y, 12); tuDrop(G.bombs.filter(b => b.owner === p)); G.players.splice(G.players.indexOf(p), 1);
-  U.demo = null; U.seen = true; U.godT = 0.7; tuFoeBack(); doEmote(tuFoe(), 2);
+function tfBoom(F, b) {
+  const hit = (k, bit) => { F.ft[k] = FLAME_DUR; F.fb[k] |= bit; if (F.foe && F.foe.dead < 0 && k === idx(Math.round(F.foe.x), Math.round(F.foe.y))) F.foe.dead = 0; }, k0 = idx(b.x, b.y);
+  hit(k0, 16);
+  for (const [dx, dy, bit] of NB) {
+    let prev = k0;
+    for (let s = 1; s <= 2; s++) {
+      const k = idx(b.x + dx * s, b.y + dy * s), g = F.grid[k]; if (g === WALL || g === PILLAR || g === STONE) break;
+      hit(prev, bit); hit(k, OPP[bit]); prev = k; if (g === CRATE) { F.grid[k] = EMPTY; F.burn[k] = FLAME_DUR; break; }
+    }
+  }
+}
+function tfTick(dt) {
+  const F = TF, D = F.D, p = F.p, foe = F.foe, S = D.s[F.i]; F.t += dt; F.bk = Math.max(0, F.bk - dt); F.dir = ''; p.moving = false;
+  for (let k = 0; k < N; k++) if (F.ft[k] > 0 && (F.ft[k] -= dt) <= 0) F.fb[k] = 0;
+  for (const k in F.burn) if ((F.burn[k] -= dt) <= 0) delete F.burn[k];
+  for (const b of F.bombs) b.timer -= dt;
+  if (foe) { foe.moving = false; if (foe.dead >= 0) foe.dead += dt; else if (foe.scare !== undefined) { foe.scare += dt; foe.moving = true; foe.phase += dt * 14; foe.face = ['left', 'down', 'right', 'up'][Math.floor(F.t * 9) % 4]; } else if (foe.goal && tfWalk(foe, ...foe.goal, 4, dt)) { foe.goal = null; foe.face = 'left'; } }
+  if (F.w > 0) { F.w -= dt; return; }
+  if (!S) { if ((F.end += dt) > 0.45) tfNew(F.id); return; }
+  const next = w => { F.i++; F.w = w || 0; };
+  if (S[0] === 'go') { if (tfWalk(p, S[1], S[2], 4.2, dt)) next(); else F.dir = p.face; }
+  else if (S[0] === 'bomb') { F.bombs.push({ x: Math.round(p.x), y: Math.round(p.y), timer: 2.6, owner: G.players[0], mdx: 0, mdy: 0, prog: 0 }); F.n++; F.bk = 0.22; next(0.26); }
+  else if (S[0] === 'wait') next(S[1]);
+  else if (S[0] === 'foe') { foe.goal = [S[1], S[2]]; next(); }
+  else if (S[0] === 'scare') { foe.scare = 0; next(); }
+  else if (S[0] === 'push') { const b = F.bombs[0]; p.face = F.dir = 'right'; if (p.x < 7) tfWalk(p, 7, TU_Y, 4.2, dt); else F.dir = ''; b.x = Math.min(S[1], b.x + 8 * dt); if (b.x >= S[1]) next(0.15); }
+  else if (S[0] === 'throw') {   // la touche reste enfoncée, puis il avance dans la bombe
+    const b = F.bombs[0]; F.hold = true; F.h0 = (F.h0 || 0) + dt; if (F.h0 < 0.45) return;
+    F.dir = 'right'; const u = Math.min(1, (F.h0 - 0.45) / 0.6); b.x = 7 + (S[1] - 7) * u; b.air = Math.sin(Math.PI * u) * T * 1.45; if (u >= 1) { b.air = 0; F.hold = false; next(0.2); }
+  } else if (S[0] === 'boom') { const b = F.bombs.shift(); if (!b) return next(); b.x = Math.round(b.x); tfBoom(F, b); F.w = 0.07; }
+}
+function drawTutoFilm(t) {
+  const on = !!TF && !G.exit && tuFoe().alive; tuFilmEl.classList.toggle('on', on); if (!on || !groundSpr) return;
+  const c = tuFilmEl.getContext('2d'), F = TF, D = F.D, [lw] = tfSize(), k0 = tuFilmEl.width / lw, me = G.players[0], foe = F.foe, x1 = D.x0 + 7;
+  const spr = (s, x, y) => c.drawImage(s.c, x + s.ox, y + s.oy, s.w, s.h);
+  c.setTransform(k0, 0, 0, k0, 0, 0); c.clearRect(0, 0, 999, 999); c.save(); c.beginPath(); c.rect(0, 0, TF_W, TF_H); c.clip(); c.translate(-D.x0 * T, -1.4 * T);
+  c.drawImage(groundSpr.c, 0, 0, COLS * T, ROWS * T);
+  for (const [x, y] of D.tg.slice(F.n)) fxTarget(c, (x + 0.5) * T, (y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
+  for (let y = 1; y <= 7; y++) {
+    for (let x = D.x0 - 1; x <= x1; x++) {
+      const k = idx(x, y), g = F.grid[k]; if (x < 0 || x >= COLS) continue;
+      if (g === WALL) spr(sprites.wall[(x * 7 + y * 3) % 3], x * T, y * T); else if (g === PILLAR) spr(sprites.pillar[(x + y * 5) % 3], x * T, y * T); else if (g === STONE) spr(sprites.stone[0], x * T, y * T); else if (g === CRATE) spr(sprites.crate[(x * 3 + y * 5) % 3], x * T, y * T);
+      else if (F.burn[k] > 0) { const q = 1 - F.burn[k] / FLAME_DUR; c.save(); c.globalAlpha = 1 - q; c.translate(x * T + 24, y * T + 40); c.scale(1 - q * 0.25, 1 - q * 0.45); spr(sprites.crate[(x * 3 + y * 5) % 3], -24, -40); c.restore(); }
+    }
+    for (const b of F.bombs) if (b.y === y && !b.air) drawBomb(c, (b.x + 0.5) * T, (y + 0.5) * T, b, t);
+    if (foe && foe.dead < 1 && Math.round(foe.y) === y) drawChar(c, (foe.x + 0.5) * T, (foe.y + 0.5) * T, tuFoe().skin, tuFoe().pal, foe.dead < 0 ? foe.face : 'down', foe.phase, foe.moving, t, foe.dead < 0 ? {} : { dead: foe.dead });
+    if (Math.round(F.p.y) === y) drawChar(c, (F.p.x + 0.5) * T, (F.p.y + 0.5) * T, me.skin, me.pal, F.p.face, F.p.phase, F.p.moving, t, {});
+  }
+  { const a = G.flameT, b = G.flameBits, v = G.view; G.flameT = F.ft; G.flameBits = F.fb; G.view = null; try { drawFlames(c); } finally { G.flameT = a; G.flameBits = b; G.view = v; } }
+  if (F.id === 'herse') drawTutoGate(c);
+  for (const b of F.bombs) if (b.air) drawBomb(c, (b.x + 0.5) * T, (b.y + 0.5) * T - b.air, b, t);
+  if (foe && foe.scare !== undefined && foe.dead < 0) drawEmoteBubble(c, (foe.x + 0.5) * T, (foe.y + 0.5) * T, 3, foe.scare, tuFoe().pal.ui);
+  c.restore();
+  const veil = Math.max(1 - F.t / 0.25, F.end / 0.35); if (veil > 0) { c.fillStyle = `rgba(12,9,16,${Math.min(1, veil).toFixed(3)})`; c.fillRect(0, 0, TF_W, TF_H); }
+  tfKeys(c);
+}
+// les touches sous le film : celles du joueur (clavier, manette ou téléphone), allumées quand elles servent
+function tfKeys(c) {
+  const F = TF, touch = tuTouch(), pad = G.tu.pad && !touch, thr = F.id === 'gant', bomb = F.bk > 0, L = [];
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const cap = (x, y, w, lab, on) => { const d = on ? 3 : 0; c.fillStyle = on ? '#a8731c' : '#6d5a3a'; rr(c, x, y + 3, w, 31, 7); c.fill(); c.fillStyle = on ? '#ffce48' : '#cdbf9c'; rr(c, x, y - 1 + d, w, 30, 7); c.fill(); c.fillStyle = '#2a1508'; c.font = '800 17px "Alegreya Sans", sans-serif'; c.fillText(lab, x + w / 2, y + 15 + d); };
+  const knob = (x, y, r) => { const [ax, s] = F.dir ? DIRV[F.dir] : ['x', 0], kx = x + (ax === 'x' ? s * r * 0.5 : 0), ky = y + (ax === 'y' ? s * r * 0.5 : 0); c.lineWidth = 3; c.strokeStyle = '#cdbf9c'; c.fillStyle = 'rgba(243,229,192,.1)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); c.fillStyle = s ? '#ffce48' : '#cdbf9c'; c.beginPath(); c.arc(kx, ky, r * 0.5, 0, TAU); c.fill(); };
+  if (touch || pad) L.push([64, (x, y) => knob(x + 32, y + 32, 30)]);
+  else L.push([104, (x, y) => { for (const [a, i, j] of [['up', 1, 0], ['left', 0, 1], ['down', 1, 1], ['right', 2, 1]]) cap(x + i * 35, y - 2 + j * 36, 33, keyLabel(settings.keys[0][a]), F.dir === a); }]);
+  const act = (a, on) => {
+    if (touch) { const r = a === 'bomb' ? 30 : 23; L.push([r * 2, (x, y) => { const s = on ? 0.88 : 1; c.save(); c.translate(x + r, y + 32); c.scale(s, s); c.fillStyle = a === 'bomb' ? '#ff7a2f' : 'rgba(18,28,20,.9)'; c.strokeStyle = on ? '#ffce48' : a === 'bomb' ? '#a8430f' : '#cdbf9c'; c.lineWidth = on ? 5 : 3; c.beginPath(); c.arc(0, 0, r - 2, 0, TAU); c.fill(); c.stroke(); if (a === 'bomb') { c.scale(0.8, 0.8); drawBomb(c, 0, 2, null, 0); } else { c.fillStyle = '#f3e5c0'; c.font = '800 13px "Alegreya Sans", sans-serif'; c.fillText('STOP', 0, 1); } c.restore(); }]); return; }
+    const lab = pad ? padLabel(settings.pad[a]) : keyLabel(settings.keys[0][a]); c.font = '800 17px "Alegreya Sans", sans-serif'; const w = Math.max(34, c.measureText(lab).width + 22); L.push([w, (x, y) => cap(x, y + 16, w, lab, on)]);
+  };
+  act('bomb', bomb); if (thr) act('throw', F.hold);
+  if (tfRow) { L[0][1](TF_W + 70 - L[0][0] / 2, 44); const R = L.slice(1), w = R.reduce((a, b) => a + b[0], 0) + (R.length - 1) * 8; let x = TF_W + 70 - w / 2; for (const [q, f] of R) { f(x, 150); x += q + 8; } }
+  else { const w = L.reduce((a, b) => a + b[0], 0) + (L.length - 1) * 26; let x = (TF_W - w) / 2; for (const [q, f] of L) { f(x, TF_H + 13); x += q + 26; } }
 }
 // la porte est franchie : niveau suivant, ou l'accueil
 function tutoNext() { const U = G.tu; if (U.lv < TU_LAST) tutoLevel(U.lv + 1, U.pad); else tutoEnd(); }
@@ -14874,7 +14939,7 @@ function tutoEnd() {
 // appelé par setPlayers : on quitte le tuto, quelle que soit la façon
 function tutoLeave() {
   G.tu = null; document.body.classList.remove('tuto', 'tu3'); $('#tu-skip').hidden = true;
-  $('#tu-again').hidden = true; for (const e of [$('#pad'), $('#tbomb'), $('#tstop')]) e.classList.remove('tu-on');
+  TF = null; tuFilmEl.classList.remove('on'); for (const e of [$('#pad'), $('#tbomb'), $('#tstop')]) e.classList.remove('tu-on');
 }
 const tuFoe = () => G.players[1], tuMine = () => G.bombs.filter(b => b.owner === G.players[0]);
 const tuIn = (cells, p) => cells.includes(idx(Math.round(p.x), Math.round(p.y)));
@@ -14884,13 +14949,12 @@ function tutoHint() {
   const B = tuMine(), b = B[0];
   if (U.lv === 2) {
     const spots = TU_TRIO.filter(([x, y]) => !G.bombAt[idx(x, y)]);
-    if (U.demo) return { k: '', spots, ...(U.demo.i > 3 && G.bombs.length && { cells: G.bombs.flatMap(o => blast(...bombCell(o), o.range)), safe: [idx(12, 6)], q: 1 - Math.max(0, G.bombs[0].timer) / 1.5 }) };
     if (B.length >= 3 || B.some(o => o.timer < 1.7)) return tutoCover(B, 2.4);
     return { k: 'trio', spots };
   }
   if (U.lv === 1 && me.x < TU_CRATES + 0.6) {
     if (b) return tutoCover([b], TU_FUSE);
-    if (U.moved < 1.3) return { k: 'move' };
+    if (U.moved < 1.3) return { k: 'move', way: [2, 3].map(x => idx(x, TU_Y)), spots: [[4, TU_Y]] };
     for (let y = 2; y <= 6; y++) if (G.grid[idx(TU_CRATES, y)] !== CRATE) return { k: '', way: [0, 1, 2].map(j => idx(TU_CRATES + j, j < 2 ? y : TU_Y)) };
     if ([2, 3, 4, 5, 6].some(y => G.burn[idx(TU_CRATES, y)] > 0)) return { k: '' };
     return { k: 'bomb', spots: [[4, TU_Y]] };
@@ -14939,12 +15003,10 @@ function tutoTick(dt) {
   if (!me.alive) {
     if (me.deathT > 0.75) {   // on repart tout de suite, dans la même salle
       const x = U.lv === 1 ? (me.x > TU_CRATES + 0.6 ? 6 : 2) : U.lv === 2 ? (me.x > 7 ? 8 : 2) : me.x > 3.5 ? 5 : 1; Object.assign(me, { x, y: TU_Y, face: 'right', alive: true, deathT: 0, moving: false, shield: 1.4 });
-      exitPuff(x, TU_Y, 6, '255,240,190'); njText(me, 'Oups !', '#ffe2a0', 17);
+      exitPuff(x, TU_Y, 6, '255,240,190');
     }
   } else { const d = Math.hypot(me.x - U.px, me.y - U.py); if (d < 1) U.moved += d; }
   U.px = me.x; U.py = me.y;
-  if (U.demo) { tutoDemoTick(dt); if (U.demo) { if (foe.alive) tutoDodge(dt); return; } }
-  else if (U.godT > 0 && (U.godT -= dt) <= 0) me.god = false;
   const B = tuMine();
   for (const b of B) {
     if (b.tu) continue;
@@ -14954,14 +15016,13 @@ function tutoTick(dt) {
   }
   if (U.lv === 3 && !me.throw && G.items[idx(3, TU_Y)] !== 4 && !(G.flameT[idx(3, TU_Y)] > 0)) G.items[idx(3, TU_Y)] = 4;   // le gant soufflé par une bombe revient
   if (U.lv !== 2) for (const b of B) if (b.x > (U.lv === 1 ? TU_GATE : TU_ROCK) && !b.mdx && !b.mdy) b.timer = Math.min(b.timer, 0.35);   // arrivée chez Bombot : elle saute aussitôt
-  if (foe.alive && U.lv === 2) { if (U.nb > B.length && !U.panic) { doEmote(foe, 2); U.hot = true; } tutoDodge(dt); }   // raté : il se moque
+  if (foe.alive && U.lv === 2) { if (U.nb > B.length && !U.panic) doEmote(foe, 2); tutoDodge(dt); }   // raté : il se moque
   U.nb = B.length;
   if (me.alive && !U.hi && me.x > [0, TU_CRATES + 0.8, 6, 4][U.lv]) { U.hi = true; doEmote(foe, U.lv === 3 ? 6 : 2); }
   if (!foe.alive) {
     if (!U.won) {
       U.won = true; foe.moving = false; Sfx.play('win'); const L = ['#ffd36e', '#ff8a5c', '#7fe0a0', '#8fd0ff', '#ff9fd0'];
       for (let j = 0; j < 46; j++) { const a = Math.random() * TAU, v = 90 + Math.random() * 260; addP({ kind: 'spark', x: (foe.x + 0.5) * T, y: (foe.y + 0.3) * T, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, life: 0.9, max: 0.9, size: 3.2, color: L[j % 5] }); }
-      if (U.lv === 2) { foe.emote = null; njText(foe, 'Combo !', '#ffd36e', 22); }
       if (U.lv === 3) { G.grid[idx(TU_ROCK, TU_Y)] = EMPTY; groundDirty = true; exitPuff(TU_ROCK, TU_Y, 12); Sfx.play('thud'); }   // le rocher s'effondre
     }
     if (foe.deathT > 0.75 && me.alive) {   // la porte, comme à la fin des défis
@@ -14974,14 +15035,15 @@ function tutoTick(dt) {
 // à chaque image, même pendant la sortie : la herse qui se lève, les boutons tactiles qui s'allument, la bulle
 function tutoFrame(dt) {
   const U = G.tu; if (!tuFoe().alive) { if (!U.open && U.lv === 1) Sfx.play('door'); U.open = Math.min(1, U.open + dt / 0.55); }
-  const h = U.h = tutoHint(); if (h.k !== U.k) { U.k = h.k; U.kt = 0; } else U.kt += dt;
+  const h = U.h = tutoHint(); U.k = h.k;
   if (helpPadInUse() === 2) U.pad = true;
-  const A = $('#tu-again'), on = U.lv === 2 && !!U.seen && !U.demo && !U.won, ky = U.pad ? !Object.values(settings.pad).includes(3) && padLabel(3) : tuKeyR() && keyLabel('KeyR');
-  if (A.hidden === on) A.hidden = !on; if (on && U.ky !== ky) { U.ky = ky; A.lastElementChild.textContent = ky || ''; } A.classList.toggle('tu-on', !!U.hot);   // il l'a raté : le bouton s'allume
-  if (on && U.pad && ky) { let y = false; try { y = [...navigator.getGamepads()].some(g => g && g.buttons[3] && g.buttons[3].pressed); } catch (e) {} if (y && !U.y3) tutoDemo(); U.y3 = y; }
+  if (!G.exit && tuFoe().alive) {   // le film de ce qu'il y a à faire ici
+    const id = U.lv === 2 ? 'combo' : U.lv === 3 ? 'gant' : G.players[0].x < TU_CRATES + 0.6 ? 'caisses' : 'herse';
+    if (!TF || TF.id !== id) tfNew(id); tfTick(dt);
+  }
   $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2' || U.k === 'trio'); $('#tstop').classList.toggle('tu-on', U.k === 'throw');
 }
-window.addEventListener('keydown', e => { if (!G.tu) return; G.tu.pad = false; if (e.code === 'KeyR' && !e.repeat && tuKeyR() && !$('#tu-again').hidden) tutoDemo(); });   // il prend le clavier : la bulle suit
+window.addEventListener('keydown', () => { if (G.tu) G.tu.pad = false; });   // il prend le clavier : le film montre ses touches
 function drawTutoGround(c, t) {
   const h = G.tu.h; if (!h) return;
   if (h.cells) for (const k of h.cells) if (G.grid[k] === EMPTY) fxTile(c, k, FX_RED, clamp(h.q, 0.01, 1), t, 0.85);
@@ -15012,37 +15074,10 @@ function drawTutoArc(c, [x0, x1], t) {
   }
   c.restore();
 }
-const TU_TXT = { move: 'Déplace-toi', bomb: 'Pose une bombe', hide: 'Mets-toi à l\'abri !', bomb2: 'Pose une bombe ici', back: 'Recule', push: 'Fonce dans la bombe !', trio: '3 bombes : coince-le !', glove: 'Prends le gant', throw: 'Maintiens, et fonce dans la bombe' };
 function drawTutoTop(c, t) {
-  const U = G.tu, me = G.players[0]; if (U.lv === 1) drawTutoGate(c);
+  const U = G.tu; if (U.lv === 1) drawTutoGate(c);
   if (U.h && U.h.arc) drawTutoArc(c, U.h.arc, t);
-  if (!U.k || !U.h || !me.alive || U.kt < 0.05) return;
-  const touch = document.body.classList.contains('touch') && !document.body.classList.contains('haspad'), pad = U.pad && !touch;
-  const caps = [], act = { bomb: 'bomb', bomb2: 'bomb', trio: 'bomb', throw: 'throw' }[U.k];   // touches à dessiner : [libellé, colonne, ligne]
-  if (!touch && U.k === 'move' && !pad) for (const [a, x, y] of [['up', 1, 0], ['left', 0, 1], ['down', 1, 1], ['right', 2, 1]]) caps.push([keyLabel(settings.keys[0][a]), x, y]);
-  if (!touch && act) caps.push([pad ? padLabel(settings.pad[act]) : keyLabel(settings.keys[0][act]), 0, 0]);
-  const txt = touch && U.k === 'move' ? 'Glisse ton pouce à gauche' : touch && U.k === 'throw' ? 'Maintiens Stop, et fonce dans la bombe' : U.k === 'trio' && tuMine().length ? `Encore ${3 - tuMine().length} !` : TU_TXT[U.k];
-  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '800 15px "Alegreya Sans", sans-serif'; const one = caps.length === 1, cw = one ? Math.max(28, c.measureText(caps[0][0]).width + 18) : 26, ch = 24, kw = !caps.length ? 0 : one ? cw : 3 * cw + 6, kh = one || !caps.length ? ch : 2 * ch + 4;
-  const stick = pad && U.k === 'move' ? 30 : 0;
-  let fs = 18; c.font = `${fs}px "Bagel Fat One", sans-serif`; while (fs > 13 && c.measureText(txt).width + kw + 48 > W) { fs--; c.font = `${fs}px "Bagel Fat One", sans-serif`; }
-  const tw = c.measureText(txt).width, gap = kw || stick ? 10 : 0, w = kw + stick + gap + tw + 26, h = Math.max(kh, 22) + 14;
-  const pop = Math.min(1, U.kt / 0.16), s = 0.7 + 0.3 * (1 - (1 - pop) ** 2) + 0.06 * Math.sin(Math.PI * pop);
-  const x = clamp((me.x + 0.5) * T, G.cam.x + w / 2 + 6, G.cam.x + W - w / 2 - 6), up = U.lv === 2 || !!U.h.arc,   // sur le mur du haut, quand elle cacherait le coin de Bombot ou le vol de la bombe
-    y = Math.max(G.cam.y + h / 2 + 6, (up ? T * 1.2 : (me.y + 0.5) * T - 58 - h / 2) + Math.sin(t * 3.4) * 2);
-  c.translate(x, y); c.scale(s, s); c.globalAlpha = pop;
-  c.fillStyle = 'rgba(18,12,24,.88)'; rr(c, -w / 2, -h / 2, w, h, 13); c.fill(); c.strokeStyle = `rgb(${U.k === 'hide' || U.k === 'back' ? TU_SAFE : TU_GOLD})`; c.lineWidth = 2; c.stroke();
-  const px = (me.x + 0.5) * T - x; if (!up && Math.abs(px) < w / 2 - 16) { c.fillStyle = 'rgba(18,12,24,.88)'; c.beginPath(); c.moveTo(px - 8, h / 2); c.lineTo(px, h / 2 + 9); c.lineTo(px + 8, h / 2); c.closePath(); c.fill(); }
-  const kx = -w / 2 + 13, dn = U.k === 'throw' || Math.sin(t * 7) > 0.2 ? 2.5 : 0;   // la touche s'enfonce en rythme (ou reste enfoncée : à maintenir)
-  c.font = '800 15px "Alegreya Sans", sans-serif';
-  for (const [lab, i, j] of caps) {
-    const X = kx + i * (cw + 3), Y = -kh / 2 + j * (ch + 4), d = one ? dn : (Math.floor(t * 2.4) % 4 === (i === 2 ? 0 : i === 0 ? 2 : j ? 1 : 3) ? 2.5 : 0);
-    c.fillStyle = '#8f7344'; rr(c, X, Y + 2, cw, ch, 6); c.fill(); c.fillStyle = d ? '#ffe08a' : '#f3e5c0'; rr(c, X, Y - 1 + d, cw, ch - 1, 6); c.fill();
-    c.fillStyle = '#2a1508'; c.fillText(lab, X + cw / 2, Y + ch / 2 - 1 + d);
-  }
-  if (stick) { c.strokeStyle = '#f3e5c0'; c.lineWidth = 2.5; c.beginPath(); c.arc(kx + 14, 0, 13, 0, TAU); c.stroke(); c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(kx + 14 + Math.cos(t * 2.6) * 5, Math.sin(t * 2.6) * 5, 7, 0, TAU); c.fill(); }
-  c.font = `${fs}px "Bagel Fat One", sans-serif`; c.fillStyle = '#fff6dc'; c.fillText(txt, kx + kw + stick + gap + tw / 2, 1);
-  c.restore();
+  drawTutoFilm(t);
 }
 // l'image s'ouvre en rond sur le perso (il peut déjà bouger)
 function drawTutoIris(c) { const U = G.tu, p = G.players[0]; if (U.t < 0.55 && !G.exit) drawIris(c, (p.x + 0.5) * T - G.cam.x, (p.y + 0.5) * T - G.cam.y, U.t / 0.55); }
@@ -19009,7 +19044,7 @@ function drawExitHud(c, t) {
     // la sortie est hors de l'écran : une flèche au bord
     if (E.x >= 0 && CAM_ON()) { const vx = (E.x + 0.5) * T - G.cam.x, vy = (E.y + 0.5) * T - G.cam.y; if (vx < 4 || vx > W - 4 || vy < 4 || vy > H - 4) { const ax = clamp(vx, 30, W - 30), ay = clamp(vy, 30, H - 30); c.save(); c.translate(ax, ay); c.rotate(Math.atan2(vy - ay, vx - ax)); c.translate(-Math.abs(Math.sin(t * 4)) * 8, 0); c.lineJoin = 'round'; c.strokeStyle = '#2a1508'; c.fillStyle = '#ffe28a'; c.lineWidth = 6; c.beginPath(); c.moveTo(16, 0); c.lineTo(-10, -15); c.lineTo(-4, 0); c.lineTo(-10, 15); c.closePath(); c.stroke(); c.fill(); c.restore(); } }
     const a = E.idle > 7 ? Math.min(1, (E.idle - 7) * 3) : E.t < 4 ? Math.min(1, (E.t - 0.3) * 4, (4 - E.t) * 3) : 0;
-    if (a > 0 && !E.tw) drawBannerSmall(c, EXIT_TXT[E.look], '', '#ffe2a0', a, E.dir === 'down');   // tour : sans texte
+    if (a > 0 && !E.tw && !E.tu) drawBannerSmall(c, EXIT_TXT[E.look], '', '#ffe2a0', a, E.dir === 'down');   // tour : sans texte
     return;
   }
   const w = E.k === 'ride' ? 0.65 : E.k === 'fall' ? 0.25 : 0, r = E.step === 'go' ? clamp(1 - (E.goT - w) / EXIT_FADE, 0, 1) : 0;
@@ -20210,7 +20245,6 @@ $('#ranks-close').addEventListener('click', closeRanks);
 $('#help-close').addEventListener('click', closeHelp);
 $('#help-tuto').addEventListener('click', tutoAsk);
 $('#tu-skip').addEventListener('click', tutoEnd);
-$('#tu-again').addEventListener('click', () => { blurActive(); tutoDemo(); });
 $('#btn-create').addEventListener('click', createLobby);
 function menuSearch() { if (NET.role) leaveOnline(); searchGame(); }
 function menuSearchExp() { if (NET.role) leaveOnline(); searchGame(0, true); }
@@ -21975,7 +22009,15 @@ function resize() {
   document.body.classList.toggle('tland', land); document.body.classList.toggle('tport', touch && !land && window.innerHeight > window.innerWidth);
   document.body.classList.toggle('tover', over); document.body.classList.toggle('tzoom', zoom);
   document.documentElement.style.setProperty('--side-w', sideW + 'px');
-  const pad = over ? 0 : 14, aw = Math.min(stage.clientWidth - pad, side ? window.innerWidth - 2 * 245 : land && !over ? window.innerWidth - 2 * sideW : 1e9), ah = stage.clientHeight - pad;
+  let tfR = 0, tfT = 0;   // tuto : la place du film, à droite de l'arène (au-dessus sur un écran en hauteur)
+  if (tu) {
+    const iw = window.innerWidth, ih = window.innerHeight; tfRow = iw < ih; document.body.classList.toggle('tfrow', tfRow); const [fw, fh] = tfSize();
+    const w = Math.round(tfRow ? Math.min(iw - 112, clamp(ih * 0.17, 90, 170) * fw / fh) : touch ? clamp(iw * 0.225, 140, 230) : clamp(iw * 0.25, 220, 400)), d = Math.max(2, window.devicePixelRatio || 1);
+    tuFilmEl.style.width = w + 'px'; tuFilmEl.style.height = Math.round(w * fh / fw) + 'px'; tuFilmEl.width = Math.round((w - 6) * d); tuFilmEl.height = Math.round((w - 6) * fh / fw * d);
+    if (tfRow) tfT = Math.round(w * fh / fw) + 14; else tfR = w + (touch ? 12 : 22);
+    document.documentElement.style.setProperty('--tf-r', tfR + 'px'); document.documentElement.style.setProperty('--tf-t', tfT + 'px');
+  }
+  const pad = over ? 0 : 14, aw = Math.min(stage.clientWidth - tfR - pad, side ? window.innerWidth - 2 * 245 : land && !over ? window.innerWidth - 2 * sideW : 1e9), ah = stage.clientHeight - tfT - pad;
   // nombre de cases visibles : des cases d'environ 42 px, sans dépasser la carte
   let vc = VCOLS, vr = VROWS;
   if (zoom && aw > 50 && ah > 50) {
@@ -21984,7 +22026,7 @@ function resize() {
     else { vc = clamp(Math.round(aw / TILE), 7, VCOLS); vr = Math.floor(ah / (aw / vc)); }
     vc = clamp(vc, 7, Math.min(COLS, 21)); vr = clamp(vr, 7, Math.min(ROWS, 17));
   }
-  if (tu && !touch) { vc = COLS; vr = ROWS; }
+  if (tu && !(touch && tfRow)) { vc = COLS; vr = ROWS; }
   if (W !== vc * T || H !== vr * T) { W = vc * T; H = vr * T; G.camSnap = true; }
   const s = Math.max(0.25, Math.min(aw / W, ah / H, tu ? 1.9 : 99));
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
