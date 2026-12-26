@@ -2366,8 +2366,10 @@ const CAMP = [
   { name: 'Cocorik', desc: 'Cocorik, le coq de feu, garde le chemin du nid ! Il lance des plumes de feu, fond sur toi en piqué et fait pleuvoir des braises. Souffle-le huit fois, et pousse-lui tes bombes dessus : double dégât !',
     foe: CHARS.findIndex(ch => ch.key === 'cocorico'), npc: 'Cocorik', boss: true, coq: true, hp: 8, allies: 0, wins: 1, crates: 0.4, time: 240 },
   // défi 6 (2026-12-24) : le lac gelé, contre 2 ordis ; tout glisse, les bombes poussées filent
-  { name: 'Le lac gelé', desc: 'Sur la glace, tout glisse : toi, Grizzo, Fenko… et surtout les bombes ! Pousse-les : elles filent jusqu\'au prochain obstacle, et une bombe qui en percute une autre lui passe son élan. Freine à temps !',
-    foe: ICE_SKIN, dname: 'Le lac gelé', ice: true, vsBots: true, lv: 3, lvx: { kick: 3, predict: 1, ekick: 0.6, aggro: 1, chase: 1, react: 0.28 }, bots: 2, botSkins: ['ours', 'renard'], wins: 2, crates: 0.4, boosts: { bombs: 2, range: 2, speed: 0 }, time: 150 },
+  { name: 'Le lac gelé', desc: 'Karato, bon perdant, vient t\'aider contre Grizzo et Fenko ! Sur la glace, tout glisse… et surtout les bombes : pousse-les, elles filent jusqu\'au prochain obstacle, et une bombe qui en percute une autre lui passe son élan. Si Karato est soufflé, marche vite sur sa petite tombe pour le relever !',
+    foe: ICE_SKIN, ice: true, team: true, ally: CHARS.findIndex(ch => ch.key === 'karateka'), foes: ['ours', 'renard'].map(k => CHARS.findIndex(ch => ch.key === k)), foesTxt: 'Grizzo et Fenko', tomb: 4,   // 2 contre 2 depuis le 2026-12-26 (« le défi est dur ») ; avant : seul contre les deux
+    lv: 2, lvx: { kick: 3, predict: 1, ekick: 0.4, aggro: 0.75, chase: 0.7, react: 0.34 }, allyLv: 6, allyLvx: { kick: 3 }, wins: 2, crates: 0.4, boosts: { bombs: 2, range: 2, speed: 0 }, time: 150,
+    spawns: { 0: [1, 1, 'right'], 2: [3, 1, 'down'], 1: [13, 11, 'left'], 3: [11, 11, 'up'] }, clear: [[1, 1, 5, 3], [9, 9, 13, 11]] },
   // défi 7 (2026-12-22) : Pimpona, la pompière (remplace « Au feu ! », les chatons à sauver, jugé mauvais par le joueur le jour même)
   { name: 'Pimpona', desc: 'Pimpona, la pompière, n\'aime pas qu\'on joue avec le feu ! Son jet d\'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.',
     foe: CHARS.findIndex(ch => ch.key === 'pompiere'), lv: 4, ninja: true, duelist: 'pompier', wins: 1, crates: 0.35, time: 240 },
@@ -5626,14 +5628,16 @@ function drawBzBar(c, t) {
   c.restore();
 }
 
-/* ---------- Campagne 1, défi 6 : le lac gelé (2026-12-24, idée choisie par le joueur). Un combat normal contre 2 ordis, mais sur la glace :
+/* ---------- Campagne 1, défi 6 : le lac gelé (2026-12-24, idée choisie par le joueur). Un combat normal, mais sur la glace
+   (2 contre 2 depuis le 2026-12-26 : toi et Karato contre Grizzo et Fenko ; mêmes tombes et mêmes règles que « Deux contre deux ») :
    - toi : tu prends de l'élan (ICE_ACC), tu continues à glisser quand tu lâches (ICE_FRIC), tu freines en appuyant à l'opposé ;
    - les ordis : ils glissent souvent d'une case de trop quand ils s'arrêtent, parfois du mauvais côté (ICE_SLIP) ;
    - une bombe poussée file à ICE_KICK cases/s jusqu'au prochain obstacle ; si c'est une autre bombe, elle lui passe son élan. ---------- */
 const ICE_KICK = 8, ICE_MAX = 1.12, ICE_ACC = 9, ICE_FRIC = 7.5, ICE_BRAKE = 14, ICE_START = 1.8, ICE_SLIP = 0.12;
 const OPPD = { up: 'down', down: 'up', left: 'right', right: 'left' };
 function campBoosts() { const bo = G.camp && G.camp.boosts; if (bo) for (const p of G.players) { p.maxBombs = bo.bombs; p.range = bo.range; p.speedLv = bo.speed; p.kick = true; } }
-function iceInit() { campBoosts(); for (const p of G.players) p.ice = { d: null, v: 0, gl: 0, lx: p.x, ly: p.y }; return { tr: [], snow: Array.from({ length: 26 }, () => [Math.random(), Math.random(), 0.6 + Math.random() * 0.8]) }; }
+function iceInit() { campBoosts(); return iceState(); }
+function iceState() { for (const p of G.players) p.ice = { d: null, v: 0, gl: 0, lx: p.x, ly: p.y }; return { tr: [], snow: Array.from({ length: 26 }, () => [Math.random(), Math.random(), 0.6 + Math.random() * 0.8]) }; }
 function iceHuman(p, dt) {
   const I = p.ice, st = p.dirStack, max = speedOf(p) * ICE_MAX, go = (d, v) => tryMove(p, DIRV[d][0], DIRV[d][1], v * dt) > 1e-5;
   p.moving = false;
@@ -15304,7 +15308,7 @@ function tombTick(dt) {
   }
 }
 function teamKickTick(dt) {
-  // l'allié (Chevalo) pousse vers les adversaires les bombes alignées avec eux
+  // l'allié (Chevalo, Karato) pousse vers les adversaires les bombes alignées avec eux
   for (const p of G.players) {
     if (!p.alive || !p.ai || p.team !== 0 || !(p.ai.lv.kick >= 1)) continue;
     p.kickCd = (p.kickCd || 0) - dt; if (p.kickCd > 0) continue;
@@ -17947,9 +17951,10 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
   }
   if (c.team) {
     // 2 contre 2 : toi (0) et ton allié (2) en haut, les adversaires (1 et 3) en bas
-    const al = seats[0] ? seatFriend(seats[0], 2) : makePlayer(2, AI_LV[c.lv], CHARS[c.ally].name); if (!seats[0]) al.skin = c.ally;
-    const e1 = makePlayer(1, AI_LV[c.lv], skinName(c.foes[0])); e1.skin = c.foes[0];
-    const e2 = makePlayer(3, AI_LV[c.lv], skinName(c.foes[1])); e2.skin = c.foes[1];
+    const lvOf = l => (c.lvx ? { ...AI_LV[l], ...c.lvx } : AI_LV[l]);   // l'allié peut être plus fort que les adversaires (allyLv, allyLvx)
+    const al = seats[0] ? seatFriend(seats[0], 2) : makePlayer(2, { ...AI_LV[c.allyLv ?? c.lv], ...(c.allyLvx || {}) }, CHARS[c.ally].name); if (!seats[0]) al.skin = c.ally;
+    const e1 = makePlayer(1, lvOf(c.lv), skinName(c.foes[0])); e1.skin = c.foes[0];
+    const e2 = makePlayer(3, lvOf(c.lv), skinName(c.foes[1])); e2.skin = c.foes[1];
     me.team = 0; al.team = 0; e1.team = 1; e2.team = 1;
     setPlayers([me, e1, al, e2]); campNetStart(); G.pointsMode = false; G.round = 1; G.winsNeeded = c.wins;
     newRound(); setupHud();
@@ -18256,7 +18261,7 @@ function campResText(c, won) {
     : c.climb ? (won ? `Tu as atteint l'antre de Brasimir en ${Math.floor((c.time - G.time) / 60)} min ${String(Math.round((c.time - G.time) % 60)).padStart(2, '0')} !` : `Tu es monté à ${Math.round(ascProg(G.asc ? G.asc.best : ROWS) * 100)} % de la falaise · ${G.asc && G.asc.why === 'lava' ? 'rattrapé par les braises' : G.asc && G.asc.why === 'time' ? 'temps écoulé' : 'soufflé'}.`)
     : c.demon ? (won ? `${c.dname} est vaincu ! La campagne 2 est terminée !` : G.time <= 0 ? `Temps écoulé : ${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.` : `${c.dname} avait encore ${G.dk ? G.dk.hp : '?'} PV sur ${c.hp}.`)
     : c.escort ? (won ? `Papino est arrivé à son refuge${G.esc ? ` avec ${G.esc.hp} cœur${G.esc.hp > 1 ? 's' : ''}` : ''} !` : `Papino a fait ${G.esc ? Math.round(clamp((G.esc.best - 1) / (COLS - 4), 0, 1) * 100) : 0} % du chemin · ${G.esc && G.esc.why === 'papy' ? 'il est tombé' : G.esc && G.esc.why === 'time' ? 'trop tard' : 'tu as été soufflé'}.`)
-    : c.ice ? (won ? `Tu es le roi de la glace, ${G.scores[0]} manches à ${G.scores[1]} !` : `Grizzo et Fenko l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
+    : c.ice ? (won ? `Ton équipe règne sur la glace, ${G.scores[0]} manches à ${G.scores[1]} !` : `Grizzo et Fenko l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.mine ? (won ? `Tu es le maître de la mine, ${G.scores[0]} manches à ${G.scores[1]} !` : `Minéro et Goblik l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.bridge ? (won ? `Tu es le dernier sur le pont, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
     : c.curse ? (won ? `Tu as survécu à la bombe maudite, ${G.scores[0]} manches à ${G.scores[1]} !` : `Les ordis l'emportent, ${G.scores[1]} manches à ${G.scores[0]}.`)
@@ -20997,6 +21002,7 @@ function decodeSnap(s) {
     if (Array.isArray(s.kl)) p.kills = num(s.kl[i]) | 0;
     if (Array.isArray(s.kb)) p.killedBy = num(s.kb[i]) | 0;
   });
+  if (cp && campFlag('ice')) { if (newRound || !G.ice || G.players.some(p => !p.ice)) { G.ice = iceState(); KICK_SPEED = ICE_KICK; } } else if (G.ice) { G.ice = null; KICK_SPEED = KICK_BASE; }   // lac gelé, joué chez un ami : ça glisse aussi
   NET.kinds = kinds;
   G.phase = PH[s.ph] || 'play'; G.phaseT = num(s.pt) / 100; G.time = num(s.tm) / 10; G.sudden = !!s.sd; G.suddenFlash = num(s.sf) / 100;
   G.round = num(s.rd) | 0; G.scores = G.players.map((_, i) => num(s.sc && s.sc[i]) | 0); G.lastWinner = num(s.lw) | 0;
