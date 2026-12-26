@@ -1370,6 +1370,138 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 .lang-btn{font:800 12px/1 var(--font-body);letter-spacing:.06em}
 .home-snd .ibtn svg{width:18px;height:18px}
 .home-snd{margin-left:auto}
+/* ---------- Accueil n° 2 « Ton perso en vedette » (2026-12-26) : à côté de l'accueil d'origine, on passe de l'un à l'autre avec #home-swap ---------- */
+#home2{display:none}
+body.h2on #home2{display:contents}
+body.h2on .home{display:none}
+body.h2on #menu{padding:0;overflow:hidden;background:#0f1d16 url(assets/accueil-fond.webp) center/cover;backdrop-filter:none;-webkit-backdrop-filter:none}
+#home2 i[data-h2]{display:contents;font-style:normal}
+.h2{--u:min(calc(100vw / 1366),calc(100vh / 768));position:relative;width:min(100%,calc(1480 * var(--u)));height:100%;margin:0 auto;padding:calc(18 * var(--u)) calc(30 * var(--u)) calc(32 * var(--u));display:grid;gap:calc(14 * var(--u)) calc(24 * var(--u));grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) calc(470 * var(--u));grid-template-areas:"top top" "hero side" "go side"}
+.h2::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,rgba(70,160,110,.42),transparent);left:-6%;right:32%;top:4%;bottom:-4%;pointer-events:none}
+.h2-top{grid-area:top;position:relative;z-index:3;display:flex;align-items:center;gap:calc(10 * var(--u))}
+.h2-logo{width:calc(128 * var(--u));height:auto;margin-right:calc(10 * var(--u))}
+.h2-top>*{flex:none}.h2-top>.h2-sp{flex:1 1 0}#home2 #h2-me{flex:0 1 auto;min-width:0}#home2 .elo-badge{white-space:nowrap}
+.h2-nav{display:flex;gap:calc(10 * var(--u))}
+#home2 .h2p,#home2 .h2-nav button,#home2 .h2-side button{display:inline-flex;align-items:center;gap:calc(8 * var(--u));height:calc(46 * var(--u));margin:0;padding:0 calc(17 * var(--u));border:0!important;border-radius:99px;background:rgba(8,15,11,.66)!important;color:var(--parchment)!important;font:800 calc(17 * var(--u))/1 var(--font-body);white-space:nowrap;cursor:pointer}
+#home2 .h2p:hover,#home2 .h2-nav button:hover,#home2 .h2-side button:hover{background:rgba(58,82,66,.86)!important}
+#home2 .shop-pill b{padding:0;border:0;color:inherit;letter-spacing:0}#home2 .shop-pill span{color:#ffe08a}
+#h2-me{padding-left:calc(6 * var(--u))!important;height:calc(52 * var(--u))!important;font-size:calc(19 * var(--u))!important}
+#h2-me canvas{width:calc(42 * var(--u));height:calc(42 * var(--u));border-radius:50%}
+#h2-me span{max-width:calc(170 * var(--u));min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2}#h2-me b{color:var(--gold)}
+#home-swap{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:8px;border:1.5px dashed rgba(255,207,90,.7);background:rgba(255,207,90,.1);color:#ffe7a8;font:800 13.5px/1 var(--font-body);white-space:nowrap;cursor:pointer}
+#home-swap svg{width:16px;height:16px}#home-swap:hover{background:rgba(255,207,90,.22)}
+#home2 #home-swap{height:calc(46 * var(--u));border-radius:99px;font-size:calc(15 * var(--u));padding:0 calc(15 * var(--u))}
+#h2-gear{width:calc(46 * var(--u));padding:0!important;justify-content:center}#h2-gear svg{width:calc(22 * var(--u));height:calc(22 * var(--u))}
+.h2-hero{grid-area:hero;position:relative;min-height:0}
+#h2-cv{position:absolute;left:0;top:-14%;width:100%;height:120%;cursor:pointer;touch-action:pan-y}
+#home2 .h2-ar{position:absolute;top:50%;margin-top:calc(-32 * var(--u));width:calc(64 * var(--u));height:calc(64 * var(--u));padding:0;justify-content:center}
+.h2-ar svg{width:calc(24 * var(--u));height:calc(24 * var(--u))}
+#h2-prev{left:calc(50% - 310 * var(--u))}#h2-next{right:calc(50% - 310 * var(--u))}
+.h2-side{position:absolute;left:0;top:calc(10 * var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(12 * var(--u))}
+#home2 .h2-side button{height:calc(50 * var(--u))}
+#home2 .h2-side .scroll-btn{color:#ffe7a8!important}#home2 .scroll-btn{gap:.3em}
+.h2-go{grid-area:go;position:relative;display:grid;grid-template-columns:1fr calc(436 * var(--u)) 1fr;align-items:end}
+.h2-name{min-width:0;align-self:center;padding-right:calc(14 * var(--u))}
+.h2-name h3{margin:0;font:400 calc(44 * var(--u))/1 var(--font-display);color:#fff6dc;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.h2-name p{text-shadow:0 1px 4px #000;margin:calc(11 * var(--u)) 0 0;display:flex;align-items:center;gap:calc(10 * var(--u));font:800 calc(18 * var(--u))/1 var(--font-body);color:var(--gold);white-space:nowrap}
+.h2-name i{flex:0 1 calc(108 * var(--u));min-width:0;height:calc(9 * var(--u));border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden}.h2-name i b{display:block;height:100%;background:var(--ember);border-radius:9px}
+#h2-hint,#home2 .pick-hint{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);margin:0;padding:9px 16px;border-radius:99px;background:rgba(6,11,8,.9);font:800 15px/1.2 var(--font-body);color:var(--parchment);text-align:center;width:max-content;max-width:92%;z-index:4}
+#h2-hint:empty{display:none}#h2-hint b{color:var(--gold)}
+.h2-play{position:relative}
+#home2 .mbtn{position:relative;width:100%;height:100%;min-height:0;margin:0;display:block;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:#fff6dc;transform:none}
+#home2 .mbtn b{font-size:inherit;text-shadow:0 3px 0 rgba(0,0,0,.32),0 5px 18px rgba(0,0,0,.45)}
+#home2 .h2-play .mbtn{height:calc(112 * var(--u));border-radius:calc(30 * var(--u));text-align:center;font-size:calc(58 * var(--u));background:var(--ember);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 calc(9 * var(--u)) 0 #a3410f,0 18px 34px rgba(0,0,0,.45);transition:transform .1s,filter .15s}
+#home2 .h2-play .mbtn:focus-visible{outline:none}body.pad-nav #home2 .h2-play .mbtn:focus{outline:3px solid #fff6dc;outline-offset:3px}
+#home2 .h2-play .mbtn:hover{filter:brightness(1.07)}#home2 .h2-play .mbtn:active{transform:translateY(calc(5 * var(--u)))}
+#h2-elo{position:absolute;right:calc(24 * var(--u));top:50%;transform:translateY(-50%);font:800 calc(20 * var(--u))/1 var(--font-body);color:#3a1703;pointer-events:none}
+.h2-modes{grid-area:side;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.5fr) minmax(0,1.05fr) calc(78 * var(--u)) calc(78 * var(--u));gap:calc(14 * var(--u))}
+.h2c{position:relative;min-width:0;overflow:hidden;border-radius:calc(22 * var(--u));background:#33424f;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s,filter .15s}
+.h2c:hover{transform:translateY(-3px);filter:brightness(1.1)}
+.h2c::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid rgba(255,255,255,.2);pointer-events:none}
+.h2c img{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:none;pointer-events:none}
+.h2c.camp,.h2c.br{grid-column:1/-1}
+.h2c.camp{background:linear-gradient(150deg,#3a1550,#8c2433 60%,#e0641c);font-size:calc(50 * var(--u))}.h2c.br{background:linear-gradient(180deg,rgba(20,62,28,.88),rgba(20,62,28,.2)),url(assets/accueil-arene.webp) center/cover;font-size:calc(36 * var(--u))}
+.h2c.br img{height:82%}
+#home2 .h2c.camp .mbtn b,#home2 .h2c.br .mbtn b{position:absolute;left:calc(24 * var(--u));top:calc(22 * var(--u));z-index:1}
+#home2 .mbtn.camp .ci,#home2 #camp-sub{display:none}
+#h2-camp{position:absolute;left:calc(26 * var(--u));top:calc(84 * var(--u));font:800 calc(20 * var(--u))/1 var(--font-body);color:#ffd9a0;pointer-events:none}
+.h2c.sm{border-radius:calc(18 * var(--u));font-size:calc(23 * var(--u))}.h2c.sv{background:#17505a}.h2c.bo{background:#6b4a12}.h2c.tr{background:#2f5a37}
+#home2 .h2c.sm .mbtn{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(4 * var(--u));padding:0 calc(20 * var(--u))}
+#home2 .h2c.sm .mbtn span{font:700 calc(12.5 * var(--u))/1 var(--font-body);color:rgba(243,229,192,.72)}
+body.h2on .h2 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}.h2c:focus-within{overflow:visible}#home2 .h2c .mbtn{border-radius:inherit}
+/* réglages et groupe : petites fenêtres sous leur bouton */
+.h2-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:6;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;padding:16px;border-radius:20px;background:#15251c;border:1px solid rgba(243,229,192,.2);box-shadow:0 18px 50px rgba(0,0,0,.6);display:flex;flex-wrap:wrap;gap:9px}
+.h2-pop[hidden]{display:none}
+.h2-pop .ghost.tiny{flex:1 1 auto;justify-content:center;border-width:1.5px;margin:0}
+.h2-pop .ibtn{flex:1;height:42px;border-radius:10px;width:auto}.h2-pop .ibtn svg{width:19px;height:19px}
+.h2-pop .nick{margin:0;width:100%;gap:7px 10px}.h2-pop .nick label{flex-basis:100%}.h2-pop .prof-btn{display:none}.h2-pop .nick-in{flex:1;min-width:0;width:auto}
+/* la collection prend la place des modes */
+#h2-coll{grid-area:side;min-height:0;display:none}
+body.h2coll .h2{grid-template-columns:minmax(0,1fr) calc(560 * var(--u))}
+body.h2coll .h2-modes,body.h2coll .h2-side{display:none}
+body.h2coll .h2-go{grid-template-columns:calc(196 * var(--u)) calc(436 * var(--u)) 1fr}
+body.h2coll #h2-coll{display:block}
+#h2-coll #collection{position:static;height:100%;padding:0;overflow:visible;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:auto}
+#h2-coll .collbox{position:static;width:100%;max-width:none;height:100%;margin:0;padding:0;display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:calc(12 * var(--u));background:none;border:0;box-shadow:none;animation:none;transform:none}
+#h2-coll .kicker,#h2-coll h2,#h2-coll #coll-shop,#h2-coll #coll-cv,#h2-coll #coll-name,#h2-coll .coll-info,#h2-coll .coll-frame,#h2-coll .coll-xp,#h2-coll .cta kbd{display:none}
+#h2-coll .row{grid-area:1/1;position:static;margin:0;padding:0;background:none}
+#h2-coll .cta{height:42px;padding:0 18px;border-radius:99px;background:rgba(8,15,11,.66);color:var(--parchment);font:800 16px/1 var(--font-body);box-shadow:none}
+#h2-coll .coll-tabs{grid-area:1/2;margin:0;justify-content:flex-end;align-items:center;flex-wrap:nowrap}#h2-coll .coll-tabs button{height:42px;padding:0 15px;font-size:15px;white-space:nowrap}
+#h2-coll .coll-main{grid-area:2/1/3/3;display:block;min-height:0;height:100%}
+#h2-coll .coll-grid{height:100%;max-height:none;align-content:start;grid-auto-rows:max-content;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(12 * var(--u));padding:5px;scrollbar-width:thin;scrollbar-color:#4b6b58 transparent}
+#h2-coll .coll-grid canvas{width:auto;height:auto;flex:1 1 0;min-height:0;max-width:100%;object-fit:contain}#h2-coll .coll-grid button{aspect-ratio:.9;font-size:max(12px,calc(16 * var(--u)));padding-bottom:7px}
+#h2-coll .coll-prev{display:contents}
+#h2-coll .coll-aura,#h2-coll .coll-var{position:absolute;z-index:2;top:calc(120 * var(--u));width:auto;margin:0;padding:0;display:flex;flex-direction:column;flex-wrap:nowrap;gap:calc(9 * var(--u));background:none;border:0}
+#h2-coll .coll-aura{left:calc(30 * var(--u));gap:calc(4 * var(--u))}#h2-coll .coll-var{left:calc(84 * var(--u))}
+#h2-coll .coll-aura[hidden],#h2-coll .coll-var[hidden]{display:none}#h2-coll .coll-aura[hidden]+.coll-var{left:calc(30 * var(--u))}
+#h2-coll .coll-aura button,#h2-coll .coll-var button{width:calc(40 * var(--u));height:calc(40 * var(--u));padding:0;display:grid;place-items:center;border:0;background:none;font-size:0;border-radius:50%}
+#h2-coll .coll-aura button i,#h2-coll .coll-var button i{width:calc(32 * var(--u));height:calc(32 * var(--u));border-radius:50%;border:3px solid rgba(0,0,0,.35);box-shadow:none;background:var(--sw)}#h2-coll .coll-var button i{border-radius:30%}
+#h2-coll .coll-aura [aria-checked=true] i,#h2-coll .coll-var [aria-checked=true] i{box-shadow:0 0 0 3px #fff6dc}
+/* téléphone debout */
+@media (max-aspect-ratio:4/5){
+.h2{--u:min(calc(100vw / 390),1.7px);width:100%;padding:calc(10px + env(safe-area-inset-top)) calc(14 * var(--u)) calc(66px + env(safe-area-inset-bottom));gap:calc(11 * var(--u));grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"top" "hero" "go" "side"}
+.h2::before{left:-10%;right:-10%;top:0;bottom:44%}
+.h2-logo,#home2 #home-swap span{display:none}#home2 #home-swap{width:46px;padding:0;justify-content:center}
+.h2-top{gap:8px}#h2-me span{max-width:calc(96 * var(--u))}#home2 .elo-badge .rk-txt{display:none}
+.h2-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;height:calc(58px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);gap:4px;background:rgba(9,15,11,.95)}
+#home2 .h2-nav button{flex:1;height:48px;padding:0 4px;gap:4px;justify-content:center;border-radius:12px;background:none!important;font-size:14.5px}
+#home2 .h2-ar{width:46px;height:46px;margin-top:-23px}#h2-prev{left:0}#h2-next{right:0}.h2-ar svg{width:20px;height:20px}body.h2coll #home2 .h2-ar{display:none}
+.h2-go{display:block}.h2-name{position:absolute;left:4px;bottom:calc(100% + 10px)}
+.h2-name h3{font-size:calc(27 * var(--u))}.h2-name p{margin-top:6px;font-size:15px}.h2-name i{flex:none;width:58px;height:7px}
+.h2-side{right:0;top:0;flex-flow:row wrap;justify-content:space-between;gap:7px;pointer-events:none}#home2 .h2-side button{pointer-events:auto;height:36px;padding:0 13px;font-size:14px}#home2 .h2-side .scroll-btn{font-size:0}#home2 .scroll-btn b{font-size:14px}#home2 .scroll-btn::before{content:"📜";font-size:15px}
+#home2 .h2-play .mbtn{height:calc(82 * var(--u));border-radius:calc(24 * var(--u));font-size:calc(44 * var(--u))}#h2-elo{font-size:17px;right:20px}
+.h2-modes{margin-top:3px;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:calc(108 * var(--u)) calc(46 * var(--u)) calc(46 * var(--u));gap:calc(9 * var(--u))}
+.h2c.camp,.h2c.br{grid-column:auto}.h2c{border-radius:calc(20 * var(--u))}.h2c.sm{border-radius:calc(14 * var(--u));font-size:calc(18 * var(--u))}
+.h2c.camp{font-size:calc(27 * var(--u))}.h2c.br{font-size:calc(21 * var(--u))}#home2 .h2c .mbtn b{max-width:80%;line-height:1.05}
+#home2 .h2c.camp .mbtn b,#home2 .h2c.br .mbtn b{left:calc(13 * var(--u));top:calc(12 * var(--u))}#h2-camp{left:calc(14 * var(--u));top:calc(44 * var(--u));font-size:14px}
+.h2c.camp img{height:88%;right:-14%}.h2c.br img{height:58%;right:-6%}
+#home2 .h2c.sm .mbtn{gap:2px;padding:0 calc(14 * var(--u))}#home2 .h2c.sm .mbtn span{font-size:11px}
+body.h2coll .h2{grid-template:auto 34% minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "hero" "side" "go";padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body.h2coll .h2-nav{display:none}body.h2coll .h2-name{bottom:auto;top:0;left:0;right:0;position:static;display:flex;align-items:baseline;gap:10px;justify-content:center;margin-bottom:8px}body.h2coll .h2-name p{margin:0}body.h2coll .h2-name h3{font-size:22px}
+body.h2coll #home2 .h2-play .mbtn{height:64px;font-size:34px}
+#h2-coll .coll-tabs button,#h2-coll .cta{height:38px;padding:0 12px;font-size:14px}
+#h2-coll .coll-aura,#h2-coll .coll-var{top:calc(72px + env(safe-area-inset-top));gap:3px;max-height:34vh;flex-wrap:wrap}#h2-coll .coll-aura{left:10px}#h2-coll .coll-var{left:auto!important;right:10px}
+#h2-coll .coll-aura button,#h2-coll .coll-var button{width:36px;height:36px}#h2-coll .coll-aura button i,#h2-coll .coll-var button i{width:28px;height:28px}
+.h2-pop{position:fixed;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));width:auto}
+}
+/* téléphone couché */
+@media (min-aspect-ratio:4/5) and (max-height:520px){
+.h2{--u:calc(100vh / 390);width:100%;padding:calc(8 * var(--u)) max(14px,env(safe-area-inset-right)) calc(16 * var(--u)) max(14px,env(safe-area-inset-left));gap:calc(8 * var(--u)) calc(14 * var(--u));grid-template-columns:minmax(0,1fr) 45%}
+.h2-logo,#home2 #home-swap span{display:none}#home2 #home-swap{width:40px;padding:0;justify-content:center}
+#home2 .h2p,#home2 .h2-nav button,#home2 #home-swap{height:38px;padding:0 12px;font-size:14px}#h2-me{height:40px!important;padding-left:4px!important;font-size:15px!important}#h2-me canvas{width:32px;height:32px}#h2-me span{max-width:90px}
+#h2-gear{width:40px}#h2-gear svg{width:19px;height:19px}.h2-nav,.h2-top{gap:6px}#home2 .elo-badge{display:none}
+#home2 .h2-ar{width:42px;height:42px;margin-top:-21px;padding:0}.h2-ar svg{width:18px;height:18px}#h2-prev{left:calc(50% - 118px)}#h2-next{right:calc(50% - 118px)}body.h2coll #home2 .h2-ar{display:none}
+.h2-side{top:0;gap:6px}#home2 .h2-side button{height:32px;padding:0 11px;font-size:13px}#home2 .h2-side .scroll-btn{font-size:0}#home2 .scroll-btn b{font-size:13px}#home2 .scroll-btn::before{content:"📜";font-size:14px}
+.h2-go,body.h2coll .h2-go{grid-template-columns:calc(92 * var(--u)) minmax(0,1fr)}.h2-name h3{font-size:calc(21 * var(--u))}.h2-name p{margin-top:5px;font-size:13.5px}.h2-name i{display:none}
+#home2 .h2-play .mbtn{height:calc(58 * var(--u));border-radius:18px;font-size:calc(33 * var(--u))}#h2-elo{font-size:14px;right:14px}
+.h2-modes{grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) calc(44 * var(--u)) calc(44 * var(--u));gap:calc(8 * var(--u))}.h2c{border-radius:16px}.h2c.sm{border-radius:12px;font-size:calc(17 * var(--u))}
+.h2c.camp{font-size:calc(29 * var(--u))}.h2c.br{font-size:calc(22 * var(--u))}#home2 .h2c.camp .mbtn b,#home2 .h2c.br .mbtn b{left:14px;top:12px}#h2-camp{left:15px;top:calc(16px + 30 * var(--u));font-size:14px}
+#home2 .h2c.sm .mbtn{gap:2px;padding:0 13px}#home2 .h2c.sm .mbtn span{font-size:10.5px}
+body.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}#h2-coll .coll-tabs button,#h2-coll .cta{height:34px;padding:0 11px;font-size:13px}#h2-coll .coll-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#h2-coll .coll-aura,#h2-coll .coll-var{top:calc(56 * var(--u));gap:1px;max-height:calc(230 * var(--u));flex-wrap:wrap}#h2-coll .coll-aura{left:max(12px,env(safe-area-inset-left))}#h2-coll .coll-var{left:calc(max(12px,env(safe-area-inset-left)) + 82px)}#h2-coll .coll-aura[hidden]+.coll-var{left:max(12px,env(safe-area-inset-left))}
+#h2-coll .coll-aura button,#h2-coll .coll-var button{width:34px;height:34px}#h2-coll .coll-aura button i,#h2-coll .coll-var button i{width:26px;height:26px}
+}
+@media (max-width:560px){.home-snd{position:relative}.home-snd #home-swap{position:absolute;z-index:2;right:0;top:calc(100% + 8px);background:#2b2513}}
 .nick-in:disabled{opacity:1;color:var(--parchment);-webkit-text-fill-color:var(--parchment);cursor:default;border-color:rgba(243,229,192,.18);background:rgba(243,229,192,.03)}
 .vol-tip{position:fixed;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#14231b;border:1.5px solid rgba(243,229,192,.25);box-shadow:0 8px 24px rgba(0,0,0,.5);color:var(--parchment);font-weight:700;font-size:13px;white-space:nowrap}
 .vol-tip[hidden]{display:none}
@@ -1512,7 +1644,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 <div id="menu" class="overlay">
   <div class="home">
     <div class="home-top">
-      <span class="home-snd"><button class="ibtn lang-btn" id="home-lang" type="button" data-notr></button><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button></span></div>
+      <span class="home-snd"><button id="home-swap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg><span>Nouvel accueil</span></button><button class="ibtn lang-btn" id="home-lang" type="button" data-notr></button><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button></span></div>
 
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
@@ -1561,6 +1693,39 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
       <button class="ghost tiny" type="button" id="mapv2-pill" title="Changer de décor">🗺️ Décor : Base</button>
       <button class="ghost tiny admin-pill" type="button" id="fresh-pill" hidden title="Compte de test : cliquer pour retrouver ta vraie progression">🧪 Compte neuf ✕</button>
     </div>
+  </div>
+  <div id="home2">
+  <div class="h2">
+    <div class="h2-top">
+      <img class="h2-logo" src="assets/logo.webp" alt="Bomzer" width="900" height="544">
+      <button class="h2p" id="h2-me" type="button" aria-label="Mon profil"><canvas width="104" height="104" aria-hidden="true"></canvas><span data-notr></span><b></b></button>
+      <i data-h2="elo-badge"></i>
+      <span class="h2-sp"></span>
+      <nav class="h2-nav"><i data-h2="btn-friends"></i><button id="h2-grp" type="button" aria-expanded="false">Groupe</button><i data-h2="btn-ranks"></i><i data-h2="btn-shop"></i></nav>
+      <i data-h2="home-swap"></i>
+      <button class="h2p" id="h2-gear" type="button" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+      <div class="h2-pop" id="h2-set" hidden><i data-h2="nick-form"></i><i data-h2="home-lang"></i><i data-h2="home-mute"></i><i data-h2="home-music"></i><i data-h2="btn-keys"></i><i data-h2="btn-help"></i><i data-h2="btn-account"></i><i data-h2="btn-secret"></i><i data-h2="mapv2-pill"></i><i data-h2="admin-pill"></i><i data-h2="fresh-pill"></i></div>
+      <div class="h2-pop" id="h2-grpop" hidden><i data-h2="btn-create"></i><i data-h2="btn-join"></i></div>
+    </div>
+    <div class="h2-hero">
+      <canvas id="h2-cv" aria-hidden="true"></canvas>
+      <button class="h2p h2-ar" id="h2-prev" type="button" aria-label="Perso précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button class="h2p h2-ar" id="h2-next" type="button" aria-label="Perso suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      <div class="h2-side"><button id="h2-chg" type="button">Changer de perso</button><i data-h2="btn-custom"></i><i data-h2="btn-scrolls"></i></div>
+    </div>
+    <div class="h2-go">
+      <div class="h2-name"><h3 id="h2-name"></h3><p><span id="h2-lvl"></span><i><b id="h2-bar"></b></i></p></div>
+      <div class="h2-play"><i data-h2="btn-search"></i><span id="h2-elo"></span></div>
+      <p id="h2-hint" role="status"></p><i data-h2="pick-hint"></i>
+    </div>
+    <div class="h2-modes">
+      <div class="h2c camp"><img src="assets/accueil-campagne.webp" alt="" width="800" height="500"><i data-h2="btn-camp"></i><span id="h2-camp"></span></div>
+      <div class="h2c br"><img src="assets/accueil-royale.webp" alt="" width="800" height="300"><i data-h2="btn-br"></i></div>
+      <div class="h2c sm sv"><i data-h2="btn-sv"></i></div><div class="h2c sm bo"><i data-h2="btn-exp"></i></div>
+      <div class="h2c sm"><i data-h2="btn-solo"></i></div><div class="h2c sm tr"><i data-h2="btn-train"></i></div>
+    </div>
+    <div id="h2-coll"></div>
+  </div>
   </div>
 </div>
 
@@ -14147,8 +14312,9 @@ function buildCharPicker() {
     const lb = document.createElement('span'); lb.textContent = ch.name;
     b.append(cv, lb); box.appendChild(b); charBtns.push({ b, cv, i, root });
     if (root === collEl || root === menuEl) { const fx = document.createElement('i'); fx.className = 'cfx'; fx.setAttribute('aria-hidden', 'true'); fx.innerHTML = '<b></b><b></b><b></b><b></b>'; b.appendChild(fx); }   // flammes du cadre Flamme
-    if (root === collEl) { b.addEventListener('mouseenter', () => collShow(i)); b.addEventListener('focus', () => { collPin = i; collShow(i); }); }
+    if (root === collEl) { b.addEventListener('mouseenter', () => { if (h2In()) h2Hint(i); else collShow(i); }); b.addEventListener('focus', () => { if (h2In()) { h2Hint(i); return; } collPin = i; collShow(i); }); }
     b.addEventListener('click', () => {
+      if (root === collEl && h2In()) { h2Hint(i); if (charLocked(i)) return; settings.skin = collPin = i; saveSettings(); syncCharPicker(); collShow(i); if (NET.role === 'host' && !NET.started) refreshHostLobby(); return; }   // accueil n° 2 : on choisit sans fermer
       if (root === collEl) { collPin = i; if (charLocked(i)) { collShow(i); return; } if ((hasVars(CHARS[i].key) || auraMaxOf(i) >= 1) && settings.skin !== i) { settings.skin = i; saveSettings(); syncCharPicker(); collShow(i); return; } settings.skin = i; saveSettings(); syncCharPicker(); closeColl(); if (NET.role === 'host' && !NET.started) refreshHostLobby(); return; }
       const hint = root.querySelector('.pick-hint');
       if (charLocked(i)) {
@@ -14192,26 +14358,30 @@ function sortCharBtns() {
 // ---------- Collection : tous les persos, filtres, aperçu du perso survolé ----------
 let collFilter = 'all', collFrom = null, collHover = -1, collPin = 0;
 function openColl(from) {
+  const inp = h2On() && from === menuEl; collEl.classList.toggle('inp', inp); document.body.classList.toggle('h2coll', inp);
+  if (inp) { h2Close(); H2.mark = document.createComment(''); collEl.before(H2.mark); $('#h2-coll').append(collEl); }
   collFrom = from; collEl.hidden = false; collHover = collPin = settings.skin; collSetFilter(collFilter);
   collShow(settings.skin);
   try { $('#collch-' + CHARS[settings.skin].key).focus({ preventScroll: true }); } catch (e) {}
 }
 function closeColl() {
-  collEl.hidden = true; syncCharPicker();
+  collEl.hidden = true; if (h2In()) { collEl.classList.remove('inp'); document.body.classList.remove('h2coll'); H2.mark.replaceWith(collEl); h2Hint(-1); syncCharPicker(); try { $('#h2-chg').focus({ preventScroll: true }); } catch (e) {} return; }
+  syncCharPicker();
   const r = collFrom || menuEl; try { r.querySelector('.coll-btn').focus({ preventScroll: true }); } catch (e) {}
 }
-$('#coll-grid').addEventListener('mouseleave', () => { if (!collEl.hidden && collHover !== collPin) collShow(collPin); });
+$('#coll-grid').addEventListener('mouseleave', () => { if (h2In()) h2Hint(-1); else if (!collEl.hidden && collHover !== collPin) collShow(collPin); });
 function collSetFilter(f) {
   collFilter = f; sortCharBtns();
   collEl.querySelectorAll('.coll-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === f)));
 }
+const collLockTxt = (ch, i) => ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.tower ? 'À débloquer : <b>un lieu secret…</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? 'À débloquer : <b>relève le bon défi…</b>' : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
 function collShow(i) {
   collHover = i; const ch = CHARS[i], lk = charLocked(i);
   $('#coll-name').textContent = lk ? '???' : ch.name;
   const info = $('#coll-info'), xp = $('#coll-xp');
   const cvb = $('#coll-var'), hasV = !lk && hasVars(ch.key); cvb.hidden = !hasV; if (hasV) varButtons(cvb, i, false); else cvb.innerHTML = '';
   if (lk) {
-    info.innerHTML = ch.shop ? `À débloquer : <b>boutique</b>, ${shopPrice(ch)} pièces` + (shopWeek().includes(i) ? '<br><b>En vente cette semaine</b>' : '') : ch.code ? 'À débloquer : <b>code secret</b>' : ch.tower ? 'À débloquer : <b>un lieu secret…</b>' : ch.soon ? 'À débloquer : <b>bientôt</b>' : ch.camp ? 'À débloquer : <b>relève le bon défi…</b>' : `À débloquer : <b>${ch.elo} Elo</b> au classement`;
+    info.innerHTML = collLockTxt(ch, i);
     xp.innerHTML = '';
   } else {
     const m = xpBoostOf(i).m;
@@ -14232,6 +14402,77 @@ function collShow(i) {
   } }
 }
 const collEl = $('#collection');
+/* ---------- Accueil n° 2 « Ton perso en vedette » (2026-12-26, demande du joueur : « tu peux implémenter la 2, mais que je puisse basculer
+   de l'original à cette nouvelle pour comparer un peu »). Les boutons sont les mêmes que ceux de l'accueil d'origine : ils changent juste
+   de place (h2Apply les déplace dans les cases [data-h2], et les remet), donc tout marche pareil des deux côtés. La Collection s'ouvre
+   à la place des modes (h2In), avec les auras et les couleurs du perso à gauche. ---------- */
+const h2On = () => !!settings.home2, h2In = () => collEl.classList.contains('inp'), h2Els = {}, h2Pops = [$('#h2-set'), $('#h2-grpop')];
+const h2El = id => h2Els[id] || (h2Els[id] = id === 'pick-hint' ? menuEl.querySelector('.pick-hint') : document.getElementById(id));
+function h2Apply(early) {
+  const on = h2On(), was = document.body.classList.contains('h2on');
+  $('#home-swap span').textContent = on ? 'Ancien accueil' : 'Nouvel accueil'; $('#home-swap').setAttribute('aria-label', on ? 'Ancien accueil' : 'Nouvel accueil');
+  if (on === was) return;
+  h2Close(); if (h2In()) closeColl();
+  document.body.classList.toggle('h2on', on);
+  const L = [...document.querySelectorAll('#home2 [data-h2]')];
+  if (on) for (const s of L) { const e = h2El(s.dataset.h2); e._h1 = document.createComment(''); e.before(e._h1); s.append(e); }
+  else for (const s of L.reverse()) { const e = h2El(s.dataset.h2); e._h1.replaceWith(e); }
+  if (!early) { H2.key = ''; if (on) h2Sync(); }
+}
+h2Apply(true);   // dès le chargement : pas d'ancien accueil qui apparaît un instant
+$('#home-swap').addEventListener('click', () => { settings.home2 = !settings.home2; saveSettings(); h2Apply(); try { $('#home-swap').focus({ preventScroll: true }); } catch (e) {} });
+// petites fenêtres : réglages, groupe
+function h2Close() { let c = false; for (const p of h2Pops) if (!p.hidden) { p.hidden = true; c = true; } $('#h2-gear').setAttribute('aria-expanded', 'false'); $('#h2-grp').setAttribute('aria-expanded', 'false'); return c; }
+const h2Pop = () => h2Pops.find(p => !p.hidden) || null;
+for (const [b, p] of [['#h2-gear', h2Pops[0]], ['#h2-grp', h2Pops[1]]]) $(b).addEventListener('click', () => { const open = p.hidden; h2Close(); p.hidden = !open; $(b).setAttribute('aria-expanded', String(open)); if (open && inputMode === 'pad') navMove(p, 'down'); });
+document.addEventListener('pointerdown', e => { if (h2Pop() && !e.target.closest('.h2-pop, #h2-gear, #h2-grp')) h2Close(); });
+$('#h2-me').addEventListener('click', () => $('#btn-profile').click());
+// perso suivant ou précédent, dans l'ordre des cartes
+function h2Step(d) {
+  const L = CHARS.map((_, i) => i).filter(i => !CHARS[i].gone && !charLocked(i)).sort((a, b) => (realXpOf(b) - realXpOf(a)) || (a - b)); if (!L.length) return;
+  H2.dir = d; $('#ch-' + CHARS[L[(L.indexOf(settings.skin) + d + L.length) % L.length]].key).click(); h2Hint(-1); h2Sync();
+}
+$('#h2-prev').addEventListener('click', () => h2Step(-1)); $('#h2-next').addEventListener('click', () => h2Step(1));
+$('#h2-chg').addEventListener('click', () => openColl(menuEl));
+{ const cv = $('#h2-cv'); let x0 = null;   // toucher le perso ouvre la Collection, glisser en change
+  cv.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  cv.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) h2Step(dx < 0 ? 1 : -1); else if (Math.abs(dx) < 12 && !h2In()) openColl(menuEl); }); }
+// perso verrouillé survolé ou touché : comment l'avoir
+function h2Hint(i) { const h = $('#h2-hint'), t = i >= 0 && charLocked(i) ? collLockTxt(CHARS[i], i).replace('<br>', ' · ') : ''; if (h.innerHTML !== t) h.innerHTML = t; }
+const H2 = { key: '', st: 0, pk: '', art: null, sw: 0, dir: 1 };
+const h2Txt = (sel, t) => { const e = $(sel); if (e.textContent !== t) e.textContent = t; };
+function h2Sync() {
+  const i = settings.skin, x = xpOf(i), L = levelOfXp(x), lo = XP_TOTAL[L], hi = L < LV_MAX ? XP_TOTAL[L + 1] : lo, P = presOf(i), ch = campCur(), v = varOf(i);
+  h2Txt('#h2-me span', settings.name || ''); h2Txt('#h2-me b', String(accLevel()));
+  h2Txt('#h2-name', CHARS[i].name); h2Txt('#h2-lvl', `niv. ${L}` + (P ? ` ★${P}` : ''));
+  $('#h2-bar').style.width = (L < LV_MAX ? Math.max(4, Math.min(100, (x - lo) / (hi - lo) * 100)) : 100).toFixed(0) + '%';
+  h2Txt('#h2-elo', ELO.me ? String(ELO.me.elo) : ''); h2Txt('#h2-camp', campDone() >= CAMP.length ? '★' : `${campDoneIn(ch)} / ${CAMP_N}`);
+  const pk = i + '/' + v + '/' + !!charImg[CHARS[i].key]; if (H2.pk !== pk) { H2.pk = pk; drawPortrait($('#h2-me canvas'), PALS[0], i, v); }
+}
+// le perso en grand : sa pose « big » (ou une image de sa planche), préparée une fois à la bonne taille ; son aura l'entoure
+function h2Art(i, H, maxW) {
+  const ch = CHARS[i], v = varOf(i), im = (v > 0 && hasVars(ch.key) && varImg(ch.key, v)) || charImg[ch.key], R = CHAR_RECTS[ch.key];
+  if (!im || !R || !R.big) return null;
+  const [sx, sy, w, h, ax] = R.big[0], k = Math.min(H / h, maxW / w), o = document.createElement('canvas'); o.width = Math.ceil(w * k); o.height = Math.ceil(h * k);
+  const c = o.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, sx, sy, w, h, 0, 0, w * k, h * k); return { o, ax: ax * k, h: h * k };
+}
+function h2Draw(t) {
+  if (t - H2.st > 0.4 || t < H2.st) { H2.st = t; h2Sync(); }
+  const cv = $('#h2-cv'), dpr = Math.min(2, window.devicePixelRatio || 1), W0 = Math.round(cv.clientWidth * dpr), H0 = Math.round(cv.clientHeight * dpr), HH = H0 / 1.2; if (!W0 || !H0) return;   // le canevas dépasse un peu en haut et en bas, pour les auras
+  if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; H2.key = ''; }
+  const i = settings.skin, key = [i, varOf(i), W0, H0, !!charImg[CHARS[i].key], !!(varOf(i) && varImg(CHARS[i].key, varOf(i)))].join();
+  if (H2.key !== key) { if (H2.key.split(',')[0] !== String(i)) H2.sw = t; H2.key = key; H2.art = h2Art(i, HH * 0.93, W0 * 0.62); }
+  const c = cv.getContext('2d'), x = W0 / 2, y = HH * 1.105, A = H2.art, S = HH / 62, au = auraOf(i), q = Math.min(1, (t - H2.sw) / 0.22), e = 1 - (1 - q) ** 3;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W0, H0);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,207,90,.55)'); g.addColorStop(0.6, 'rgba(255,122,47,.2)'); g.addColorStop(1, 'rgba(255,122,47,0)');
+  c.save(); c.translate(x, y); c.scale(Math.min(W0 * 0.48, HH * 0.55), HH * 0.07); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
+  const aura = front => { if (!au) return; c.save(); c.translate(x, y - 15 * S); c.scale(S, S); drawAura(c, 0, 0, au, t, front, i); c.restore(); };
+  c.globalAlpha = e; aura(false);
+  c.save(); c.translate(x + (1 - e) * H2.dir * H0 * 0.12, y);
+  if (A) { const b = reduceMotion ? 0 : Math.sin(t * 2.1) * 0.006; c.scale(1 - b, 1 + b); c.drawImage(A.o, -A.ax, -A.h); }
+  else { c.scale(S, S); drawChar(c, 0, -17, i, PALS[0], 'down', 0, false, t, { noShadow: true, cv: varOf(i), scale: 0.95 }); }
+  c.restore(); aura(true); c.globalAlpha = 1;
+}
 // ---------- Boutique : rotation de la semaine (change le lundi à 0 h UTC, la même pour tous les joueurs)
 const SHOP_PICK = [0, 2, 2, 1, 1];   // par palier : 2 classiques, 2 rares, 1 épique, 1 légendaire
 const shopWeekNo = (t = Date.now()) => Math.floor((t / 864e5 + 3) / 7);
@@ -14367,14 +14608,16 @@ function drawCharPicker(t) {
     const c = cv.getContext('2d'), k = cv.width / 100; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0);
     drawChar(c, 50, 72, i, PALS[0], ['down', 'right', 'up', 'left'][Math.floor(t / 2.2 + i) & 3], t * 9, true, t, { scale: 1.55 });
   }
+  if (menuEl.hidden && h2In()) closeColl();   // on a lancé une partie depuis la Collection de l'accueil n° 2
+  if (!menuEl.hidden && h2On()) h2Draw(t);
   if (menuEl.hidden && endEl.hidden && collEl.hidden) return;
-  if (!collEl.hidden && collHover >= 0) {
+  if (!collEl.hidden && collHover >= 0 && !h2In()) {
     const cv = $('#coll-cv'), c = cv.getContext('2d'), i = collHover, k = cv.width / 100;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0);
     if (charLocked(i)) { drawSilhouette(c, cv, s => { s.setTransform(k, 0, 0, k, 0, 0); drawChar(s, 50, 66, i, PALS[0], 'down', 0, false, t, { noShadow: true, scale: 1.3 }); }); c.setTransform(k * 1.6, 0, 0, k * 1.6, 0, 0); drawLock(c, 31, 34); }
     else { const au = auraOf(i); if (au) drawAura(c, 50, 66, au, t, false, i); drawChar(c, 50, 66, i, PALS[0], ['down', 'right', 'up', 'left'][Math.floor(t / 2.2) & 3], t * 9, true, t, { scale: 1.3, cv: varOf(i) }); if (au) drawAura(c, 50, 66, au, t, true, i); }
   }
-  if (!menuEl.hidden) for (const { cv, a } of auraBtns) {
+  if (!menuEl.hidden && !h2On()) for (const { cv, a } of auraBtns) {
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     const k = cv.width / 52; c.setTransform(k, 0, 0, k, 0, 0);
     const lk = a > auraMaxOf(settings.skin);
@@ -14391,7 +14634,7 @@ function drawCharPicker(t) {
   const emb = !menuEl.hidden && ELO.rk && document.querySelector('#elo-badge .rk-emb');
   if (emb) { const c = emb.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 76, 76); c.translate(38, 40); drawRankEmblem(c, 26, ELO.rk, t); }
   charBtns.forEach(({ b, cv, i, root }) => {
-    if (root.hidden || b.hidden) return;
+    if (root.hidden || b.hidden || (root === menuEl && h2On())) return;
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     const sel = i === settings.skin, k = cv.width / 52;
     c.setTransform(k, 0, 0, k, 0, 0);
@@ -20082,7 +20325,7 @@ function closeProfile() {
   profEl.hidden = true;
   if (profFrom === 'ranks') { ranksEl.hidden = false; try { $('#ranks-close').focus({ preventScroll: true }); } catch (e) {} }
   else if (profFrom === 'friends') openFriends();
-  else { menuEl.hidden = false; try { $('#btn-profile').focus({ preventScroll: true }); } catch (e) {} }
+  else { menuEl.hidden = false; try { $(h2On() ? '#h2-me' : '#btn-profile').focus({ preventScroll: true }); } catch (e) {} }
 }
 const charIdx = key => Math.max(0, CHARS.findIndex(c => c.key === key));
 function profPortrait(cv, skin, locked, f) {
@@ -20770,6 +21013,8 @@ window.addEventListener('keydown', e => {
   }
   if (!menuEl.hidden) {
     const f = document.activeElement;
+    if (code === 'Escape' && h2Close()) return;
+    if (h2On() && !h2Pop() && (code === 'ArrowLeft' || code === 'ArrowRight')) { h2Step(code === 'ArrowLeft' ? -1 : 1); return; }
     if ((code === 'Enter' || code === 'NumpadEnter') && !(f && menuEl.contains(f) && f.tagName !== 'BODY')) { e.preventDefault(); menuSearch(); }   // Entrée : le mode principal (Classé)
     return;
   }
@@ -22129,7 +22374,7 @@ function releasePad(code, st) {
 }
 // Fenêtre au premier plan (menus) : la manette y navigue comme un curseur
 function activeRoot() {
-  for (const el of [tuPickEl, keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, twPickEl, twEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
+  for (const el of [tuPickEl, keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, twPickEl, twEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return (el === menuEl && h2Pop()) || el;
   return null;
 }
 function focusables(root) {
@@ -22171,6 +22416,7 @@ function navBack(root) {
   else if (root === profEl) closeProfile();
   else if (root === accEl()) closeAccount();
   else if (root === campEl) campBack();
+  else if (h2Pops.includes(root)) { h2Close(); try { $('#h2-gear').focus({ preventScroll: true }); } catch (e) {} }
   else if (root === twPickEl) {}   // le boost se choisit : pas de retour
   else if (root === twEl) twBack();
   else if (root === unlockEl) closeUnlock();
@@ -22552,7 +22798,7 @@ function loop(now) {
   }
   // écran des campagnes (sur la partie de démo de l'accueil) ou choix des boosts de la Faille : le jeu derrière reste figé, sinon
   // le flou de l'écran se recalcule à chaque image (2026-12-09, « y'a du lag »)
-  const still = (!campEl.hidden && G.mode === 'demo') || !twEl.hidden || !twPickEl.hidden || !svPickEl.hidden || !svEndEl.hidden;
+  const still = ((!campEl.hidden || (h2On() && !menuEl.hidden)) && G.mode === 'demo') || !twEl.hidden || !twPickEl.hidden || !svPickEl.hidden || !svEndEl.hidden;
   const fz0 = performance.now(); let fzU = fz0, fzX = fz0, fzR = fz0;
   pollPads(); if (!still) { update(dt); runTick(dt); fzU = performance.now(); recTick(dt); xpTick(dt); fzX = performance.now(); updateCamera(dt); render(); fzR = performance.now(); } updateHud(); runHud(); netTick(); drawCharPicker(now / 1000); if (!customEl.hidden) drawCosPreviews(now); drawTipAnim(now); syncSpecBar(); if (G.mode === 'br') brHudTick(now); else if (G.sv && !$('#br-ui').hidden && now - brMiniT > 200) { brMiniT = now; drawBrMini(); }
   syncBg(); Music.tick(); freezeLog(now, fz0, fzU, fzX, fzR); requestAnimationFrame(loop);
