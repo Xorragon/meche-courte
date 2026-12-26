@@ -271,6 +271,15 @@ body.tport #tspec{position:absolute;right:20px;bottom:calc(100% + 10px)}   /* au
 #net-lost b{font-size:20px;color:var(--gold)}
 #rotate-tip{position:fixed;left:50%;top:calc(var(--arena-top,80px) + 8px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 10px 8px 12px;border-radius:12px;background:rgba(10,16,10,.9);border:1px solid rgba(243,229,192,.25);font-size:13px;line-height:1.3;color:var(--parchment)}
 #rotate-tip[hidden]{display:none}
+/* tuto du premier lancement : l'arène seule, un bouton discret pour passer */
+body.tuto #hud,body.tuto #hud-b,body.tuto #rotate-tip,body.tuto #temote,body.tuto #tstop{display:none!important}
+#tu-skip{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:8;padding:8px 16px;border-radius:99px;border:1px solid rgba(243,229,192,.25);background:rgba(18,12,24,.6);color:var(--parchment);font:800 15px/1 var(--font-body);cursor:pointer;opacity:.75}
+#tu-skip:hover{opacity:1}
+#tu-skip[hidden]{display:none}
+.tu-on{animation:tuOn 1s ease-in-out infinite}
+@keyframes tuOn{0%,100%{box-shadow:0 0 0 0 rgba(255,206,72,.9)}50%{box-shadow:0 0 0 12px rgba(255,206,72,.12)}}
+#pad.tu-on .knob{animation:tuKnob 1.5s ease-in-out infinite}
+@keyframes tuKnob{0%,15%,100%{translate:0 0}45%,75%{translate:34px 0}}
 #rotate-tip button{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(243,229,192,.14);color:var(--parchment);font:800 15px/1 var(--font-body)}
 /* ---------- Surimpressions ---------- */
 .overlay.unlock{z-index:40}
@@ -1465,6 +1474,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div id="bp-hud" class="bp-hud" role="status" hidden></div>
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
+  <button id="tu-skip" type="button" tabindex="-1" hidden>Passer</button>
   <div id="touch" aria-hidden="true">
     <div id="pad" class="tctl"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span><span class="knob"></span></div>
     <div class="tright">
@@ -1697,6 +1707,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
     <ul class="items help-items" id="legend"></ul>
     <div class="help-foot">
       <p class="help-extra" id="help-extra"></p>
+      <button class="ghost tiny" type="button" id="help-tuto">Refaire le tuto</button>
       <button class="ghost tiny" type="button" id="help-keys">Changer les touches</button>
       <button class="cta" type="button" id="help-close">Retour <kbd>Échap</kbd></button>
     </div>
@@ -2962,7 +2973,7 @@ function cosCheckNew(quiet) {
   setTimeout(() => { xpToast(`Débloqué : ${names.join(', ')} ! (à choisir dans Personnaliser)`, true); Sfx.play('pickup'); }, 1900);
 }
 function statAdd(k, n) {
-  if (settings.admin || !(n > 0) || REPLAY.on) return;
+  if (settings.admin || !(n > 0) || REPLAY.on || G.tu) return;
   settings.st[k] = statOf(k) + n; saveSettings(); cosCheckNew();
   if (COIN_GAIN[k]) coinAdd(COIN_GAIN[k] * n);
 }
@@ -3117,6 +3128,7 @@ function assignChars(list) {
   for (const p of list) if (!Number.isInteger(p.skin)) p.skin = pool.length ? pool.shift() : free[(Math.random() * free.length) | 0];
 }
 function setPlayers(list) {
+  if (G.tu) tutoLeave();
   G.train = null;   // l'entraînement le remet juste après
   G.nj = null; G.shur = []; G.dk = null; G.asc = null; G.rf = null; G.cu = null; G.pb = null; G.esc = null; G.duo = null; G.cn = null; G.tw = null; G.cd = null; G.lab = null; G.hd = null; G.sv = null; G.vo = null; G.ti = null; G.ice = null; G.mn = null; G.bz = null; KICK_SPEED = KICK_BASE;
   assignChars(list);
@@ -3333,6 +3345,7 @@ function newRound() {
   if (G.mode === 'match' && G.camp && (G.camp.split || G.camp.ninja) && G.players.length > 2) { G.players.length = 2; G.scores.length = 2; G.firsts.length = 2; }
   if (G.mode === 'match' && G.camp && G.camp.split && G.players[1]) gloopSetGen(G.players[1], 0);
   setMapSize(campFlag('cols') || VCOLS, campFlag('rows') || VROWS); G.camSnap = true;
+  if (tuBack && !G.tu) { tuBack = false; resize(); }   // après le tuto : arène et bandeaux normaux
   G.seed = (Math.random() * 2147483647) | 0;
   if (campFlag('brMap')) { genBrMap(G.seed); campBrItems(); } else genMap(G.seed);   // campagne 1, défi 2 : la carte du battle royale
   G.bombs.length = 0; G.particles.length = 0; G.falling.length = 0; G.flying.length = 0; G.thrown.length = 0; G.bombAt.fill(null);
@@ -3375,6 +3388,7 @@ function newRound() {
    ========================================================= */
 function solidAt(x, y) {
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+  if (G.tu && G.tu.open < 0.7 && x === TU_GATE && y === TU_Y) return true;   // tuto : la grille (les bombes poussées passent dessous)
   if (G.exit && G.exit.solid === y * COLS + x) return true;   // la porte posée dans un pilier : on y entre par devant
   if (G.tg && x >= G.tg.fence) return true;   // défi 4 : la corde du stand de tir (les bombes poussées passent dessous)
   if (G.tg && G.tg.zone && !inRect(G.tg.zone, x, y)) return true;   // défi 8 : le joueur reste dans son quart de carte
@@ -3831,7 +3845,7 @@ function kill(p, by) {
   // 2 contre 2 : une petite tombe reste quelques secondes ; un coéquipier qui marche dessus le relève (il garde ses bonus)
   if (campFlag('split') && p.gen !== undefined && p.gen < 2 && G.phase === 'play') gloopSplit(p);
   if (campFlag('tomb') && G.phase === 'play') G.tombs.push({ p, x: Math.round(p.x), y: Math.round(p.y), t: G.camp.tomb, max: G.camp.tomb, kick: p.kick });   // bonus éjectés quand même ; seule la poussée est rendue à la résurrection
-  if (!(G.tg && campFlag('retryWave')) && !p.mirror && !G.tw) scatterLoot(p);   // un reflet n'a pas de bonus à lui (il copie les tiens)   // défi 8 : on recommence la vague avec ses pouvoirs, sans bonus éparpillés
+  if (!(G.tg && campFlag('retryWave')) && !p.mirror && !G.tw && !G.tu) scatterLoot(p);   // un reflet n'a pas de bonus à lui (il copie les tiens)   // défi 8 : on recommence la vague avec ses pouvoirs, sans bonus éparpillés
 }
 // Défi 6 : un Gloop soufflé se divise en deux Gloop plus petits et plus rapides, sur des cases libres tout près
 function gloopSetGen(o, gen) { o.gen = gen; o.size = GLOOP_SIZE[gen]; o.spMul = GLOOP_SPEED[gen]; }
@@ -10182,6 +10196,7 @@ function update(dt) {
   G.shake = Math.max(0, G.shake - dt * 30);
   if (G.suddenFlash > 0) G.suddenFlash -= dt;
   if (G.rageFlash > 0) G.rageFlash -= dt;
+  if (G.tu) tutoFrame(dt);
   if (G.exit) { exitTick(dt); return; }   // défi réussi : on sort de l'arène à pied
   if (G.phase === 'play' && boostsOn()) boostTick(dt);   // tour infinie, mode en ligne « Boosts »
   if (G.phase === 'intro') {
@@ -10282,7 +10297,7 @@ function update(dt) {
     if ((teams.size <= 1 && !(G.rf && G.rf.backT > 0)) || meDead) { if (G.endTimer === 0) G.endTimer = 1.0; G.endTimer -= dt; if (G.endTimer <= 0) teamEndRound(meDead); }
     else G.endTimer = 0;   // quelqu'un a été relevé entre-temps
   } else if (G.phase === 'play' && G.train) {
-    trainTick(dt);   // entraînement : pas de fin de manche, on réapparaît
+    if (G.tu) tutoTick(dt); else trainTick(dt);   // entraînement : pas de fin de manche, on réapparaît
   } else if (G.phase === 'play' && G.sv) {
     svTick(dt);   // la Grande Marée : fin quand tu es soufflé
   } else if (G.phase === 'play' && G.tg) {
@@ -12998,6 +13013,7 @@ function render() {
   if (G.tombs && G.tombs.length) drawTombs(c, t);
   if (G.tg) drawRange(c, t);
   if (G.exit) drawExitGround(c, t);
+  if (G.tu) drawTutoGround(c, t);
   if (G.train && G.train.danger) drawDanger(c);
   if (boostsOn() && pN(G.players[localIdx()], 'flair')) twDrawFlair(c, t);   // Flair
   if (RROWS.n !== ROWS) { RROWS.n = ROWS; RROWS.b = Array.from({ length: ROWS }, () => []); RROWS.h = Array.from({ length: ROWS }, () => []); }
@@ -13113,6 +13129,7 @@ function render() {
   if (G.cd) drawCdTop(c, t);
   if (G.race) drawRaceTop(c, t);
   if (G.exit) drawExitTop(c, t);
+  if (G.tu) drawTutoTop(c, t);
   drawParticles(c);
   for (const [mx, my, r] of topB) drawTopMark(c, mx, my, r, t);
   for (const [ex, ey, p] of emoB) drawEmoteBubble(c, ex, ey, p.emote.n, G.t - p.emote.at, p.pal.ui);
@@ -13206,6 +13223,7 @@ function render() {
   }
   if (G.suddenFlash > 0 && G.phase === 'play') drawBanner(c, 'Mort subite !', "L'arène rétrécit, puis des bonus tombent du ciel", '#ff7a2f', Math.min(1, G.suddenFlash * 2));
   if (G.rageFlash > 0 && G.phase === 'play' && G.rageMsg) drawBanner(c, G.rageMsg[0], G.rageMsg[1], '#ff3b2f', Math.min(1, G.rageFlash * 2));
+  if (G.tu) drawTutoIris(c);
   if (G.exit) drawExitHud(c, t);
   else {   // barres du haut (PV des boss, chrono des défis…)
   if (G.boss && inGame()) drawBossBar(c, t);
@@ -14553,7 +14571,7 @@ function startTraining() {
   document.body.classList.add('train-on');
   $('#train').hidden = innerWidth < 1100; $('#tr-open').hidden = !$('#train').hidden; renderTrain(); blurActive(); resize();
 }
-let trStatT = 0; function trainStatsSoon() { clearTimeout(trStatT); trStatT = setTimeout(renderTrain, 120); }
+let trStatT = 0; function trainStatsSoon() { if (G.tu) return; clearTimeout(trStatT); trStatT = setTimeout(renderTrain, 120); }
 function trainHide() { $('#train').hidden = true; $('#tr-open').hidden = true; document.body.classList.remove('train-on'); }
 const trFree = k => G.grid[k] === EMPTY && !G.bombAt[k] && !G.players.some(p => p.alive && Math.round(p.x) === k % COLS && Math.round(p.y) === ((k / COLS) | 0));
 function trainSpawnMe(center) {
@@ -14676,7 +14694,7 @@ $('#tr-hide').addEventListener('click', () => { $('#train').hidden = true; $('#t
 $('#tr-open').addEventListener('click', () => { $('#train').hidden = false; $('#tr-open').hidden = true; renderTrain(); $('#tr-open').blur(); });
 // clic sur l'arène : outil choisi (caisse, bloc, bonus, ordi, gomme)
 canvas.addEventListener('pointerdown', e => {
-  const T0 = G.train; if (!T0 || G.paused || G.phase !== 'play') return;
+  const T0 = G.train; if (!T0 || G.tu || G.paused || G.phase !== 'play') return;
   const r = canvas.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) * W / r.width + G.cam.x) / T), y = Math.floor(((e.clientY - r.top) * H / r.height + G.cam.y) / T);
   if (x < 1 || y < 1 || x > COLS - 2 || y > ROWS - 2) return;
   const k = idx(x, y), g = G.grid[k]; if (g === WALL || g === PILLAR) return;
@@ -14692,6 +14710,159 @@ canvas.addEventListener('pointerdown', e => {
 });
 $('#btn-train').addEventListener('click', startTraining);
 function blurActive() { hideFrPop(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+/* ---------- Premier lancement : le tuto (2026-12-26, demande du joueur : « un tuto rapide quand on lance pour la première fois,
+   un truc sympa, fluide… que le jeu impose pas d'attendre pour regarder comment il faut faire »).
+   Un petit niveau de trois salles, jouable dès la première image : rien ne se met en pause, aucun texte à valider.
+   C'est le décor qui apprend : des caisses barrent la route (poser une bombe, s'abriter), puis une grille que seules les bombes
+   poussées traversent (pousser), puis la porte. Une bulle au-dessus du perso montre la touche utile à cet instant et disparaît
+   dès que c'est fait. Soufflé : on repart aussitôt, dans la même salle. Ni XP ni stats. ---------- */
+const TU_W = 15, TU_H = 9, TU_Y = 4, TU_CRATES = 5, TU_GATE = 9, TU_FOE = 12, TU_FUSE = 2.6, TU_FUSE2 = 6, TU_GOLD = '255,206,72', TU_SAFE = '70,215,115';
+// jamais joué sur cet appareil : ni tuto fini ou passé, ni XP, ni défi réussi
+const tutoNew = () => !settings.tuto && !settings.admin && !Object.values(settings.xp || {}).some(v => v > 0) && !campDone();
+let tuBack = false;   // au retour, l'arène reprend sa taille normale
+function startTuto() {
+  leaveOnline();
+  G.mode = 'match'; G.paused = false; G.camp = null; G.tg = null;
+  const me = makePlayer(0, null, settings.name), foe = makePlayer(1, null, 'Bombot'); me.skin = settings.skin;
+  setPlayers([me, foe]); G.pointsMode = false; G.round = 1; G.winsNeeded = 0;
+  foe.skin = Math.max(0, CHARS.findIndex(ch => ch.key === 'bombot'));
+  G.train = { lv: 0, beh: 'normal', tool: '', fuse: TU_FUSE, danger: false, slow: false, respawn: false, god: false, maxAll: false, b: {}, deaths: 0, kills: 0, bombs: 0, itemI: 0 };
+  G.tu = { t: 0, moved: 0, px: 1, py: TU_Y, open: 0, k: '', kt: 0, pad: false };
+  newRound(); setMapSize(TU_W, TU_H); G.phase = 'play'; G.phaseT = 0; G.sdOrder = [];
+  G.hidden.fill(-1); G.items.fill(-1); G.burn.fill(0);
+  for (let y = 0; y < TU_H; y++) for (let x = 0; x < TU_W; x++) {
+    const out = x < 1 || x > TU_W - 2 || y < 2 || y > TU_H - 3;
+    G.grid[idx(x, y)] = out || (x === TU_GATE && y !== TU_Y) ? WALL : x % 2 === 0 && y % 2 === 1 ? PILLAR : x === TU_CRATES || ((x === 10 || x === 13) && (y === 2 || y === 6)) ? CRATE : EMPTY;
+  }
+  G.items[idx(3, TU_Y)] = 2; G.itemAge[idx(3, TU_Y)] = 1;   // un bonus de vitesse sur le chemin : il donne envie d'avancer
+  G.hidden[idx(TU_CRATES, TU_Y)] = 0;   // une bombe de plus dans la caisse du milieu
+  Object.assign(me, { x: 1, y: TU_Y, face: 'right' }); Object.assign(foe, { x: TU_FOE, y: TU_Y, face: 'left', dummy: true });
+  for (const e of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, helpEl]) e.hidden = true;
+  document.body.classList.add('tuto'); $('#tu-skip').hidden = false; tuBack = true; groundDirty = true;
+  blurActive(); resize();
+}
+// fini ou passé : l'accueil, avec la campagne prête à être lancée
+function tutoEnd() {
+  settings.tuto = 1; saveSettingsNow(); toMenu();
+  try { $('#btn-camp').focus({ preventScroll: true }); } catch (e) {}
+}
+// appelé par setPlayers : on quitte le tuto, quelle que soit la façon
+function tutoLeave() {
+  G.tu = null; document.body.classList.remove('tuto'); $('#tu-skip').hidden = true;
+  for (const e of [$('#pad'), $('#tbomb')]) e.classList.remove('tu-on');
+}
+const tuFoe = () => G.players[1], tuKick = me => G.bombs.find(b => b.owner === me && b.x > TU_CRATES);
+// ce qu'il est utile de montrer maintenant, d'après ce qui se passe dans l'arène (pas de liste d'étapes à suivre)
+function tutoHint() {
+  const U = G.tu, me = G.players[0], foe = tuFoe(); if (!me.alive || G.exit || !foe.alive) return { k: '' };
+  if (me.x < TU_CRATES + 0.6) {
+    const b = G.bombs.find(o => o.owner === me);
+    if (b) {
+      const [bx, by] = bombCell(b), cells = blast(bx, by, b.range); if (U.sb !== b || U.sk !== idx(bx, by)) { U.sb = b; U.sk = idx(bx, by); U.safe = tutoSafe(me, new Set(cells)); }
+      return { k: cells.includes(idx(Math.round(me.x), Math.round(me.y))) ? 'hide' : '', cells, safe: U.safe, q: 1 - Math.max(0, b.timer) / TU_FUSE };
+    }
+    if (U.moved < 1.3) return { k: 'move' };
+    for (let y = 2; y <= 6; y++) if (G.grid[idx(TU_CRATES, y)] !== CRATE) return { k: '', way: [0, 1, 2].map(j => idx(TU_CRATES + j, j < 2 ? y : TU_Y)) };
+    if ([2, 3, 4, 5, 6].some(y => G.burn[idx(TU_CRATES, y)] > 0)) return { k: '' };
+    return { k: 'bomb', at: [4, TU_Y] };
+  }
+  const b = tuKick(me);
+  if (!b) return { k: 'bomb2', at: [7, TU_Y] };
+  if (b.mdx || b.mdy || b.x > TU_GATE) return { k: '' };
+  if (b.y !== TU_Y) return { k: '', cells: blast(b.x, b.y, b.range), q: 1 - Math.max(0, b.timer) / TU_FUSE2 };
+  const lane = []; for (let x = b.x + 1; x < TU_FOE; x++) lane.push(idx(x, TU_Y));
+  return me.x > b.x - 0.9 ? { k: 'back', safe: [idx(b.x - 1, TU_Y)], way: lane } : { k: 'push', way: lane };
+}
+// les deux cases à l'abri les plus proches
+function tutoSafe(me, bad) {
+  const s = idx(Math.round(me.x), Math.round(me.y)), q = [s], seen = new Set(q), out = [];
+  while (q.length && out.length < 2) { const k = q.shift(); if (!bad.has(k)) out.push(k); for (const [dx, dy] of NB) { const n = k + dx + dy * COLS; if (!seen.has(n) && G.grid[n] === EMPTY) { seen.add(n); q.push(n); } } }
+  return out;
+}
+function tutoTick(dt) {
+  const U = G.tu, me = G.players[0], foe = tuFoe(); U.t += dt;
+  if (!me.alive) {
+    if (me.deathT > 0.75) {   // on repart tout de suite, dans la même salle
+      const x = me.x > TU_CRATES + 0.6 ? 6 : 2; Object.assign(me, { x, y: TU_Y, face: 'right', alive: true, deathT: 0, moving: false, shield: 1.4 }); me.dirStack.length = 0;
+      exitPuff(x, TU_Y, 6, '255,240,190'); njText(me, 'Oups !', '#ffe2a0', 17);
+    }
+  } else { const d = Math.hypot(me.x - U.px, me.y - U.py); if (d < 1) U.moved += d; }
+  U.px = me.x; U.py = me.y;
+  for (const b of G.bombs) {
+    if (!b.tu) { b.tu = 1; if (b.x > TU_CRATES) b.timer = TU_FUSE2; }   // deuxième salle : tout le temps de pousser
+    if (b.x > TU_GATE && !b.mdx && !b.mdy) b.timer = Math.min(b.timer, 0.35);   // arrivée contre Bombot : elle saute aussitôt
+  }
+  if (me.alive && me.x > TU_CRATES + 0.8 && !U.hi) { U.hi = true; doEmote(foe, 2); }
+  if (!foe.alive) {
+    if (!U.won) {
+      U.won = true; Sfx.play('win'); const L = ['#ffd36e', '#ff8a5c', '#7fe0a0', '#8fd0ff', '#ff9fd0'];
+      for (let j = 0; j < 46; j++) { const a = Math.random() * TAU, v = 90 + Math.random() * 260; addP({ kind: 'spark', x: (foe.x + 0.5) * T, y: (foe.y + 0.3) * T, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, life: 0.9, max: 0.9, size: 3.2, color: L[j % 5] }); }
+    }
+    if (foe.deathT > 0.75 && me.alive) {   // la porte, comme à la fin des défis
+      for (const b of G.bombs) exitPuff(b.x, b.y, 5);
+      G.bombs.length = 0; G.bombAt.fill(null); G.flameT.fill(0); G.flameBits.fill(0); me.active = 0; me.bombBuf = 0;
+      G.exit = { tu: true, i: -1, nx: -1, k: 'door', look: 'door', dir: 'right', x: TU_W - 1, y: TU_Y, t: 0, open: 0, step: 'walk', goT: 0, idle: 0, burn: [] };
+    }
+  }
+}
+// à chaque image, même pendant la sortie : la grille qui se lève, les boutons tactiles qui s'allument, la bulle
+function tutoFrame(dt) {
+  const U = G.tu; if (!tuFoe().alive) { if (!U.open) Sfx.play('door'); U.open = Math.min(1, U.open + dt / 0.55); }
+  const H0 = U.h = tutoHint(); if (H0.k !== U.k) { U.k = H0.k; U.kt = 0; } else U.kt += dt;
+  if (helpPadInUse() === 2) U.pad = true;
+  $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2');
+}
+function drawTutoGround(c, t) {
+  const h = G.tu.h; if (!h) return;
+  if (h.cells) for (const k of h.cells) if (G.grid[k] === EMPTY) fxTile(c, k, FX_RED, clamp(h.q, 0.01, 1), t, 0.85);
+  if (h.safe) for (const k of h.safe) fxTile(c, k, TU_SAFE, 0, t);
+  if (h.way) drawIncomingCells(c, h.way, 1, 0, t, 1, TU_GOLD);
+  if (h.at) fxTarget(c, (h.at[0] + 0.5) * T, (h.at[1] + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
+}
+// la herse, accrochée au mur du dessus : elle s'arrête au-dessus du sol, les bombes glissent dessous ; à la fin, elle remonte
+function drawTutoGate(c) {
+  const o = G.tu.open; if (o >= 1) return;
+  const x = TU_GATE * T, y = TU_Y * T, up = o * 42, bot = y + 27 - up;
+  c.save(); c.fillStyle = `rgba(0,0,0,${(0.3 * (1 - o)).toFixed(3)})`; ell(c, x + T / 2, y + 41, 25, 5); c.fill();
+  c.beginPath(); c.rect(x - 4, y - 14, T + 8, T + 14); c.clip(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const bars = [6, 18, 30, 42];
+  for (const [w, col] of [[8.5, '#1d120b'], [5, '#8794a6']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const j of bars) { c.moveTo(x + j, y - 24); c.lineTo(x + j, bot); } for (const j of [7, 24]) { c.moveTo(x + 2, bot - j); c.lineTo(x + T - 2, bot - j); } c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; c.beginPath(); for (const j of bars) { c.moveTo(x + j - 1.2, y - 24); c.lineTo(x + j - 1.2, bot - 2); } c.stroke();
+  c.fillStyle = '#c9d3df'; c.strokeStyle = '#1d120b'; c.lineWidth = 2; for (const j of bars) { c.beginPath(); c.moveTo(x + j - 4.5, bot - 1); c.lineTo(x + j, bot + 8); c.lineTo(x + j + 4.5, bot - 1); c.closePath(); c.fill(); c.stroke(); }   // pointes
+  c.fillStyle = '#ffd36e'; for (const j of bars) for (const r of [7, 24]) { c.beginPath(); c.arc(x + j, bot - r, 1.9, 0, TAU); c.fill(); }   // rivets
+  c.restore();
+}
+const TU_TXT = { move: 'Déplace-toi', bomb: 'Pose une bombe', hide: 'Mets-toi à l\'abri !', bomb2: 'Pose une bombe ici', back: 'Recule', push: 'Fonce dans la bombe !' };
+function drawTutoTop(c, t) {
+  const U = G.tu, me = G.players[0]; drawTutoGate(c);
+  if (!U.k || !U.h || !me.alive || U.kt < 0.05) return;
+  const touch = document.body.classList.contains('touch') && !document.body.classList.contains('haspad'), pad = U.pad && !touch;
+  const caps = [];   // touches à dessiner : [libellé, colonne, ligne]
+  if (!touch && U.k === 'move' && !pad) for (const [a, x, y] of [['up', 1, 0], ['left', 0, 1], ['down', 1, 1], ['right', 2, 1]]) caps.push([keyLabel(settings.keys[0][a]), x, y]);
+  if (!touch && (U.k === 'bomb' || U.k === 'bomb2')) caps.push([pad ? padLabel(settings.pad.bomb) : keyLabel(settings.keys[0].bomb), 0, 0]);
+  const txt = touch && U.k === 'move' ? 'Glisse ton pouce à gauche' : TU_TXT[U.k];
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '800 15px "Alegreya Sans", sans-serif'; const one = caps.length === 1, cw = one ? Math.max(28, c.measureText(caps[0][0]).width + 18) : 26, ch = 24, kw = !caps.length ? 0 : one ? cw : 3 * cw + 6, kh = one || !caps.length ? ch : 2 * ch + 4;
+  const stick = pad && U.k === 'move' ? 30 : 0;
+  c.font = '18px "Bagel Fat One", sans-serif'; const tw = c.measureText(txt).width, gap = kw || stick ? 10 : 0, w = kw + stick + gap + tw + 26, h = Math.max(kh, 22) + 14;
+  const pop = Math.min(1, U.kt / 0.16), s = 0.7 + 0.3 * (1 - (1 - pop) ** 2) + 0.06 * Math.sin(Math.PI * pop);
+  const x = clamp((me.x + 0.5) * T, G.cam.x + w / 2 + 6, G.cam.x + W - w / 2 - 6), y = Math.max(G.cam.y + h / 2 + 6, (me.y + 0.5) * T - 58 - h / 2 + Math.sin(t * 3.4) * 2);
+  c.translate(x, y); c.scale(s, s); c.globalAlpha = pop;
+  c.fillStyle = 'rgba(18,12,24,.88)'; rr(c, -w / 2, -h / 2, w, h, 13); c.fill(); c.strokeStyle = `rgb(${U.k === 'hide' || U.k === 'back' ? TU_SAFE : TU_GOLD})`; c.lineWidth = 2; c.stroke();
+  const px = (me.x + 0.5) * T - x; if (Math.abs(px) < w / 2 - 16) { c.fillStyle = 'rgba(18,12,24,.88)'; c.beginPath(); c.moveTo(px - 8, h / 2); c.lineTo(px, h / 2 + 9); c.lineTo(px + 8, h / 2); c.closePath(); c.fill(); }
+  const kx = -w / 2 + 13, dn = Math.sin(t * 7) > 0.2 ? 2.5 : 0;   // la touche s'enfonce en rythme
+  c.font = '800 15px "Alegreya Sans", sans-serif';
+  for (const [lab, i, j] of caps) {
+    const X = kx + i * (cw + 3), Y = -kh / 2 + j * (ch + 4), d = one ? dn : (Math.floor(t * 2.4) % 4 === (i === 2 ? 0 : i === 0 ? 2 : j ? 1 : 3) ? 2.5 : 0);
+    c.fillStyle = '#8f7344'; rr(c, X, Y + 2, cw, ch, 6); c.fill(); c.fillStyle = d ? '#ffe08a' : '#f3e5c0'; rr(c, X, Y - 1 + d, cw, ch - 1, 6); c.fill();
+    c.fillStyle = '#2a1508'; c.fillText(lab, X + cw / 2, Y + ch / 2 - 1 + d);
+  }
+  if (stick) { c.strokeStyle = '#f3e5c0'; c.lineWidth = 2.5; c.beginPath(); c.arc(kx + 14, 0, 13, 0, TAU); c.stroke(); c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(kx + 14 + Math.cos(t * 2.6) * 5, Math.sin(t * 2.6) * 5, 7, 0, TAU); c.fill(); }
+  c.font = '18px "Bagel Fat One", sans-serif'; c.fillStyle = '#fff6dc'; c.fillText(txt, kx + kw + stick + gap + tw / 2, 1);
+  c.restore();
+}
+// l'image s'ouvre en rond sur le perso (il peut déjà bouger)
+function drawTutoIris(c) { const U = G.tu, p = G.players[0]; if (U.t < 0.55 && !G.exit) drawIris(c, (p.x + 0.5) * T - G.cam.x, (p.y + 0.5) * T - G.cam.y, U.t / 0.55); }
 function startMatch() {
   Sfx.init();
   G.mode = 'match'; G.paused = false; G.camp = null;
@@ -14923,7 +15094,7 @@ function pause() {
   syncCamBtn();
   $('#pause-kicker').textContent = RUN.on ? `Contre-la-montre · ⏱ ${fmtRun(RUN.t)} (arrêté)` : G.camp && G.camp.surv ? 'Survivor' : G.camp && G.camp.itw ? `Tour infinie · étage ${G.camp.n}` : G.camp ? campLbl(G.camp.i) : 'Partie suspendue'; $('#pause-title').textContent = 'Pause';
   $('#pause-retry').hidden = !G.camp || !!G.camp.itw || !!G.camp.surv || !!(G.exit && G.exit.first);   // campagne : on peut recommencer le défi tout de suite
-  $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : G.camp && G.camp.itw ? 'Abandonner l\'étage (tu retombes)' : G.exit ? 'Retour à la campagne' : 'Quitter la partie';
+  $('#quit').textContent = RUN.on ? 'Abandonner le chrono' : G.camp && G.camp.itw ? 'Abandonner l\'étage (tu retombes)' : G.tu ? 'Passer le tuto' : G.exit ? 'Retour à la campagne' : 'Quitter la partie';
   G.paused = true; pauseEl.hidden = false; TW.bind = null; pauseKeys();
   for (const p of G.players) { p.dirStack.length = 0; if (p.hold) p.hold.clear(); }
   try { $('#resume').focus({ preventScroll: true }); } catch (e) {}
@@ -18441,7 +18612,7 @@ function exitTick(dt) {
     E.goT += dt;
     if (E.k === 'door') { const [ax, dir] = DIRV[E.dir], o = ax === 'x' ? 'y' : 'x'; p[ax] += dir * 2.6 * dt; p[o] += (E[o] - p[o]) * Math.min(1, dt * 8); p.face = E.dir; p.moving = true; p.phase += dt * 10; }
     else if (E.k === 'front') { p.x += (E.x - p.x) * Math.min(1, dt * 10); p.y = Math.max(E.y + 0.35, p.y - 2 * dt); p.face = 'up'; p.moving = true; p.phase += dt * 10; }
-    if (E.goT >= EXIT_FADE + (E.k === 'ride' ? 0.75 : E.k === 'fall' ? 0.35 : 0.1)) { E.step = 'rew'; p.moving = false; campUnlock(E.i); if (E.first) campReward(E.i); }
+    if (E.goT >= EXIT_FADE + (E.k === 'ride' ? 0.75 : E.k === 'fall' ? 0.35 : 0.1)) { if (E.tu) { tutoEnd(); return; } E.step = 'rew'; p.moving = false; campUnlock(E.i); if (E.first) campReward(E.i); }
   } else if (E.step === 'rew' && unlockEl.hidden && rewardEl.hidden && scrollEl.hidden && rewardWait === null) {
     E.step = 'vs'; EXIT_ARR = E.k === 'fall' ? 'fall' : 'in'; startCamp(E.nx, '', true);
   }
@@ -19803,6 +19974,8 @@ $('#secret-form').addEventListener('submit', async e => {
 $('#elo-badge').addEventListener('click', openRanks);
 $('#ranks-close').addEventListener('click', closeRanks);
 $('#help-close').addEventListener('click', closeHelp);
+$('#help-tuto').addEventListener('click', startTuto);
+$('#tu-skip').addEventListener('click', tutoEnd);
 $('#btn-create').addEventListener('click', createLobby);
 function menuSearch() { if (NET.role) leaveOnline(); searchGame(); }
 function menuSearchExp() { if (NET.role) leaveOnline(); searchGame(0, true); }
@@ -19836,7 +20009,7 @@ $('#rp-prog').addEventListener('click', e => { const R = REPLAY; if (!R.on || R.
 $('#tomenu').addEventListener('click', () => toMenu());
 $('#resume').addEventListener('click', resume);
 $('#pause-retry').addEventListener('click', () => { if (!G.camp || NET.role) return; const i = G.camp.i; G.paused = false; pauseEl.hidden = true; blurActive(); startCampMatch(i); });
-$('#quit').addEventListener('click', () => { if (G.camp && G.camp.itw && TW.on) twAbandon(); else if (G.exit) exitQuit(); else toMenu(); });
+$('#quit').addEventListener('click', () => { if (G.tu) tutoEnd(); else if (G.camp && G.camp.itw && TW.on) twAbandon(); else if (G.exit) exitQuit(); else toMenu(); });
 $('#btn-pause').addEventListener('click', () => { if (G.paused) resume(); else pause(); });
 muteBtn.addEventListener('click', toggleMute);
 musicBtn.addEventListener('click', toggleMusic);
@@ -21556,12 +21729,12 @@ window.addEventListener('gamepaddisconnected', e => { const code = 'pad' + e.gam
 function resize() {
   const stage = $('#stage');
   // assez de place sur les côtés (et pas d'écran tactile) : joueurs dans les 4 coins autour de l'arène
-  const touch = document.body.classList.contains('touch'), side = !touch && window.innerWidth >= 1100 && window.innerHeight >= 520;
+  const touch = document.body.classList.contains('touch'), tu = !!G.tu, side = !touch && !tu && window.innerWidth >= 1100 && window.innerHeight >= 520;   // tu : tuto du premier lancement (petite arène, sans bandeaux)
   document.body.classList.toggle('hudside', side);
   // téléphone : à l'horizontale, l'arène prend toute la hauteur, avec une colonne de chaque côté (joueurs, chrono, commandes)
   const land = touch && window.innerWidth > window.innerHeight && window.innerHeight < 700;
   // vue rapprochée (téléphone, réglable avec le bouton 🔍) : à l'horizontale, l'arène prend tout l'écran, infos et commandes posées dessus
-  const zoom = touch && settings.zoomView !== false, over = land && zoom;
+  const zoom = touch && (tu || settings.zoomView !== false), over = land && zoom;
   const sideW = land ? Math.round(over ? clamp(window.innerWidth * 0.17, 126, 160) : clamp(window.innerWidth * 0.22, 160, 230)) : 0;
   document.body.classList.toggle('tland', land); document.body.classList.toggle('tport', touch && !land && window.innerHeight > window.innerWidth);
   document.body.classList.toggle('tover', over); document.body.classList.toggle('tzoom', zoom);
@@ -21575,8 +21748,9 @@ function resize() {
     else { vc = clamp(Math.round(aw / TILE), 7, VCOLS); vr = Math.floor(ah / (aw / vc)); }
     vc = clamp(vc, 7, Math.min(COLS, 21)); vr = clamp(vr, 7, Math.min(ROWS, 17));
   }
+  if (tu && !touch) { vc = COLS; vr = ROWS; }
   if (W !== vc * T || H !== vr * T) { W = vc * T; H = vr * T; G.camSnap = true; }
-  const s = Math.max(0.25, Math.min(aw / W, ah / H));
+  const s = Math.max(0.25, Math.min(aw / W, ah / H, tu ? 1.9 : 99));
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
   applyTlay();
@@ -21723,6 +21897,7 @@ function boot(data) {
   setTimeout(() => { if (campDone() && unlockEl.hidden && !inGame()) campUnlock(0, true); }, 1800);
   const q = new URLSearchParams(location.search), pc = (q.get('partie') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (pc.length === 4) openJoin(pc);
+  else if (tutoNew()) startTuto();   // premier lancement (sauf si un ami t'a envoyé son lien)
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('40px "Bagel Fat One"'), document.fonts.load('800 16px "Alegreya Sans"')]).catch(() => {});
   }
@@ -21730,7 +21905,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { AI_LV, update: dt => update(dt), kickV: () => KICK_SPEED, mnCall: i => mnCall(G.mn, i), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { startTuto, tutoNew, AI_LV, update: dt => update(dt), kickV: () => KICK_SPEED, mnCall: i => mnCall(G.mn, i), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
