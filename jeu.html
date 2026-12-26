@@ -3373,6 +3373,7 @@ function newRound() {
    ========================================================= */
 function solidAt(x, y) {
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+  if (G.exit && G.exit.solid === y * COLS + x) return true;   // la porte posée dans un pilier : on y entre par devant
   if (G.tg && x >= G.tg.fence) return true;   // défi 4 : la corde du stand de tir (les bombes poussées passent dessous)
   if (G.tg && G.tg.zone && !inRect(G.tg.zone, x, y)) return true;   // défi 8 : le joueur reste dans son quart de carte
   if (G.tg && G.tg.nest && inRect(G.tg.nest, x, y)) return true;
@@ -5794,6 +5795,30 @@ function drawMnGround(c, t) {
   c.restore();
 }
 // l'entrée du tunnel, dans le mur (side : l, r, u, d), et son feu qui clignote
+const MN_ROOF = 0.66;   // largeur du toit des tunnels de côté, en cases
+function mnSide(c, x, y, side, on, t) {
+  c.save(); c.translate((x + 0.5) * T, (y + 0.5) * T); if (side === 'l') c.scale(-1, 1);
+  const O = '#1d120b', rx = 24 - MN_ROOF * T, H = 32;
+  // la voie qui s'enfonce dans le noir
+  c.fillStyle = '#2b2018'; c.fillRect(-24, -24, 48, 48);
+  for (const q of [-18, -4]) { c.fillStyle = '#3a2413'; c.fillRect(q - 4.5, -16, 9, 33); c.fillStyle = '#6e4826'; c.fillRect(q - 4, -16, 8, 30); }
+  for (const q of [-9, 9]) { c.fillStyle = '#23262c'; c.fillRect(-24, q - 2.5, 40, 6); c.fillStyle = '#aab4c0'; c.fillRect(-24, q - 2.5, 40, 3); }
+  const g = c.createLinearGradient(-24, 0, rx + 2, 0); g.addColorStop(0, 'rgba(8,5,3,0)'); g.addColorStop(1, 'rgba(8,5,3,.96)'); c.fillStyle = g; c.fillRect(-24, -24, 48, 48);
+  c.restore();
+}
+function mnRoof(c, x, y, side, on, t) {   // par-dessus les wagons
+  c.save(); c.translate((x + 0.5) * T, (y + 0.5) * T); if (side === 'l') c.scale(-1, 1);
+  const O = '#1d120b', rx = 24 - MN_ROOF * T, H = 32, w = 25 - rx; c.strokeStyle = O; c.lineWidth = 2.2; c.lineJoin = 'round';
+  c.fillStyle = '#6e4826'; rr(c, rx, 24 - H, w, H, 2); c.fill(); c.stroke();   // côté tourné vers nous
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.4; c.beginPath(); for (let j = 24 - H + 9; j < 22; j += 8) { c.moveTo(rx + 2, j); c.lineTo(24, j); } c.stroke();
+  c.fillStyle = '#9a6530'; c.strokeStyle = O; c.lineWidth = 2.2; rr(c, rx - 3, -26 - H, w + 4, 52, 3); c.fill(); c.stroke();   // toit
+  c.strokeStyle = '#6e4826'; c.lineWidth = 1.6; c.beginPath(); for (let j = -26 - H + 9; j < 24 - H; j += 9) { c.moveTo(rx - 1, j); c.lineTo(25, j); } c.stroke();
+  c.fillStyle = 'rgba(255,225,170,.3)'; c.fillRect(rx - 1, -24 - H, 3, 48);
+  c.fillStyle = '#5a3818'; c.strokeStyle = O; c.lineWidth = 2; rr(c, rx - 5, 24 - H - 2, 8, H + 3, 2); c.fill(); c.stroke();   // poteau d'entrée
+  const lit = on && Math.floor(t * 7) % 2 === 0, lx = rx - 1, ly = 24 - H - 7; c.fillStyle = lit ? '#ff5030' : '#5a1810'; c.beginPath(); c.arc(lx, ly, 5.5, 0, TAU); c.fill(); c.stroke();
+  if (lit) { const g = c.createRadialGradient(lx, ly, 1, lx, ly, 28); g.addColorStop(0, 'rgba(255,110,60,.8)'); g.addColorStop(1, 'rgba(255,60,20,0)'); c.fillStyle = g; c.beginPath(); c.arc(lx, ly, 28, 0, TAU); c.fill(); }
+  c.restore();
+}
 function mnPortal(c, x, y, side, on, t) {
   const px = x * T, py = y * T, v = side === 'u' || side === 'd';
   c.save(); c.translate(px + T / 2, py + T / 2);
@@ -5823,21 +5848,23 @@ function drawCart(c, x, y, row, dir, hue, t, lead) {
   if (lead) { const lx = row ? 27 : 0, ly = row ? -8 : 2, h = c.createRadialGradient(lx, ly, 1, lx, ly, 26); h.addColorStop(0, 'rgba(255,240,170,.95)'); h.addColorStop(0.25, 'rgba(255,210,90,.55)'); h.addColorStop(1, 'rgba(255,190,60,0)'); c.fillStyle = h; c.beginPath(); c.arc(lx, ly, 26, 0, TAU); c.fill(); c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(lx, ly, 4, 0, TAU); c.fill(); c.stroke(); }
   c.restore();
 }
+function mnRoofs(c, y, t) { for (const [i, r] of MN_RAILS.entries()) if (r.row && r.at === y) { const on = G.mn.q.some(q => q.i === i); mnRoof(c, 0, y, 'l', on, t); mnRoof(c, COLS - 1, y, 'r', on, t); } }
 function mnDrawRow(c, y, t) {
   const M = G.mn;
   for (const [i, r] of MN_RAILS.entries()) {
     const on = M.q.some(q => q.i === i);
-    if (r.row && r.at === y) { mnPortal(c, 0, y, 'l', on, t); mnPortal(c, COLS - 1, y, 'r', on, t); }
+    if (r.row && r.at === y) { mnSide(c, 0, y, 'l', on, t); mnSide(c, COLS - 1, y, 'r', on, t); }
     if (!r.row && (y === 0 || y === ROWS - 1)) mnPortal(c, r.at, y, y ? 'd' : 'u', on, t);
   }
   for (const q of M.q) {
     if (q.wait > 0) continue;
     for (let i = q.n - 1; i >= 0; i--) {
       const a = q.pos - q.dir * i * MN_GAP; if ((q.row ? q.at : clamp(Math.round(a), 0, ROWS - 1)) !== y) continue;
-      c.save(); c.beginPath(); c.rect(T * 0.2, T * 0.1, (COLS - 0.4) * T, (ROWS - 0.35) * T); c.clip();
+      c.save(); c.beginPath(); if (q.row) c.rect(T * MN_ROOF, 0, (COLS - 2 * MN_ROOF) * T, ROWS * T); else c.rect(T * 0.2, T * 0.1, (COLS - 0.4) * T, (ROWS - 0.35) * T); c.clip();
       drawCart(c, ((q.row ? a : q.at) + 0.5) * T, ((q.row ? q.at : a) + 0.5) * T, q.row, q.dir, (q.hue + i) % 3, t, i === 0); c.restore();
     }
   }
+  if (!(G.exit && G.exit.look === 'cart' && G.exit.y === y)) mnRoofs(c, y, t);   // sinon après le wagon qui t'emmène
 }
 
 /* ---------- Campagne 2, défi 1 : les deux petits sorts de Gamino (2026-12-23, demande du joueur : « 2 p'tits spells pas trop forts »).
@@ -18272,8 +18299,8 @@ const exitOk = c => !!c && c.i >= 0 && !c.itw && !c.surv && !RUN.on && !NET.role
 function exitKind(c) {
   if (c.climb || c.tower) return { dir: 'up' };
   if (c.bridge) return { k: 'fall', look: 'fall' };
-  if (c.brMap) return { k: 'near' };
-  if (c.escort) return { k: 'near', look: 'house' };
+  if (c.brMap) return { k: 'front', dir: 'up' };
+  if (c.escort) return { k: 'front', dir: 'up', look: 'house' };
   if (c.volcano) return { dir: 'down', look: 'breach' };
   if (c.survive) return { look: 'breach' };
   if (c.mine) return { k: 'ride', look: 'cart' };
@@ -18324,12 +18351,12 @@ function exitStart(c, res, first) {
   exitClear(p); G.exit = E;
   const I = campInset(), px = Math.round(p.x), py = Math.round(p.y), mid = (ROWS / 2) | 0, { D, from } = exitDist(p);
   const near = L => L.reduce((a, b) => (Math.abs(b - py) < Math.abs(a - py) ? b : a));
-  if (E.look === 'house') { E.x = COLS - 2; E.y = mid; }
+  if (E.look === 'house') { E.x = COLS - 2; E.y = mid; E.goal = idx(E.x, E.y + 1); }
   else if (E.k === 'fall') {   // les dalles tombent une à une, de la plus loin de toi à la tienne
     const L = []; for (let k = 0; k < N; k++) if (G.grid[k] === EMPTY && !G.pb.holes.has(k)) L.push([k, Math.hypot(k % COLS - px, ((k / COLS) | 0) - py) + Math.random() * 1.6]);
     L.sort((a, b) => b[1] - a[1]); E.drop = L.map(([k], j) => ({ k, t: 0.5 + 2.6 * j / L.length }));
     G.pb.falling.clear();
-  } else if (E.k !== 'near') {
+  } else if (E.k !== 'front') {
     if (E.dir === 'up') { E.x = (COLS / 2) | 0; E.y = 0; }
     else if (E.dir === 'down') { E.x = (COLS / 2) | 0; E.y = ROWS - 1; }
     else {
@@ -18340,18 +18367,19 @@ function exitStart(c, res, first) {
       else E.y = near(mid % 2 ? [mid] : [mid - 1, mid + 1]);
     }
     const [ax, dir] = DIRV[E.dir], ik = idx(E.x - (ax === 'x' ? dir : 0), E.y - (ax === 'y' ? dir : 0));
-    if (D[ik] === Infinity) { E.k = 'near'; E.look = 'door'; E.x = -1; } else E.goal = ik;
+    if (D[ik] === Infinity) { E.k = 'front'; E.look = 'door'; E.dir = 'up'; E.x = -1; } else E.goal = ik;
   }
-  if (E.k === 'near') {
-    if (E.x < 0) {   // une porte posée tout près, plutôt à droite
-      let bs = -Infinity, bk = idx(px, py);
-      for (let k = 0; k < N; k++) {
-        const dx = k % COLS - px, dy = ((k / COLS) | 0) - py; if (D[k] === Infinity || D[k] < 2 || D[k] > 11 || Math.abs(dx) > 6 || Math.abs(dy) > 3) continue;
-        const s = Math.min(dx, 5) - Math.abs(dy) * 0.6 - D[k] * 0.15; if (s > bs) { bs = s; bk = k; }
+  if (E.k === 'front') {
+    if (E.x < 0) {   // une porte creusée dans un pilier tout près, plutôt à droite ; à défaut, posée sur une case libre
+      let bs = -Infinity;
+      for (let k = COLS; k < N - COLS; k++) {
+        const x = k % COLS, y = (k / COLS) | 0, dx = x - px, dy = y - py, f = k + COLS, d = D[f]; if (d === Infinity || d < 2 || d > 12 || Math.abs(dx) > 6 || dy > 3 || dy < -4 || k === idx(px, py)) continue;
+        const sc = Math.min(dx, 5) - Math.abs(dy + 1) * 0.6 - d * 0.15 - (G.grid[k] === PILLAR ? 0 : 20); if (sc > bs) { bs = sc; E.x = x; E.y = y; }
       }
-      E.x = bk % COLS; E.y = (bk / COLS) | 0;
+      if (E.x < 0) { E.x = px; E.y = Math.max(1, py - 1); }
+      E.goal = idx(E.x, E.y + 1);
     }
-    E.goal = idx(E.x, E.y);
+    E.solid = idx(E.x, E.y);   // on n'y entre que par devant
   }
   // les caisses du chemin sautent, l'une après l'autre
   if (E.goal !== undefined) {
@@ -18359,7 +18387,7 @@ function exitStart(c, res, first) {
     if (E.look === 'truck') for (let x = E.x - 4; x < E.x; x++) L.push(idx(x, E.y));
     L.reverse().forEach((k, j) => { if (G.grid[k] === CRATE && !E.burn.some(b => b.k === k)) E.burn.push({ k, t: 0.25 + j * 0.06 }); });
   }
-  if (E.k === 'ride') { E.stop = E.x - (E.look === 'truck' ? 2.1 : 1.1); E.vx = E.x + 3; }
+  if (E.k === 'ride') { E.stop = E.x - (E.look === 'truck' ? 2.1 : 1.15); E.vx = E.x + 3; }
 }
 // la porte s'ouvre
 function exitOpen(E) {
@@ -18370,12 +18398,12 @@ function exitOpen(E) {
   else if (E.look === 'truck') Sfx.play('siren');
   else if (E.k === 'fall') { Sfx.play('thud'); if (!reduceMotion) G.shake = Math.max(G.shake, 5); }
   else Sfx.play('door');
-  if (E.k === 'near' && E.look !== 'house') exitPuff(E.x, E.y, 8);
+  if (E.k === 'front' && E.look !== 'house') exitPuff(E.x, E.y, 6);
 }
 function exitIn(E, p) {
   if (E.k === 'fall') return G.pb.holes.has(idx(Math.round(p.x), Math.round(p.y)));
   if (E.open < 0.6) return false;
-  if (E.k === 'near') return Math.hypot(p.x - E.x, p.y - E.y) < (E.look === 'house' ? 0.75 : 0.42);
+  if (E.k === 'front') return Math.hypot(p.x - E.x, p.y - E.y - 1) < 0.4;
   if (E.k === 'ride') return E.vx - E.stop < 0.05 && Math.abs(p.y - E.y) < 0.6 && Math.abs(p.x - E.vx) < (E.look === 'truck' ? 1.9 : 0.8);
   const [ax, dir] = DIRV[E.dir]; return (p[ax] - E[ax]) * dir > -0.45 && Math.abs(p[ax === 'x' ? 'y' : 'x'] - E[ax === 'x' ? 'y' : 'x']) < 0.6;
 }
@@ -18391,7 +18419,7 @@ function exitTick(dt) {
     for (const [k, t] of B.falling) { if (t - dt > 0) B.falling.set(k, t - dt); else { B.falling.delete(k); pbFall(k); } }
   }
   const papy = G.players.find(o => o.escort && o.alive);   // Papino rentre chez lui, devant toi
-  if (papy) { const dx = E.x + 0.5 - papy.x, dy = E.y - papy.y, d = Math.hypot(dx, dy), v = 3.2 * dt; if (d < 0.12) { papy.alive = false; papy.deathT = 9; } else { papy.x += dx / d * Math.min(v, d); papy.y += dy / d * Math.min(v, d); papy.moving = true; papy.phase += dt * 9; papy.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; } }
+  if (papy) { const gy = Math.abs(papy.x - E.x) < 0.15 ? E.y + 0.4 : E.y + 1, dx = E.x - papy.x, dy = gy - papy.y, d = Math.hypot(dx, dy), v = 3.2 * dt; if (d < 0.12 && gy < E.y + 1) { papy.alive = false; papy.deathT = 9; } else { papy.x += dx / d * Math.min(v, d); papy.y += dy / d * Math.min(v, d); papy.moving = true; papy.phase += dt * 9; papy.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; } }
   if (E.k === 'ride' && E.open > 0) {
     if (E.step !== 'go') E.vx = Math.max(E.stop, E.vx - dt * clamp((E.vx - E.stop) * 4, 0.6, 6));
     else if (E.goT > 0.3) E.vx += dt * Math.min(9, 2 + (E.goT - 0.3) * 16);
@@ -18407,7 +18435,7 @@ function exitTick(dt) {
   } else if (E.step === 'go') {
     E.goT += dt;
     if (E.k === 'door') { const [ax, dir] = DIRV[E.dir], o = ax === 'x' ? 'y' : 'x'; p[ax] += dir * 2.6 * dt; p[o] += (E[o] - p[o]) * Math.min(1, dt * 8); p.face = E.dir; p.moving = true; p.phase += dt * 10; }
-    else if (E.k === 'near') { const f = Math.min(1, dt * 9); p.x += (E.x - p.x) * f; p.y += (E.y - p.y) * f; p.face = 'up'; p.moving = true; p.phase += dt * 10; }
+    else if (E.k === 'front') { p.x += (E.x - p.x) * Math.min(1, dt * 10); p.y = Math.max(E.y + 0.35, p.y - 2 * dt); p.face = 'up'; p.moving = true; p.phase += dt * 10; }
     if (E.goT >= EXIT_FADE + (E.k === 'ride' ? 0.75 : E.k === 'fall' ? 0.35 : 0.1)) { E.step = 'rew'; p.moving = false; campUnlock(E.i); if (E.first) campReward(E.i); }
   } else if (E.step === 'rew' && unlockEl.hidden && rewardEl.hidden && scrollEl.hidden && rewardWait === null) {
     E.step = 'vs'; EXIT_ARR = E.k === 'fall' ? 'fall' : 'in'; startCamp(E.nx, '', true);
@@ -18421,29 +18449,40 @@ function drawExitGround(c, t) {
   const E = G.exit, P = exitPal(), o = E.open, L = E.look === 'mirror' ? '180,215,255' : E.look === 'breach' ? '255,236,190' : P[3]; if (!o || E.k === 'fall') return;
   const fl = 0.9 + 0.1 * Math.sin(t * 3);
   c.save();
-  if (E.k === 'near') {
-    const x = (E.x + 0.5) * T, y = E.look === 'house' ? (ROWS / 2) * T + 34 : (E.y + 1) * T - 4, g = c.createRadialGradient(x, y, 4, x, y, 74);
+  if (E.k === 'front') {
+    if (E.look === 'house') { c.beginPath(); c.rect(0, (ROWS / 2) * T + 32, COLS * T, ROWS * T); c.clip(); }   // pas sur la maison
+    const x = (E.x + 0.5) * T, y = E.look === 'house' ? (ROWS / 2) * T + 30 : (E.y + 1) * T - 4, g = c.createRadialGradient(x, y, 4, x, y, 74);
     g.addColorStop(0, `rgba(${L},${(0.75 * o * fl).toFixed(3)})`); g.addColorStop(1, `rgba(${L},0)`); c.fillStyle = g; ell(c, x, y + 8, 74, 44); c.fill(); c.restore(); return;
   }
   c.translate((E.x + 0.5) * T, (E.y + 0.5) * T); c.rotate(EXIT_ANG[E.dir]);
   c.fillStyle = '#15100b';
+  const porch = E.dir === 'right' && (E.look === 'door' || E.look === 'saloon' || E.look === 'truck');   // on n'en voit que le seuil, au bord du toit
+  if (E.look === 'mirror') c.fillStyle = 'rgba(0,0,0,0)'; else if (porch) c.fillStyle = '#a08c66';
   if (E.look === 'breach') { c.beginPath(); [[-25, -21], [-12, -27], [6, -23], [25, -29], [25, 28], [9, 23], [-10, 28], [-25, 20]].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fill(); }
   else c.fillRect(-24, -24, 48, 48);
-  let g = c.createLinearGradient(-24, 0, 24, 0); g.addColorStop(0, `rgba(${L},${(0.35 * o).toFixed(3)})`); g.addColorStop(1, `rgba(${L},${(0.98 * o).toFixed(3)})`); c.fillStyle = g; c.fillRect(-24, -23, 49, 46);
+  let g = c.createLinearGradient(-24, 0, porch ? -6 : 24, 0); g.addColorStop(0, `rgba(${L},${((porch ? 0.55 : 0.35) * o).toFixed(3)})`); g.addColorStop(1, `rgba(${L},${(0.98 * o).toFixed(3)})`); c.fillStyle = g; if (E.look !== 'mirror') c.fillRect(-24, -23, 49, 46);
   const n = 132 * o; g = c.createLinearGradient(-24, 0, -24 - n, 0); g.addColorStop(0, `rgba(${L},${(0.62 * o * fl).toFixed(3)})`); g.addColorStop(1, `rgba(${L},0)`); c.fillStyle = g;
   c.beginPath(); c.moveTo(-24, -20); c.lineTo(-24 - n, -52); c.lineTo(-24 - n, 52); c.lineTo(-24, 20); c.closePath(); c.fill();
   c.restore();
 }
-// montant de pierre avec sa lanterne
-function exitPost(c, x, y, P, t) {
-  c.save(); c.translate(x, y); c.strokeStyle = '#1d120b'; c.lineWidth = 2.2;
-  c.fillStyle = P[2]; rr(c, -8, -19, 16, 28, 4); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(0,0,0,.24)'; c.fillRect(-7, -1, 14, 9); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-6, -17, 12, 3);
-  const f = 0.8 + 0.2 * Math.sin(t * 11 + x), g = c.createRadialGradient(0, -23, 1, 0, -23, 20); g.addColorStop(0, `rgba(255,214,110,${(0.75 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(255,180,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, -23, 20, 0, TAU); c.fill();
-  c.fillStyle = '#ffe28a'; c.beginPath(); c.arc(0, -23, 4.6, 0, TAU); c.fill(); c.stroke(); c.restore();
+// un battant de porte vu de côté, en relief : il tourne autour de son gond (hx, hy) ; a : 0 fermé (dans l'axe du mur),
+// π/2 grand ouvert vers l'arène ; s : 1 gond en haut, −1 gond en bas ; z0 à z1 : hauteur du panneau
+function exitLeaf(c, hx, hy, a, s, len, z0, z1, P, slats) {
+  const O = '#1d120b', dx = -Math.sin(a) * len, dy = s * Math.cos(a) * len, at = (u, z) => [hx + dx * u, hy + dy * u - z];
+  const quad = (u0, u1, a0, a1) => { c.beginPath(); c.moveTo(...at(u0, a0)); c.lineTo(...at(u1, a0)); c.lineTo(...at(u1, a1)); c.lineTo(...at(u0, a1)); c.closePath(); };
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 6; c.beginPath(); c.moveTo(...at(0, -2)); c.lineTo(...at(1, -2)); c.stroke();
+  quad(0, 1, z0, z1); c.strokeStyle = O; c.lineWidth = 8; c.stroke(); c.strokeStyle = P[1]; c.lineWidth = 4; c.stroke(); c.fillStyle = P[0]; c.fill();
+  c.strokeStyle = P[1]; c.lineWidth = 1.6; c.beginPath();
+  if (slats) for (let z = z0 + 4; z < z1 - 1; z += 4.5) { c.moveTo(...at(0.08, z)); c.lineTo(...at(0.92, z)); } else for (const u of [0.25, 0.5, 0.75]) { c.moveTo(...at(u, z0)); c.lineTo(...at(u, z1)); }
+  c.stroke();
+  if (!slats) { c.fillStyle = P[1]; for (const z of [z0 + 5, z1 - 9]) { quad(0, 1, z, z + 4); c.fill(); } const [kx, ky] = at(0.86, (z0 + z1) / 2); c.fillStyle = '#ffd36e'; c.beginPath(); c.arc(kx, ky, 2.4, 0, TAU); c.fill(); }
+  // tranche du dessus
+  c.beginPath(); c.moveTo(...at(0, z1)); c.lineTo(...at(1, z1)); c.strokeStyle = O; c.lineWidth = 7.5; c.stroke(); c.strokeStyle = P[0]; c.lineWidth = 4.5; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.4; c.stroke();
+  c.restore();
 }
 // la porte, vue de face : (x, y) = milieu du seuil ; o : ouverture (0 à 1)
-function exitArch(c, x, y, o, P, t, saloon, sw = 0) {
+function exitArch(c, x, y, o, P, t) {
   const O = '#1d120b';
   c.save(); c.translate(x, y); c.strokeStyle = O; c.lineJoin = 'round';
   c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, 0, 1, 34, 7); c.fill();
@@ -18452,10 +18491,7 @@ function exitArch(c, x, y, o, P, t, saloon, sw = 0) {
   c.save(); c.beginPath(); c.moveTo(-22, 0); c.lineTo(-22, -37); c.quadraticCurveTo(-22, -58, 0, -58); c.quadraticCurveTo(22, -58, 22, -37); c.lineTo(22, 0); c.closePath();
   c.fillStyle = '#15100b'; c.fill(); c.clip();
   const g = c.createRadialGradient(0, -22, 2, 0, -22, 42); g.addColorStop(0, `rgba(255,255,255,${o.toFixed(3)})`); g.addColorStop(0.45, `rgba(${P[3]},${o.toFixed(3)})`); g.addColorStop(1, `rgba(${P[3]},${(0.55 * o).toFixed(3)})`); c.fillStyle = g; c.fillRect(-24, -60, 48, 62);
-  if (saloon) for (const s of [-1, 1]) {   // portes battantes, à mi-hauteur
-    const w = Math.max(5, 22 * (1 - 0.72 * o + sw * s)), x0 = s < 0 ? -22 : 22 - w; c.fillStyle = '#d39a56'; c.strokeStyle = O; c.lineWidth = 2; c.fillRect(x0, -40, w, 32); c.strokeRect(x0, -40, w, 32);
-    c.fillStyle = '#8a5a2c'; for (let j = 0; j < 4; j++) c.fillRect(x0 + 2, -35 + j * 7, w - 4, 2.6);
-  } else for (const s of [-1, 1]) {
+  for (const s of [-1, 1]) {
     const w = 22 * (1 - 0.8 * o), x0 = s < 0 ? -22 : 22 - w; c.fillStyle = P[0]; c.fillRect(x0, -60, w, 62);
     c.fillStyle = P[1]; for (const f of [0.33, 0.66]) c.fillRect(x0 + w * f - 0.8, -60, 1.6, 62); c.fillRect(x0, -44, w, 5); c.fillRect(x0, -14, w, 5);
     c.strokeStyle = O; c.lineWidth = 2; c.strokeRect(x0, -60, w, 62); c.fillStyle = '#ffd36e'; c.beginPath(); c.arc(s < 0 ? x0 + w - 4 * (1 - o * 0.6) : x0 + 4 * (1 - o * 0.6), -27, 2.6, 0, TAU); c.fill();
@@ -18468,15 +18504,16 @@ function exitArch(c, x, y, o, P, t, saloon, sw = 0) {
 function exitDrawRow(c, y, t) {
   const E = G.exit, P = exitPal(), o = E.open, cx = (E.x + 0.5) * T, cy = (E.y + 0.5) * T;
   if (E.k === 'fall' || E.look === 'house') return;
-  if (E.k === 'near') { if (y === E.y && o) { const s = 0.4 + 0.6 * Math.min(1, o * 1.6); c.save(); c.translate(cx, (E.y + 1) * T - 6); c.scale(s, s); exitArch(c, 0, 0, clamp(o * 2 - 1, 0, 1), P, t); c.restore(); } return; }
+  if (E.k === 'front') { if (y === E.y && o) { const s = 0.4 + 0.6 * Math.min(1, o * 1.6); c.save(); c.translate(cx, (E.y + 1) * T - 3); c.scale(0.92, s); exitArch(c, 0, 0, clamp(o * 2 - 1, 0, 1), P, t); c.restore(); } return; }
   if (E.k === 'ride') {
-    if (E.look === 'truck') { if (y === E.y - 1) exitPost(c, cx - 14, cy - 29, P, t); if (y === E.y + 1) exitPost(c, cx - 14, cy + 29, P, t); }
-    if (y !== E.y || !o) return;
+    if (y !== E.y) return;
+    const roof = () => (E.look === 'cart' ? mnRoofs(c, y, t) : o && exitPorch(c, cx + 24 - EXIT_ROOF, cy, o, P, t, 'truck'));   // par-dessus le wagon ou le camion
+    if (!o) { roof(); return; }
     const p = exitMe(), on = E.step !== 'walk', vx = (E.vx + 0.5) * T, up = E.look === 'truck' ? 62 : 15, dx = E.look === 'truck' ? -20 : 0;
-    c.save(); c.beginPath(); c.rect(0, 0, (COLS - 0.2) * T, ROWS * T); c.clip();
+    c.save(); c.beginPath(); c.rect(0, 0, E.look === 'cart' ? (COLS - MN_ROOF) * T : COLS * T - EXIT_ROOF, ROWS * T); c.clip();
     const hero = () => { if (on) drawChar(c, vx + dx, cy - up * Math.min(1, E.goT * 6) - Math.abs(Math.sin(t * 7)) * 3, p.skin, p.pal, 'right', 0, false, t, { p, noShadow: true }); };
     if (E.look === 'truck') { drawPpTruck(c, vx, cy + 21, 1, t); hero(); } else { hero(); drawCart(c, vx, cy, true, 1, 0, t, true); }
-    c.restore(); return;
+    c.restore(); roof(); return;
   }
   if (E.dir === 'up') { if (y === E.y) exitArch(c, cx, (E.y + 1) * T - 2, o, P, t); return; }
   if (E.look === 'breach') {   // gravats autour du trou
@@ -18486,24 +18523,55 @@ function exitDrawRow(c, y, t) {
     c.restore(); return;
   }
   if (E.look === 'mirror') {
-    if (y !== E.y || !o) return;
-    c.save(); c.translate(cx - 6, cy); c.scale(o, o); c.strokeStyle = '#1d120b'; c.lineWidth = 9; ell(c, 0, 0, 17, 35); c.stroke();
+    if (y !== E.y) return;
+    drawSpr(sprites.wall[(E.x * 7 + E.y * 3) % 3], E.x * T, E.y * T); if (!o) return;   // le mur reste entier derrière
+    c.save(); c.fillStyle = 'rgba(0,0,0,.28)'; c.save(); c.translate(cx - 26, cy + 20); c.transform(0.8, 0.5, 0, 1, 0, 0); ell(c, 0, 0, 19, 6); c.fill(); c.restore();
+    c.transform(0.74, 0.5, 0, 1, cx - 24, cy - 14); c.scale(o, o); c.strokeStyle = '#1d120b'; c.lineWidth = 9; ell(c, 0, 0, 17, 35); c.stroke();
     const g = c.createLinearGradient(-14, -30, 14, 30); g.addColorStop(0, '#eaf6ff'); g.addColorStop(0.5, '#8fc0ff'); g.addColorStop(1, '#5a7fe0'); c.fillStyle = g; ell(c, 0, 0, 17, 35); c.fill();
     c.save(); ell(c, 0, 0, 16, 34); c.clip(); c.fillStyle = 'rgba(255,255,255,.55)'; const u = (t * 0.7 % 1) * 110 - 55; c.beginPath(); c.moveTo(-20, u + 14); c.lineTo(20, u - 16); c.lineTo(20, u - 4); c.lineTo(-20, u + 26); c.closePath(); c.fill(); c.restore();
     c.strokeStyle = '#dfe6f2'; c.lineWidth = 5; ell(c, 0, 0, 17, 35); c.stroke(); c.strokeStyle = '#9aa6bd'; c.lineWidth = 1.5; ell(c, 0, 0, 14.5, 32.5); c.stroke(); c.restore(); return;
   }
-  // porte dans le mur de droite, avec ses deux lanternes
-  if (y !== E.y) return;
-  const sw = Math.sin(E.t * 7) * 0.28 * clamp(1.6 - (E.t - 1) * 0.5, 0, 1) * o;
-  c.save(); c.translate(cx - 1, (E.y + 1) * T - 1); c.scale(0.84, 0.92); exitArch(c, 0, 0, o, P, t, E.look === 'saloon', sw); c.restore();
-  for (const s of [-1, 1]) { const f = (0.8 + 0.2 * Math.sin(t * 11 + s)) * o, g = c.createRadialGradient(cx + s * 21, cy - 14, 1, cx + s * 21, cy - 14, 15); g.addColorStop(0, `rgba(255,240,180,${f.toFixed(3)})`); g.addColorStop(0.3, `rgba(255,205,95,${(0.7 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(255,180,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(cx + s * 21, cy - 14, 15, 0, TAU); c.fill(); }
-  if (E.look === 'saloon') { c.save(); c.translate(cx - 6, cy - 50); c.rotate(-0.03); c.fillStyle = '#8a5a2c'; c.strokeStyle = '#1d120b'; c.lineWidth = 2; rr(c, -29, -9, 58, 18, 3); c.fill(); c.stroke(); c.fillStyle = '#ffe2a0'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SALOON', 0, 1); c.restore(); }
+  // le mur de droite : on passe la porte de profil. Un porche vu de côté : on disparaît sous son toit
+  const sal = E.look === 'saloon', rx = cx + 24 - EXIT_ROOF, Q = sal ? ['#d39a56', '#7a4a20'] : P;
+  if (y === E.y) {
+    if (sal) exitLeaf(c, rx - 5, cy - 21, exitSwing(E), 1, 18, 9, 31, Q, true); else exitLeaf(c, rx - 5, cy - 21, (1 - (1 - o) ** 2) * 1.42, 1, 38, 0, 33, Q);
+    exitPorch(c, rx, cy, o, P, t, E.look);
+  } else if (sal && y === E.y + 1) exitLeaf(c, rx - 5, cy + 19, exitSwing(E), -1, 18, 9, 31, Q, true);
+}
+const EXIT_ROOF = 31;   // largeur du porche (px)
+const exitSwing = E => E.open * 0.85 + Math.sin(E.t * 7) * 0.5 * clamp(1.8 - (E.t - 0.9) * 0.45, 0, 1) * E.open;   // battants du saloon
+function exitPorch(c, rx, cy, o, P, t, kind) {
+  const O = '#1d120b', saloon = kind === 'saloon', truck = kind === 'truck', H = truck ? 74 : 42, w = EXIT_ROOF + 1, by = cy + 24;
+  const [wall, roof, dark] = saloon ? ['#a8703a', '#7a4a20', '#5a3414'] : truck ? ['#ddd6c6', '#c4342a', '#7a1812'] : [P[2], P[0], P[1]];
+  c.save(); c.lineJoin = 'round';
+  // le côté tourné vers nous
+  c.strokeStyle = O; c.lineWidth = 2.4; c.fillStyle = wall; c.beginPath(); c.rect(rx, by - H, w, H); c.fill(); c.stroke();
+  c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1.5; c.beginPath();
+  if (saloon) for (let j = 8; j < H; j += 8) { c.moveTo(rx + 2, by - j); c.lineTo(rx + w, by - j); }
+  else for (let j = 10, k = 0; j < H; j += 10, k++) { c.moveTo(rx + 2, by - j); c.lineTo(rx + w, by - j); for (let q = k % 2 ? 9 : 17; q < w; q += 16) { c.moveTo(rx + q, by - j); c.lineTo(rx + q, by - j + 10); } }
+  c.stroke(); c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(rx + 1, by - H + 1, w - 1, 6);
+  // le toit, vu de dessus
+  c.fillStyle = roof; c.strokeStyle = O; c.lineWidth = 2.4; rr(c, rx - 5, cy - 27 - H, w + 6, 55, 4); c.fill(); c.stroke();
+  c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); for (let j = 9; j < 52; j += 9) { c.moveTo(rx - 3, cy - 27 - H + j); c.lineTo(rx + w, cy - 27 - H + j); } c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(rx - 3, cy - 25 - H, 3, 51);
+  // la lumière au bord de l'entrée, et la lanterne au coin
+  if (o) { const g = c.createLinearGradient(rx - 16, 0, rx + 2, 0); g.addColorStop(0, `rgba(${P[3]},0)`); g.addColorStop(1, `rgba(${P[3]},${(0.9 * o).toFixed(3)})`); c.fillStyle = g; c.fillRect(rx - 16, cy - 20, 16, 43); }
+  c.fillStyle = dark; c.strokeStyle = O; c.lineWidth = 2; rr(c, rx - 5, by - H - 1, 8, H + 2, 2); c.fill(); c.stroke();
+  const f = (0.8 + 0.2 * Math.sin(t * 11)) * (0.3 + 0.7 * o), lx = rx - 1, ly = by - H - 6, g = c.createRadialGradient(lx, ly, 1, lx, ly, 24); g.addColorStop(0, `rgba(255,214,110,${(0.85 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(255,180,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(lx, ly, 24, 0, TAU); c.fill();
+  c.fillStyle = '#ffe28a'; c.strokeStyle = O; c.lineWidth = 2; c.beginPath(); c.arc(lx, ly, 4.8, 0, TAU); c.fill(); c.stroke();
+  if (saloon) {   // l'enseigne, en drapeau
+    const sx = rx - 5, sy = cy - 30 - H; c.strokeStyle = O; c.lineWidth = 3; c.beginPath(); c.moveTo(sx + 6, sy); c.lineTo(sx - 58, sy); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(sx - 50, sy); c.lineTo(sx - 50, sy + 6); c.moveTo(sx - 9, sy); c.lineTo(sx - 9, sy + 6); c.stroke();
+    c.translate(sx - 30, sy + 14); c.rotate(Math.sin(t * 2.2) * 0.03); c.fillStyle = '#8a5a2c'; c.lineWidth = 2; rr(c, -28, -9, 56, 17, 3); c.fill(); c.stroke(); c.fillStyle = '#ffe2a0'; c.font = '800 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SALOON', 0, 0.5); c.restore(); return;
+  }
+  c.restore();
 }
 // ton perso, quand il sort autrement qu'à pied (vrai : déjà dessiné)
 function exitDrawHero(c, p, t) {
-  const E = G.exit; if (p !== exitMe() || E.step === 'walk') return false;
+  const E = G.exit; if (p !== exitMe()) return false;
+  const cut = E.k !== 'door' || E.dir !== 'right' ? 0 : E.look === 'mirror' ? E.x * T + 2 : E.look === 'breach' ? (E.x + 1) * T - 3 : (E.x + 1) * T - EXIT_ROOF - 5;   // bord du toit, ou plan du miroir
+  if (E.step === 'walk') { if (!cut || !E.open || p.x < E.x - 1.2 || Math.abs(p.y - E.y) > 0.6) return false; c.save(); c.beginPath(); c.rect(0, 0, cut, ROWS * T); c.clip(); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, p.moving, t, { p }); c.restore(); return true; }
   if (E.k === 'ride') return true;   // dans le wagon, ou sur le toit du camion
-  if (E.k === 'door' && E.step === 'go') { c.save(); c.globalAlpha = clamp(1.5 - E.goT / EXIT_FADE * 1.5, 0, 1); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, true, t, { p }); c.restore(); return true; }
+  if (E.k === 'door' && E.step === 'go') { c.save(); if (cut) { c.beginPath(); c.rect(0, 0, cut, ROWS * T); c.clip(); } c.globalAlpha = clamp(1.5 - E.goT / EXIT_FADE * 1.5, 0, 1); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, true, t, { p }); c.restore(); return true; }
   if (E.step !== 'go') return true;
   const q = clamp(E.goT / (E.k === 'fall' ? 0.9 : 0.55), 0, 1), s = 1 - q * (E.k === 'fall' ? 0.92 : 0.4);
   c.save(); c.translate((p.x + 0.5) * T, (p.y + 0.5) * T + (E.k === 'fall' ? q * 26 : -q * 6)); if (E.k === 'fall') c.rotate(q * 5); c.scale(s, s); c.globalAlpha = E.k === 'fall' ? clamp(2.4 - q * 2.4, 0, 1) : clamp(1.6 - q * 1.6, 0, 1);
@@ -18513,9 +18581,9 @@ function exitDrawHero(c, p, t) {
 function drawExitTop(c, t) {
   const E = G.exit; if (E.step !== 'walk' || E.open < 1 || E.k === 'fall') return;
   let x = (E.x + 0.5) * T, y = (E.y + 0.5) * T, a = EXIT_ANG[E.dir]; const b = Math.abs(Math.sin(t * 4)) * 8;
-  if (E.k === 'near') { y = E.look === 'house' ? (ROWS / 2) * T - 52 - b : (E.y + 1) * T - 92 - b; a = Math.PI / 2; }
+  if (E.k === 'front') { y = E.look === 'house' ? (ROWS / 2) * T - 52 - b : (E.y + 1) * T - 92 - b; a = Math.PI / 2; }
   else if (E.k === 'ride') { x = (E.stop + 0.5) * T; y -= (E.look === 'truck' ? 74 : 46) + b; a = Math.PI / 2; }
-  else { x -= Math.cos(a) * (48 + b); y -= Math.sin(a) * (48 + b); }
+  else { x -= Math.cos(a) * (62 + b); y -= Math.sin(a) * (62 + b); }
   c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = 'round'; c.strokeStyle = '#2a1508'; c.fillStyle = '#ffe28a'; c.lineWidth = 6;
   c.beginPath(); c.moveTo(15, 0); c.lineTo(-1, -14); c.lineTo(-1, -6); c.lineTo(-15, -6); c.lineTo(-15, 6); c.lineTo(-1, 6); c.lineTo(-1, 14); c.closePath(); c.stroke(); c.fill(); c.restore();
 }
