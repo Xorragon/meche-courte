@@ -2429,7 +2429,7 @@ const CHARS = [
   { key: 'cocorico', name: 'Cocorik', camp: 5, campBy: 'Cocorik' },   // campagne 1, boss du défi 5
   { key: 'peintre', name: 'Pintello', shop: 1 },
   { key: 'phenix', name: 'Tizzia', camp: 10, campBy: 'Tizzia' },   // campagne 1, boss final (défi 10, avec Cocorik)
-  { key: 'pompiere', name: 'Pimpona', camp: 7, campBy: 'Pimpona' },   // campagne 1, défi 7
+  { key: 'pompiere', name: 'Pimpona', camp: 1, campBy: 'Pimpona' },   // campagne 1, défi 1
   // persos à code secret (code: true) : débloqués par un code de la fenêtre « Code secret » (empreinte dans SECRET_CODES)
   { key: 'sylve', name: 'Sylve', code: true, art: '' },
   { key: 'prospecteur', name: 'Prospecteur', code: true },
@@ -2561,8 +2561,9 @@ const CAMP = [
   // de « Premier duel » à Brasimir) ; CAMP[20..29] = campagne 3 (l'ancienne campagne 2, de « Ton reflet » à Cadranor). L'ancienne campagne 3
   // (extrême, Ombrax) a été supprimée. Dans les commentaires du code, « campagne 1 / 2 » veut souvent dire l'ancienne numérotation.
   // ---------- campagne 1 (CAMP[0] à CAMP[9]) : plus facile ; boss : Cocorik (défi 5) et Tizzia (défi 10) ----------
-  { name: 'Rockia en roller', desc: 'Rockia débarque sur ses rollers, sa guitare à la main. Elle file vite, mais ses notes de musique sont lentes. Souffle-la deux fois !',
-    foe: CHARS.findIndex(ch => ch.key === 'rockeuse'), lv: 3, ninja: true, duelist: 'roller', wins: 1, inset: 2, crates: 0.45, time: 180 },
+  // défi 1 (2026-12-22 ; échangé avec Rockia, qui passe au défi 7, le 2026-12-26) : Pimpona, la pompière (remplace « Au feu ! », les chatons à sauver, jugé mauvais par le joueur le jour même)
+  { name: 'Pimpona', desc: 'Pimpona, la pompière, n\'aime pas qu\'on joue avec le feu ! Son jet d\'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.',
+    foe: CHARS.findIndex(ch => ch.key === 'pompiere'), lv: 4, ninja: true, duelist: 'pompier', wins: 1, crates: 0.35, time: 240 },
   // défi 2 (2026-12-10) : la marée de Glouboums (remplace la course aux bonus contre Fenko, jugée nulle par le joueur ; son moteur reste, inutilisé)
   { name: 'La marée de Glouboums', desc: 'Des Glouboums, des slimes avec une bombe sur le dos, envahissent la grande carte ! Souffles-en 10 avant la fin du temps. S\'ils te touchent, ils explosent… et toi avec.',
     foe: GLB_SKIN, dname: 'Les Glouboums', horde: true, brMap: true, cols: 45, rows: 39, wins: 1, time: 120 },   // carte : genBrMap ; monstres : G.hd (2026-12-10 : les Glouboums remplacent les Gloop)
@@ -2580,9 +2581,9 @@ const CAMP = [
     foe: ICE_SKIN, ice: true, team: true, ally: CHARS.findIndex(ch => ch.key === 'karateka'), foes: ['ours', 'renard'].map(k => CHARS.findIndex(ch => ch.key === k)), foesTxt: 'Grizzo et Fenko', tomb: 4,   // 2 contre 2 depuis le 2026-12-26 (« le défi est dur ») ; avant : seul contre les deux
     lv: 2, lvx: { kick: 3, predict: 1, ekick: 0.4, aggro: 0.75, chase: 0.7, react: 0.34 }, allyLv: 6, allyLvx: { kick: 3 }, wins: 2, crates: 0.4, boosts: { bombs: 2, range: 2, speed: 0 }, time: 150,
     spawns: { 0: [1, 1, 'right'], 2: [3, 1, 'down'], 1: [13, 11, 'left'], 3: [11, 11, 'up'] }, clear: [[1, 1, 5, 3], [9, 9, 13, 11]] },
-  // défi 7 (2026-12-22) : Pimpona, la pompière (remplace « Au feu ! », les chatons à sauver, jugé mauvais par le joueur le jour même)
-  { name: 'Pimpona', desc: 'Pimpona, la pompière, n\'aime pas qu\'on joue avec le feu ! Son jet d\'eau repousse tout sur sa ligne, toi comme tes bombes, et ses bombes à eau mouillent ta mèche. Si tu la touches, elle appelle son camion : écarte-toi ! Souffle-la quatre fois.',
-    foe: CHARS.findIndex(ch => ch.key === 'pompiere'), lv: 4, ninja: true, duelist: 'pompier', wins: 1, crates: 0.35, time: 240 },
+  // défi 7 : Rockia (défi 1 jusqu'au 2026-12-26)
+  { name: 'Rockia en roller', desc: 'Rockia débarque sur ses rollers, sa guitare à la main. Elle file vite, mais ses notes de musique sont lentes. Souffle-la deux fois !',
+    foe: CHARS.findIndex(ch => ch.key === 'rockeuse'), lv: 3, ninja: true, duelist: 'roller', wins: 1, inset: 2, crates: 0.45, time: 180 },
   // défi 8 (2026-12-24) : la mine de Minéro, contre Minéro et Goblik ; des wagons traversent l'arène et écrasent tout
   { name: 'La mine de Minéro', desc: 'Bienvenue dans la mine de Minéro ! Des wagons remplis de minerai traversent l\'arène et écrasent tout sur leur passage : caisses, bombes, Goblik, Minéro… et toi. Écoute la cloche, et attire-les sur les rails au bon moment !',
     foe: CHARS.findIndex(ch => ch.key === 'mineur'), dname: 'Minéro et Goblik', mine: true, vsBots: true, lv: 4, bots: 2, botSkins: ['mineur', 'gobelin'], wins: 2, crates: 0.5, boosts: { bombs: 2, range: 2, speed: 0 }, time: 150 },
@@ -3907,7 +3908,7 @@ function stopKicked(p) {
    ========================================================= */
 function placeBomb(p) {
   if (!p.alive || p.active >= p.maxBombs) return false;
-  if (p.wetT > G.t) { if (!(p.wetMsg > G.t)) { p.wetMsg = G.t + 0.9; njText(p, 'Mèche mouillée !', '#9fdcff', 14); } return false; }   // campagne 1, défi 7 : trempé par Pimpona
+  if (p.wetT > G.t) { if (!(p.wetMsg > G.t)) { p.wetMsg = G.t + 0.9; njText(p, 'Mèche mouillée !', '#9fdcff', 14); } return false; }   // campagne 1, défi 1 : trempé par Pimpona
   const cx = Math.round(p.x), cy = Math.round(p.y), k = idx(cx, cy);
   if (G.bombAt[k] || (G.grid[k] !== EMPTY && !(G.grid[k] === CRATE && p.twPass && boostsOn()))) return false;   // Passe-caisse : on peut poser dans la caisse où l'on est (2026-12-22, demande du joueur)
   if (G.tg && p.id === 0) { if (G.tg.ammo <= 0) { if (!G.tg.emptyMsg) { G.tg.emptyMsg = true; xpToast('Plus de bombes !', true); } return false; } G.tg.ammo--; }
@@ -5477,7 +5478,7 @@ function drawRpTop(c, t) {
   c.restore();
 }
 
-/* ---------- Campagne 1, défi 1 : Rockia en roller (moteur de Ninjiro, G.nj.kind = 'roller'). Facile : 2 PV, sorts lents et
+/* ---------- Campagne 1, défi 7 : Rockia en roller (moteur de Ninjiro, G.nj.kind = 'roller'). Facile : 2 PV, sorts lents et
    bien annoncés. Elle file vite sur ses roulettes ; ses notes de musique avancent doucement en ligne ; « Power chord » autour d'elle
    quand tu es tout près ; « Slalom » pour esquiver une explosion ; après un coup, un « Solo » de 4 notes en croix ; enfermée,
    elle casse une caisse d'un « Coup de guitare » (elle ne se téléporte plus près de toi). ---------- */
@@ -6255,7 +6256,7 @@ function drawTiTop(c, t) {
   }
 }
 
-/* ---------- Campagne 1, défi 7 : Pimpona, la pompière (2026-12-22 ; moteur de Ninjiro, G.nj.kind = 'pompier'). 4 PV, elle réagit
+/* ---------- Campagne 1, défi 1 : Pimpona, la pompière (2026-12-22 ; moteur de Ninjiro, G.nj.kind = 'pompier'). 4 PV, elle réagit
    tard aux explosions, comme Karato. « Jet d'eau » : alignée avec toi (ou avec une bombe), elle arrose toute la ligne jusqu'au
    premier bloc : tout ce qui s'y trouve est repoussé, toi et les bombes, même celles qui arrivent sur elle ; il ne blesse pas,
    et elle ne bouge plus pendant qu'elle arrose. « Bombes à eau » : elles mouillent ta mèche (pas de bombe pendant un moment) et
@@ -17805,7 +17806,7 @@ const TW_LV_BANDS = [[1, 1], [2, 2], [3, 3], [4, 5], [6, 7], [8, 10], [11, 13], 
 // boss : défi de campagne (indice de CAMP) aux étages 5, 10… 100, puis en boucle sur les plus durs, de plus en plus renforcés
 // que des combats (2026-12-20, demande du joueur) : plus les défis de survie contre Kaboum (« La pluie de bombes », « Le retour de Kaboum »).
 // 14 combats aux étages 5 à 70, puis les plus durs renforcés aux étages 75 à 100
-const TW_BOSS = [0, 2, 15, 4, 13, 14, 16, 20, 9, 23, 27, 24, 19, 29, 16, 27, 23, 24, 19, 29];
+const TW_BOSS = [6, 2, 15, 4, 13, 14, 16, 20, 9, 23, 27, 24, 19, 29, 16, 27, 23, 24, 19, 29];
 const TW_BOSS_FIRST = 14;   // les 14 premiers : version de la campagne ; ensuite renforcés
 const TW_BOSS_LOOP = [16, 20, 9, 23, 27, 24, 19, 29];
 const TW_TIME = 150, TW_SECRET = 'faucheur', TW_SECRET_AT = 100;   // perso secret : Ombrax, à l'étage 100 (même valeur dans CHARS)
