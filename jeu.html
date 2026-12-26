@@ -272,7 +272,22 @@ body.tport #tspec{position:absolute;right:20px;bottom:calc(100% + 10px)}   /* au
 #rotate-tip{position:fixed;left:50%;top:calc(var(--arena-top,80px) + 8px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:8px 10px 8px 12px;border-radius:12px;background:rgba(10,16,10,.9);border:1px solid rgba(243,229,192,.25);font-size:13px;line-height:1.3;color:var(--parchment)}
 #rotate-tip[hidden]{display:none}
 /* tuto du premier lancement : l'arène seule, un bouton discret pour passer */
-body.tuto #hud,body.tuto #hud-b,body.tuto #rotate-tip,body.tuto #temote,body.tuto #tstop{display:none!important}
+body.tuto #hud,body.tuto #hud-b,body.tuto #rotate-tip,body.tuto #temote,body.tuto:not(.tu3) #tstop{display:none!important}
+.tp-logo{width:clamp(180px,30vh,320px);height:auto;margin-bottom:6px}
+.tp-lang{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:rgba(243,229,192,.08);border:1px solid rgba(243,229,192,.16)}
+.tp-lang button{padding:9px 20px;border:0;border-radius:99px;background:none;color:var(--parchment);font:800 16px/1 var(--font-body);cursor:pointer;opacity:.7}
+.tp-lang button[aria-pressed=true]{background:var(--gold);color:#2b1206;opacity:1}
+.tp-dev{display:flex;gap:16px;margin:18px 0 12px;flex-wrap:wrap;justify-content:center}
+.tp-card{position:relative;width:210px;padding:24px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;border-radius:18px;border:2px solid rgba(243,229,192,.22);background:rgba(18,28,20,.88);color:var(--parchment);cursor:pointer;transition:transform .12s,border-color .12s}
+.tp-card svg{width:76px;height:50px;color:var(--gold)}
+.tp-card b{font:400 21px/1.1 var(--font-display)}
+.tp-card small{font:800 14px/1.25 var(--font-body);color:#ffd36e;animation:tpWait 1s ease-in-out infinite alternate}
+@keyframes tpWait{to{opacity:.45}}
+@media (hover:hover){.tp-card:hover{border-color:var(--gold);transform:translateY(-4px)}}
+.tp-card:focus-visible{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,206,72,.3)}
+#tp-go{display:none;margin:16px 0 10px}
+body.touch:not(.haspad) .tp-dev{display:none}
+body.touch:not(.haspad) #tp-go{display:inline-flex}
 #tu-skip{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:8;padding:8px 16px;border-radius:99px;border:1px solid rgba(243,229,192,.25);background:rgba(18,12,24,.6);color:var(--parchment);font:800 15px/1 var(--font-body);cursor:pointer;opacity:.75}
 #tu-skip:hover{opacity:1}
 #tu-skip[hidden]{display:none}
@@ -1714,6 +1729,18 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   </div>
 </div>
 
+<div id="tu-pick" class="overlay" hidden>
+  <div class="box">
+    <img class="tp-logo" src="assets/logo.webp" alt="Bomzer" width="900" height="544">
+    <div class="tp-lang" data-notr><button type="button" data-l="fr">Français</button><button type="button" data-l="en">English</button></div>
+    <div class="tp-dev">
+      <button type="button" class="tp-card" data-d="kb"><svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 5h1.6M9 5h1.6M13 5h1.6M17 5h1.6M5 8.3h1.6M9 8.3h1.6M13 8.3h1.6M17 8.3h1.6M7 11.6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>Clavier et souris</b></button>
+      <button type="button" class="tp-card" data-d="pad"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2.5h10c3 0 4.6 2.2 5.3 5.6l.7 3.6c.4 2.1-1.6 3.6-3.3 2.4L16.8 12H7.2l-2.9 2.1C2.6 15.3.6 13.8 1 11.7l.7-3.6C2.4 4.7 4 2.5 7 2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 5.8v3.6M5.2 7.6h3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="8.6" r="1" fill="currentColor"/><circle cx="18.2" cy="6.6" r="1" fill="currentColor"/></svg><b>Manette</b><small id="tp-wait" hidden>Appuie sur un bouton de ta manette</small></button>
+    </div>
+    <button class="cta" type="button" id="tp-go">Jouer</button>
+    <button class="ghost tiny" type="button" id="tp-skip">Passer le tuto</button>
+  </div>
+</div>
 <div id="tedit-bar" hidden>
   <b>Déplace tes boutons, touche-en un pour changer sa taille</b>
   <label class="ted-size"><span id="ted-name">Croix</span><input type="range" id="ted-scale" min="60" max="180" step="5" value="100"><i id="ted-val">100 %</i></label>
@@ -3388,7 +3415,7 @@ function newRound() {
    ========================================================= */
 function solidAt(x, y) {
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
-  if (G.tu && G.tu.open < 0.7 && x === TU_GATE && y === TU_Y) return true;   // tuto : la grille (les bombes poussées passent dessous)
+  if (G.tu && G.tu.lv === 1 && G.tu.open < 0.7 && x === TU_GATE && y === TU_Y) return true;   // tuto : la grille (les bombes poussées passent dessous)
   if (G.exit && G.exit.solid === y * COLS + x) return true;   // la porte posée dans un pilier : on y entre par devant
   if (G.tg && x >= G.tg.fence) return true;   // défi 4 : la corde du stand de tir (les bombes poussées passent dessous)
   if (G.tg && G.tg.zone && !inRect(G.tg.zone, x, y)) return true;   // défi 8 : le joueur reste dans son quart de carte
@@ -14729,36 +14756,76 @@ canvas.addEventListener('pointerdown', e => {
 $('#btn-train').addEventListener('click', startTraining);
 function blurActive() { hideFrPop(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 /* ---------- Premier lancement : le tuto (2026-12-26, demande du joueur : « un tuto rapide quand on lance pour la première fois,
-   un truc sympa, fluide… que le jeu impose pas d'attendre pour regarder comment il faut faire »).
-   Un petit niveau de trois salles, jouable dès la première image : rien ne se met en pause, aucun texte à valider.
-   C'est le décor qui apprend : des caisses barrent la route (poser une bombe, s'abriter), puis une grille que seules les bombes
-   poussées traversent (pousser), puis la porte. Une bulle au-dessus du perso montre la touche utile à cet instant et disparaît
-   dès que c'est fait. Soufflé : on repart aussitôt, dans la même salle. Ni XP ni stats. ---------- */
-const TU_W = 15, TU_H = 9, TU_Y = 4, TU_CRATES = 5, TU_GATE = 9, TU_FOE = 12, TU_FUSE = 2.6, TU_FUSE2 = 6, TU_GOLD = '255,206,72', TU_SAFE = '70,215,115';
+   un truc sympa, fluide… que le jeu impose pas d'attendre pour regarder comment il faut faire » ; puis « après la porte, un combo
+   de trois bombes pour tuer un ennemi dans un coin, puis map d'après avec le poing qui fait sauter la bombe par-dessus un obstacle,
+   et au lancement choisir la langue et manette ou clavier souris »).
+   Trois petits niveaux, jouables dès la première image : rien ne se met en pause, aucun texte à valider. C'est le décor qui apprend :
+   1. des caisses barrent la route (poser, s'abriter), puis une herse que seules les bombes poussées traversent ;
+   2. Bombot esquive dans son coin : il faut trois bombes à la fois ;
+   3. un rocher barre la route : le gant lance la bombe par-dessus.
+   Une bulle au-dessus du perso montre la touche utile à cet instant et disparaît dès que c'est fait. Soufflé : on repart aussitôt,
+   dans la même salle. Ni XP ni stats. ---------- */
+const TU_W = 15, TU_H = 9, TU_Y = 4, TU_LAST = 3, TU_CRATES = 5, TU_GATE = 9, TU_ROCK = 8, TU_FUSE = 2.6, TU_GOLD = '255,206,72', TU_SAFE = '70,215,115';
+const TU_FOE = [0, 12, 13, 11];   // colonne de Bombot à chaque niveau
+const TU_TRIO = [[11, 2], [11, 4], [13, 4]], TU_NOOK = [[13, 2], [12, 2], [13, 3]];   // niveau 2 : où poser les trois bombes ; le coin et ses deux cases voisines
 // jamais joué sur cet appareil : ni tuto fini ou passé, ni XP, ni défi réussi
 const tutoNew = () => !settings.tuto && !settings.admin && !Object.values(settings.xp || {}).some(v => v > 0) && !campDone();
 let tuBack = false;   // au retour, l'arène reprend sa taille normale
-function startTuto() {
+/* le choix de départ : langue, puis clavier ou manette (sur téléphone : langue, puis Jouer) */
+const tuPickEl = $('#tu-pick');
+// on revient du changement de langue (la page a rechargé)
+function tuAsked() { try { const a = sessionStorage.tuAsk; delete sessionStorage.tuAsk; return !!a; } catch (e) { return false; } }
+function tutoAsk() {
+  for (const e of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, helpEl]) e.hidden = true;
+  $('#tp-wait').hidden = true; tuPickEl.hidden = false;
+  for (const b of tuPickEl.querySelectorAll('[data-l]')) b.setAttribute('aria-pressed', b.dataset.l === (window.LANG || 'fr'));
+  try { tuPickEl.querySelector(document.body.classList.contains('touch') ? '#tp-go' : '[data-d=kb]').focus({ preventScroll: true }); } catch (e) {}
+}
+const tuPads = () => { try { return [...navigator.getGamepads()].some(g => g && g.connected); } catch (e) { return false; } };
+function tutoPick(pad) {
+  if (pad && !tuPads()) { $('#tp-wait').hidden = false; return; }   // le navigateur ne voit une manette qu'après un premier appui
+  tuPickEl.hidden = true; startTuto(pad); if (pad) setInputMode('pad');
+}
+tuPickEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.l) {
+    if (b.dataset.l === window.LANG) return;
+    settings.lang = b.dataset.l; saveSettingsNow(); try { sessionStorage.tuAsk = '1'; } catch (er) {}
+    const u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u.href);   // i18n.js traduit tout au chargement
+  } else if (b.id === 'tp-skip') { tuPickEl.hidden = true; tutoEnd(); }
+  else tutoPick(b.dataset.d === 'pad' || inputMode === 'pad');
+});
+window.addEventListener('gamepadconnected', () => { if (!tuPickEl.hidden && !$('#tp-wait').hidden) tutoPick(true); });
+function startTuto(pad) {
   leaveOnline();
   G.mode = 'match'; G.paused = false; G.camp = null; G.tg = null;
   const me = makePlayer(0, null, settings.name), foe = makePlayer(1, null, 'Bombot'); me.skin = settings.skin;
   setPlayers([me, foe]); G.pointsMode = false; G.round = 1; G.winsNeeded = 0;
   foe.skin = Math.max(0, CHARS.findIndex(ch => ch.key === 'bombot'));
   G.train = { lv: 0, beh: 'normal', tool: '', fuse: TU_FUSE, danger: false, slow: false, respawn: false, god: false, maxAll: false, b: {}, deaths: 0, kills: 0, bombs: 0, itemI: 0 };
-  G.tu = { t: 0, moved: 0, px: 1, py: TU_Y, open: 0, k: '', kt: 0, pad: false };
+  for (const e of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, helpEl, tuPickEl]) e.hidden = true;
+  document.body.classList.add('tuto'); $('#tu-skip').hidden = false; tuBack = true;
+  tutoLevel(1, pad === true); blurActive(); resize();
+}
+function tutoLevel(n, pad) {
+  const me = G.players[0], foe = G.players[1], held = me.dirStack.slice();   // la direction tenue en passant la porte reste active
+  G.tu = { lv: n, t: 0, moved: n > 1 ? 9 : 0, px: 1, py: TU_Y, open: 0, k: '', kt: 0, pad: !!pad };
   newRound(); setMapSize(TU_W, TU_H); G.phase = 'play'; G.phaseT = 0; G.sdOrder = [];
   G.hidden.fill(-1); G.items.fill(-1); G.burn.fill(0);
+  const crates = [null, [[10, 2], [13, 2], [10, 6], [13, 6]], [[3, 2], [5, 2], [2, 6], [4, 6], [7, 6], [9, 6]], [[5, 2], [6, 6], [10, 2], [13, 2], [12, 6]]][n];
   for (let y = 0; y < TU_H; y++) for (let x = 0; x < TU_W; x++) {
-    const out = x < 1 || x > TU_W - 2 || y < 2 || y > TU_H - 3;
-    G.grid[idx(x, y)] = out || (x === TU_GATE && y !== TU_Y) ? WALL : x % 2 === 0 && y % 2 === 1 ? PILLAR : x === TU_CRATES || ((x === 10 || x === 13) && (y === 2 || y === 6)) ? CRATE : EMPTY;
+    const out = x < 1 || x > TU_W - 2 || y < 2 || y > TU_H - 3, wall = n === 1 ? x === TU_GATE && y !== TU_Y : n === 3 && x === TU_ROCK && y !== TU_Y;
+    G.grid[idx(x, y)] = out || wall ? WALL : n === 3 && x === TU_ROCK ? STONE : (x % 2 === 0 && y % 2 === 1) || (n === 3 && x === 3 && y !== TU_Y) ? PILLAR : (n === 1 && x === TU_CRATES) || crates.some(([a, b]) => a === x && b === y) ? CRATE : EMPTY;
   }
-  G.items[idx(3, TU_Y)] = 2; G.itemAge[idx(3, TU_Y)] = 1;   // un bonus de vitesse sur le chemin : il donne envie d'avancer
-  G.hidden[idx(TU_CRATES, TU_Y)] = 0;   // une bombe de plus dans la caisse du milieu
-  Object.assign(me, { x: 1, y: TU_Y, face: 'right' }); Object.assign(foe, { x: TU_FOE, y: TU_Y, face: 'left', dummy: true });
-  for (const e of [menuEl, soloEl, endEl, pauseEl, campEl, vsEl, helpEl]) e.hidden = true;
-  document.body.classList.add('tuto'); $('#tu-skip').hidden = false; tuBack = true; groundDirty = true;
-  blurActive(); resize();
+  if (n === 1) { G.items[idx(3, TU_Y)] = 2; G.hidden[idx(TU_CRATES, TU_Y)] = 0; }   // un bonus de vitesse sur le chemin : il donne envie d'avancer ; une bombe de plus dans la caisse du milieu
+  if (n === 3) G.items[idx(3, TU_Y)] = 4;   // le gant, dans un passage obligé
+  G.itemAge.fill(1);
+  Object.assign(me, { x: 1, y: TU_Y, face: 'right', dirStack: held, speedLv: n > 1 ? 2 : 0, maxBombs: n === 2 ? 3 : 1 });
+  Object.assign(foe, { x: TU_FOE[n], y: n === 2 ? 2 : TU_Y, face: 'left', dummy: true });
+  document.body.classList.toggle('tu3', n === 3); groundDirty = true;
 }
+// la porte est franchie : niveau suivant, ou l'accueil
+function tutoNext() { const U = G.tu; if (U.lv < TU_LAST) tutoLevel(U.lv + 1, U.pad); else tutoEnd(); }
 // fini ou passé : l'accueil, avec la campagne prête à être lancée
 function tutoEnd() {
   settings.tuto = 1; saveSettingsNow(); toMenu();
@@ -14766,76 +14833,115 @@ function tutoEnd() {
 }
 // appelé par setPlayers : on quitte le tuto, quelle que soit la façon
 function tutoLeave() {
-  G.tu = null; document.body.classList.remove('tuto'); $('#tu-skip').hidden = true;
-  for (const e of [$('#pad'), $('#tbomb')]) e.classList.remove('tu-on');
+  G.tu = null; document.body.classList.remove('tuto', 'tu3'); $('#tu-skip').hidden = true;
+  for (const e of [$('#pad'), $('#tbomb'), $('#tstop')]) e.classList.remove('tu-on');
 }
-const tuFoe = () => G.players[1], tuKick = me => G.bombs.find(b => b.owner === me && b.x > TU_CRATES);
+const tuFoe = () => G.players[1], tuMine = () => G.bombs.filter(b => b.owner === G.players[0]);
+const tuIn = (cells, p) => cells.includes(idx(Math.round(p.x), Math.round(p.y)));
 // ce qu'il est utile de montrer maintenant, d'après ce qui se passe dans l'arène (pas de liste d'étapes à suivre)
 function tutoHint() {
-  const U = G.tu, me = G.players[0], foe = tuFoe(); if (!me.alive || G.exit || !foe.alive) return { k: '' };
-  if (me.x < TU_CRATES + 0.6) {
-    const b = G.bombs.find(o => o.owner === me);
-    if (b) {
-      const [bx, by] = bombCell(b), cells = blast(bx, by, b.range); if (U.sb !== b || U.sk !== idx(bx, by)) { U.sb = b; U.sk = idx(bx, by); U.safe = tutoSafe(me, new Set(cells)); }
-      return { k: cells.includes(idx(Math.round(me.x), Math.round(me.y))) ? 'hide' : '', cells, safe: U.safe, q: 1 - Math.max(0, b.timer) / TU_FUSE };
-    }
+  const U = G.tu, me = G.players[0], foe = tuFoe(); if (!me.alive || G.exit || !foe.alive || G.thrown.length) return { k: '' };
+  const B = tuMine(), b = B[0];
+  if (U.lv === 2) {
+    if (B.length >= 3 || B.some(o => o.timer < 1.7)) return tutoCover(B, 2.4);
+    return { k: 'trio', spots: TU_TRIO.filter(([x, y]) => !G.bombAt[idx(x, y)]), way: me.x < 7 && TU_TRIO[0][0] * T > G.cam.x + W ? [3, 4, 5, 6, 7, 8].map(x => idx(x, TU_Y)) : null };   // téléphone debout : les cibles sont hors de l'image, des flèches y mènent
+  }
+  if (U.lv === 1 && me.x < TU_CRATES + 0.6) {
+    if (b) return tutoCover([b], TU_FUSE);
     if (U.moved < 1.3) return { k: 'move' };
     for (let y = 2; y <= 6; y++) if (G.grid[idx(TU_CRATES, y)] !== CRATE) return { k: '', way: [0, 1, 2].map(j => idx(TU_CRATES + j, j < 2 ? y : TU_Y)) };
     if ([2, 3, 4, 5, 6].some(y => G.burn[idx(TU_CRATES, y)] > 0)) return { k: '' };
-    return { k: 'bomb', at: [4, TU_Y] };
+    return { k: 'bomb', spots: [[4, TU_Y]] };
   }
-  const b = tuKick(me);
-  if (!b) return { k: 'bomb2', at: [7, TU_Y] };
-  if (b.mdx || b.mdy || b.x > TU_GATE) return { k: '' };
-  if (b.y !== TU_Y) return { k: '', cells: blast(b.x, b.y, b.range), q: 1 - Math.max(0, b.timer) / TU_FUSE2 };
-  const lane = []; for (let x = b.x + 1; x < TU_FOE; x++) lane.push(idx(x, TU_Y));
-  return me.x > b.x - 0.9 ? { k: 'back', safe: [idx(b.x - 1, TU_Y)], way: lane } : { k: 'push', way: lane };
+  if (U.lv === 3 && !me.throw) return { k: 'glove', way: [idx(2, TU_Y)] };
+  if (!b) return { k: 'bomb2', spots: [[7, TU_Y]] };
+  if (b.mdx || b.mdy || b.x > (U.lv === 1 ? TU_GATE : TU_ROCK)) return { k: '' };
+  if (b.y !== TU_Y) return { k: '', cells: blast(b.x, b.y, b.range), q: 1 - Math.max(0, b.timer) / 6 };
+  const back = me.x > b.x - 0.9 && { k: 'back', safe: [idx(b.x - 1, TU_Y)] };
+  if (U.lv === 3) { let x = b.x + THROW_DIST; while (x < TU_W - 1 && G.grid[idx(x, TU_Y)] !== EMPTY) x++; return { ...(back || { k: 'throw' }), arc: [b.x, x] }; }
+  const lane = []; for (let x = b.x + 1; x < TU_FOE[1]; x++) lane.push(idx(x, TU_Y));
+  return { ...(back || { k: 'push' }), way: lane };
 }
-// les deux cases à l'abri les plus proches
-function tutoSafe(me, bad) {
-  const s = idx(Math.round(me.x), Math.round(me.y)), q = [s], seen = new Set(q), out = [];
-  while (q.length && out.length < 2) { const k = q.shift(); if (!bad.has(k)) out.push(k); for (const [dx, dy] of NB) { const n = k + dx + dy * COLS; if (!seen.has(n) && G.grid[n] === EMPTY) { seen.add(n); q.push(n); } } }
-  return out;
+// des bombes vont sauter : cases touchées, et les deux cases à l'abri les plus proches (calculées une fois par bombe posée)
+function tutoCover(B, fuse) {
+  const U = G.tu, me = G.players[0], sig = B.map(b => bombCell(b).join()).join('|'), cells = [...new Set(B.flatMap(b => blast(...bombCell(b), b.range)))];
+  if (U.sig !== sig) {
+    U.sig = sig; U.safe = []; const bad = new Set(cells), s = idx(Math.round(me.x), Math.round(me.y)), q = [s], seen = new Set(q);
+    while (q.length && U.safe.length < 2) { const k = q.shift(); if (!bad.has(k)) U.safe.push(k); for (const [dx, dy] of NB) { const n = k + dx + dy * COLS; if (!seen.has(n) && G.grid[n] === EMPTY && !G.bombAt[n]) { seen.add(n); q.push(n); } } }
+  }
+  return { k: tuIn(cells, me) ? 'hide' : '', cells, safe: U.safe, q: 1 - Math.max(0, Math.min(...B.map(b => b.timer))) / fuse };
+}
+// niveau 2 : Bombot esquive entre les trois cases de son coin, tant qu'il lui en reste une à l'abri
+function tutoDodge(dt) {
+  const U = G.tu, foe = tuFoe(), nook = TU_NOOK.map(([x, y]) => idx(x, y)), cur = idx(Math.round(foe.x), Math.round(foe.y)), hit = new Set(), L = [...G.bombs].sort((a, b) => a.timer - b.timer);
+  if (L.length) {   // la prochaine explosion, avec les bombes qu'elle fait sauter ou qui sautent presque en même temps
+    const S = L.filter(b => b.timer <= L[0].timer + 0.5); let more = true;
+    while (more) { more = false; for (const b of S) for (const k of blast(...bombCell(b), b.range)) hit.add(k); for (const b of L) if (!S.includes(b) && hit.has(idx(...bombCell(b)))) { S.push(b); more = true; } }
+  }
+  const ok = k => !hit.has(k) && !(G.flameT[k] > 0) && !G.bombAt[k], free = nook.filter(ok);
+  if (nook.every(k => hit.has(k) || G.bombAt[k])) { if (!U.panic) { U.panic = true; doEmote(foe, 3); } }
+  else U.panic = false;
+  U.idle = (U.idle || 0) + dt;
+  if (U.goal === undefined || (!ok(U.goal) && free.length)) U.goal = free.includes(nook[0]) || !free.length ? nook[0] : free[0];
+  else if (!L.length && U.idle > 1.5) { U.idle = 0; U.goal = nook[(Math.random() * 3) | 0]; }   // il ne tient pas en place
+  const nx = cur === U.goal || cur === nook[0] ? U.goal : nook[0], gx = nx % COLS, gy = (nx / COLS) | 0, dx = gx - foe.x, dy = gy - foe.y, d = Math.hypot(dx, dy);
+  foe.moving = false;
+  if (U.panic) { foe.face = ['left', 'down', 'right', 'up'][Math.floor(G.t * 9) % 4]; foe.moving = true; return; }
+  if (d < 0.02 || (G.flameT[nx] > 0 && nx !== cur) || (G.bombAt[nx] && nx !== cur)) { foe.x = d < 0.02 ? gx : foe.x; foe.y = d < 0.02 ? gy : foe.y; if (d < 0.02) foe.face = 'left'; return; }
+  const v = Math.min(d, 4.2 * dt), ax = Math.abs(dx) > Math.abs(dy); if (ax) foe.x += Math.sign(dx) * Math.min(v, Math.abs(dx)); else foe.y += Math.sign(dy) * Math.min(v, Math.abs(dy));
+  if (ax) foe.y += (Math.round(foe.y) - foe.y) * Math.min(1, dt * 14); else foe.x += (Math.round(foe.x) - foe.x) * Math.min(1, dt * 14);
+  foe.face = ax ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; foe.moving = true;
 }
 function tutoTick(dt) {
   const U = G.tu, me = G.players[0], foe = tuFoe(); U.t += dt;
   if (!me.alive) {
     if (me.deathT > 0.75) {   // on repart tout de suite, dans la même salle
-      const x = me.x > TU_CRATES + 0.6 ? 6 : 2; Object.assign(me, { x, y: TU_Y, face: 'right', alive: true, deathT: 0, moving: false, shield: 1.4 }); me.dirStack.length = 0;
+      const x = U.lv === 1 ? (me.x > TU_CRATES + 0.6 ? 6 : 2) : U.lv === 2 ? (me.x > 7 ? 8 : 2) : me.x > 3.5 ? 5 : 1; Object.assign(me, { x, y: TU_Y, face: 'right', alive: true, deathT: 0, moving: false, shield: 1.4 });
       exitPuff(x, TU_Y, 6, '255,240,190'); njText(me, 'Oups !', '#ffe2a0', 17);
     }
   } else { const d = Math.hypot(me.x - U.px, me.y - U.py); if (d < 1) U.moved += d; }
   U.px = me.x; U.py = me.y;
-  for (const b of G.bombs) {
-    if (!b.tu) { b.tu = 1; if (b.x > TU_CRATES) b.timer = TU_FUSE2; }   // deuxième salle : tout le temps de pousser
-    if (b.x > TU_GATE && !b.mdx && !b.mdy) b.timer = Math.min(b.timer, 0.35);   // arrivée contre Bombot : elle saute aussitôt
+  const B = tuMine();
+  for (const b of B) {
+    if (b.tu) continue;
+    b.tu = 1;
+    if (U.lv === 2) { if (B.length < 3) B.forEach((o, i) => { o.timer = i ? B[i - 1].timer + 1.5 : Math.max(o.timer, 4.5); }); else B.forEach((o, i) => { o.timer = 2.4 + i * 0.12; }); }   // le temps de poser les trois, puis tout saute à la suite ; à une ou deux, elles sautent séparément et il esquive
+    else if (U.lv === 3 || b.x > TU_CRATES) b.timer = 6;   // tout le temps de pousser ou de lancer
   }
-  if (me.alive && me.x > TU_CRATES + 0.8 && !U.hi) { U.hi = true; doEmote(foe, 2); }
+  if (U.lv === 3 && !me.throw && G.items[idx(3, TU_Y)] !== 4 && !(G.flameT[idx(3, TU_Y)] > 0)) G.items[idx(3, TU_Y)] = 4;   // le gant soufflé par une bombe revient
+  if (U.lv !== 2) for (const b of B) if (b.x > (U.lv === 1 ? TU_GATE : TU_ROCK) && !b.mdx && !b.mdy) b.timer = Math.min(b.timer, 0.35);   // arrivée chez Bombot : elle saute aussitôt
+  if (foe.alive && U.lv === 2) { if (U.nb > B.length && !U.panic) doEmote(foe, 2); tutoDodge(dt); }   // raté : il se moque
+  U.nb = B.length;
+  if (me.alive && !U.hi && me.x > [0, TU_CRATES + 0.8, 6, 4][U.lv]) { U.hi = true; doEmote(foe, U.lv === 3 ? 6 : 2); }
   if (!foe.alive) {
     if (!U.won) {
-      U.won = true; Sfx.play('win'); const L = ['#ffd36e', '#ff8a5c', '#7fe0a0', '#8fd0ff', '#ff9fd0'];
+      U.won = true; foe.moving = false; Sfx.play('win'); const L = ['#ffd36e', '#ff8a5c', '#7fe0a0', '#8fd0ff', '#ff9fd0'];
       for (let j = 0; j < 46; j++) { const a = Math.random() * TAU, v = 90 + Math.random() * 260; addP({ kind: 'spark', x: (foe.x + 0.5) * T, y: (foe.y + 0.3) * T, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, life: 0.9, max: 0.9, size: 3.2, color: L[j % 5] }); }
+      if (U.lv === 2) njText(foe, 'Combo !', '#ffd36e', 22);
+      if (U.lv === 3) { G.grid[idx(TU_ROCK, TU_Y)] = EMPTY; groundDirty = true; exitPuff(TU_ROCK, TU_Y, 12); Sfx.play('thud'); }   // le rocher s'effondre
     }
     if (foe.deathT > 0.75 && me.alive) {   // la porte, comme à la fin des défis
       for (const b of G.bombs) exitPuff(b.x, b.y, 5);
-      G.bombs.length = 0; G.bombAt.fill(null); G.flameT.fill(0); G.flameBits.fill(0); me.active = 0; me.bombBuf = 0;
+      G.bombs.length = 0; G.thrown.length = 0; G.bombAt.fill(null); G.flameT.fill(0); G.flameBits.fill(0); me.active = 0; me.bombBuf = 0;
       G.exit = { tu: true, i: -1, nx: -1, k: 'door', look: 'door', dir: 'right', x: TU_W - 1, y: TU_Y, t: 0, open: 0, step: 'walk', goT: 0, idle: 0, burn: [] };
     }
   }
 }
-// à chaque image, même pendant la sortie : la grille qui se lève, les boutons tactiles qui s'allument, la bulle
+// à chaque image, même pendant la sortie : la herse qui se lève, les boutons tactiles qui s'allument, la bulle
 function tutoFrame(dt) {
-  const U = G.tu; if (!tuFoe().alive) { if (!U.open) Sfx.play('door'); U.open = Math.min(1, U.open + dt / 0.55); }
-  const H0 = U.h = tutoHint(); if (H0.k !== U.k) { U.k = H0.k; U.kt = 0; } else U.kt += dt;
+  const U = G.tu; if (!tuFoe().alive) { if (!U.open && U.lv === 1) Sfx.play('door'); U.open = Math.min(1, U.open + dt / 0.55); }
+  const h = U.h = tutoHint(); if (h.k !== U.k) { U.k = h.k; U.kt = 0; } else U.kt += dt;
   if (helpPadInUse() === 2) U.pad = true;
-  $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2');
+  $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2' || U.k === 'trio'); $('#tstop').classList.toggle('tu-on', U.k === 'throw');
 }
+window.addEventListener('keydown', () => { if (G.tu) G.tu.pad = false; });   // il prend le clavier : la bulle suit
 function drawTutoGround(c, t) {
   const h = G.tu.h; if (!h) return;
   if (h.cells) for (const k of h.cells) if (G.grid[k] === EMPTY) fxTile(c, k, FX_RED, clamp(h.q, 0.01, 1), t, 0.85);
   if (h.safe) for (const k of h.safe) fxTile(c, k, TU_SAFE, 0, t);
   if (h.way) drawIncomingCells(c, h.way, 1, 0, t, 1, TU_GOLD);
-  if (h.at) fxTarget(c, (h.at[0] + 0.5) * T, (h.at[1] + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
+  if (h.spots) for (const [x, y] of h.spots) fxTarget(c, (x + 0.5) * T, (y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
+  if (h.arc) fxTarget(c, (h.arc[1] + 0.5) * T, (TU_Y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
 }
 // la herse, accrochée au mur du dessus : elle s'arrête au-dessus du sol, les bombes glissent dessous ; à la fin, elle remonte
 function drawTutoGate(c) {
@@ -14850,25 +14956,37 @@ function drawTutoGate(c) {
   c.fillStyle = '#ffd36e'; for (const j of bars) for (const r of [7, 24]) { c.beginPath(); c.arc(x + j, bot - r, 1.9, 0, TAU); c.fill(); }   // rivets
   c.restore();
 }
-const TU_TXT = { move: 'Déplace-toi', bomb: 'Pose une bombe', hide: 'Mets-toi à l\'abri !', bomb2: 'Pose une bombe ici', back: 'Recule', push: 'Fonce dans la bombe !' };
+// niveau 3 : le vol de la bombe, en pointillés qui filent par-dessus le rocher
+function drawTutoArc(c, [x0, x1], t) {
+  c.save();
+  for (let j = 0; j < 11; j++) {
+    const u = (j / 11 + t * 0.55) % 1, a = Math.sin(Math.PI * u), x = (x0 + (x1 - x0) * u + 0.5) * T, y = (TU_Y + 0.4) * T - a * T * 1.45;
+    c.globalAlpha = Math.min(1, a * 2.2); c.fillStyle = 'rgba(42,21,8,.6)'; c.beginPath(); c.arc(x, y, 6.2, 0, TAU); c.fill(); c.fillStyle = `rgb(${TU_GOLD})`; c.beginPath(); c.arc(x, y, 4.2, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+const TU_TXT = { move: 'Déplace-toi', bomb: 'Pose une bombe', hide: 'Mets-toi à l\'abri !', bomb2: 'Pose une bombe ici', back: 'Recule', push: 'Fonce dans la bombe !', trio: '3 bombes : coince-le !', glove: 'Prends le gant', throw: 'Maintiens, et fonce dans la bombe' };
 function drawTutoTop(c, t) {
-  const U = G.tu, me = G.players[0]; drawTutoGate(c);
+  const U = G.tu, me = G.players[0]; if (U.lv === 1) drawTutoGate(c);
+  if (U.h && U.h.arc) drawTutoArc(c, U.h.arc, t);
   if (!U.k || !U.h || !me.alive || U.kt < 0.05) return;
   const touch = document.body.classList.contains('touch') && !document.body.classList.contains('haspad'), pad = U.pad && !touch;
-  const caps = [];   // touches à dessiner : [libellé, colonne, ligne]
+  const caps = [], act = { bomb: 'bomb', bomb2: 'bomb', trio: 'bomb', throw: 'throw' }[U.k];   // touches à dessiner : [libellé, colonne, ligne]
   if (!touch && U.k === 'move' && !pad) for (const [a, x, y] of [['up', 1, 0], ['left', 0, 1], ['down', 1, 1], ['right', 2, 1]]) caps.push([keyLabel(settings.keys[0][a]), x, y]);
-  if (!touch && (U.k === 'bomb' || U.k === 'bomb2')) caps.push([pad ? padLabel(settings.pad.bomb) : keyLabel(settings.keys[0].bomb), 0, 0]);
-  const txt = touch && U.k === 'move' ? 'Glisse ton pouce à gauche' : TU_TXT[U.k];
+  if (!touch && act) caps.push([pad ? padLabel(settings.pad[act]) : keyLabel(settings.keys[0][act]), 0, 0]);
+  const txt = touch && U.k === 'move' ? 'Glisse ton pouce à gauche' : touch && U.k === 'throw' ? 'Maintiens Stop, et fonce dans la bombe' : U.k === 'trio' && tuMine().length ? `Encore ${3 - tuMine().length} !` : TU_TXT[U.k];
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   c.font = '800 15px "Alegreya Sans", sans-serif'; const one = caps.length === 1, cw = one ? Math.max(28, c.measureText(caps[0][0]).width + 18) : 26, ch = 24, kw = !caps.length ? 0 : one ? cw : 3 * cw + 6, kh = one || !caps.length ? ch : 2 * ch + 4;
   const stick = pad && U.k === 'move' ? 30 : 0;
-  c.font = '18px "Bagel Fat One", sans-serif'; const tw = c.measureText(txt).width, gap = kw || stick ? 10 : 0, w = kw + stick + gap + tw + 26, h = Math.max(kh, 22) + 14;
+  let fs = 18; c.font = `${fs}px "Bagel Fat One", sans-serif`; while (fs > 13 && c.measureText(txt).width + kw + 48 > W) { fs--; c.font = `${fs}px "Bagel Fat One", sans-serif`; }
+  const tw = c.measureText(txt).width, gap = kw || stick ? 10 : 0, w = kw + stick + gap + tw + 26, h = Math.max(kh, 22) + 14;
   const pop = Math.min(1, U.kt / 0.16), s = 0.7 + 0.3 * (1 - (1 - pop) ** 2) + 0.06 * Math.sin(Math.PI * pop);
-  const x = clamp((me.x + 0.5) * T, G.cam.x + w / 2 + 6, G.cam.x + W - w / 2 - 6), y = Math.max(G.cam.y + h / 2 + 6, (me.y + 0.5) * T - 58 - h / 2 + Math.sin(t * 3.4) * 2);
+  const x = clamp((me.x + 0.5) * T, G.cam.x + w / 2 + 6, G.cam.x + W - w / 2 - 6), up = U.lv === 2 || !!U.h.arc,   // sur le mur du haut, quand elle cacherait le coin de Bombot ou le vol de la bombe
+    y = Math.max(G.cam.y + h / 2 + 6, (up ? T * 1.2 : (me.y + 0.5) * T - 58 - h / 2) + Math.sin(t * 3.4) * 2);
   c.translate(x, y); c.scale(s, s); c.globalAlpha = pop;
   c.fillStyle = 'rgba(18,12,24,.88)'; rr(c, -w / 2, -h / 2, w, h, 13); c.fill(); c.strokeStyle = `rgb(${U.k === 'hide' || U.k === 'back' ? TU_SAFE : TU_GOLD})`; c.lineWidth = 2; c.stroke();
-  const px = (me.x + 0.5) * T - x; if (Math.abs(px) < w / 2 - 16) { c.fillStyle = 'rgba(18,12,24,.88)'; c.beginPath(); c.moveTo(px - 8, h / 2); c.lineTo(px, h / 2 + 9); c.lineTo(px + 8, h / 2); c.closePath(); c.fill(); }
-  const kx = -w / 2 + 13, dn = Math.sin(t * 7) > 0.2 ? 2.5 : 0;   // la touche s'enfonce en rythme
+  const px = (me.x + 0.5) * T - x; if (!up && Math.abs(px) < w / 2 - 16) { c.fillStyle = 'rgba(18,12,24,.88)'; c.beginPath(); c.moveTo(px - 8, h / 2); c.lineTo(px, h / 2 + 9); c.lineTo(px + 8, h / 2); c.closePath(); c.fill(); }
+  const kx = -w / 2 + 13, dn = U.k === 'throw' || Math.sin(t * 7) > 0.2 ? 2.5 : 0;   // la touche s'enfonce en rythme (ou reste enfoncée : à maintenir)
   c.font = '800 15px "Alegreya Sans", sans-serif';
   for (const [lab, i, j] of caps) {
     const X = kx + i * (cw + 3), Y = -kh / 2 + j * (ch + 4), d = one ? dn : (Math.floor(t * 2.4) % 4 === (i === 2 ? 0 : i === 0 ? 2 : j ? 1 : 3) ? 2.5 : 0);
@@ -14876,7 +14994,7 @@ function drawTutoTop(c, t) {
     c.fillStyle = '#2a1508'; c.fillText(lab, X + cw / 2, Y + ch / 2 - 1 + d);
   }
   if (stick) { c.strokeStyle = '#f3e5c0'; c.lineWidth = 2.5; c.beginPath(); c.arc(kx + 14, 0, 13, 0, TAU); c.stroke(); c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(kx + 14 + Math.cos(t * 2.6) * 5, Math.sin(t * 2.6) * 5, 7, 0, TAU); c.fill(); }
-  c.font = '18px "Bagel Fat One", sans-serif'; c.fillStyle = '#fff6dc'; c.fillText(txt, kx + kw + stick + gap + tw / 2, 1);
+  c.font = `${fs}px "Bagel Fat One", sans-serif`; c.fillStyle = '#fff6dc'; c.fillText(txt, kx + kw + stick + gap + tw / 2, 1);
   c.restore();
 }
 // l'image s'ouvre en rond sur le perso (il peut déjà bouger)
@@ -18631,7 +18749,7 @@ function exitTick(dt) {
     E.goT += dt;
     if (E.k === 'door') { const [ax, dir] = DIRV[E.dir], o = ax === 'x' ? 'y' : 'x'; p[ax] += dir * 2.6 * dt; p[o] += (E[o] - p[o]) * Math.min(1, dt * 8); p.face = E.dir; p.moving = true; p.phase += dt * 10; }
     else if (E.k === 'front') { p.x += (E.x - p.x) * Math.min(1, dt * 10); p.y = Math.max(E.y + 0.35, p.y - 2 * dt); p.face = 'up'; p.moving = true; p.phase += dt * 10; }
-    if (E.goT >= EXIT_FADE + (E.k === 'ride' ? 0.75 : E.k === 'fall' ? 0.35 : 0.1)) { if (E.tu) { tutoEnd(); return; } E.step = 'rew'; p.moving = false; campUnlock(E.i); if (E.first) campReward(E.i); }
+    if (E.goT >= EXIT_FADE + (E.k === 'ride' ? 0.75 : E.k === 'fall' ? 0.35 : 0.1)) { if (E.tu) { tutoNext(); return; } E.step = 'rew'; p.moving = false; campUnlock(E.i); if (E.first) campReward(E.i); }
   } else if (E.step === 'rew' && unlockEl.hidden && rewardEl.hidden && scrollEl.hidden && rewardWait === null) {
     E.step = 'vs'; EXIT_ARR = E.k === 'fall' ? 'fall' : 'in'; startCamp(E.nx, '', true);
   }
@@ -19993,7 +20111,7 @@ $('#secret-form').addEventListener('submit', async e => {
 $('#elo-badge').addEventListener('click', openRanks);
 $('#ranks-close').addEventListener('click', closeRanks);
 $('#help-close').addEventListener('click', closeHelp);
-$('#help-tuto').addEventListener('click', startTuto);
+$('#help-tuto').addEventListener('click', tutoAsk);
 $('#tu-skip').addEventListener('click', tutoEnd);
 $('#btn-create').addEventListener('click', createLobby);
 function menuSearch() { if (NET.role) leaveOnline(); searchGame(); }
@@ -20052,6 +20170,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (e.target && e.target.type === 'range') return;   // flèches sur un curseur de volume : pas pour le jeu
+  if (!tuPickEl.hidden) { if (code.startsWith('Arrow')) { e.preventDefault(); navMove(tuPickEl, code.slice(5).toLowerCase()); } return; }
   if (!keysEl.hidden) { if (code === 'Escape') closeKeys(); return; }
   if (!tipEl.hidden) { if (code === 'Escape' || code === 'Enter' || code === 'Space') { e.preventDefault(); closeTip(); } return; }
   if (!unlockEl.hidden) { if (code === 'Escape') { e.preventDefault(); closeUnlock(); } return; }
@@ -21464,7 +21583,7 @@ function releasePad(code, st) {
 }
 // Fenêtre au premier plan (menus) : la manette y navigue comme un curseur
 function activeRoot() {
-  for (const el of [keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, twPickEl, twEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
+  for (const el of [tuPickEl, keysEl, scrollEl, rewardEl, unlockEl, shopEl, collEl, tipEl, vsEl, svPickEl, svEndEl, onlineEl, profEl, customEl, secretEl, accEl(), ranksEl, helpEl, soloEl, twPickEl, twEl, campEl, friendsEl, endEl, pauseEl, menuEl]) if (!el.hidden) return el;
   return null;
 }
 function focusables(root) {
@@ -21916,7 +22035,7 @@ function boot(data) {
   setTimeout(() => { if (campDone() && unlockEl.hidden && !inGame()) campUnlock(0, true); }, 1800);
   const q = new URLSearchParams(location.search), pc = (q.get('partie') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (pc.length === 4) openJoin(pc);
-  else if (tutoNew()) startTuto();   // premier lancement (sauf si un ami t'a envoyé son lien)
+  else if (tuAsked() || tutoNew()) tutoAsk();   // premier lancement (sauf si un ami t'a envoyé son lien)
   if (document.fonts && document.fonts.load) {
     Promise.all([document.fonts.load('40px "Bagel Fat One"'), document.fonts.load('800 16px "Alegreya Sans"')]).catch(() => {});
   }
@@ -21924,7 +22043,7 @@ function boot(data) {
   try { Sfx.init(); Music.tick(); } catch (e) {}
   requestAnimationFrame(t => { last = t; loop(t); });
 }
-window.__mc = { startTuto, tutoNew, AI_LV, update: dt => update(dt), kickV: () => KICK_SPEED, mnCall: i => mnCall(G.mn, i), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
+window.__mc = { startTuto, tutoNew, tutoLevel, AI_LV, update: dt => update(dt), kickV: () => KICK_SPEED, mnCall: i => mnCall(G.mn, i), newAI, reportMatch, touchDir: () => touchDir, view: () => `${W / T}×${H / T}`, twXpOf, realXpOf, twPick, twEnd, FX, startCampMatch: (...a) => startCampMatch(...a), bpSet, bpOn, rankedOnline, netLive, rkvOn, resetPlayer, twDraw, twState, twShowPick, TW, twSpecUse, placeBomb, aiFoes, twBoostsAt, CRATE, EMPTY, twOpen, twPlay, twHudTxt, TW_BOOSTS, G, campShowHub, openCamp, startMatch, syncMenu, endRound, hostGame, joinGame, startOnlineMatch, AI_STYLES, sprites, buildSprites, campMark, decorTheme, decorUnlocked, CAMP, renderAdminPill, svStart, gameXp, campXp, drawVictimCard, xpBoostOf, dkCast, dkOpenHeart, njStartCast, njFreeNear, njChoose, njThink, rebuildBombAt, idx, campReward: i => campReward(i), xpTick, setPlayers, makePlayer, newRound, lvOf, LV_NAMES, computeDanger, slidePath, doKick, think, startBr, leaveOnline, Sfx, Music, startCampMatch, AI_LV, bossDamage, bossCast, fx, earVol, REC, REPLAY, orbsFor, pickup, kill, placeBomb, chestHit, spawnChest, pubOf, statAdd, doEmote, csOf, igniteCell, emoteSlot, drawBomb, rankOf, drawRankEmblem, drawRankFrame, drawAura, drawChar, PALS1: () => PALS, drawPortrait, XP_TOTAL, levelOfXp, addXp, syncXpUi, PALS0: () => PALS, G, settings, cols: () => COLS, rows: () => ROWS, update, render, drawToken, drawHero, PALS, NET, __buildSnap: () => buildSnap(), CAMP, tgtCount, startCamp, campUnlock, CHARS, ascProg, twLethal, speedOf, RUN, runStart, openRanks, showEnd, lockText, dkCanSurvive, dkHazards, dkHit, TW, twState, twFloorCfg, twBand, twPlay, twOpen, twResolve, twEnd, twPick, twShowPick, twBoostsAt, TW_BOOSTS };
 boot({});
 })();
 </script>
