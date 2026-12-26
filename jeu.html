@@ -288,9 +288,13 @@ body.tuto #hud,body.tuto #hud-b,body.tuto #rotate-tip,body.tuto #temote,body.tut
 #tp-go{display:none;margin:16px 0 10px}
 body.touch:not(.haspad) .tp-dev{display:none}
 body.touch:not(.haspad) #tp-go{display:inline-flex}
-#tu-skip{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:8;padding:8px 16px;border-radius:99px;border:1px solid rgba(243,229,192,.25);background:rgba(18,12,24,.6);color:var(--parchment);font:800 15px/1 var(--font-body);cursor:pointer;opacity:.75}
-#tu-skip:hover{opacity:1}
-#tu-skip[hidden]{display:none}
+#tu-btns{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:8;display:flex;flex-direction:row-reverse;gap:8px}
+body.touch #tu-btns{flex-direction:column;align-items:flex-end}
+#tu-btns button{padding:8px 16px;border-radius:99px;border:1px solid rgba(243,229,192,.25);background:rgba(18,12,24,.6);color:var(--parchment);font:800 15px/1 var(--font-body);cursor:pointer;opacity:.75}
+#tu-btns button:hover,#tu-again{opacity:1}
+#tu-btns button[hidden]{display:none}
+#tu-again kbd{margin-left:4px}
+#tu-again kbd:empty,body.touch:not(.haspad) #tu-again kbd{display:none}
 .tu-on{animation:tuOn 1s ease-in-out infinite}
 @keyframes tuOn{0%,100%{box-shadow:0 0 0 0 rgba(255,206,72,.9)}50%{box-shadow:0 0 0 12px rgba(255,206,72,.12)}}
 #pad.tu-on .knob{animation:tuKnob 1.5s ease-in-out infinite}
@@ -1489,7 +1493,7 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
   <div id="bp-hud" class="bp-hud" role="status" hidden></div>
   <div id="net-lost" role="status" hidden><b>📡 Connexion perdue</b><span>Reconnexion avec <span id="net-lost-who"></span>… <span id="net-lost-s"></span></span></div>
   <div id="rotate-tip" role="status" hidden><span>📱↻ Tourne ton téléphone : l'écran de jeu sera bien plus grand.</span><button type="button" id="rotate-x" aria-label="Fermer">✕</button></div>
-  <button id="tu-skip" type="button" tabindex="-1" hidden>Passer</button>
+  <div id="tu-btns"><button id="tu-skip" type="button" tabindex="-1" hidden>Passer</button><button id="tu-again" type="button" tabindex="-1" hidden><span>Revoir</span> <kbd></kbd></button></div>
   <div id="touch" aria-hidden="true">
     <div id="pad" class="tctl"><span class="ar up"></span><span class="ar down"></span><span class="ar left"></span><span class="ar right"></span><span class="knob"></span></div>
     <div class="tright">
@@ -3617,7 +3621,7 @@ function tryKick(p, ax, dir, c, lane) {
   const bx = ax === 'x' ? c + dir : lane, by = ax === 'x' ? lane : c + dir;
   if (bx < 0 || by < 0 || bx >= COLS || by >= ROWS) return;
   const b = G.bombAt[idx(bx, by)];
-  if (!b || b.mdx || b.mdy || b.passers.has(p.id)) return;
+  if (!b || b.mdx || b.mdy || b.passers.has(p.id) || (G.tu && G.tu.demo)) return;
   const dx = ax === 'x' ? dir : 0, dy = ax === 'y' ? dir : 0;
   requestKick(bx, by, dx, dy, p);
 }
@@ -11135,7 +11139,8 @@ function updateCamera(dt) {
   }
   const me = G.players[viewIdx()]; if (!me) return;
   const cfg = CAMS[settings.cam] || CAMS.reactive, DX = cfg.dx * T, DY = cfg.dy * T;
-  let px = (me.x + 0.5) * T, py = (me.y + 0.5) * T;
+  const ax = G.tu && G.tu.lv === 2 ? clamp((me.x - 4) / 4, 0, 1) * Math.max(0, 11 - me.x) : 0;   // tuto, niveau 2, téléphone debout : le coin de Bombot reste dans l'image
+  let px = (me.x + ax + 0.5) * T, py = (me.y + 0.5) * T;
   // anticipation : la caméra regarde un peu devant, dans le sens du déplacement (vitesse lissée)
   const P = G.camP || (G.camP = { x: me.x, y: me.y }), L = G.camL || (G.camL = { x: 0, y: 0 });
   const vx = dt > 0 ? (me.x - P.x) / dt : 0, vy = dt > 0 ? (me.y - P.y) / dt : 0; P.x = me.x; P.y = me.y;
@@ -11162,7 +11167,7 @@ function updateCamera(dt) {
   G.cam.y = smoothDamp(G.cam.y, ty, V, 'y', looking ? Math.min(cfg.st, 0.12) : cfg.st, dt);
   if (looking) return;   // en regardant au loin, ton perso peut sortir de l'écran
   const mx = 2 * T, my = 2 * T;
-  px = (me.x + 0.5) * T; py = (me.y + 0.5) * T;
+  px = (me.x + ax + 0.5) * T; py = (me.y + 0.5) * T;
   G.cam.x = clamp(G.cam.x, clamp(px + mx - W, 0, COLS * T - W), clamp(px - mx, 0, COLS * T - W));
   G.cam.y = clamp(G.cam.y, clamp(py + my - H, 0, ROWS * T - H), clamp(py - my, 0, ROWS * T - H));
 }
@@ -14809,7 +14814,8 @@ function startTuto(pad) {
 }
 function tutoLevel(n, pad) {
   const me = G.players[0], foe = G.players[1], held = me.dirStack.slice();   // la direction tenue en passant la porte reste active
-  G.tu = { lv: n, t: 0, moved: n > 1 ? 9 : 0, px: 1, py: TU_Y, open: 0, k: '', kt: 0, pad: !!pad };
+  const x0 = n === 2 ? 8 : 1;
+  G.tu = { lv: n, t: 0, moved: n > 1 ? 9 : 0, px: x0, py: TU_Y, open: 0, k: '', kt: 0, pad: !!pad };
   newRound(); setMapSize(TU_W, TU_H); G.phase = 'play'; G.phaseT = 0; G.sdOrder = [];
   G.hidden.fill(-1); G.items.fill(-1); G.burn.fill(0);
   const crates = [null, [[10, 2], [13, 2], [10, 6], [13, 6]], [[3, 2], [5, 2], [2, 6], [4, 6], [7, 6], [9, 6]], [[5, 2], [6, 6], [10, 2], [13, 2], [12, 6]]][n];
@@ -14820,9 +14826,42 @@ function tutoLevel(n, pad) {
   if (n === 1) { G.items[idx(3, TU_Y)] = 2; G.hidden[idx(TU_CRATES, TU_Y)] = 0; }   // un bonus de vitesse sur le chemin : il donne envie d'avancer ; une bombe de plus dans la caisse du milieu
   if (n === 3) G.items[idx(3, TU_Y)] = 4;   // le gant, dans un passage obligé
   G.itemAge.fill(1);
-  Object.assign(me, { x: 1, y: TU_Y, face: 'right', dirStack: held, speedLv: n > 1 ? 2 : 0, maxBombs: n === 2 ? 3 : 1 });
+  Object.assign(me, { x: x0, y: TU_Y, face: 'right', god: false, dirStack: held, speedLv: n > 1 ? 2 : 0, maxBombs: n === 2 ? 3 : 1 });
   Object.assign(foe, { x: TU_FOE[n], y: n === 2 ? 2 : TU_Y, face: 'left', dummy: true });
   document.body.classList.toggle('tu3', n === 3); groundDirty = true;
+  if (n === 2) tutoDemo();
+}
+/* niveau 2 : un ami arrive, fait le combo sur Bombot, puis s'en va (2026-12-26, demande du joueur : « une petite anime où on voit quelqu'un
+   faire le combo et qui part, comme ça on sait qu'on doit faire pareil ; on peut rejouer l'anime si besoin »). Rien n'attend : le joueur
+   peut bouger pendant ce temps (rien ne le blesse), et poser une bombe arrête la démonstration. « Revoir » (R, ou Y à la manette) la relance. */
+const TU_PATH = [[11, 4], [11, 2, 1], [11, 4, 2], [13, 4, 3], [13, 6], [12, 6]];   // sa route ; 3e nombre : il pose là sa bombe n° 1, 2 ou 3
+const tuKeyR = () => !keyMap.KeyR || keyMap.KeyR.act === 'spec';   // R libre (le coup spécial ne sert pas ici)
+function tuDrop(L) { for (const b of L) { exitPuff(b.x, b.y, 5); G.bombs.splice(G.bombs.indexOf(b), 1); b.owner.active = 0; } rebuildBombAt(); }
+function tutoDemo() {
+  const U = G.tu, me = G.players[0]; if (!U || U.lv !== 2 || U.demo || U.won || G.exit || G.paused) return;
+  tuDrop([...G.bombs]); me.bombBuf = 0; me.bombQueued = false; me.god = true;
+  const p = makePlayer(2, null, ''); p.skin = CHARS.findIndex(ch => ch.key === (CHARS[me.skin].key === 'renard' ? 'ours' : 'renard'));
+  Object.assign(p, { x: 10, y: TU_Y, face: 'left', dummy: true, god: true, maxBombs: 3 });
+  G.players.push(p); if (U.seen) tuFoeBack(); U.demo = { p, i: 0, wait: U.seen ? 0.5 : 0.9 }; U.hot = false;
+  exitPuff(p.x, p.y, 8); njText(p, 'Regarde !', '#ffd36e', 20);
+}
+function tuFoeBack() { const U = G.tu, foe = tuFoe(); Object.assign(foe, { alive: true, deathT: 0, x: TU_FOE[2], y: 2, face: 'left', shield: 1.1 }); exitPuff(foe.x, foe.y, 8); U.goal = undefined; U.panic = false; U.nb = 0; }
+function tutoDemoTick(dt) {
+  const U = G.tu, D = U.demo, p = D.p, foe = tuFoe(); p.moving = false;
+  if (tuMine().length || G.players[0].bombBuf) return tutoDemoEnd();   // il a compris : à lui (même s'il appuie sur une case déjà prise)
+  if (!foe.alive && !D.boom) { D.boom = true; foe.emote = null; njText(foe, 'Combo !', '#ffd36e', 22); }
+  if ((D.wait -= dt) > 0) return;
+  if (D.bye) return tutoDemoEnd();
+  const S = TU_PATH[D.i];
+  if (!S) { p.face = 'up'; if (!foe.alive && foe.deathT > 0.8) { D.bye = true; D.wait = 0.9; p.face = 'left'; njText(p, 'À toi !', '#ffd36e', 20); } return; }
+  const dx = S[0] - p.x, dy = S[1] - p.y, v = 5 * dt;
+  if (Math.abs(dx) + Math.abs(dy) > v) { p.moving = true; if (Math.abs(dx) > 0.01) { p.x += Math.sign(dx) * v; p.face = dx > 0 ? 'right' : 'left'; } else { p.y += Math.sign(dy) * v; p.face = dy > 0 ? 'down' : 'up'; } return; }
+  p.x = S[0]; p.y = S[1]; D.i++;
+  if (S[2]) { placeBomb(p); G.bombs.forEach((b, i) => { b.timer = S[2] < 3 ? 5 : 1.5 + i * 0.12; }); njText(p, String(S[2]), '#fff6dc', 26); D.wait = 0.16; }
+}
+function tutoDemoEnd() {
+  const U = G.tu, p = U.demo.p; exitPuff(p.x, p.y, 12); tuDrop(G.bombs.filter(b => b.owner === p)); G.players.splice(G.players.indexOf(p), 1);
+  U.demo = null; U.seen = true; U.godT = 0.7; tuFoeBack(); doEmote(tuFoe(), 2);
 }
 // la porte est franchie : niveau suivant, ou l'accueil
 function tutoNext() { const U = G.tu; if (U.lv < TU_LAST) tutoLevel(U.lv + 1, U.pad); else tutoEnd(); }
@@ -14834,7 +14873,7 @@ function tutoEnd() {
 // appelé par setPlayers : on quitte le tuto, quelle que soit la façon
 function tutoLeave() {
   G.tu = null; document.body.classList.remove('tuto', 'tu3'); $('#tu-skip').hidden = true;
-  for (const e of [$('#pad'), $('#tbomb'), $('#tstop')]) e.classList.remove('tu-on');
+  $('#tu-again').hidden = true; for (const e of [$('#pad'), $('#tbomb'), $('#tstop')]) e.classList.remove('tu-on');
 }
 const tuFoe = () => G.players[1], tuMine = () => G.bombs.filter(b => b.owner === G.players[0]);
 const tuIn = (cells, p) => cells.includes(idx(Math.round(p.x), Math.round(p.y)));
@@ -14843,8 +14882,10 @@ function tutoHint() {
   const U = G.tu, me = G.players[0], foe = tuFoe(); if (!me.alive || G.exit || !foe.alive || G.thrown.length) return { k: '' };
   const B = tuMine(), b = B[0];
   if (U.lv === 2) {
+    const spots = TU_TRIO.filter(([x, y]) => !G.bombAt[idx(x, y)]);
+    if (U.demo) return { k: '', spots, ...(U.demo.i > 3 && G.bombs.length && { cells: G.bombs.flatMap(o => blast(...bombCell(o), o.range)), safe: [idx(12, 6)], q: 1 - Math.max(0, G.bombs[0].timer) / 1.5 }) };
     if (B.length >= 3 || B.some(o => o.timer < 1.7)) return tutoCover(B, 2.4);
-    return { k: 'trio', spots: TU_TRIO.filter(([x, y]) => !G.bombAt[idx(x, y)]), way: me.x < 7 && TU_TRIO[0][0] * T > G.cam.x + W ? [3, 4, 5, 6, 7, 8].map(x => idx(x, TU_Y)) : null };   // téléphone debout : les cibles sont hors de l'image, des flèches y mènent
+    return { k: 'trio', spots };
   }
   if (U.lv === 1 && me.x < TU_CRATES + 0.6) {
     if (b) return tutoCover([b], TU_FUSE);
@@ -14901,6 +14942,8 @@ function tutoTick(dt) {
     }
   } else { const d = Math.hypot(me.x - U.px, me.y - U.py); if (d < 1) U.moved += d; }
   U.px = me.x; U.py = me.y;
+  if (U.demo) { tutoDemoTick(dt); if (U.demo) { if (foe.alive) tutoDodge(dt); return; } }
+  else if (U.godT > 0 && (U.godT -= dt) <= 0) me.god = false;
   const B = tuMine();
   for (const b of B) {
     if (b.tu) continue;
@@ -14910,14 +14953,14 @@ function tutoTick(dt) {
   }
   if (U.lv === 3 && !me.throw && G.items[idx(3, TU_Y)] !== 4 && !(G.flameT[idx(3, TU_Y)] > 0)) G.items[idx(3, TU_Y)] = 4;   // le gant soufflé par une bombe revient
   if (U.lv !== 2) for (const b of B) if (b.x > (U.lv === 1 ? TU_GATE : TU_ROCK) && !b.mdx && !b.mdy) b.timer = Math.min(b.timer, 0.35);   // arrivée chez Bombot : elle saute aussitôt
-  if (foe.alive && U.lv === 2) { if (U.nb > B.length && !U.panic) doEmote(foe, 2); tutoDodge(dt); }   // raté : il se moque
+  if (foe.alive && U.lv === 2) { if (U.nb > B.length && !U.panic) { doEmote(foe, 2); U.hot = true; } tutoDodge(dt); }   // raté : il se moque
   U.nb = B.length;
   if (me.alive && !U.hi && me.x > [0, TU_CRATES + 0.8, 6, 4][U.lv]) { U.hi = true; doEmote(foe, U.lv === 3 ? 6 : 2); }
   if (!foe.alive) {
     if (!U.won) {
       U.won = true; foe.moving = false; Sfx.play('win'); const L = ['#ffd36e', '#ff8a5c', '#7fe0a0', '#8fd0ff', '#ff9fd0'];
       for (let j = 0; j < 46; j++) { const a = Math.random() * TAU, v = 90 + Math.random() * 260; addP({ kind: 'spark', x: (foe.x + 0.5) * T, y: (foe.y + 0.3) * T, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, life: 0.9, max: 0.9, size: 3.2, color: L[j % 5] }); }
-      if (U.lv === 2) njText(foe, 'Combo !', '#ffd36e', 22);
+      if (U.lv === 2) { foe.emote = null; njText(foe, 'Combo !', '#ffd36e', 22); }
       if (U.lv === 3) { G.grid[idx(TU_ROCK, TU_Y)] = EMPTY; groundDirty = true; exitPuff(TU_ROCK, TU_Y, 12); Sfx.play('thud'); }   // le rocher s'effondre
     }
     if (foe.deathT > 0.75 && me.alive) {   // la porte, comme à la fin des défis
@@ -14932,9 +14975,12 @@ function tutoFrame(dt) {
   const U = G.tu; if (!tuFoe().alive) { if (!U.open && U.lv === 1) Sfx.play('door'); U.open = Math.min(1, U.open + dt / 0.55); }
   const h = U.h = tutoHint(); if (h.k !== U.k) { U.k = h.k; U.kt = 0; } else U.kt += dt;
   if (helpPadInUse() === 2) U.pad = true;
+  const A = $('#tu-again'), on = U.lv === 2 && !!U.seen && !U.demo && !U.won, ky = U.pad ? !Object.values(settings.pad).includes(3) && padLabel(3) : tuKeyR() && keyLabel('KeyR');
+  if (A.hidden === on) A.hidden = !on; if (on && U.ky !== ky) { U.ky = ky; A.lastElementChild.textContent = ky || ''; } A.classList.toggle('tu-on', !!U.hot);   // il l'a raté : le bouton s'allume
+  if (on && U.pad && ky) { let y = false; try { y = [...navigator.getGamepads()].some(g => g && g.buttons[3] && g.buttons[3].pressed); } catch (e) {} if (y && !U.y3) tutoDemo(); U.y3 = y; }
   $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2' || U.k === 'trio'); $('#tstop').classList.toggle('tu-on', U.k === 'throw');
 }
-window.addEventListener('keydown', () => { if (G.tu) G.tu.pad = false; });   // il prend le clavier : la bulle suit
+window.addEventListener('keydown', e => { if (!G.tu) return; G.tu.pad = false; if (e.code === 'KeyR' && !e.repeat && tuKeyR() && !$('#tu-again').hidden) tutoDemo(); });   // il prend le clavier : la bulle suit
 function drawTutoGround(c, t) {
   const h = G.tu.h; if (!h) return;
   if (h.cells) for (const k of h.cells) if (G.grid[k] === EMPTY) fxTile(c, k, FX_RED, clamp(h.q, 0.01, 1), t, 0.85);
@@ -20113,6 +20159,7 @@ $('#ranks-close').addEventListener('click', closeRanks);
 $('#help-close').addEventListener('click', closeHelp);
 $('#help-tuto').addEventListener('click', tutoAsk);
 $('#tu-skip').addEventListener('click', tutoEnd);
+$('#tu-again').addEventListener('click', () => { blurActive(); tutoDemo(); });
 $('#btn-create').addEventListener('click', createLobby);
 function menuSearch() { if (NET.role) leaveOnline(); searchGame(); }
 function menuSearchExp() { if (NET.role) leaveOnline(); searchGame(0, true); }
