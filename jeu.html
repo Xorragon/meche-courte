@@ -14775,7 +14775,7 @@ function blurActive() { hideFrPop(); if (document.activeElement && document.acti
    dans la même salle. Ni XP ni stats. ---------- */
 const TU_W = 15, TU_H = 9, TU_Y = 4, TU_LAST = 3, TU_CRATES = 5, TU_GATE = 9, TU_ROCK = 8, TU_FUSE = 2.6, TU_GOLD = '255,206,72', TU_SAFE = '70,215,115';
 const TU_FOE = [0, 12, 13, 11];   // colonne de Bombot à chaque niveau
-const TU_TRIO = [[11, 2], [11, 4], [13, 4]], TU_NOOK = [[13, 2], [12, 2], [13, 3]];   // niveau 2 : où poser les trois bombes ; le coin et ses deux cases voisines
+const TU_MID = [11, 4], TU_NOOK = [[13, 2], [12, 2], [13, 3]];   // niveau 2 : la case d'où partent les trois bombes (une poussée à droite, une en haut, la 3e reste) ; le coin et ses deux cases voisines
 // jamais joué sur cet appareil : ni tuto fini ou passé, ni XP, ni défi réussi
 const tutoNew = () => !settings.tuto && !settings.admin && !Object.values(settings.xp || {}).some(v => v > 0) && !campDone();
 let tuBack = false;   // au retour, l'arène reprend sa taille normale
@@ -14837,12 +14837,13 @@ function tutoLevel(n, pad) {
 /* Le film : sur le côté, en boucle, ce qu'il faut faire, avec les touches qui s'enfoncent (2026-12-26, demande du joueur : « quand on fait
    le défi, sur le côté on voit la cinématique de ce qu'on est censé faire, on apprend plus vite en voyant qu'en lisant ; laisse les signes
    au sol, enlève les commentaires »). Une petite scène jouée avec les vrais dessins du jeu, sur un morceau de la salle (7 cases de large à partir
-   de x0) ; le perso est celui du joueur. Étapes : go (marcher), bomb, push / throw (jusqu'à la colonne), boom, wait, foe (Bombot bouge), scare. */
+   de x0) ; le perso est celui du joueur. Étapes : go (marcher), bomb, push (la dernière bombe file jusqu'à une case, le perso
+   court derrière jusqu'à une autre), throw (jusqu'à la colonne), boom, wait, foe (Bombot bouge), scare. */
 const TU_FILMS = {
   caisses: { x0: 1, at: [1, 4], tg: [[4, 4]], s: [['wait', 0.3], ['go', 4, 4], ['bomb'], ['go', 3, 4], ['go', 3, 6], ['wait', 0.35], ['boom'], ['wait', 0.6], ['go', 3, 4], ['go', 7, 4]] },
-  herse: { x0: 6, at: [6, 4], foe: [12, 4], tg: [[7, 4]], s: [['wait', 0.3], ['go', 7, 4], ['bomb'], ['go', 6, 4], ['wait', 0.3], ['push', 11], ['boom'], ['wait', 1]] },
-  combo: { x0: 7, at: [8, 4], foe: [13, 2], tg: TU_TRIO, s: [['wait', 0.3], ['go', 11, 4], ['go', 11, 2], ['bomb'], ['foe', 13, 3], ['go', 11, 4], ['bomb'], ['go', 13, 4], ['bomb'], ['scare'], ['go', 13, 6], ['go', 12, 6], ['wait', 0.3], ['boom'], ['wait', 1]] },
-  gant: { x0: 5, at: [5, 4], foe: [11, 4], tg: [[7, 4]], s: [['wait', 0.3], ['go', 7, 4], ['bomb'], ['go', 6, 4], ['wait', 0.3], ['throw', 10], ['boom'], ['wait', 1]] },
+  herse: { x0: 6, at: [6, 4], foe: [12, 4], tg: [[7, 4]], s: [['wait', 0.3], ['go', 7, 4], ['bomb'], ['go', 6, 4], ['wait', 0.2], ['push', 11, 4, 8, 4], ['boom'], ['wait', 1]] },
+  combo: { x0: 7, at: [8, 4], foe: [13, 2], tg: [TU_MID, TU_MID, TU_MID], s: [['wait', 0.3], ['go', 11, 4], ['bomb'], ['go', 10, 4], ['wait', 0.12], ['push', 13, 4, 11, 4], ['foe', 12, 2], ['bomb'], ['go', 11, 5], ['wait', 0.12], ['push', 11, 2, 11, 4], ['bomb'], ['scare'], ['go', 11, 6], ['go', 10, 6], ['wait', 0.35], ['boom'], ['wait', 1]] },
+  gant: { x0: 5, at: [5, 4], foe: [11, 4], tg: [[7, 4]], s: [['wait', 0.3], ['go', 7, 4], ['bomb'], ['go', 5, 4], ['wait', 0.15], ['throw', 10], ['boom'], ['wait', 1]] },
 };
 const tuFilmEl = $('#tu-film'), TF_W = 7 * T, TF_H = Math.round(5.7 * T), tuTouch = () => document.body.classList.contains('touch') && !document.body.classList.contains('haspad');
 let TF = null, tfRow = false;   // film en cours ; tfRow : touches à droite de l'image (téléphone debout), sinon dessous
@@ -14882,10 +14883,13 @@ function tfTick(dt) {
   else if (S[0] === 'wait') next(S[1]);
   else if (S[0] === 'foe') { foe.goal = [S[1], S[2]]; next(); }
   else if (S[0] === 'scare') { foe.scare = 0; next(); }
-  else if (S[0] === 'push') { const b = F.bombs[0]; p.face = F.dir = 'right'; if (p.x < 7) tfWalk(p, 7, TU_Y, 4.2, dt); else F.dir = ''; b.x = Math.min(S[1], b.x + 8 * dt); if (b.x >= S[1]) next(0.15); }
-  else if (S[0] === 'throw') {   // la touche reste enfoncée, puis il avance dans la bombe
-    const b = F.bombs[0]; F.hold = true; F.h0 = (F.h0 || 0) + dt; if (F.h0 < 0.45) return;
-    F.dir = 'right'; const u = Math.min(1, (F.h0 - 0.45) / 0.6); b.x = 7 + (S[1] - 7) * u; b.air = Math.sin(Math.PI * u) * T * 1.45; if (u >= 1) { b.air = 0; F.hold = false; next(0.2); }
+  else if (S[0] === 'push') {
+    const b = F.bombs[F.bombs.length - 1], there = tfWalk(p, S[3], S[4], 4.2, dt), v = 8 * dt; F.dir = there ? '' : p.face;
+    b.x += clamp(S[1] - b.x, -v, v); b.y += clamp(S[2] - b.y, -v, v); if (there && b.x === S[1] && b.y === S[2]) next(0.1);
+  } else if (S[0] === 'throw') {   // la touche s'enfonce et le reste ; il court vers la bombe, elle s'envole au contact, il continue sur sa lancée
+    const b = F.bombs[0]; F.hold = true; p.face = 'right'; if ((F.h0 = (F.h0 || 0) + dt) < 0.4) return;
+    if (!tfWalk(p, 7, TU_Y, 4.2, dt)) F.dir = 'right';
+    if (p.x >= 6.05 || F.fly) { F.fly = (F.fly || 0) + dt; const u = Math.min(1, F.fly / 0.6); b.x = 7 + (S[1] - 7) * u; b.air = Math.sin(Math.PI * u) * T * 1.45; if (u >= 1) { b.air = 0; F.hold = false; next(0.2); } }
   } else if (S[0] === 'boom') { const b = F.bombs.shift(); if (!b) return next(); b.x = Math.round(b.x); tfBoom(F, b); F.w = 0.07; }
 }
 function drawTutoFilm(t) {
@@ -14894,14 +14898,14 @@ function drawTutoFilm(t) {
   const spr = (s, x, y) => c.drawImage(s.c, x + s.ox, y + s.oy, s.w, s.h);
   c.setTransform(k0, 0, 0, k0, 0, 0); c.clearRect(0, 0, 999, 999); c.save(); c.beginPath(); c.rect(0, 0, TF_W, TF_H); c.clip(); c.translate(-D.x0 * T, -1.4 * T);
   c.drawImage(groundSpr.c, 0, 0, COLS * T, ROWS * T);
-  for (const [x, y] of D.tg.slice(F.n)) fxTarget(c, (x + 0.5) * T, (y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
+  const g0 = D.tg[F.n]; if (g0 && !F.bombs.some(b => Math.abs(b.x - g0[0]) + Math.abs(b.y - g0[1]) < 0.9)) for (const [x, y] of [g0]) fxTarget(c, (x + 0.5) * T, (y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
   for (let y = 1; y <= 7; y++) {
     for (let x = D.x0 - 1; x <= x1; x++) {
       const k = idx(x, y), g = F.grid[k]; if (x < 0 || x >= COLS) continue;
       if (g === WALL) spr(sprites.wall[(x * 7 + y * 3) % 3], x * T, y * T); else if (g === PILLAR) spr(sprites.pillar[(x + y * 5) % 3], x * T, y * T); else if (g === STONE) spr(sprites.stone[0], x * T, y * T); else if (g === CRATE) spr(sprites.crate[(x * 3 + y * 5) % 3], x * T, y * T);
       else if (F.burn[k] > 0) { const q = 1 - F.burn[k] / FLAME_DUR; c.save(); c.globalAlpha = 1 - q; c.translate(x * T + 24, y * T + 40); c.scale(1 - q * 0.25, 1 - q * 0.45); spr(sprites.crate[(x * 3 + y * 5) % 3], -24, -40); c.restore(); }
     }
-    for (const b of F.bombs) if (b.y === y && !b.air) drawBomb(c, (b.x + 0.5) * T, (y + 0.5) * T, b, t);
+    for (const b of F.bombs) if (Math.round(b.y) === y && !b.air) drawBomb(c, (b.x + 0.5) * T, (b.y + 0.5) * T, b, t);
     if (foe && foe.dead < 1 && Math.round(foe.y) === y) drawChar(c, (foe.x + 0.5) * T, (foe.y + 0.5) * T, tuFoe().skin, tuFoe().pal, foe.dead < 0 ? foe.face : 'down', foe.phase, foe.moving, t, foe.dead < 0 ? {} : { dead: foe.dead });
     if (Math.round(F.p.y) === y) drawChar(c, (F.p.x + 0.5) * T, (F.p.y + 0.5) * T, me.skin, me.pal, F.p.face, F.p.phase, F.p.moving, t, {});
   }
@@ -14948,9 +14952,10 @@ function tutoHint() {
   const U = G.tu, me = G.players[0], foe = tuFoe(); if (!me.alive || G.exit || !foe.alive || G.thrown.length) return { k: '' };
   const B = tuMine(), b = B[0];
   if (U.lv === 2) {
-    const spots = TU_TRIO.filter(([x, y]) => !G.bombAt[idx(x, y)]);
     if (B.length >= 3 || B.some(o => o.timer < 1.7)) return tutoCover(B, 2.4);
-    return { k: 'trio', spots };
+    if (!B.some(o => o.x === TU_MID[0] && o.y === TU_MID[1] && !o.mdx && !o.mdy)) return { k: 'bomb2', spots: [TU_MID] };
+    const up = B.some(o => o.y === 4 && (o.x > 11 || o.mdx > 0)), ok = up ? me.y > 4.9 && Math.abs(me.x - 11) < 0.5 : me.x < 10.1 && Math.abs(me.y - 4) < 0.5;   // la 1re à droite, puis la 2e en haut : où se mettre (vert), où elle file (flèches)
+    return { k: ok ? 'push' : 'back', way: up ? [idx(11, 3), idx(11, 2)] : [idx(12, 4), idx(13, 4)], dir: up ? [0, -1] : [1, 0], safe: ok ? null : [up ? idx(11, 5) : idx(10, 4)] };
   }
   if (U.lv === 1 && me.x < TU_CRATES + 0.6) {
     if (b) return tutoCover([b], TU_FUSE);
@@ -14975,6 +14980,7 @@ function tutoCover(B, fuse) {
     U.sig = sig; U.safe = []; const bad = new Set(cells), s = idx(Math.round(me.x), Math.round(me.y)), q = [s], seen = new Set(q);
     while (q.length && U.safe.length < 2) { const k = q.shift(); if (!bad.has(k)) U.safe.push(k); for (const [dx, dy] of NB) { const n = k + dx + dy * COLS; if (!seen.has(n) && G.grid[n] === EMPTY && !G.bombAt[n]) { seen.add(n); q.push(n); } } }
   }
+  if (U.lv === 2 && B.some(b => b.x === TU_MID[0] && b.y === TU_MID[1])) U.safe = [idx(10, 6)];   // le même abri que dans le film
   return { k: tuIn(cells, me) ? 'hide' : '', cells, safe: U.safe, q: 1 - Math.max(0, Math.min(...B.map(b => b.timer))) / fuse };
 }
 // niveau 2 : Bombot esquive entre les trois cases de son coin, tant qu'il lui en reste une à l'abri
@@ -15011,12 +15017,13 @@ function tutoTick(dt) {
   for (const b of B) {
     if (b.tu) continue;
     b.tu = 1;
-    if (U.lv === 2) { if (B.length < 3) B.forEach((o, i) => { o.timer = i ? B[i - 1].timer + 1.5 : Math.max(o.timer, 4.5); }); else B.forEach((o, i) => { o.timer = 2.4 + i * 0.12; }); }   // le temps de poser les trois, puis tout saute à la suite ; à une ou deux, elles sautent séparément et il esquive
+    if (U.lv === 2) { if (B.length < 3) B.forEach((o, i) => { o.timer = i ? B[i - 1].timer + 1.5 : Math.max(o.timer, 6); }); else B.forEach((o, i) => { o.timer = 2.4 + i * 0.12; }); }   // le temps de poser les trois, puis tout saute à la suite ; à une ou deux, elles sautent séparément et il esquive
     else if (U.lv === 3 || b.x > TU_CRATES) b.timer = 6;   // tout le temps de pousser ou de lancer
   }
   if (U.lv === 3 && !me.throw && G.items[idx(3, TU_Y)] !== 4 && !(G.flameT[idx(3, TU_Y)] > 0)) G.items[idx(3, TU_Y)] = 4;   // le gant soufflé par une bombe revient
+  if (U.lv === 2 && B.length < 3 && B.some(b => b.mdx || b.mdy)) B.forEach((o, i) => { o.timer = Math.max(o.timer, i ? B[i - 1].timer + 1.5 : 5); });   // il avance : on lui laisse le temps
   if (U.lv !== 2) for (const b of B) if (b.x > (U.lv === 1 ? TU_GATE : TU_ROCK) && !b.mdx && !b.mdy) b.timer = Math.min(b.timer, 0.35);   // arrivée chez Bombot : elle saute aussitôt
-  if (foe.alive && U.lv === 2) { if (U.nb > B.length && !U.panic) doEmote(foe, 2); tutoDodge(dt); }   // raté : il se moque
+  if (foe.alive && U.lv === 2) { if (U.nb > B.length) U.laugh = 0.65; else if (U.laugh > 0 && (U.laugh -= dt) <= 0) doEmote(foe, 2); tutoDodge(dt); }   // raté : il se moque
   U.nb = B.length;
   if (me.alive && !U.hi && me.x > [0, TU_CRATES + 0.8, 6, 4][U.lv]) { U.hi = true; doEmote(foe, U.lv === 3 ? 6 : 2); }
   if (!foe.alive) {
@@ -15041,14 +15048,14 @@ function tutoFrame(dt) {
     const id = U.lv === 2 ? 'combo' : U.lv === 3 ? 'gant' : G.players[0].x < TU_CRATES + 0.6 ? 'caisses' : 'herse';
     if (!TF || TF.id !== id) tfNew(id); tfTick(dt);
   }
-  $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2' || U.k === 'trio'); $('#tstop').classList.toggle('tu-on', U.k === 'throw');
+  $('#pad').classList.toggle('tu-on', U.k === 'move'); $('#tbomb').classList.toggle('tu-on', U.k === 'bomb' || U.k === 'bomb2'); $('#tstop').classList.toggle('tu-on', U.k === 'throw');
 }
 window.addEventListener('keydown', () => { if (G.tu) G.tu.pad = false; });   // il prend le clavier : le film montre ses touches
 function drawTutoGround(c, t) {
   const h = G.tu.h; if (!h) return;
   if (h.cells) for (const k of h.cells) if (G.grid[k] === EMPTY) fxTile(c, k, FX_RED, clamp(h.q, 0.01, 1), t, 0.85);
   if (h.safe) for (const k of h.safe) fxTile(c, k, TU_SAFE, 0, t);
-  if (h.way) drawIncomingCells(c, h.way, 1, 0, t, 1, TU_GOLD);
+  if (h.way) drawIncomingCells(c, h.way, ...(h.dir || [1, 0]), t, 1, TU_GOLD);
   if (h.spots) for (const [x, y] of h.spots) fxTarget(c, (x + 0.5) * T, (y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
   if (h.arc) fxTarget(c, (h.arc[1] + 0.5) * T, (TU_Y + 0.5) * T, TU_GOLD, (t * 0.8) % 1, t);
 }
