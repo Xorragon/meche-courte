@@ -14503,28 +14503,45 @@ function h2Sync() {
   h2Txt('#h2-elo', ELO.me ? String(ELO.me.elo) : ''); h2Txt('#h2-camp', campDone() >= CAMP.length ? '★' : `${campDoneIn(ch)} / ${CAMP_N}`);
   const pk = i + '/' + v + '/' + !!charImg[CHARS[i].key]; if (H2.pk !== pk) { H2.pk = pk; drawPortrait($('#h2-me canvas'), PALS[0], i, v); }
 }
-// le perso en grand : sa pose « big » (ou une image de sa planche), préparée une fois à la bonne taille ; son aura l'entoure
+// animations réduites : le perso ne court pas, on montre sa pose « big », préparée une fois à la bonne taille
 function h2Art(i, H, maxW) {
   const ch = CHARS[i], v = varOf(i), im = (v > 0 && hasVars(ch.key) && varImg(ch.key, v)) || charImg[ch.key], R = CHAR_RECTS[ch.key];
   if (!im || !R || !R.big) return null;
   const [sx, sy, w, h, ax] = R.big[0], k = Math.min(H / h, maxW / w), o = document.createElement('canvas'); o.width = Math.ceil(w * k); o.height = Math.ceil(h * k);
   const c = o.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, sx, sy, w, h, 0, 0, w * k, h * k); return { o, ax: ax * k, h: h * k };
 }
+// il court sur place, vers les modes : ses 3 images de marche en grand (assets/cours-<clé>.webp, faites par outils/persos/cours.py), chargées quand on le choisit ; en attendant, celles de sa planche
+const RUN4 = {};
+function h2Run(c, i, S, t) {
+  const ch = CHARS[i], v = varOf(i), sheet = (v > 0 && hasVars(ch.key) && varImg(ch.key, v)) || charImg[ch.key], R = CHAR_RECTS[ch.key], ph = t / 0.5 % 1, n = [0, 1, 2, 1][Math.floor(ph * 4) & 3];
+  c.save();
+  for (let j = 0; j < 4; j++) { const u = (t * 1.7 + j / 4) % 1, k = 1 - u; c.fillStyle = `rgba(243,229,192,${(0.34 * k * Math.min(1, u * 8)).toFixed(3)})`; c.beginPath(); c.arc((-7 - u * 21) * S, (-1 - (1.5 + j % 3) * u * 1.6) * S, (1 + u * 2.6) * S, 0, TAU); c.fill(); }   // poussière derrière les pieds
+  c.translate(0, -Math.abs(Math.sin((ph - 0.125) * TAU)) * 2.2 * S);
+  const im = v ? null : RUN4[ch.key] || (RUN4[ch.key] = Object.assign(new Image(), { src: `assets/cours-${ch.key}.webp?v=${SPR_V}` })), ok = im && im.complete && im.naturalWidth;
+  c.imageSmoothingQuality = 'high';
+  if (sheetOfSkin(i) && ok) { const w = im.naturalHeight, q = S * T * 1.3 / 196 * 224; c.drawImage(im, (Math.floor(ph * 4) & 3) * w, 0, w, w, -q / 2 - 1.6 * S, -q * 214 / 224, q, q); c.restore(); return; }
+  if (sheetOfSkin(i) || !sheet || !R) { c.scale(S, S); drawChar(c, 0, -17, i, PALS[0], 'right', ph * TAU, true, t, { noShadow: true, cv: v }); c.restore(); return; }
+  c.translate(-1.6 * S, 0); c.rotate(0.06); if (ch.rev) c.scale(-1, 1);
+  const F = R.right, k = S * SPR_SCALE * 1.03;
+  if (ok) { const w = im.naturalWidth / 3, h = im.naturalHeight, q = k / 4; c.drawImage(im, n * w, 0, w, h, -(Math.max(...F.map(f => f[4])) * 4 + 2) * q, -Math.max(...F.map(f => f[5])) * 4 * q, w * q, h * q); }
+  else { const [sx, sy, w, h, ax, bot] = F[n]; c.drawImage(sheet, sx, sy, w, h, -ax * k, -bot * k, w * k, h * k); }
+  c.restore();
+}
 function h2Draw(t) {
   if (t - H2.st > 0.4 || t < H2.st) { H2.st = t; h2Sync(); }
-  const cv = $('#h2-cv'), dpr = Math.min(2, window.devicePixelRatio || 1), W0 = Math.round(cv.clientWidth * dpr), H0 = Math.round(cv.clientHeight * dpr), HH = H0 / 1.2; if (!W0 || !H0) return;   // le canevas dépasse un peu en haut et en bas, pour les auras
+  const cv = $('#h2-cv'), dpr = Math.min(2, window.devicePixelRatio || 1), W0 = Math.round(cv.clientWidth * dpr), H0 = Math.round(cv.clientHeight * dpr), HH = H0 / 1.2; if (!W0 || !H0) return;   // le canevas dépasse un peu en haut et en bas, pour les lueurs
   if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; H2.key = ''; }
-  const i = settings.skin, key = [i, varOf(i), W0, H0, !!charImg[CHARS[i].key], !!(varOf(i) && varImg(CHARS[i].key, varOf(i)))].join();
-  if (H2.key !== key) { if (H2.key.split(',')[0] !== String(i)) H2.sw = t; H2.key = key; H2.art = h2Art(i, HH * 0.93, W0 * 0.62); }
-  const c = cv.getContext('2d'), x = W0 / 2, y = HH * 1.105, A = H2.art, S = HH / 62, au = auraOf(i), q = Math.min(1, (t - H2.sw) / 0.22), e = 1 - (1 - q) ** 3;
+  // l'aura la plus grande (Divine) prend 66 unités au-dessus des pieds et 10 en dessous : tout tient entre la barre du haut et « Classé »
+  const S = HH / 77, i = settings.skin, key = [i, varOf(i), W0, H0, !!charImg[CHARS[i].key], !!(varOf(i) && varImg(CHARS[i].key, varOf(i)))].join();
+  if (H2.key !== key) { if (H2.key.split(',')[0] !== String(i)) H2.sw = t; H2.key = key; H2.art = reduceMotion ? h2Art(i, S * 58, W0 * 0.62) : null; }
+  const c = cv.getContext('2d'), x = W0 / 2, y = HH * 1.14 - 10.5 * S, A = H2.art, au = auraOf(i), q = Math.min(1, (t - H2.sw) / 0.22), e = 1 - (1 - q) ** 3;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W0, H0);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,207,90,.55)'); g.addColorStop(0.6, 'rgba(255,122,47,.2)'); g.addColorStop(1, 'rgba(255,122,47,0)');
-  c.save(); c.translate(x, y); c.scale(Math.min(W0 * 0.48, HH * 0.55), HH * 0.07); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
+  c.save(); c.translate(x, y); c.scale(Math.min(W0 * 0.48, 34 * S), 4.4 * S); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
   const aura = front => { if (!au) return; c.save(); c.translate(x, y - 15 * S); c.scale(S, S); drawAura(c, 0, 0, au, t, front, i); c.restore(); };
   c.globalAlpha = e; aura(false);
   c.save(); c.translate(x + (1 - e) * H2.dir * H0 * 0.12, y);
-  if (A) { const b = reduceMotion ? 0 : Math.sin(t * 2.1) * 0.006; c.scale(1 - b, 1 + b); c.drawImage(A.o, -A.ax, -A.h); }
-  else { c.scale(S, S); drawChar(c, 0, -17, i, PALS[0], 'down', 0, false, t, { noShadow: true, cv: varOf(i), scale: 0.95 }); }
+  if (A) c.drawImage(A.o, -A.ax, -A.h); else h2Run(c, i, S, t);
   c.restore(); aura(true); c.globalAlpha = 1;
 }
 // ---------- Boutique : rotation de la semaine (change le lundi à 0 h UTC, la même pour tous les joueurs)
