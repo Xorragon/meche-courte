@@ -67,8 +67,6 @@ body.hudmany .stats{gap:4px}
 #br-goal{display:flex;align-items:center;justify-content:center;flex:1;pointer-events:none}
 #br-goal[hidden]{display:none}
 #br-goal canvas{flex:none;width:60px;height:60px;transition:opacity .35s}
-/* grand écran : toute la place à droite de l'arène */
-body.hudside #br-goal{position:fixed;z-index:1;left:calc(50% + var(--arena-w) / 2 + 6px);right:4px;top:0;bottom:0}
 .pwrap{position:relative;display:inline-block;flex:none;line-height:0}
 .pstar{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:2;padding:2px 6px;border-radius:999px;background:linear-gradient(#ffe58a,#d99a1a);color:#3a2206;font:800 11px/1.1 var(--font-body);font-style:normal;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .pstar[hidden],.ptitle[hidden]{display:none}
@@ -76,21 +74,6 @@ body.hudside #br-goal{position:fixed;z-index:1;left:calc(50% + var(--arena-w) / 
 .right .ptitle{text-align:right}
 .char-xp .pres{color:var(--gold);letter-spacing:-1px}
 .pframe{position:absolute;left:50%;top:50%;width:162%;height:162%;transform:translate(-50%,-50%);pointer-events:none}
-/* Grand écran : les 4 joueurs dans les 4 coins, de part et d'autre de l'arène */
-body.hudside #hud-b{height:0;margin-top:-10px}
-body.hudside .pcard{position:fixed;z-index:2;max-width:calc((100vw - var(--arena-w)) / 2 - 40px);gap:14px}
-body.hudside #card0,body.hudside #card3{right:calc(50% + var(--arena-w) / 2 + 22px)}
-body.hudside #card2,body.hudside #card1{left:calc(50% + var(--arena-w) / 2 + 22px)}
-body.hudside #card0,body.hudside #card2{top:calc(var(--arena-top) + 14px)}
-body.hudside #card3,body.hudside #card1{bottom:calc(var(--arena-bot) + 14px)}
-body.hudside .portrait,body.hudside.hudmany .portrait{width:64px;height:64px}
-body.hudside .pname,body.hudside.hudmany .pname{font-size:24px}
-body.hudside.hudmany .st{font-size:15px}
-body.hudside.hudmany .st canvas{width:19px;height:19px}
-body.hudside.hudmany .stats{gap:8px}
-body.hudside.hudmany .ptag{font-size:11px}
-body.hudside.hudmany .nm{max-width:9em}
-body.hudside .pinfo{gap:6px}
 .portrait{width:52px;height:52px;border-radius:50%;flex:none;background:#0c1510;box-shadow:0 0 0 3px var(--pc),0 4px 12px rgba(0,0,0,.5)}
 .pinfo{display:flex;flex-direction:column;gap:4px;min-width:0}
 .pname{font-family:var(--font-display);font-size:22px;line-height:1;color:var(--pc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -169,6 +152,52 @@ body.br-mega .br-board,body.br-mega #br-mini{opacity:0}
 @media (max-width:560px){.br-board{width:116px;font-size:10px;padding:4px 6px;top:4px;right:4px}.br-title{font-size:9px}#br-list li:nth-child(n+6):not(.me){display:none}.br-meta{display:none}#br-mini{width:84px;right:4px;bottom:4px}}
 #stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #frame{position:relative;border-radius:16px;padding:6px;background:linear-gradient(#61412a,#3a2616);box-shadow:inset 0 2px 0 rgba(255,220,170,.22),0 0 0 2px #1a0f08,0 22px 50px rgba(0,0,0,.55)}
+/* Grand écran (2026-12-26, demande du joueur : « dommage que le jeu ne prenne pas tout l'espace, en haut, en bas et sur les côtés… on garde la forme
+   carrée ») : l'arène prend toute la hauteur, le décor continue autour (#world), joueurs, chrono et boutons dans les deux colonnes.
+   --sw : largeur d'une colonne ; --k : échelle des textes selon cette largeur */
+#world{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body.worldon #world{display:block}body.worldon #app{background:none}
+body.hudside{--g:calc(14px * var(--k))}
+body.hudside #app{padding:0;gap:0}
+body.hudside #hud,body.hudside #hud-b:not([hidden]),body.hudside .hside{display:contents}
+body.worldon #frame{padding:0;border-radius:0;background:none;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 60px 6px rgba(0,0,0,.7)}
+body.worldon #game,body.worldon #br-ui{border-radius:0}body.worldon #br-ui{inset:0}
+body.hudside .pcard,body.hudside #clock{position:fixed;z-index:2;width:calc(var(--sw) - 2 * var(--g));max-width:calc(400px * var(--k));box-sizing:border-box;padding:calc(12px * var(--k)) calc(13px * var(--k));gap:calc(13px * var(--k));border-radius:calc(20px * var(--k));background:rgba(7,12,9,.66);border:1px solid rgba(243,229,192,.13);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+body.hudside #card0,body.hudside #card3,body.hudside #clock{right:calc(100% - var(--sw) + var(--g))}
+body.hudside #card2,body.hudside #card1{left:calc(100% - var(--sw) + var(--g))}
+body.hudside #card0,body.hudside #card2{top:var(--g)}
+body.hudside #card3,body.hudside #card1{bottom:var(--g)}
+body.hudside .portrait,body.hudside.hudmany .portrait{width:calc(76px * var(--k));height:calc(76px * var(--k))}
+/* carte d'un joueur : portrait et nom, puis ses cinq bonus sur toute la largeur */
+body.hudside .pinfo{display:contents}
+body.hudside .pcard:not([hidden]){display:grid;grid-template:"p n" auto "p t" auto "p i" 1fr "s s" auto/auto minmax(0,1fr);align-items:start;gap:calc(4px * var(--k)) calc(14px * var(--k))}
+body.hudside .pcard.right:not([hidden]){grid-template:"n p" auto "t p" auto "i p" 1fr "s s" auto/minmax(0,1fr) auto}
+body.hudside .pwrap{grid-area:p}body.hudside .pname{grid-area:n;margin-top:calc(8px * var(--k))}body.hudside .ptitle{grid-area:t;margin:0}body.hudside .pips{grid-area:i;margin-top:calc(3px * var(--k))}
+body.hudside .stats{grid-area:s;justify-content:space-between;flex-wrap:nowrap;margin-top:calc(11px * var(--k));padding-top:calc(11px * var(--k));border-top:1px solid rgba(243,229,192,.13)}
+body.hudside .pname,body.hudside.hudmany .pname{font-size:calc(26px * var(--k));line-height:1.1}
+body.hudside .ptag,body.hudside.hudmany .ptag{font-size:calc(11.5px * var(--k))}
+body.hudside .nm,body.hudside.hudmany .nm{max-width:7.4em}
+body.hudside .ptitle{font-size:calc(13.5px * var(--k))}
+body.hudside .pip,body.hudside.hudmany .pip{width:calc(14px * var(--k));height:calc(14px * var(--k))}
+body.hudside .pts,body.hudside.hudmany .pts{font-size:calc(18px * var(--k))}
+body.hudside .stats,body.hudside.hudmany .stats{gap:calc(4px * var(--k))}
+body.hudside .st,body.hudside.hudmany .st{font-size:calc(19px * var(--k))}
+body.hudside .st canvas,body.hudside.hudmany .st canvas{width:calc(26px * var(--k));height:calc(26px * var(--k))}
+body.hudside #clock{top:50%;transform:translateY(-50%);gap:calc(5px * var(--k))}
+body.hudside #round-label{font-size:calc(13px * var(--k))}
+body.hudside #time{font-size:calc(58px * var(--k))}
+body.hudside #clock .icon-btns{gap:calc(9px * var(--k));margin-top:calc(7px * var(--k))}
+body.hudside #clock .ibtn{width:calc(46px * var(--k));height:calc(40px * var(--k));border-radius:calc(11px * var(--k))}
+body.hudside #clock #btn-fs{display:grid}
+body.hudside #clock .ibtn svg{width:calc(20px * var(--k));height:calc(20px * var(--k))}
+body.hudside:has(#br-ui.sv:not([hidden])) :is(#time,#round-label){display:none}   /* Survivor a son propre chrono */
+/* battle royale : le classement et la mini-carte sortent de l'arène */
+body.hudside .br-board,body.hudside #br-mini{position:fixed;z-index:2;width:calc(var(--sw) - 2 * var(--g));max-width:calc(300px * var(--k));opacity:1}
+body.hudside .br-board{top:var(--g);right:auto;left:calc(100% - var(--sw) + var(--g));padding:calc(12px * var(--k));border-radius:calc(20px * var(--k));background:rgba(7,12,9,.66);border:1px solid rgba(243,229,192,.13);font-size:calc(15px * var(--k));line-height:1.35}
+body.hudside .br-title,body.hudside .br-meta{font-size:calc(12px * var(--k))}
+body.hudside #br-mini{left:auto;right:calc(100% - var(--sw) + var(--g));bottom:var(--g);height:auto;border-radius:calc(12px * var(--k))}
+body.hudside #br-goal{position:fixed;z-index:1;left:calc(100% - var(--sw));right:0;top:calc(var(--g) + 300px * var(--k));bottom:0}
+body.hudside #ab-hud{top:10px}
 #game{display:block;border-radius:10px;touch-action:none}
 
 /* ---------- Commandes tactiles ---------- */
@@ -1550,6 +1579,7 @@ body.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}#h2-coll .coll-tabs butt
 </style>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <div id="app">
   <header id="hud">
     <div class="hside l">
@@ -11884,7 +11914,7 @@ function drawBrGoal(now) {
   // taille à l'écran : de petite à énorme (toute la place sur le côté près des 1000 points), vite au début
   const side = document.body.classList.contains('hudside');
   // sur le côté : elle reste dans la bande noire à droite de l'arène, sans jamais déborder dessus (2026-12-16)
-  const maxS = side ? Math.round(Math.max(70, Math.min(box.clientWidth - 4, window.innerHeight - 20))) : Math.round(Math.max(80, Math.min(window.innerWidth * 0.62, window.innerHeight * 0.22)));
+  const maxS = side ? Math.round(Math.max(70, Math.min(box.clientWidth - 4, box.clientHeight - 10))) : Math.round(Math.max(80, Math.min(window.innerWidth * 0.62, window.innerHeight * 0.22)));
   // écran étroit : la bombe est sous l'arène ; on lui réserve d'avance sa hauteur maximale (l'arène ne bouge plus ensuite)
   const resv = side ? '' : maxS + 'px';
   if (box.style.height !== resv) { box.style.height = resv; resize(); }
@@ -13564,7 +13594,9 @@ function decorImg(n, file, flip) {
     if (flip) c.restore();
   };
 }
+let sprN = 0;   // nombre de fois où les blocs ont été préparés (le décor autour suit, voir drawWorld)
 function buildSprites() {
+  sprN++;
   const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th]; decorBuilt = th;   // décor à textures ; en attendant les images, le décor dessiné « v2 »
   const tex = (n, i) => { const L = S[n]; return decorImg(n, L[i % L.length], Math.floor(i / L.length) % 2 === 1); };   // variante i : fichier suivant, puis retourné
   sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('wall', i) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
@@ -13583,11 +13615,32 @@ const RENDER_DEFER = [], RROWS = { n: 0, b: [], h: [] };
 // Grande carte : le sol est un motif de 16 × 14 cases (nombre pair : le damier reste continu) répété
 const BIG_MAP = () => COLS > VCOLS || ROWS > VROWS;
 const CAM_ON = () => COLS * T > W + 1 || ROWS * T > H + 1;   // carte plus grande que la vue : la caméra suit
+/* Grand écran : le décor continue autour de l'arène, assombri (sol du thème, rochers et caisses, aligné sur ses cases). Dessiné une fois
+   (taille de la fenêtre ou décor changés), jamais pendant la partie. */
+const worldCv = document.getElementById('world'); let worldKey = '';
+function drawWorld() {
+  if (!document.body.classList.contains('worldon')) return;
+  const iw = window.innerWidth, ih = window.innerHeight, r = canvas.getBoundingClientRect(), th = decorTheme(); if (!r.width) return;
+  const key = [iw, ih, r.left, r.top, r.width, K, th, CAM_ON(), !!G.tu, sprN].join(); if (key === worldKey) return; worldKey = key;
+  const d = canvas.width / r.width, c = worldCv.getContext('2d'); worldCv.width = Math.round(iw * d); worldCv.height = Math.round(ih * d);
+  const ox = r.left * d / K, oy = r.top * d / K, x0 = Math.floor(-ox / T) - 1, y0 = Math.floor(-oy / T) - 1, x1 = Math.ceil((iw * d / K - ox) / T), y1 = Math.ceil((ih * d / K - oy) / T) + 1, vc = W / T, vr = H / T;
+  c.setTransform(K, 0, 0, K, ox * K, oy * K);
+  const dg = mapV2() ? drawGround2 : drawGround, G0 = makeSprite(16 * T, 14 * T, 0, 0, q => dg(q, 7, 16, 14, false));
+  for (let y = Math.floor(y0 / 14) * 14; y <= y1; y += 14) for (let x = Math.floor(x0 / 16) * 16; x <= x1; x += 16) c.drawImage(G0.c, x * T, y * T, 16 * T + 0.5, 14 * T + 0.5);
+  const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const far = Math.max(-1 - x, x - vc, -1 - y, y - vr); if (far < 1) continue;   // une allée libre fait le tour de l'arène
+    const n = h(x, y), s = (x & 1) === 0 && (y & 1) === 0 ? n < 0.82 && sprites.pillar[Math.floor(n * 97) % sprites.pillar.length] : n < 0.13 ? sprites.crate[Math.floor(n * 97) % sprites.crate.length] : n > 0.955 && sprites.stone[0];
+    if (s) c.drawImage(s.c, x * T + s.ox, y * T + s.oy, s.w, s.h);
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = CAM_ON() && !G.tu ? 'rgba(6,11,9,.76)' : 'rgba(6,11,9,.46)'; c.fillRect(0, 0, worldCv.width, worldCv.height);
+  for (const [a, b] of [[r.left * d, 0], [(r.left + r.width) * d, worldCv.width]]) { if (Math.abs(a - b) < 2) continue; const g = c.createLinearGradient(a, 0, b, 0); g.addColorStop(0, 'rgba(4,8,6,.42)'); g.addColorStop(0.3, 'rgba(4,8,6,.05)'); g.addColorStop(1, 'rgba(4,8,6,.55)'); c.fillStyle = g; c.fillRect(Math.min(a, b), 0, Math.abs(a - b), worldCv.height); }
+}
 function render() {
   if (G.bp || !bpEl.hidden || !bpHudEl.hidden) bpUi();   // mode en ligne « Boosts »
   const big = BIG_MAP(), cam = CAM_ON(), GW = big ? 16 * T : COLS * T, GH = big ? 14 * T : ROWS * T;
   if (decorBuilt !== decorTheme()) { buildSprites(); groundDirty = true; }
-  if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; }
+  if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; drawWorld(); }
   const c = ctx, t = G.t;
   c.setTransform(1, 0, 0, 1, 0, 0);
   let sx = 0, sy = 0;
@@ -22660,8 +22713,8 @@ window.addEventListener('gamepaddisconnected', e => { const code = 'pad' + e.gam
 function resize() {
   const stage = $('#stage');
   // assez de place sur les côtés (et pas d'écran tactile) : joueurs dans les 4 coins autour de l'arène
-  const touch = document.body.classList.contains('touch'), tu = !!G.tu, side = !touch && !tu && window.innerWidth >= 1100 && window.innerHeight >= 520;   // tu : tuto du premier lancement (petite arène, sans bandeaux)
-  document.body.classList.toggle('hudside', side);
+  const touch = document.body.classList.contains('touch'), tu = !!G.tu, side = !touch && !tu && window.innerWidth >= 1000 && window.innerHeight >= 440;   // tu : tuto du premier lancement (petite arène, sans bandeaux)
+  document.body.classList.toggle('hudside', side); document.body.classList.toggle('worldon', side || (tu && !touch));
   // téléphone : à l'horizontale, l'arène prend toute la hauteur, avec une colonne de chaque côté (joueurs, chrono, commandes)
   const land = touch && window.innerWidth > window.innerHeight && window.innerHeight < 700;
   // vue rapprochée (téléphone, réglable avec le bouton 🔍) : à l'horizontale, l'arène prend tout l'écran, infos et commandes posées dessus
@@ -22678,7 +22731,7 @@ function resize() {
     if (tfRow) tfT = Math.round(w * fh / fw) + 14; else tfR = w + (touch ? 12 : 22);
     document.documentElement.style.setProperty('--tf-r', tfR + 'px'); document.documentElement.style.setProperty('--tf-t', tfT + 'px');
   }
-  const pad = over ? 0 : 14, aw = Math.min(stage.clientWidth - tfR - pad, side ? window.innerWidth - 2 * 245 : land && !over ? window.innerWidth - 2 * sideW : 1e9), ah = stage.clientHeight - tfT - pad;
+  const pad = over || side ? 0 : 14, aw = Math.min(stage.clientWidth - tfR - pad, side ? window.innerWidth - 2 * 196 : land && !over ? window.innerWidth - 2 * sideW : 1e9), ah = side ? window.innerHeight : stage.clientHeight - tfT - pad;
   // nombre de cases visibles : des cases d'environ 42 px, sans dépasser la carte
   let vc = VCOLS, vr = VROWS;
   if (zoom && aw > 50 && ah > 50) {
@@ -22693,6 +22746,7 @@ function resize() {
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
   applyTlay();
+  if (side) { const sw = (window.innerWidth - cw) / 2, st = document.documentElement.style; st.setProperty('--sw', sw + 'px'); st.setProperty('--k', clamp(sw / 330, 0.72, 1.35).toFixed(3)); }
   if (over) document.documentElement.style.setProperty('--side-w', Math.max(108, Math.floor((window.innerWidth - cw) / 2) - 2) + 'px');   // les infos tiennent dans les bandes libres sur les côtés
   const dpr = renderScale();
   canvas.width = Math.max(1, Math.round(cw * dpr)); canvas.height = Math.max(1, Math.round(ch * dpr));
