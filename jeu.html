@@ -1543,6 +1543,115 @@ body.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}#h2-coll .coll-tabs butt
 .h2-au{--aw:calc(54 * var(--u));--ah:calc(82 * var(--u))}#home2 .aurapick{gap:4px}#home2 .aurapick button{border-radius:10px;padding:0 0 3px}
 }
 @media (max-width:560px){.home-snd{position:relative}.home-snd #home-swap{position:absolute;z-index:2;right:0;top:calc(100% + 8px);background:#2b2513}}
+/* ---------- Style « Clairière » (2026-12-29) : maquette d'Astra envoyée par le joueur (kit « La Clairière »), posée sur l'accueil n° 2, le bandeau de jeu
+   et le décor de base. Tout est sous body.clair : enlever ce bloc, clairOn() et assets/clairiere suffit pour revenir en arrière. --a : 1 px de la maquette de 1920 ---------- */
+@font-face{font-family:"Nunito Titre";src:url(assets/clairiere/nunito-titre.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/clairiere/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+body.clair{--night:#041d26;--night-2:#10394a;--parchment:#fff8e1;--gold:#ffdb67;--ember:#ff8424;--muted:#a9cdd0;--font-display:"Nunito Titre","Arial Rounded MT Bold",sans-serif;--font-body:Nunito,"Trebuchet MS",sans-serif;
+  --mint:#6ff2d0;--panel:linear-gradient(157deg,rgba(22,69,81,.96),rgba(10,40,59,.97) 78%);--edge:rgba(189,255,244,.27);--dim:0 4px 0 rgba(3,28,42,.7),0 9px 16px rgba(9,35,42,.22),inset 0 2px 0 rgba(255,255,255,.07);font-weight:700;--i-amis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M8.5 10a3.5 3.5 0 1 1 .01 0M16 4a3.3 3.3 0 0 1 0 6.4M18 14q4 1 4 5'/%3E%3C/svg%3E");--i-groupe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3q2-1 4 0l3 1.5q3 0 4 4.5l1.5 8q-.4 5-4.5 2l-3-3H9l-3 3q-4.4 3-4.5-2L3 9q1-4.5 4-4.5zM5.5 10h5m-2.5-2.5v5M15.6 11h.1M18 8h.1'/%3E%3C/svg%3E");--i-classement:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11h6v10H3zM9 5h6v16H9zM15 14h6v7h-6z'/%3E%3C/svg%3E");--i-boutique:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v10h16V10M2 8l2-5h16l2 5a3.4 3.4 0 0 1-6.7 0 3.4 3.4 0 0 1-6.6 0A3.4 3.4 0 0 1 2 8ZM10 20v-5h4v5'/%3E%3C/svg%3E");--i-persos:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 10A4 4 0 1 1 12.01 10'/%3E%3C/svg%3E");--i-auras:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v5m-2.5-2.5h5M19 17v4m-2-2h4'/%3E%3C/svg%3E");--i-survivor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 1 .01 0M12 16a4 4 0 1 1 .01 0M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4'/%3E%3C/svg%3E");--i-boosts:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 4 14h7l-1 8 10-13h-8z'/%3E%3C/svg%3E");--i-solo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 3v5c0 5-4 8-9 11-5-3-9-6-9-11V6zM10 9l5 3-5 3Z'/%3E%3C/svg%3E");--i-train:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 1 .01 0M12 17a5 5 0 1 1 .01 0M12 12l8-8M17 7V3l4-2v3h2l-2 3Z'/%3E%3C/svg%3E");--i-right:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 5l7 7-7 7'/%3E%3C/svg%3E");--i-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5l7 7-7 7M13 5l7 7-7 7'/%3E%3C/svg%3E");--i-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12H3l8-8M3 12l8 8'/%3E%3C/svg%3E");}
+body.clair .overlay{background:rgba(3,22,34,.86)}
+body.clair .cta{color:#fffbe4;background:linear-gradient(154deg,#ffbd3a,#ff801c 54%,#fa6121);box-shadow:0 5px 0 #ad4616,0 12px 24px rgba(3,30,42,.4),inset 0 2px 0 rgba(255,244,177,.5);text-shadow:0 2px 0 #a84116}
+body.clair.h2on #menu{background:linear-gradient(180deg,rgba(2,28,48,.72) 0%,rgba(2,28,48,.06) 17%,transparent 42%,rgba(5,45,50,.07) 60%,rgba(3,28,42,.8) 100%),url(assets/clairiere/fond.webp) 36% 50%/cover}
+.h2-tabs{display:none}
+body.clair .h2{--a:calc(.7115 * var(--u));gap:calc(12 * var(--u)) calc(42 * var(--u));grid-template-columns:minmax(0,1fr) calc(558 * var(--u))}body.clair .h2::before{display:none}
+/* petits boutons, avec leur dessin */
+body.clair #home2 .h2p,body.clair #home2 .h2-nav button,body.clair #home2 .h2-side button,body.clair #home2 #home-swap{background:var(--panel)!important;border:1.5px solid var(--edge)!important;box-shadow:var(--dim);border-radius:calc(16 * var(--u));transition:transform .12s,filter .12s}
+body.clair #home2 .h2p:hover,body.clair #home2 .h2-nav button:hover,body.clair #home2 .h2-side button:hover,body.clair #home2 #home-swap:hover{filter:brightness(1.16);transform:translateY(-2px)}
+body.clair #home2 #h2-me,body.clair #home2 #h2-gear,body.clair #home2 .h2-ar{border-radius:99px}body.clair #home2 #home-swap{color:#d7e6e3}
+body.clair #h2-me canvas{border:2px solid var(--mint);background:radial-gradient(#45c7a3,#123845)}
+body.clair #home2 .h2-nav button::before,body.clair #home2 .h2-side #h2-chg::before,body.clair #home2 .h2-side #btn-custom::before,body.clair .h2-tabs button::before{content:"";flex:none;width:1.14em;height:1.14em;background:#9befdb;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#btn-friends{--i:var(--i-amis)}#h2-grp{--i:var(--i-groupe)}#btn-ranks{--i:var(--i-classement)}#btn-shop{--i:var(--i-boutique)}#h2-chg,#h2-tp{--i:var(--i-persos)}#btn-custom,#h2-ta{--i:var(--i-auras)}
+body.clair #home2 .h2-side #btn-custom::before{background:var(--gold)}
+body.clair #h2-prev{left:calc(50% - 262 * var(--u))}body.clair #h2-next{right:calc(50% - 262 * var(--u))}
+@media (min-aspect-ratio:4/5) and (min-height:521px){body.clair #home2 .elo-badge{height:calc(48 * var(--u));padding:0 calc(12 * var(--u)) 0 calc(6 * var(--u));gap:calc(6 * var(--u));border-radius:calc(16 * var(--u))}body.clair #home2 .elo-badge .rk-emb{width:calc(38 * var(--u));height:calc(38 * var(--u))}body.clair #home2 .elo-badge .rk-txt b{font-size:calc(16 * var(--u))}body.clair #home2 .elo-badge .rk-txt small{font-size:calc(11.5 * var(--u))}}
+/* nom, boutons du perso, Classé : une colonne sous lui */
+body.clair .h2-go{display:flex;flex-direction:column;align-items:center;gap:calc(13 * var(--u))}
+body.clair .h2-name{display:flex;align-items:center;gap:calc(14 * var(--u));padding:0;align-self:center}
+body.clair .h2-name h3{font-size:calc(46 * var(--u));letter-spacing:-.045em;text-shadow:0 .06em .02em rgba(5,25,36,.4),0 0 .3em rgba(7,17,46,.5)}
+body.clair .h2-name p{position:relative;margin:0;padding:calc(6 * var(--u)) calc(11 * var(--u)) calc(9 * var(--u));border-radius:calc(10 * var(--u));background:rgba(8,41,54,.85);overflow:hidden;color:#fff8e1;font-size:calc(17 * var(--u));text-shadow:none}
+body.clair .h2-name p i{position:absolute;left:0;right:0;bottom:0;display:block;height:calc(4 * var(--u));border-radius:0;background:rgba(0,0,0,.35)}body.clair .h2-name i b{background:#ffad39;border-radius:0}
+body.clair .h2-go .h2-side{position:static;flex-direction:row;justify-content:center;gap:calc(12 * var(--u));margin-bottom:calc(4 * var(--u))}body.clair #home2 .h2-side button{height:calc(47 * var(--u));padding:0 calc(20 * var(--u))}
+body.clair .h2-play{width:min(100%,calc(504 * var(--u)))}
+body.clair #home2 .h2-play .mbtn{height:calc(107 * var(--u));border:calc(3 * var(--u)) solid #ffe292;border-radius:calc(25 * var(--u));background:linear-gradient(116deg,transparent 45%,rgba(255,235,129,.24) 45% 53%,transparent 53% 55%,rgba(255,216,112,.2) 55% 59%,transparent 59%),linear-gradient(154deg,#ffbd3a 0%,#ff801c 54%,#fa6121 100%);box-shadow:0 calc(7 * var(--u)) 0 #ad4616,0 calc(10 * var(--u)) 0 2px rgba(64,35,27,.88),0 16px 22px rgba(3,30,42,.46),inset 0 4px 0 rgba(255,244,177,.5),inset 0 -5px 0 rgba(225,83,19,.47);letter-spacing:-.045em}
+body.clair #home2 .h2-play .mbtn b{color:#fffbe4;text-shadow:0 .065em #a84116,0 0 .15em rgba(172,67,9,.41)}
+body.clair .h2-play::before{content:"";position:absolute;z-index:1;left:3%;top:50%;width:26%;aspect-ratio:1;transform:translateY(-52%) rotate(-9deg);background:url(assets/clairiere/coupe.webp) center/contain no-repeat;filter:drop-shadow(0 4px 0 rgba(135,51,7,.33));pointer-events:none}
+body.clair .h2-play::after{content:"";position:absolute;right:6%;top:50%;width:calc(38 * var(--u));height:calc(38 * var(--u));transform:translateY(-50%);background:#fff6c4;-webkit-mask:var(--i-next) center/contain no-repeat;mask:var(--i-next) center/contain no-repeat;pointer-events:none}
+body.clair #h2-elo{right:calc(6% + 46 * var(--u));color:#7c2d06;font-weight:900}
+/* modes */
+body.clair .h2-modes{grid-template-rows:minmax(0,1.14fr) minmax(0,.96fr) calc(84 * var(--u)) calc(84 * var(--u));gap:calc(17 * var(--u)) calc(16 * var(--u))}
+body.clair .h2c{border-radius:calc(23 * var(--u));background:var(--panel);box-shadow:0 calc(5 * var(--u)) 0 rgba(3,29,43,.81),0 12px 18px rgba(5,25,39,.33)}body.clair .h2c::after{border-color:var(--edge)}
+body.clair .h2c>img{display:none}
+body.clair .h2c.camp{background:linear-gradient(90deg,rgba(59,11,41,.91),rgba(84,18,39,.27) 59%,rgba(69,21,34,0) 83%),url(assets/clairiere/campagne.webp) 58% center/cover;font-size:calc(47 * var(--u))}body.clair .h2c.camp::after{border-color:rgba(255,182,138,.61)}
+body.clair .h2c.br{background:linear-gradient(90deg,rgba(6,36,82,.9),rgba(14,70,136,.36) 64%,rgba(11,80,155,.02)),url(assets/clairiere/royale.webp) center/cover;font-size:calc(40 * var(--u))}body.clair .h2c.br::after{border-color:rgba(161,223,254,.6)}
+body.clair .h2c.br::before{content:"";position:absolute;right:7%;bottom:0;height:98%;aspect-ratio:1;background:url(assets/clairiere/bombes.webp) center/contain no-repeat;filter:drop-shadow(0 5px 0 rgba(12,34,65,.35));pointer-events:none}
+body.clair #home2 .h2c.camp .mbtn b{top:50%;transform:translateY(-92%);letter-spacing:-.045em;line-height:1.1}body.clair #home2 .h2c.br .mbtn b{top:50%;transform:translateY(-50%);letter-spacing:-.045em;line-height:1.1}
+body.clair #h2-camp{top:calc(50% + 12 * var(--u));left:calc(24 * var(--u));display:flex;align-items:center;gap:calc(11 * var(--u));padding:calc(7 * var(--u)) calc(13 * var(--u));border-radius:calc(11 * var(--u));background:rgba(30,9,45,.72);color:#fff8e1;font-size:calc(16 * var(--u))}
+body.clair #h2-camp::before{content:"";width:calc(133 * var(--u));height:calc(10 * var(--u));background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(234,190,198,.4) 0);-webkit-mask:linear-gradient(90deg,#000 74%,transparent 0) 0/10.2% 100%;mask:linear-gradient(90deg,#000 74%,transparent 0) 0/10.2% 100%}
+body.clair .h2c.sm{border-radius:calc(18 * var(--u));background:var(--panel);font-size:calc(22 * var(--u))}
+.h2c.sv{--ic:#64dfd7;--i:var(--i-survivor)}.h2c.bo{--ic:#ffcb55;--i:var(--i-boosts)}.h2c.so{--ic:#84bfff;--i:var(--i-solo)}.h2c.tr{--ic:#a3e982;--i:var(--i-train)}
+body.clair .h2c.sm::before{content:"";position:absolute;left:calc(20 * var(--u));top:50%;width:calc(34 * var(--u));height:calc(34 * var(--u));transform:translateY(-50%);background:var(--ic);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;pointer-events:none}
+body.clair #home2 .h2c.sm .mbtn{padding-left:calc(69 * var(--u))}body.clair #home2 .h2c.sm .mbtn span{color:#bfdbdf}
+body.clair .h2-pop{background:var(--panel);border-color:var(--edge)}
+/* persos et auras : un seul panneau, deux onglets */
+body.clair.h2coll .h2{grid-template-columns:minmax(0,1fr) calc(600 * var(--u));gap:calc(12 * var(--u)) calc(28 * var(--u))}body.clair.h2coll .h2-go{display:flex}
+body.clair.h2coll #h2-coll{position:relative;display:flex;flex-direction:column;gap:calc(10 * var(--u));padding:calc(15 * var(--u));border-radius:calc(23 * var(--u));border:2px solid rgba(186,227,223,.31);background:linear-gradient(135deg,#10394a,rgba(6,30,49,.97));box-shadow:0 calc(5 * var(--u)) 0 rgba(3,29,43,.81),0 12px 18px rgba(5,25,39,.33)}
+body.clair .h2-tabs{display:flex;gap:calc(9 * var(--u));margin-left:calc(112 * var(--u))}
+body.clair .h2-tabs button{flex:1;height:calc(46 * var(--u));display:flex;align-items:center;justify-content:center;gap:.5em;border:2px solid rgba(211,255,246,.13);border-radius:calc(13 * var(--u));background:rgba(5,24,41,.56);color:#d5eaec;font:900 calc(22 * var(--u))/1 var(--font-body);cursor:pointer}
+body.clair .h2-tabs button[aria-selected=true]{border-color:#c8ffe5;color:#032f36;background:linear-gradient(#91f5d1,#44d7c1);box-shadow:0 3px 0 #248a83}body.clair .h2-tabs button[aria-selected=true]::before{background:#032f36}
+body.clair #h2-coll #collection{flex:1;height:auto;min-height:0}body.clair #h2-coll .collbox{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:calc(10 * var(--u))}
+body.clair #h2-coll .row{position:absolute;left:calc(15 * var(--u));top:calc(15 * var(--u))}body.clair #h2-coll .cta{height:calc(46 * var(--u));padding:0 calc(14 * var(--u));background:none;box-shadow:none;text-shadow:none;color:#d5eaec;font-size:calc(17 * var(--u))}
+body.clair #h2-coll .coll-tabs{grid-area:1/1;justify-content:flex-start;gap:calc(8 * var(--u))}body.clair #h2-coll .coll-tabs button{height:calc(34 * var(--u));padding:0 calc(16 * var(--u));font-size:calc(15 * var(--u));border-color:transparent;background:rgba(36,80,97,.57);color:#d5eaec}body.clair #h2-coll .coll-tabs button[aria-selected=true]{background:var(--gold);color:#182b32}
+body.clair #h2-coll .coll-main{grid-area:2/1;background:none;border:0;border-radius:calc(13 * var(--u))}body.clair #h2-coll .coll-grid{padding:calc(6 * var(--u));scrollbar-color:#70d3c1 transparent}
+body.clair #h2-coll .coll-grid button{--c:calc((100cqw - 12 * var(--u) - (var(--n) - 1) * var(--g)) / var(--n) / 64)}
+body.clair #h2-coll .coll-grid button{font-size:calc(11.4 * var(--c));letter-spacing:-.035em}
+body.clair #h2-coll .coll-grid button:not([data-tier]){background:radial-gradient(ellipse at 50% 35%,#29566a,#113345 74%);border-color:rgba(182,235,226,.18);box-shadow:inset 0 3px 0 rgba(160,230,251,.07),0 calc(1.4 * var(--c)) 0 #061725}
+body.clair .h2-au{position:static;inset:auto;display:none;flex:1;min-height:0}
+body.clair.h2aur .h2-au{display:block}body.clair.h2aur #h2-coll #collection{flex:none;height:0}body.clair.h2aur #h2-coll .coll-tabs,body.clair.h2aur #h2-coll .coll-main{display:none}
+body.clair #home2 .h2-au .aurapick{gap:calc(10 * var(--u));grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));align-content:stretch}body.clair #home2 .h2-au .aurapick button:nth-child(n){grid-area:auto;border-radius:calc(15 * var(--u));border-color:rgba(182,235,226,.18);background:radial-gradient(ellipse at 50% 42%,#1c4458,#0c2739 78%);box-shadow:inset 0 2px 0 rgba(160,230,251,.07),0 3px 0 #061725;color:#fff8e1;font-size:max(11px,calc(17 * var(--u)))}
+body.clair #home2 .h2-au .aurapick button:nth-child(11){grid-column:span 2}
+body.clair #home2 .h2-au .aurapick button[aria-checked=true]{border-color:#ffdf78;background:radial-gradient(ellipse at 50% 30%,#866543,#473222 84%);box-shadow:0 0 0 2px #ffb942;color:#ffedb6}
+/* en jeu : cartes, chrono, boutons ; sur téléphone, la forêt derrière */
+body.clair.hudside .pcard,body.clair.hudside #clock{background:linear-gradient(152deg,rgba(16,57,74,.91),rgba(9,37,57,.97) 74%);border:2px solid rgba(180,238,233,.31);box-shadow:0 5px 0 rgba(5,25,46,.53),0 12px 26px rgba(6,33,48,.36),inset 0 2px 0 rgba(214,252,255,.06)}
+body.clair.hudside .stats{border-top-color:rgba(173,214,219,.27)}body.clair .portrait{background:radial-gradient(circle at 40% 70%,color-mix(in srgb,var(--pc) 60%,#123845),#082236 75%)}
+body.clair #time{letter-spacing:-.04em}body.clair #round-label{color:#a8d6d8}
+body.clair #clock .ibtn{border:1px solid rgba(185,245,252,.29);background:#184257;color:#fff8e1;box-shadow:0 3px 0 #031c30,inset 0 2px 0 rgba(238,251,251,.08)}body.clair #clock .ibtn:hover{background:#266177;border-color:#93deda}
+body.clair:not(.worldon) #app{background:linear-gradient(rgba(4,29,48,.73),rgba(4,29,48,.4) 50%,rgba(4,29,48,.72)),#0c2f33 url(assets/decor/bord-clairiere-g.webp) center/cover}
+body.clair.worldon .br-board,body.clair.worldon #br-mini{background:rgba(9,37,57,.9);border-color:rgba(180,238,233,.31)}
+body.clair:not(.worldon) #frame{background:linear-gradient(160deg,#1f5a66,#0d3247)}
+body.clair #tbomb{background:linear-gradient(#ffe68b,#ffb532);box-shadow:0 6px 0 #b95f1c,inset 0 3px 0 #fff7b2}body.clair #pad{background:rgba(9,37,57,.8);border-color:rgba(163,237,228,.3)}
+/* téléphone debout */
+@media (max-aspect-ratio:4/5){
+body.clair.h2on #menu{background:linear-gradient(180deg,rgba(4,31,50,.67) 0%,transparent 20%,rgba(11,57,53,.24) 34%,rgba(6,34,52,.97) 62%),#113742 url(assets/clairiere/fond.webp) 26% top/auto 58% no-repeat}
+body.clair .h2{--a:var(--u);gap:calc(9 * var(--u));grid-template-columns:minmax(0,1fr)}body.clair #home2 #home-swap{width:44px}body.clair .h2-nav{background:rgba(5,26,40,.97);border-top:1.5px solid var(--edge)}
+body.clair #home2 .h2-nav button{background:none!important;border:0!important;box-shadow:none;flex-direction:column;gap:2px;font-size:12.5px}body.clair #home2 .h2-nav button::before{width:19px;height:19px}body.clair #home2 .shop-pill{flex-direction:row!important}
+body.clair #home2 .h2-ar{border-radius:99px}body.clair #h2-prev{left:0}body.clair #h2-next{right:0}
+body.clair .h2-name{position:absolute;left:0;bottom:calc(100% + 6px);gap:8px}body.clair .h2-name h3{font-size:calc(27 * var(--u))}body.clair .h2-name p{font-size:13px;padding:4px 8px 6px;border-radius:8px}body.clair .h2-name p i{width:auto;height:3px}
+body.clair .h2-go{gap:0}body.clair .h2-play{width:100%}body.clair #home2 .h2-side button{border-radius:12px;height:36px;padding:0 12px}
+body.clair #home2 .h2-play .mbtn{height:calc(66 * var(--u));border-width:2px;border-radius:calc(18 * var(--u));font-size:calc(38 * var(--u))}body.clair .h2-play::before{width:19%;left:6%}body.clair .h2-play::after{width:26px;height:26px}body.clair #h2-elo{right:calc(6% + 32px);font-size:15px}
+body.clair .h2c{border-radius:calc(16 * var(--u))}body.clair .h2c.sm{border-radius:calc(13 * var(--u));font-size:calc(15 * var(--u));white-space:nowrap}body.clair .h2c.sm::before{left:11px;width:23px;height:23px}body.clair #home2 .h2c.sm .mbtn{padding-left:43px}
+body.clair .h2-modes{grid-template-rows:calc(104 * var(--u)) calc(47 * var(--u)) calc(47 * var(--u));gap:calc(9 * var(--u))}body.clair .h2c.camp{font-size:calc(27 * var(--u))}body.clair .h2c.br{font-size:calc(21 * var(--u))}body.clair .h2c.br::before{height:58%;right:3%;bottom:2%}
+body.clair #home2 .h2c.br .mbtn b{top:12px;transform:none}body.clair #home2 .h2c.camp .mbtn b{top:12px;transform:none}body.clair #h2-camp{left:12px;top:auto;bottom:12px;font-size:12.5px;padding:4px 8px;border-radius:8px;gap:7px}body.clair #h2-camp::before{width:74px;height:7px}
+body.clair.h2coll .h2-go{display:flex;flex-direction:column;gap:7px}body.clair.h2coll .h2-name{position:static;margin:0}body.clair.h2coll .h2{grid-template-columns:minmax(0,1fr)}
+body.clair.h2coll #h2-coll{padding:9px;gap:8px;border-radius:16px}body.clair .h2-tabs{margin-left:82px;gap:6px}body.clair .h2-tabs button{height:40px;font-size:17px;border-radius:12px}body.clair #h2-coll .row{left:9px;top:9px}body.clair #h2-coll .cta{height:40px;padding:0 9px;font-size:14px}
+body.clair #h2-coll .coll-tabs button{height:33px;font-size:13px;padding:0 12px}body.clair #home2 .h2-au .aurapick{gap:6px;grid-template-rows:repeat(3,minmax(76px,1fr));overflow-y:auto;scrollbar-width:none;align-content:start}body.clair #home2 .h2-au .aurapick button:nth-child(n){border-radius:12px;font-size:12.5px}
+}
+@media (max-aspect-ratio:4/5) and (min-height:740px){
+body.clair .h2-go{gap:8px}body.clair .h2-name{position:static}body.clair .h2-go .h2-side{width:100%;margin:0;gap:9px;flex-wrap:nowrap}body.clair #home2 .h2-go .h2-side button{flex:1;justify-content:center;height:42px;font-size:14.5px;padding:0 6px}
+body.clair .h2-modes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:calc(84 * var(--u)) calc(66 * var(--u)) calc(48 * var(--u)) calc(48 * var(--u))}body.clair .h2c.camp,body.clair .h2c.br{grid-column:1/-1}body.clair .h2c.br::before{height:100%;right:7%;bottom:-2%}
+body.clair #home2 .h2c.br .mbtn b{top:50%;transform:translateY(-50%)}
+}
+/* téléphone couché */
+@media (min-aspect-ratio:4/5) and (max-height:520px){
+body.clair .h2{gap:calc(8 * var(--u)) calc(14 * var(--u));grid-template-columns:minmax(0,1fr) 47%}body.clair.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}body.clair #home2 .h2p,body.clair #home2 .h2-nav button,body.clair #home2 .h2-side button,body.clair #home2 #home-swap{border-radius:12px}body.clair #home2 .h2-nav button::before{display:none}
+body.clair #h2-prev{left:calc(50% - 118px)}body.clair #h2-next{right:calc(50% - 118px)}body.clair #home2 .h2-ar,body.clair #home2 #h2-me{border-radius:99px}
+body.clair .h2-go,body.clair.h2coll .h2-go{display:grid;grid-template-columns:calc(100 * var(--u)) minmax(0,1fr);gap:0 8px;align-items:center}body.clair .h2-name{flex-direction:column;align-items:flex-start;gap:5px}body.clair .h2-name h3{font-size:calc(21 * var(--u))}body.clair .h2-name p{font-size:12.5px;padding:3px 7px 5px;border-radius:7px}body.clair .h2-name p i{height:3px}
+body.clair .h2-play{width:100%}body.clair #home2 .h2-play .mbtn{height:calc(58 * var(--u));border-width:2px;border-radius:16px}body.clair .h2-play::before{width:17%}body.clair .h2-play::after{width:22px;height:22px}body.clair #h2-elo{right:calc(6% + 26px)}body.clair #home2 .h2-side button{height:32px;padding:0 11px}
+body.clair .h2-modes{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) calc(46 * var(--u)) calc(46 * var(--u));gap:calc(9 * var(--u))}body.clair .h2c{border-radius:15px}body.clair .h2c.sm{border-radius:12px;font-size:calc(16 * var(--u))}body.clair .h2c.sm::before{left:11px;width:22px;height:22px}body.clair #home2 .h2c.sm .mbtn{padding-left:41px}
+body.clair .h2c.camp{font-size:calc(28 * var(--u))}body.clair .h2c.br{font-size:calc(24 * var(--u))}body.clair #home2 .h2c.camp .mbtn b{top:50%}body.clair #home2 .h2c.br .mbtn b{top:50%}body.clair #h2-camp{left:14px;top:calc(50% + 5px);font-size:12.5px;padding:3px 8px;border-radius:8px;gap:7px}body.clair #h2-camp::before{width:80px;height:7px}
+body.clair.h2coll #h2-coll{padding:8px;gap:6px;border-radius:15px}body.clair .h2-tabs{margin-left:76px;gap:6px}body.clair .h2-tabs button{height:32px;font-size:15px;border-radius:10px}body.clair #h2-coll .row{left:8px;top:8px}body.clair #h2-coll .cta{height:32px;padding:0 8px;font-size:13px}
+body.clair #h2-coll .coll-tabs button{height:28px;font-size:12px;padding:0 11px}body.clair #home2 .h2-au .aurapick{gap:5px}body.clair #home2 .h2-au .aurapick button:nth-child(n){border-radius:10px;font-size:11.5px}
+}
+/* fin du style Clairière */
 .nick-in:disabled{opacity:1;color:var(--parchment);-webkit-text-fill-color:var(--parchment);cursor:default;border-color:rgba(243,229,192,.18);background:rgba(243,229,192,.03)}
 .vol-tip{position:fixed;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#14231b;border:1.5px solid rgba(243,229,192,.25);box-shadow:0 8px 24px rgba(0,0,0,.5);color:var(--parchment);font-weight:700;font-size:13px;white-space:nowrap}
 .vol-tip[hidden]{display:none}
@@ -1765,9 +1874,9 @@ body.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}#h2-coll .coll-tabs butt
       <div class="h2c camp"><img src="assets/accueil-campagne.webp" alt="" width="800" height="500"><i data-h2="btn-camp"></i><span id="h2-camp"></span></div>
       <div class="h2c br"><img src="assets/accueil-royale.webp" alt="" width="800" height="300"><i data-h2="btn-br"></i></div>
       <div class="h2c sm sv"><i data-h2="btn-sv"></i></div><div class="h2c sm bo"><i data-h2="btn-exp"></i></div>
-      <div class="h2c sm"><i data-h2="btn-solo"></i></div><div class="h2c sm tr"><i data-h2="btn-train"></i></div>
+      <div class="h2c sm so"><i data-h2="btn-solo"></i></div><div class="h2c sm tr"><i data-h2="btn-train"></i></div>
     </div>
-    <div id="h2-coll"></div>
+    <div id="h2-coll"><div class="h2-tabs" role="tablist"><button id="h2-tp" type="button" role="tab" aria-selected="true">Persos</button><button id="h2-ta" type="button" role="tab" aria-selected="false">Auras</button></div></div>
   </div>
   </div>
 </div>
@@ -12312,8 +12421,10 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
    briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
    et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
 // 2026-12-15 : décors au choix (bouton « 🗺️ Décor » de l'accueil, pour tout le monde) ; le décor de base reste celui par défaut
+// style « Clairière » (maquette d'Astra, 2026-12-29) : au choix avec #home-swap ; son décor remplace celui de base
+const clairOn = () => !!settings.home2 && settings.look === 'clairiere';
 const DECOR_THEMES = ['', 'foret', 'prairie', 'desert', 'volcan', 'neige', 'hopital'];
-const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital' };
+const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital', clairiere: 'Clairière' };
 const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
 // chaque décor se débloque en réussissant un défi de la campagne, qui se joue dans ce décor (la Neige n'a pas encore de défi : verrouillée)
 const DECOR_BY = { foret: 'L\'ombre de Ninjiro', prairie: 'L\'escorte', desert: 'Cocorik et Tizzia', volcan: 'Le Chevalier des braises', hopital: 'Gloop se divise', neige: null };   // désert : défi 10 de la campagne 1 (2026-12-16 ; avant, Cowlin)
@@ -12326,7 +12437,7 @@ const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR
 const decorTheme = () => {
   const dc = G.mode === 'match' && G.camp ? decorOfCamp(G.camp) : null; if (dc) return dc;   // défi de campagne : son décor
   const d0 = DECOR_OLD[settings.decor] || settings.decor, d = DECOR_THEMES.includes(d0) ? d0 : settings.mapV2 === true ? 'foret' : '';
-  return decorUnlocked(d) ? d : '';
+  return (decorUnlocked(d) ? d : '') || (clairOn() ? 'clairiere' : '');
 };
 let decorBuilt = null;   // décor des sprites actuels : rebâtis quand il change (entrée ou sortie d'un défi)
 const mapV2 = () => decorTheme() !== '';
@@ -13576,6 +13687,7 @@ function makeSprite(w, h, ox, oy, fn) {
 // textures de chaque décor (assets/decor/) ; plusieurs fichiers = variantes. Seules celles du décor choisi sont chargées.
 const DECOR_SETS = {
   foret: { wall: ['wall'], pillar: ['pillar'], crate: ['crate'], rock: ['rock'] },
+  clairiere: { wall: ['clairiere-wall'], pillar: ['clairiere-pillar'], crate: ['clairiere-crate'], rock: ['clairiere-rock'], sol: 'sol-clairiere', bords: ['bord-clairiere-g', 'bord-clairiere-d'], box: { wall: [48, 4], pillar: [45, 6], crate: [44, 6], rock: [43, 6] } },
   // un seul dessin par sorte de bloc (comme le décor de base) : on reconnaît d'un coup d'œil ce qui casse et ce qui ne casse pas
   prairie: { wall: ['prairie-wall'], pillar: ['prairie-pillar'], crate: ['prairie-crate'], rock: ['prairie-rock'], sol: 'sol-prairie' },
   desert: { wall: ['desert-wall'], pillar: ['desert-pillar'], crate: ['desert-crate'], rock: ['desert-rock'], sol: 'sol-desert' },
@@ -13588,22 +13700,22 @@ const SOL_GRID = { 'sol-hopital': { cw: 84.1, ch: 85.4, ox: 2, oy: 4 } };
 const DECOR = {};
 function decorReady(th) {   // lance le chargement des images du décor ; vrai quand elles sont toutes là
   const S = DECOR_SETS[th]; if (!S) return false; let ok = true;
-  for (const k in S) for (const n of (k === 'sol' ? [S.sol] : S[k])) {
+  for (const k in S) if (k !== 'box') for (const n of (k === 'sol' ? [S.sol] : S[k])) {
     let im = DECOR[n];
-    if (!im) { im = DECOR[n] = new Image(); im.onload = () => { if (decorTheme() === th && decorReady(th)) { buildSprites(); groundDirty = true; } }; im.src = `assets/decor/${n}.${k === 'sol' ? 'jpg' : 'png'}`; }
+    if (!im) { im = DECOR[n] = new Image(); im.onload = () => { if (decorTheme() === th && decorReady(th)) { buildSprites(); groundDirty = true; } }; im.src = `assets/decor/${n}.${k === 'sol' ? 'jpg' : k === 'bords' ? 'webp' : 'png'}`; }
     if (!im.complete || !im.naturalWidth) ok = false;
   }
   return ok;
 }
 // largeur visée et hauteur maximale au-dessus de la case, proches des blocs de base : on voit l'herbe entre les blocs
 const DECOR_BOX = { wall: [46, 8], pillar: [41, 9], crate: [39, 7], rock: [41, 7] };
-function decorImg(n, file, flip) {
+function decorImg(n, file, flip, box) {
   return c => {
-    const im = DECOR[file], [bw, up] = DECOR_BOX[n], ratio = im.naturalHeight / im.naturalWidth;
-    let w = bw, h = w * ratio; if (h > 47.5 + up) { h = 47.5 + up; w = h / ratio; }
+    const im = DECOR[file], [bw, up] = (box || DECOR_BOX)[n], ratio = im.naturalHeight / im.naturalWidth;
+    const bot = box && n === 'wall' ? 48.6 : 47.5; let w = bw, h = w * ratio; if (h > bot + up) { h = bot + up; w = h / ratio; }
     shadowBelow2(c);
     if (flip) { c.save(); c.translate(48, 0); c.scale(-1, 1); }
-    c.drawImage(im, 24 - w / 2, 47.5 - h, w, h);
+    c.drawImage(im, 24 - w / 2, bot - h, w, h);
     if (flip) c.restore();
   };
 }
@@ -13611,7 +13723,7 @@ let sprN = 0;   // nombre de fois où les blocs ont été préparés (le décor 
 function buildSprites() {
   sprN++;
   const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th]; decorBuilt = th;   // décor à textures ; en attendant les images, le décor dessiné « v2 »
-  const tex = (n, i) => { const L = S[n]; return decorImg(n, L[i % L.length], Math.floor(i / L.length) % 2 === 1); };   // variante i : fichier suivant, puis retourné
+  const tex = (n, i) => { const L = S[n]; return decorImg(n, L[i % L.length], Math.floor(i / L.length) % 2 === 1, S.box); };   // variante i : fichier suivant, puis retourné
   sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('wall', i) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
   sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('pillar', i) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
   sprites.crate = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('crate', i) : c => (v2 ? drawCrate2 : drawCrate)(c, mulberry(307 + i))));
@@ -13636,6 +13748,16 @@ function drawWorld() {
   const iw = window.innerWidth, ih = window.innerHeight, r = canvas.getBoundingClientRect(), th = decorTheme(); if (!r.width) return;
   const key = [iw, ih, r.left, r.top, r.width, K, th, CAM_ON(), !!G.tu, sprN].join(); if (key === worldKey) return; worldKey = key;
   const d = canvas.width / r.width, c = worldCv.getContext('2d'); worldCv.width = Math.round(iw * d); worldCv.height = Math.round(ih * d);
+  const B = (DECOR_SETS[th] || {}).bords, bi = B && B.map(n => DECOR[n]);
+  if (bi && bi.every(i => i && i.complete && i.naturalWidth)) {   // décor avec ses bords dessinés : une image de chaque côté, collée à l'arène, retournée au-delà
+    const WW = worldCv.width, HH = worldCv.height, h = HH, w = h * bi[0].naturalWidth / bi[0].naturalHeight, L = Math.round(r.left * d), R = Math.round((r.left + r.width) * d), mid = (L + R) / 2;
+    const put = (im, x, flip) => { c.save(); if (flip) { c.translate(2 * x + w, 0); c.scale(-1, 1); } c.drawImage(im, x, 0, w + 1, h); c.restore(); };
+    c.save(); c.beginPath(); c.rect(0, 0, mid, HH); c.clip(); for (let x = L, k = 1; x < mid; x += w, k++) put(bi[0], x, k & 1); for (let x = L - w, k = 0; x > -w; x -= w, k++) put(bi[0], x, k & 1); c.restore();
+    c.save(); c.beginPath(); c.rect(mid, 0, WW - mid, HH); c.clip(); for (let x = R - w, k = 1; x > mid - w; x -= w, k++) put(bi[1], x, k & 1); for (let x = R, k = 0; x < WW; x += w, k++) put(bi[1], x, k & 1); c.restore();
+    c.fillStyle = CAM_ON() && !G.tu ? 'rgba(3,20,32,.62)' : 'rgba(3,26,42,.24)'; c.fillRect(0, 0, WW, HH);
+    for (const [a, b] of [[L, 0], [R, WW]]) { if (Math.abs(a - b) < 2) continue; const g = c.createLinearGradient(a, 0, b, 0); g.addColorStop(0, 'rgba(3,20,32,.35)'); g.addColorStop(0.12, 'rgba(3,26,42,0)'); g.addColorStop(1, 'rgba(3,30,45,.5)'); c.fillStyle = g; c.fillRect(Math.min(a, b), 0, Math.abs(a - b), HH); }
+    return;
+  }
   const ox = r.left * d / K, oy = r.top * d / K, x0 = Math.floor(-ox / T) - 1, y0 = Math.floor(-oy / T) - 1, x1 = Math.ceil((iw * d / K - ox) / T), y1 = Math.ceil((ih * d / K - oy) / T) + 1, vc = W / T, vr = H / T;
   c.setTransform(K, 0, 0, K, ox * K, oy * K);
   const dg = mapV2() ? drawGround2 : drawGround, G0 = makeSprite(16 * T, 14 * T, 0, 0, q => dg(q, 7, 16, 14, false));
@@ -14426,7 +14548,7 @@ function sortCharBtns() {
 let collFilter = 'all', collFrom = null, collHover = -1, collPin = 0;
 function openColl(from) {
   const inp = h2On() && from === menuEl; collEl.classList.toggle('inp', inp); document.body.classList.toggle('h2coll', inp);
-  if (inp) { h2Close(); H2.mark = document.createComment(''); collEl.before(H2.mark); $('#h2-coll').append(collEl); }
+  if (inp) { h2Close(); h2Tab(false); H2.mark = document.createComment(''); collEl.before(H2.mark); $('#h2-coll').append(collEl); }
   collFrom = from; collEl.hidden = false; collHover = collPin = settings.skin; collSetFilter(collFilter);
   collShow(settings.skin);
   try { $('#collch-' + CHARS[settings.skin].key).focus({ preventScroll: true }); } catch (e) {}
@@ -14477,17 +14599,25 @@ const h2On = () => !!settings.home2, h2In = () => collEl.classList.contains('inp
 const h2El = id => h2Els[id] || (h2Els[id] = id === 'pick-hint' ? menuEl.querySelector('.pick-hint') : document.getElementById(id));
 function h2Apply(early) {
   const on = h2On(), was = document.body.classList.contains('h2on');
-  $('#home-swap span').textContent = on ? 'Ancien accueil' : 'Nouvel accueil'; $('#home-swap').setAttribute('aria-label', on ? 'Ancien accueil' : 'Nouvel accueil');
-  if (on === was) return;
+  const cl = clairOn(), wc = document.body.classList.contains('clair'), nm = cl ? 'Style : Clairière' : on ? 'Style : Vert' : 'Style : Ancien';
+  $('#home-swap span').textContent = nm; $('#home-swap').setAttribute('aria-label', nm);
+  if (on === was && cl === wc) return;
   h2Close(); if (h2In()) closeColl();
+  if (cl !== wc) { document.body.classList.toggle('clair', cl); (cl ? $('#h2-coll') : $('.h2-hero')).append($('.h2-au')); h2Place(); try { renderAdminPill(); } catch (e) {} }
+  if (on === was) { H2.key = ''; h2Sync(); return; }
   document.body.classList.toggle('h2on', on);
   const L = [...document.querySelectorAll('#home2 [data-h2]')];
   if (on) for (const s of L) { const e = h2El(s.dataset.h2); e._h1 = document.createComment(''); e.before(e._h1); s.append(e); }
   else for (const s of L.reverse()) { const e = h2El(s.dataset.h2); e._h1.replaceWith(e); }
   if (!early) { H2.key = ''; if (on) h2Sync(); }
 }
+// style « Clairière » : « Changer de perso » et « Personnaliser » passent sous le nom du perso quand il y a la place
+function h2Place() { const s = $('.h2-side'), go = clairOn() && matchMedia('(min-aspect-ratio:4/5) and (min-height:521px), (max-aspect-ratio:4/5) and (min-height:740px)').matches, to = go ? $('.h2-go') : $('.h2-hero'); if (s.parentNode !== to) { if (go) $('.h2-play').before(s); else to.append(s); } }
+window.addEventListener('resize', h2Place);
+function h2Tab(a) { document.body.classList.toggle('h2aur', a); $('#h2-tp').setAttribute('aria-selected', String(!a)); $('#h2-ta').setAttribute('aria-selected', String(a)); }
+$('#h2-tp').addEventListener('click', () => h2Tab(false)); $('#h2-ta').addEventListener('click', () => h2Tab(true));
 h2Apply(true);   // dès le chargement : pas d'ancien accueil qui apparaît un instant
-$('#home-swap').addEventListener('click', () => { settings.home2 = !settings.home2; saveSettings(); h2Apply(); try { $('#home-swap').focus({ preventScroll: true }); } catch (e) {} });
+$('#home-swap').addEventListener('click', () => { const n = clairOn() ? 0 : settings.home2 ? 2 : 1; settings.home2 = n > 0; settings.look = n === 2 ? 'clairiere' : ''; saveSettings(); h2Apply(); try { $('#home-swap').focus({ preventScroll: true }); } catch (e) {} });
 // petites fenêtres : réglages, groupe
 function h2Close() { let c = false; for (const p of h2Pops) if (!p.hidden) { p.hidden = true; c = true; } $('#h2-gear').setAttribute('aria-expanded', 'false'); $('#h2-grp').setAttribute('aria-expanded', 'false'); return c; }
 const h2Pop = () => h2Pops.find(p => !p.hidden) || null;
@@ -14513,7 +14643,7 @@ function h2Sync() {
   h2Txt('#h2-me span', settings.name || ''); h2Txt('#h2-me b', String(accLevel()));
   h2Txt('#h2-name', CHARS[i].name); h2Txt('#h2-lvl', `niv. ${L}` + (P ? ` ★${P}` : ''));
   $('#h2-bar').style.width = (L < LV_MAX ? Math.max(4, Math.min(100, (x - lo) / (hi - lo) * 100)) : 100).toFixed(0) + '%';
-  h2Txt('#h2-elo', ELO.me ? String(ELO.me.elo) : ''); h2Txt('#h2-camp', campDone() >= CAMP.length ? '★' : `${campDoneIn(ch)} / ${CAMP_N}`);
+  h2Txt('#h2-elo', ELO.me ? String(ELO.me.elo) : ''); h2Txt('#h2-camp', campDone() >= CAMP.length ? '★' : `${campDoneIn(ch)} / ${CAMP_N}`); $('#h2-camp').style.setProperty('--p', (campDone() >= CAMP.length ? 100 : campDoneIn(ch) / CAMP_N * 100) + '%');
   const pk = i + '/' + v + '/' + !!charImg[CHARS[i].key]; if (H2.pk !== pk) { H2.pk = pk; drawPortrait($('#h2-me canvas'), PALS[0], i, v); }
 }
 // animations réduites : le perso ne court pas, on montre sa pose « big », préparée une fois à la bonne taille
@@ -20985,7 +21115,7 @@ function drawCosPreviews(now) {
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
 $('#btn-sv').addEventListener('click', () => svStart());
-$('#mapv2-pill').addEventListener('click', () => { const L = DECOR_THEMES.filter(decorUnlocked), th = L[(L.indexOf(decorTheme()) + 1) % L.length]; settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
+$('#mapv2-pill').addEventListener('click', () => { const L = DECOR_THEMES.filter(decorUnlocked), th = L[(L.indexOf(decorTheme() === 'clairiere' ? '' : decorTheme()) + 1) % L.length]; settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
