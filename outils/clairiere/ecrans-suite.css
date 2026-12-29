@@ -1,0 +1,62 @@
+/* boutons ronds, à droite au milieu : hors du panneau de bois (un filtre sur #clock en ferait leur repère) */
+body.clair.hudside #clock{filter:none}
+body.clair.hudside #clock .icon-btns{position:fixed;left:calc(100% - var(--sw) + var(--g));top:50%;transform:translateY(-50%);width:calc(var(--sw) - 2 * var(--g));max-width:calc(400px * var(--k));justify-content:center;margin:0;gap:calc(12px * var(--k))}
+body.clair.hudside #clock .ibtn{width:calc(56px * var(--k));height:calc(56px * var(--k));border-radius:99px;border:max(1px,calc(2px * var(--k))) solid #dbd4a5;background:#102b23;color:#fff8e1;box-shadow:0 4px 10px rgba(0,0,0,.4)}body.clair.hudside #clock .ibtn:hover{background:#1f4d3c;border-color:#fff0bd}body.clair.hudside #clock .ibtn svg{width:calc(25px * var(--k));height:calc(25px * var(--k))}
+body.clair.hudside:has(#br-ui.sv:not([hidden])) #clock{background:none}
+body.clair.hudside:has(#train:not([hidden])) #clock .icon-btns{left:auto;right:calc(100% - var(--sw) + var(--g));top:calc(50% + 118px * var(--k))}   /* entraînement : ses réglages sont à droite, les boutons passent sous le chrono */
+body.clair.hudside .br-board,body.clair.hudside #br-mini{background:linear-gradient(#17392d,#102b23);border:max(1.5px,calc(2px * var(--k))) solid #8fa968;box-shadow:0 6px 18px rgba(0,0,0,.4)}body.clair .br-title{color:var(--gold)}
+/* téléphone : le chrono sur son panneau de bois, les mêmes boutons ronds */
+body.clair:not(.hudside) #clock{background:@WOOD@ 50% 0/138px 56px no-repeat;padding-top:9px}body.clair:not(.hudside) #round-label{color:#ffe2a6}body.clair:not(.hudside) #time{text-shadow:0 .05em 0 rgba(51,30,14,.8)}body.clair:not(.hudside) #time.sudden{color:#ffb27a}
+body.clair:not(.hudside) #clock .icon-btns{margin-top:9px}body.clair:not(.hudside) #clock .ibtn{border-radius:99px;border:1.5px solid #dbd4a5;background:#102b23;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+body.clair.tland:not(.hudside) #clock{background-size:112px 46px;padding-top:6px}
+/* ---------- téléphone debout : une seule colonne ---------- */
+@media (max-aspect-ratio:4/5){
+@S@{--v:min(calc(100vw / 670),.95px);background:linear-gradient(180deg,rgba(2,28,48,.55) 0%,rgba(3,40,56,.2) 22%,rgba(3,34,48,.55) 60%,rgba(3,28,42,.9) 100%),#0c2f33 url(assets/clairiere/fond.webp) 30% 0/cover}
+@S@>.box{width:min(100%,[670]);padding:env(safe-area-inset-top) [20] calc(24px + env(safe-area-inset-bottom))}
+@S@>.box::before{left:[20];top:calc([20] + env(safe-area-inset-top));width:[128]}
+@S@ h2{font-size:[42]}@S@ .kicker{font-size:max(9.5px,[16.5]);letter-spacing:.1em}
+body.clair :is(#profile,#custom,#shop,#ranks,#end) kbd{display:none}
+body.clair :is(#profile-close,#custom-close,#shop-close,#ranks-close){position:absolute;right:[20];top:calc([24] + env(safe-area-inset-top));height:[70];min-height:40px;padding:0 [16]}
+/* profil */
+body.clair #profile>.profbox{grid-template-columns:minmax(0,1fr);grid-template-rows:[128] auto;grid-auto-rows:auto;row-gap:[24]}body.clair #profile #prof-kicker{top:calc([44] + env(safe-area-inset-top));font-size:[42]}
+body.clair .prof-head{grid-area:2/1;height:auto}body.clair .profbox .s-prof-stats{grid-area:4/1}body.clair .profbox .s-prof-chars{grid-area:5/1}body.clair .profbox .s-prof-cos{grid-area:6/1}body.clair .profbox .s-prof-ach{grid-area:7/1}body.clair #prof-status{grid-area:3/1}
+body.clair .prof-tabs{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:[12]}body.clair .prof-tabs button{height:[68]}
+body.clair section>.prof-stats[data-m]{grid-template-columns:1fr 1fr;gap:[12]}body.clair .prof-stats div{flex-wrap:nowrap;justify-content:flex-start;min-height:[76];box-sizing:border-box;padding:[8] [14]}body.clair .prof-stats b{font-size:[36]}body.clair .prof-stats span{flex:1;text-align:left}
+body.clair .prof-chars div{min-height:[126];padding:[10]}body.clair .s-prof-ach .ach-bar{display:none}body.clair .s-prof-ach h3{flex:1;font-size:[30];white-space:nowrap}body.clair .s-prof-ach{column-gap:[14]}body.clair .ach-nav button{width:[62];height:[62]}
+body.clair .prof-ach{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}body.clair .prof-ach div{padding-block:[14] [22]}body.clair .prof-ach div.done{padding-bottom:[14]}
+/* personnaliser */
+body.clair #custom>.custombox{grid-template-columns:minmax(0,1fr);height:auto;grid-template-rows:[128] auto auto auto auto auto auto auto auto auto;row-gap:0}body.clair #custom[data-k=c]>.custombox{grid-template-rows:[128] auto auto auto auto auto auto auto auto auto}
+body.clair .custombox>.kicker{top:calc([26] + env(safe-area-inset-top))}body.clair .custombox>h2{top:calc([52] + env(safe-area-inset-top))}
+body.clair #cos-stats{grid-area:2/1}body.clair #cos-stats span{flex-direction:column;gap:0;font-size:#20#}body.clair #cos-stats span::before{display:none}body.clair #cos-stats b{font-size:1.5em}
+body.clair .cos-tabs{grid-area:3/1;flex-wrap:wrap;margin:[22] 0;gap:[12]}body.clair .cos-tabs button{flex:1 0 29%;height:[68];background:var(--panel);border-color:var(--edge)}body.clair .cos-tabs button[aria-selected=true]{background:linear-gradient(#91f5d1,#44d7c1)}
+body.clair .custombox::after{grid-area:4/1/10/2}body.clair #cos-hint{grid-area:4/1;background:none;border:0;box-shadow:none;padding:[24] [28] [14];font-size:#22#}
+body.clair #cos-prev{display:none}body.clair #cos-card{grid-area:5/1;justify-self:center;width:calc(100% - [40]);margin:0 0 [16]}body.clair .cos-grid,body.clair .cos-grid.cards{grid-area:6/1;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax([146],auto);overflow:visible;margin:0 [20] [20];gap:[14]}body.clair .cos-tile canvas{width:[90];height:[90]}body.clair .cos-how{height:[90]}
+body.clair .cos-grid.cards{grid-template-columns:1fr 1fr}body.clair .cos-grid.cards .cos-tile{font-size:#21#}body.clair #cos-phr-lbl{grid-area:7/1}body.clair #cos-phr,body.clair #custom[data-k=t] #cos-phr{grid-area:8/1;overflow:visible;margin:0 [20] [24]}body.clair .cos-phr button{padding:[14] [20]}
+/* fin de partie */
+body.clair #end#end>.box{align-content:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:0;grid-template-rows:none;grid-auto-rows:auto;padding-top:calc([44] + env(safe-area-inset-top))}
+body.clair #end-kicker{grid-area:1/1/2/3;padding-left:[90];gap:[18]}body.clair #end-hero{grid-area:2/1;height:[330];min-height:0}body.clair #end#end h2{grid-area:2/2;align-self:center;margin:0;font-size:[50];line-height:1.1;letter-spacing:-.045em}
+body.clair #end-rows{grid-area:3/1/4/3;margin:0}body.clair #end-rows li{min-height:[80];font-size:[34];padding:0 [22]}body.clair #end-rows i{width:[74]}body.clair #end-elo{grid-area:4/1/5/3}body.clair #end-note{grid-area:5/1/6/3;margin-right:0!important}body.clair #end-fr{grid-area:6/1/7/3;margin-right:0}body.clair #end-xp{grid-area:7/1/8/3;margin-right:0}
+body.clair #end-charpick{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 [18] [20]}body.clair #end-charpick canvas{width:[92];height:[96]}body.clair #end-charpick button{font-size:max(9.5px,[18])}body.clair .end-pick-lb{margin-top:[46]}
+body.clair #end .row{display:grid;grid-template-columns:1fr 1fr;gap:[22];margin-top:[28]}body.clair #end .cta{grid-column:1/-1;order:0;min-width:0;height:[124];font-size:[52]}body.clair #end .ghost:not(.tiny){min-width:0;padding:0 [10];height:[92];order:1}
+/* boutique */
+body.clair #shop#shop .kicker,body.clair #ranks#ranks .kicker{margin-top:[26]}body.clair .box.shopbox h2{font-size:[44]}body.clair .shop-sub{align-self:stretch;justify-content:center;padding:[14] [10];font-size:#22#;margin-top:[26];gap:[8]}body.clair .shop-grid{grid-template-columns:1fr 1fr;grid-auto-rows:minmax([330],auto);flex:none;gap:[18]}body.clair .shop-card .buy{min-width:0;width:100%;height:[70]}body.clair .shop-card canvas{height:[190];flex:none}
+/* classement */
+body.clair .ranksbox{height:auto;min-height:100%}body.clair .ranksbox h2{padding:0 [150]}body.clair .ranksbox .row{position:static;order:9;margin:[26] 0 0!important;flex-wrap:wrap}body.clair #ranks-me{height:[84];padding:0 [50]}body.clair #ranks-stats-btn{position:static;height:[84]}
+body.clair #ranks-tabs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:[12];margin-top:[34]}body.clair #ranks-tabs button{height:[72];font-size:#22#;padding:0 [6]}
+body.clair #ranks-main,body.clair #ranks-stats{flex:none;overflow-x:auto;padding:[6] [4] [10]}body.clair .ranktable th{position:static;background:none;padding:[14] [4];font-size:max(8.5px,[17]);letter-spacing:.02em}body.clair .ranktable td{padding:0 [4];height:[76];font-size:#23#}body.clair .ranktable td:nth-child(3){font-size:#26#;line-height:1.05;white-space:normal!important}body.clair .ranktable :is(th,td):first-child{width:[58]}
+body.clair .ranktable .rk-who{gap:[8]}body.clair .ranktable .rk-ico{width:[50];height:[50]}body.clair .ranktable .rk-name{display:block;font-size:.72em;margin-top:2px}body.clair .ranktable td:nth-child(2){max-width:9em}body.clair .ranktable td.fr{width:[100]}body.clair .ranktable td.fr button{height:[56];padding:0 [10]}
+}
+/* téléphone couché : deux colonnes, l'écran défile */
+@media (min-aspect-ratio:4/5) and (max-height:520px){
+@S@{--v:min(.56px,calc(100vw / 1480))}
+body.clair :is(#profile,#custom,#shop,#ranks,#end) kbd{display:none}
+@S@>.box{padding-left:max([60],env(safe-area-inset-left));padding-right:max([60],env(safe-area-inset-right));padding-bottom:24px}
+body.clair :is(.prof-tabs,.cos-tabs,#ranks-tabs) button{height:34px;padding:0 6px;font-size:11.5px;border-radius:10px;gap:.35em}body.clair .prof-tabs{gap:6px}body.clair .cos-tabs{flex-wrap:wrap;gap:5px;margin:10px 10px 8px}body.clair .cos-tile{padding:4px 2px;letter-spacing:-.02em}body.clair .cos-tabs button::before{display:none}
+body.clair #custom>.custombox{height:auto;min-height:100%}body.clair .cos-grid{grid-auto-rows:minmax(84px,auto);margin:0 10px 4px;overflow:visible}body.clair .cos-tile canvas{width:52px;height:52px}body.clair .cos-tile{font-size:11px}body.clair .cos-grid.cards{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(56px,auto)}body.clair .cos-grid.cards .cos-tile,body.clair .cos-tile.locked span{font-size:10.5px}
+body.clair #cos-phr{overflow:visible}body.clair #cos-big{width:150px;height:150px}body.clair #cos-prev::before{top:138px;width:130px;height:24px}body.clair #cos-prev b{min-width:140px;font-size:17px}
+body.clair #end-rows li{min-height:40px;font-size:16px}body.clair #end-rows canvas{width:32px;height:32px}
+}
+/* petite fenêtre : onglets sans dessin */
+@media (min-aspect-ratio:4/5) and (max-width:1240px){body.clair .cos-tabs{gap:[8]}body.clair .cos-tabs button{padding:0 [8]}body.clair .cos-tabs button::before{display:none}}
+/* accueil : le bouton des parchemins tient dans la rangée sous le perso */
+body.clair #home2 .h2-go .h2-side button.scroll-btn{flex:none;font-size:0;gap:5px;padding:0 12px}body.clair #home2 .h2-go .scroll-btn b{font-size:max(14px,calc(17 * var(--u)))}body.clair #home2 .h2-go .scroll-btn::before{content:"📜";font-size:max(14px,calc(17 * var(--u)))}
