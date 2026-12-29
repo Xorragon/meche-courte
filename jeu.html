@@ -1615,7 +1615,8 @@ body.clair.hudside .pcard,body.clair.hudside #clock{background:linear-gradient(1
 body.clair.hudside .stats{border-top-color:rgba(173,214,219,.27)}body.clair .portrait{background:radial-gradient(circle at 40% 70%,color-mix(in srgb,var(--pc) 60%,#123845),#082236 75%)}
 body.clair #time{letter-spacing:-.04em}body.clair #round-label{color:#a8d6d8}
 body.clair #clock .ibtn{border:1px solid rgba(185,245,252,.29);background:#184257;color:#fff8e1;box-shadow:0 3px 0 #031c30,inset 0 2px 0 rgba(238,251,251,.08)}body.clair #clock .ibtn:hover{background:#266177;border-color:#93deda}
-body.clair:not(.worldon) #app{background:linear-gradient(rgba(4,29,48,.73),rgba(4,29,48,.4) 50%,rgba(4,29,48,.72)),#0c2f33 url(assets/decor/bord-clairiere-g.webp) center/cover}
+body.clair:not(.worldon) #app{background:linear-gradient(rgba(4,29,48,.62),rgba(4,29,48,.25) 50%,rgba(4,29,48,.6)),#0c2f33 var(--fond,none) center/cover}
+body.clair.tower.worldon #frame{box-shadow:none}
 body.clair.worldon .br-board,body.clair.worldon #br-mini{background:rgba(9,37,57,.9);border-color:rgba(180,238,233,.31)}
 body.clair:not(.worldon) #frame{background:linear-gradient(160deg,#1f5a66,#0d3247)}
 body.clair #tbomb{background:linear-gradient(#ffe68b,#ffb532);box-shadow:0 6px 0 #b95f1c,inset 0 3px 0 #fff7b2}body.clair #pad{background:rgba(9,37,57,.8);border-color:rgba(163,237,228,.3)}
@@ -12823,13 +12824,14 @@ const GROUND_PAL = {
   desert: { t: ['#e2c08a', '#d8b47c', '#d3ad73', '#c9a066'], edge: 'rgba(110,70,25,.16)', lit: 'rgba(255,240,200,.16)', dim: 'rgba(130,80,30,.14)', shade: 'rgba(80,45,10,.28)', tuft: ['rgba(140,110,50,.55)', 'rgba(245,225,170,.5)'], clover: 0, flowers: 6 },
 };
 // sol en image : chaque case de la carte prend une case de l'image (même parité, pour garder le damier) ; ombres portées des blocs sur l'arène
+const rim = (x, y, I = campInset()) => x <= I || y <= I || x >= COLS - 1 - I || y >= ROWS - 1 - I;   // case du pourtour
 function drawGroundImg(c, im, sol, gc, gr) {
   const g = SOL_GRID[sol] || { cw: im.naturalWidth / 15, ch: im.naturalHeight / 13, ox: 0, oy: 0 };
   const nx = Math.floor((im.naturalWidth - g.ox) / g.cw), ny = Math.floor((im.naturalHeight - g.oy) / g.ch), px = nx - (nx & 1), py = ny - (ny & 1);
   for (let y = 0; y < gr; y++) for (let x = 0; x < gc; x++) c.drawImage(im, g.ox + (x % px) * g.cw, g.oy + (y % py) * g.ch, g.cw, g.ch, x * T, y * T, T + 0.5, T + 0.5);
   if (gc === COLS && gr === ROWS && G.grid && G.grid.length === COLS * ROWS) {
-    c.save(); c.filter = 'blur(5px)'; c.fillStyle = 'rgba(0,0,0,.22)';
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL) c.fillRect(x * T + 8, y * T + 10, T, T); }
+    const twr = towerOn(); c.save(); c.filter = 'blur(5px)'; c.fillStyle = 'rgba(0,0,0,.22)';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL && !(twr && rim(x, y))) c.fillRect(x * T + 8, y * T + 10, T, T); }
     c.restore();
   }
 }
@@ -12856,8 +12858,8 @@ function drawGround2(c, seed, gc = COLS, gr = ROWS, spawns = true) {
   }
   // ombres portées des blocs fixes (vers le bas à droite) : seulement sur l'arène classique, dont la grille est connue
   if (gc === COLS && gr === ROWS && G.grid && G.grid.length === COLS * ROWS) {
-    c.save(); c.filter = 'blur(5px)'; c.fillStyle = P.shade;
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL) c.fillRect(x * T + 8, y * T + 10, T, T); }
+    const twr = towerOn(); c.save(); c.filter = 'blur(5px)'; c.fillStyle = P.shade;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const g0 = G.grid[idx(x, y)]; if (g0 === PILLAR || g0 === WALL && !(twr && rim(x, y))) c.fillRect(x * T + 8, y * T + 10, T, T); }
     c.restore();
   }
   c.lineCap = 'round';
@@ -13956,7 +13958,7 @@ function makeSprite(w, h, ox, oy, fn) {
 // textures de chaque décor (assets/decor/) ; plusieurs fichiers = variantes. Seules celles du décor choisi sont chargées.
 const DECOR_SETS = {
   foret: { wall: ['wall'], pillar: ['pillar'], crate: ['crate'], rock: ['rock'] },
-  clairiere: { wall: ['clairiere-wall'], pillar: ['clairiere-pillar'], crate: ['clairiere-crate'], rock: ['clairiere-rock'], sol: 'sol-clairiere', bords: ['bord-clairiere-g', 'bord-clairiere-d'], box: { wall: [48, 4], pillar: [45, 6], crate: [44, 6], rock: [43, 6] } },
+  clairiere: { wall: ['clairiere-wall'], pillar: ['clairiere-pillar'], crate: ['clairiere-crate'], rock: ['clairiere-rock'], sol: 'sol-clairiere', box: { wall: [48, 4], pillar: [45, 6], crate: [44, 6], rock: [43, 6] } },
   // un seul dessin par sorte de bloc (comme le décor de base) : on reconnaît d'un coup d'œil ce qui casse et ce qui ne casse pas
   prairie: { wall: ['prairie-wall'], pillar: ['prairie-pillar'], crate: ['prairie-crate'], rock: ['prairie-rock'], sol: 'sol-prairie' },
   desert: { wall: ['desert-wall'], pillar: ['desert-pillar'], crate: ['desert-crate'], rock: ['desert-rock'], sol: 'sol-desert' },
@@ -13967,6 +13969,38 @@ const DECOR_SETS = {
 // sols en image (assets/decor/sol-*.jpg) : une arène dessinée en cases ; cw/ch = taille d'une case dans l'image, ox/oy = décalage
 const SOL_GRID = { 'sol-hopital': { cw: 84.1, ch: 85.4, ox: 2, oy: 4 } };
 const DECOR = {};
+/* Style « Clairière » : l'arène est le sommet d'une tour, vue de haut (Astra, 2026-12-29). fond-<carte>.webp : le paysage en contrebas, sous toute la scène ;
+   tour-<carte>.webp : le fin rebord, aux dimensions du terrain 15 × 13 (murs compris), transparent au milieu. Tant que les deux ne sont pas là : l'ancien rendu.
+   Les cases du pourtour restent bloquées, seul leur dessin change. */
+const FONDS = {}, DECOR_FOND = { clairiere: 'foret', foret: 'foret', prairie: 'prairie', desert: 'desert', volcan: 'volcan', neige: 'neige', hopital: 'hopital' };
+function decorFond(th) {
+  const n = clairOn() && DECOR_FOND[th]; if (!n) return null; if (FONDS[n]) return FONDS[n];
+  const L = ['fond-' + n, 'tour-' + n].map(k => { let im = DECOR[k]; if (!im) { im = DECOR[k] = new Image(); im.src = `assets/decor/${k}.webp`; } return im; });
+  return L.every(im => im.complete && im.naturalWidth) ? (FONDS[n] = { n, fond: L[0], tour: L[1] }) : null;
+}
+const decorKey = () => { const th = decorTheme(), F = decorFond(th); return th + (F ? '+' : ''); };
+const towerOn = () => COLS === VCOLS && ROWS === VROWS && !G.tu && !!decorFond(decorTheme());   // le rebord : seulement sur le terrain normal (les grandes cartes gardent leurs murs)
+// le paysage est centré sur le terrain et couvre la fenêtre : x, y = coin du terrain, p = taille d'une case, w, h = fenêtre
+function drawFond(c, im, x, y, p, w, h) {
+  const cx = x + 7.5 * p, cy = y + 6.5 * p, k = Math.max(13 * p / im.naturalHeight, 2 * Math.max(cx, w - cx) / im.naturalWidth, 2 * Math.max(cy, h - cy) / im.naturalHeight), W1 = im.naturalWidth * k, H1 = im.naturalHeight * k;
+  c.imageSmoothingQuality = 'high'; c.drawImage(im, cx - W1 / 2, cy - H1 / 2, W1, H1);
+}
+// sol du terrain normal : le paysage dépasse sous le rebord, le sol s'arrête sous la pierre
+function drawTowerGround(c, dg) {
+  const F = decorFond(decorTheme()), q = T / 192, r = canvas.getBoundingClientRect(), side = document.body.classList.contains('worldon') && !CAM_ON() && r.width, z = side ? W / r.width : 1;
+  // même cadrage que derrière l'arène (drawWorld), ramené au repère du terrain ; sans décor autour (téléphone), le paysage couvre juste le terrain
+  c.save(); if (side) { c.translate(-r.left * z, -r.top * z); drawFond(c, F.fond, r.left * z, r.top * z, T, window.innerWidth * z, window.innerHeight * z); } else drawFond(c, F.fond, 0, 0, T, 15 * T, 13 * T); c.restore();
+  const I = campInset(), X = I * T, w = (15 - 2 * I) * T, h = (13 - 2 * I) * T;   // petite arène de la campagne : une petite tour, sans l'épaisseur de murs autour
+  c.save(); c.beginPath(); c.rect(X + 45 * q, X + 54 * q, w - 90 * q, h - 108 * q); c.clip(); dg(c, G.seed);
+  // la bande entre le rebord et les cases où l'on marche est plus sombre, en contrebas d'une petite marche : on voit qu'on n'y va pas
+  c.fillStyle = 'rgba(6,18,22,.42)'; c.beginPath(); c.rect(X, X, w, h); c.rect(X + T, X + T, w - 2 * T, h - 2 * T); c.fill('evenodd');
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(X + T, X + h - T, w - 2 * T, 4); c.fillRect(X + w - T, X + T, 4, h - 2 * T + 4);
+  c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1.5; c.strokeRect(X + T - 0.75, X + T - 0.75, w - 2 * T + 1.5, h - 2 * T + 1.5); c.restore();
+  c.imageSmoothingQuality = 'high'; const im = F.tour, iw = im.naturalWidth, ih = im.naturalHeight;
+  if (!I) { c.drawImage(im, 0, 0, 15 * T, 13 * T); return; }
+  const sw = iw * w / (30 * T), sh = ih * h / (26 * T);   // un quart de rebord par coin
+  for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) c.drawImage(im, i ? iw - sw : 0, j ? ih - sh : 0, sw, sh, X + i * w / 2, X + j * h / 2, w / 2, h / 2);
+}
 function decorReady(th) {   // lance le chargement des images du décor ; vrai quand elles sont toutes là
   const S = DECOR_SETS[th]; if (!S) return false; let ok = true;
   for (const k in S) if (k !== 'box') for (const n of (k === 'sol' ? [S.sol] : S[k])) {
@@ -13988,10 +14022,12 @@ function decorImg(n, file, flip, box) {
     if (flip) c.restore();
   };
 }
+// téléphone : le paysage de la carte derrière les bandeaux et les commandes (--fond, voir le style)
+function decorPhone() { const F = decorFond(decorTheme()), st = document.body.style; if (F) st.setProperty('--fond', `url(assets/decor/fond-${F.n}.webp)`); else st.removeProperty('--fond'); }
 let sprN = 0;   // nombre de fois où les blocs ont été préparés (le décor autour suit, voir drawWorld)
 function buildSprites() {
   sprN++;
-  const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th]; decorBuilt = th;   // décor à textures ; en attendant les images, le décor dessiné « v2 »
+  const th = decorTheme(), v2 = th !== '', img = v2 && decorReady(th), S = DECOR_SETS[th]; decorBuilt = decorKey(); decorPhone();   // décor à textures ; en attendant les images, le décor dessiné « v2 »
   const tex = (n, i) => { const L = S[n]; return decorImg(n, L[i % L.length], Math.floor(i / L.length) % 2 === 1, S.box); };   // variante i : fichier suivant, puis retourné
   sprites.wall = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('wall', i) : c => (v2 ? drawWallBlock2 : drawWallBlock)(c, mulberry(101 + i))));
   sprites.pillar = [0, 1, 2].map(i => makeSprite(48, 70, 0, -12, img ? tex('pillar', i) : c => (v2 ? drawPillar2 : drawPillar)(c, mulberry(211 + i))));
@@ -14017,15 +14053,10 @@ function drawWorld() {
   const iw = window.innerWidth, ih = window.innerHeight, r = canvas.getBoundingClientRect(), th = decorTheme(); if (!r.width) return;
   const key = [iw, ih, r.left, r.top, r.width, K, th, CAM_ON(), !!G.tu, sprN].join(); if (key === worldKey) return; worldKey = key;
   const d = canvas.width / r.width, c = worldCv.getContext('2d'); worldCv.width = Math.round(iw * d); worldCv.height = Math.round(ih * d);
-  const B = (DECOR_SETS[th] || {}).bords, bi = B && B.map(n => DECOR[n]);
-  if (bi && bi.every(i => i && i.complete && i.naturalWidth)) {   // décor avec ses bords dessinés : une image de chaque côté, collée à l'arène, retournée au-delà
-    const WW = worldCv.width, HH = worldCv.height, h = HH, w = h * bi[0].naturalWidth / bi[0].naturalHeight, L = Math.round(r.left * d), R = Math.round((r.left + r.width) * d), mid = (L + R) / 2;
-    const put = (im, x, flip) => { c.save(); if (flip) { c.translate(2 * x + w, 0); c.scale(-1, 1); } c.drawImage(im, x, 0, w + 1, h); c.restore(); };
-    c.save(); c.beginPath(); c.rect(0, 0, mid, HH); c.clip(); for (let x = L, k = 1; x < mid; x += w, k++) put(bi[0], x, k & 1); for (let x = L - w, k = 0; x > -w; x -= w, k++) put(bi[0], x, k & 1); c.restore();
-    c.save(); c.beginPath(); c.rect(mid, 0, WW - mid, HH); c.clip(); for (let x = R - w, k = 1; x > mid - w; x -= w, k++) put(bi[1], x, k & 1); for (let x = R, k = 0; x < WW; x += w, k++) put(bi[1], x, k & 1); c.restore();
-    c.fillStyle = CAM_ON() && !G.tu ? 'rgba(3,20,32,.62)' : 'rgba(3,26,42,.24)'; c.fillRect(0, 0, WW, HH);
-    for (const [a, b] of [[L, 0], [R, WW]]) { if (Math.abs(a - b) < 2) continue; const g = c.createLinearGradient(a, 0, b, 0); g.addColorStop(0, 'rgba(3,20,32,.35)'); g.addColorStop(0.12, 'rgba(3,26,42,0)'); g.addColorStop(1, 'rgba(3,30,45,.5)'); c.fillStyle = g; c.fillRect(Math.min(a, b), 0, Math.abs(a - b), HH); }
-    return;
+  const F = decorFond(th);
+  if (F) {   // le paysage en contrebas, un peu voilé quand la caméra bouge
+    const WW = worldCv.width, HH = worldCv.height, cam = CAM_ON() || G.tu, p = cam ? HH / 13 : r.width * d / 15; drawFond(c, F.fond, cam ? WW / 2 - 7.5 * p : r.left * d, cam ? HH / 2 - 6.5 * p : r.top * d, p, WW, HH);
+    if (cam) { c.fillStyle = 'rgba(3,20,32,.5)'; c.fillRect(0, 0, WW, HH); } return;
   }
   const ox = r.left * d / K, oy = r.top * d / K, x0 = Math.floor(-ox / T) - 1, y0 = Math.floor(-oy / T) - 1, x1 = Math.ceil((iw * d / K - ox) / T), y1 = Math.ceil((ih * d / K - oy) / T) + 1, vc = W / T, vr = H / T;
   c.setTransform(K, 0, 0, K, ox * K, oy * K);
@@ -14043,8 +14074,8 @@ function drawWorld() {
 function render() {
   if (G.bp || !bpEl.hidden || !bpHudEl.hidden) bpUi();   // mode en ligne « Boosts »
   const big = BIG_MAP(), cam = CAM_ON(), GW = big ? 16 * T : COLS * T, GH = big ? 14 * T : ROWS * T;
-  if (decorBuilt !== decorTheme()) { buildSprites(); groundDirty = true; }
-  if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; groundSpr = makeSprite(GW, GH, 0, 0, c => big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundDirty = false; drawWorld(); }
+  if (decorBuilt !== decorKey()) { buildSprites(); groundDirty = true; }
+  if (groundDirty || !groundSpr) { const dg = mapV2() ? drawGround2 : drawGround; const tw = towerOn(); groundSpr = makeSprite(GW, GH, 0, 0, c => tw ? drawTowerGround(c, dg) : big ? dg(c, G.seed, 16, 14, false) : dg(c, G.seed)); groundSpr.tw = tw; document.body.classList.toggle('tower', tw); groundDirty = false; drawWorld(); }
   const c = ctx, t = G.t;
   c.setTransform(1, 0, 0, 1, 0, 0);
   let sx = 0, sy = 0;
@@ -14058,7 +14089,8 @@ function render() {
   } else {
     // le fond sombre n'apparaît qu'autour de l'arène (secousse, dernier pixel d'arrondi)
     c.fillStyle = '#0d1510';
-    if (camTX || camTY) c.fillRect(0, 0, canvas.width, canvas.height);
+    if ((camTX || camTY) && groundSpr.tw && !cam) c.drawImage(groundSpr.c, 0, 0);   // secousse sur la tour : le paysage reste derrière
+    else if (camTX || camTY) c.fillRect(0, 0, canvas.width, canvas.height);
     else { if (canvas.width > gw) c.fillRect(gw, 0, canvas.width - gw, canvas.height); if (canvas.height > gh) c.fillRect(0, gh, canvas.width, canvas.height - gh); }
     c.drawImage(groundSpr.c, camTX, camTY);
   }
@@ -14101,7 +14133,7 @@ function render() {
   for (const b of G.bombs) bombRows[clamp(Math.round(b.y + b.mdy * b.prog), 0, ROWS - 1)].push(b);
   for (const p of G.players) { if (!p.npc && (p.alive || p.deathT < 1)) heroRows[clamp(Math.round(p.y), 0, ROWS - 1)].push(p); }
 
-  const defer = RENDER_DEFER;
+  const defer = RENDER_DEFER, tower = !big && groundSpr.tw, rimI = campInset();   // tour : le rebord est peint avec le sol, les murs du pourtour ne se dessinent plus
   if (G.sv) drawFlames(c, 1);   // Survivor : la traînée de feu passe derrière les persos et les ennemis
   for (let y = vy0; y <= vy1; y++) {
     // blocs de la rangée : copiés pixel pour pixel (transformation neutre), le reste est remis à après
@@ -14110,7 +14142,7 @@ function render() {
     for (let x = vx0; x <= vx1; x++) {
       const k = idx(x, y), g = G.grid[k];
       let s = null;
-      if (g === WALL) { if (!(G.dk && G.dk.cells.has(k)) && !(G.pb && G.pb.holes.has(k))) s = sprites.wall[(x * 7 + y * 3) % 3]; }
+      if (g === WALL) { if (!(tower && rim(x, y, rimI)) && !(G.dk && G.dk.cells.has(k)) && !(G.pb && G.pb.holes.has(k))) s = sprites.wall[(x * 7 + y * 3) % 3]; }
       else if (g === PILLAR) s = sprites.pillar[(x + y * 5) % 3];
       else if (g === STONE) { if (!(G.tw && G.tw.special.has(k)) && !(G.cd && G.cd.body.has(k)) && !(G.vo && G.vo.cells.has(k)) && !(G.bz && G.bz.cells.has(k))) s = sprites.stone[0]; }   // défi 9 : grilles, interrupteurs, axes dessinés à part
       else if (g === CRATE) { if ((G.mode === 'br' && k === G.chestK) || G.burn[k] > 0 || G.grow[k] > 0) defer.push(k); else s = sprites.crate[(x * 3 + y * 5) % 3]; }
@@ -14232,7 +14264,7 @@ function render() {
     c.save(); c.globalAlpha = Math.min(1, p * 3); drawSpr(sprites.stone[0], x, y - (1 - p) * (1 - p) * 300); c.restore();
   }
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.drawImage(sprites.vignette.c, 0, 0);
+  if (!tower) c.drawImage(sprites.vignette.c, 0, 0);   // pas sur la tour : l'assombrissement ferait une bordure avec le paysage
   c.setTransform(K, 0, 0, K, 0, 0);
   if (G.mode === 'br') { drawBrTargets(c, t); drawBrOverlay(c, t); drawMegaFlash(c, 1 / 60); }
   else if (cam && inGame() && !G.exit) drawFoeArrows(c, t);
@@ -20173,7 +20205,7 @@ function exitDrawRow(c, y, t) {
   }
   if (E.look === 'mirror') {
     if (y !== E.y) return;
-    drawSpr(sprites.wall[(E.x * 7 + E.y * 3) % 3], E.x * T, E.y * T); if (!o) return;   // le mur reste entier derrière
+    if (!towerOn()) drawSpr(sprites.wall[(E.x * 7 + E.y * 3) % 3], E.x * T, E.y * T); if (!o) return;   // le mur reste entier derrière
     c.save(); c.fillStyle = 'rgba(0,0,0,.28)'; c.save(); c.translate(cx - 26, cy + 20); c.transform(0.8, 0.5, 0, 1, 0, 0); ell(c, 0, 0, 19, 6); c.fill(); c.restore();
     c.transform(0.74, 0.5, 0, 1, cx - 24, cy - 14); c.scale(o, o); c.strokeStyle = '#1d120b'; c.lineWidth = 9; ell(c, 0, 0, 17, 35); c.stroke();
     const g = c.createLinearGradient(-14, -30, 14, 30); g.addColorStop(0, '#eaf6ff'); g.addColorStop(0.5, '#8fc0ff'); g.addColorStop(1, '#5a7fe0'); c.fillStyle = g; ell(c, 0, 0, 17, 35); c.fill();
