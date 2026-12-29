@@ -9,4 +9,4 @@ Scripts à lancer depuis la racine du dépôt. Les planches envoyées par le jou
 
 Couleurs de perso : voir `outils/couleurs/`.
 5. `mirror_legs.py <clé>:<pose> …` : quand toutes les images de marche d'une direction ont la même jambe en avant, ajoute une image aux jambes retournées et fait alterner la marche (Rapace bas, Grizzli bas et haut, Astral bas, 2026-12-14). Changer `SPR_V` ensuite.
-6. `cours.py [clé …]` : course du perso sur l'accueil n° 2 (`assets/cours-<clé>.webp` : 3 images de marche agrandies 4 fois ; 4 images pour Klownzo, Mimo et Brasimir). À relancer quand la planche d'un perso est refaite ou qu'un perso est ajouté ; sans ce fichier, le jeu agrandit simplement sa planche.
+6. `cours.py [clé …]` : course du perso sur l'accueil n° 2 (`assets/cours-<clé>.webp` : 3 images de marche de face agrandies 4 fois ; 4 images pour Klownzo, Mimo et Brasimir). À relancer quand la planche d'un perso est refaite ou qu'un perso est ajouté, et changer le « -2 » après `SPR_V` dans `h2Run` si les images changent ; sans ce fichier, le jeu agrandit simplement sa planche.
