@@ -11,12 +11,11 @@ D={'cup':"M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6M12 14v6m-5 1h10
 'burst':"M13 2 15 8 21 5 18 11 23 15 16 16 17 22 11 18 5 22 6 16 1 13 7 10 4 4 10 8Z",'shield':"M12 3l9 3v5c0 5-4 8-9 11-5-3-9-6-9-11V6zM10 9l5 3-5 3Z",'chev':"M9 5l7 7-7 7"}
 def uri(svg): return 'url("data:image/svg+xml,'+svg.replace('"',"'").replace('#','%23').replace('<','%3C').replace('>','%3E')+'")'
 V=''.join(f"--j-{k}:"+uri(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{d}" fill="{"#000" if k=="star" else "none"}" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')+';' for k,d in D.items())
-WOOD=uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 130" preserveAspectRatio="none"><path d="M11 17L23 3H228L242 15 236 71 248 102 218 124H29L4 105 14 67Z" fill="#33281c" stroke="#1e271e" stroke-width="5"/><path d="M12 10L22 1 229 2 242 11 235 62 245 96 219 115H29L6 99 15 66Z" fill="#825030" stroke="#f3bd62" stroke-width="3"/><path d="M20 56L232 57M34 91L64 92 44 97M179 19L208 15 222 17" stroke="#603820" stroke-width="3" fill="none"/><circle cx="29" cy="17" r="4" fill="#f3bd62"/><circle cx="224" cy="17" r="4" fill="#f3bd62"/></svg>')
 def px(n): return f"calc({n} * var(--v))"
 def fz(n,m=11): return f"max({m}px,calc({n} * var(--v)))"
 S="body.clair :is(#profile,#custom,#end,#shop,#ranks)"
 MASK="-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat"
-CSS=r'''/* Clairière : écrans (2026-12-29, 2e envoi d'Astra) : profil, personnaliser, fin de partie, boutique, classement, puis la partie. Écrit par outils/clairiere/ecrans.py.
+CSS=r'''/* Clairière : écrans (2026-12-29, 2e envoi d'Astra) : profil, personnaliser, fin de partie, boutique, classement. Écrit par outils/clairiere/ecrans.py.
    --v : 1 px de la maquette de 1920 × 1080 ; sur téléphone debout, la largeur vaut 670 --v */
 .emo{font-style:normal}body.clair .emo{display:none}
 body:not(.clair) .clo{display:none!important}.clo[hidden]{display:none!important}
@@ -186,24 +185,9 @@ body.clair .ranktable tr.me td{background:#5f5537;border-block:max(1.5px,[2]) so
 body.clair #ranks-body tr:nth-child(-n+3):not(.gap) td:first-child{color:#2a2a22;font-weight:900;background-repeat:no-repeat;background-position:center;background-size:[50] [50];background-image:radial-gradient(circle,#ffe08a 0 40%,#d8962c 66%,transparent 69%)}body.clair #ranks-body tr:nth-child(2):not(.gap) td:first-child{background-image:radial-gradient(circle,#eef6fb 0 40%,#9fb4c4 66%,transparent 69%)}body.clair #ranks-body tr:nth-child(3):not(.gap) td:first-child{background-image:radial-gradient(circle,#f2b27c 0 40%,#b0662e 66%,transparent 69%)}
 body.clair .ranktable td.fr{width:[170];text-align:center}body.clair .ranktable td.fr button{padding:0 [18];height:[42];border:max(1.5px,[2]) solid rgba(111,242,208,.4);border-radius:[13];background:rgba(20,80,90,.75);color:#a6f3dd;font:900 @f19@/1 var(--font-body);box-shadow:0 2px 0 #04192a}
 body.clair #ranks-stats{padding:[20] [28]}
-/* ---------- partie : cartes en bandeau, panneau de bois, boutons ronds (ordinateur) ---------- */
-body.clair.hudside .pcard:not([hidden]){--q:var(--k);background:none;border:0;box-shadow:none;padding:0;border-radius:0;gap:0;grid-template:"p n" auto "p t" auto "p i" 1fr "s s" auto/auto minmax(0,1fr)!important;align-content:start;text-align:left;isolation:isolate}
-body.clair.hudside :is(#card3,#card1){align-content:end}
-body.clair.hudside .pcard::before{content:"";grid-area:1/1/4/3;align-self:stretch;z-index:-1;margin:calc(4px * var(--k)) 0 calc(2px * var(--k)) calc(48px * var(--k));background:linear-gradient(#9e955c,#9e955c) calc(34px * var(--k)) calc(5px * var(--k))/78% max(1px,calc(1.5px * var(--k))) no-repeat,linear-gradient(#9e955c,#9e955c) calc(34px * var(--k)) calc(100% - 5px * var(--k))/72% max(1px,calc(1.5px * var(--k))) no-repeat,linear-gradient(90deg,#17392d,#102b23);clip-path:polygon(0 0,96% 0,100% 12%,92% 78%,97% 100%,0 100%);filter:none}
-body.clair.hudside .portrait,body.clair.hudside.hudmany .portrait{width:calc(88px * var(--k));height:calc(88px * var(--k));background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--pc) 45%,#17392d),#0c241c 78%);box-shadow:0 0 0 calc(4px * var(--k)) var(--pc),0 0 0 calc(7px * var(--k)) #0e281d,0 5px 12px rgba(0,0,0,.45)}
-body.clair.hudside .pwrap{margin:calc(8px * var(--k)) calc(18px * var(--k)) calc(8px * var(--k)) calc(8px * var(--k))}
-body.clair.hudside .pname{margin:calc(12px * var(--k)) calc(24px * var(--k)) 0 0;font-size:calc(30px * var(--k))!important;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;justify-content:space-between;gap:6px}body.clair.hudside .nm{max-width:none!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-body.clair.hudside .ptag{flex:none;margin:0;color:#cfdcbf;letter-spacing:.04em;font-size:calc(14px * var(--k))!important}
-body.clair.hudside .right .pname{flex-direction:row}body.clair.hudside .right .ptitle{text-align:left}body.clair.hudside .pips{justify-content:flex-start;margin:calc(5px * var(--k)) 0 0;align-self:start;min-height:calc(24px * var(--k));align-items:center}body.clair.hudside .pts{color:#fff8e1;font:900 calc(21px * var(--k))/1 var(--font-body)}body.clair.hudside .ptitle{color:#e3cf8c}
-body.clair.hudside .stats{margin:calc(7px * var(--k)) 0 0;padding:calc(7px * var(--k)) calc(20px * var(--k));border:max(1px,calc(1.6px * var(--k))) solid #dbd4a5;border-radius:99px;background:#0e281d;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-body.clair.hudside .st canvas{display:none}body.clair.hudside .st::before{content:"";background:var(--ic);@M@}body.clair .st:nth-child(1){--i:var(--j-bomb);--ic:#c3a6ff}body.clair .st:nth-child(2){--i:var(--j-fire);--ic:#ff9b55}body.clair .st:nth-child(3){--i:var(--j-boot);--ic:#6ff2d0}body.clair .st:nth-child(4){--i:var(--j-kick);--ic:#ffdb67}body.clair .st:nth-child(5){--i:var(--j-hand);--ic:#ffb3c4}
-body.clair .st b{color:#fff8e1;font-weight:900}body.clair .st.off::before{background:#c9d8cf}
-body.clair.hudside .st::before{width:calc(29px * var(--k));height:calc(29px * var(--k))}body.clair.hudside .st{font-size:calc(24px * var(--k))!important;gap:calc(6px * var(--k))}
-body.clair.hudside #clock{inset-block:0;margin-block:auto;height:fit-content;transform:none;max-width:calc(290px * var(--k));margin-right:calc((var(--sw) - 2 * var(--g) - min(var(--sw) - 2 * var(--g),290px * var(--k))) / 2);background:@WOOD@ center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;padding:calc(20px * var(--k)) calc(22px * var(--k)) calc(30px * var(--k));gap:calc(4px * var(--k));filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
-body.clair.hudside #round-label{font-size:calc(17px * var(--k));font-weight:800;letter-spacing:.04em;color:#ffe2a6}body.clair.hudside #time{font-size:calc(62px * var(--k));font-weight:900;color:#fff8e1;text-shadow:0 .05em 0 rgba(51,30,14,.8);line-height:.95}body.clair.hudside #time.sudden{color:#ffb27a}
 '''
 def build():
-    c=CSS.replace('@V@',V).replace('@WOOD@',WOOD).replace('@M@',MASK).replace('@S@',S)
+    c=CSS.replace('@V@',V).replace('@M@',MASK).replace('@S@',S)
     c=re.sub(r'@f([\d.]+)@',lambda m:fz(m[1],12 if float(m[1])>=24 else 11),c)
     c=re.sub(r'#([\d.]+)#',lambda m:fz(m[1]),c)
     c=re.sub(r'\[(-?[\d.]+)\]',lambda m:px(m[1]),c)
