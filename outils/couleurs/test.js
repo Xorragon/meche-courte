@@ -124,3 +124,26 @@ assert.ok(red('prospecteur','right',.52,.58)>.9,'manche visible de profil');
 assert.equal(materialMask('sorciere','big',.412,.46,277,116,191,146,75,191),0,'iris');
 assert.ok(materialMask('sorciere','right',.89,.43,297,116,191,185,75,191)>.9,'orbe de profil');
 console.log('Détails de costumes et accessoires vérifiés.');
+
+const api=vm.runInNewContext(source.slice(from,to)+'\n({freeCode,freePack,freeParts,freeTint,freeLayerMap,costumeFiles,CHARS})',{});
+const v=api.freePack(['#E6404A',null,'#020202','#ffdd99']);
+assert.equal(v,'pe6404a------020202ffdd99');
+assert.equal(api.freePack(api.freeParts(v)),v);
+assert.equal(api.freePack([null,null,null,null]),0);
+for(const bad of [v+'0',v.slice(0,-1),'p------------------------','pzzzzzz------------------',null,{}])assert.equal(api.freeCode(bad),false);
+const clean=vm.runInNewContext(source.slice(source.indexOf('const cosIdx ='),source.indexOf('// [bombe, flammes'))+'\ncosClean',{
+  freeCode:api.freeCode, BOMB_SKINS:[],FLAME_SKINS:[],CARD_STYLES:[],CARD_PHRASES:[],ACH:[],MEGA_FX:[],PRES_MAX:5,clamp:(x,a,b)=>Math.max(a,Math.min(b,x))
+});
+for(const [skin,ch] of CHARS.entries())if(!ch.gone){
+  const cs=clean(JSON.parse(JSON.stringify([0,0,0,0,0,0,0,v])));
+  assert.equal(playerVar({skin,cs}),v);
+  assert.equal(validVar(ch.key,'pinvalid'),0);
+}
+const base={},data=new Uint8ClampedArray(24).fill(136);
+api.CHARS.push({key:'sample',mask:'rgb'});
+api.costumeFiles.set(base,new Uint8ClampedArray([255,0,0,255,0,255,0,255,0,0,255,255,255,255,255,255,0,0,0,255,255,0,0,0]));
+const layout=api.freeLayerMap(base,'sample',data,6,1);
+assert.deepEqual([...layout.m],[1,2,3,4,0,0]);
+const result=api.freeTint(data,layout,v);
+assert.deepEqual([...result],[230,64,74,136,136,136,136,136,2,2,2,136,255,221,153,136,136,136,136,136,136,136,136,136]);
+console.log('Palettes libres, format réseau et masques RGB vérifiés.');
