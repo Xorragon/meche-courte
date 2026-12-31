@@ -3023,7 +3023,7 @@ const validVar = (key, v) => Number.isInteger(v) && v > 0 && v < (CHAR_VARS[key]
 const playerVar = p => validVar(CHARS[p?.skin]?.key, p?.cs?.[7]);
 // Les variantes déjà peintes restent utiles pour les tissus neutres, les camaïeux
 // complexes et comme secours si le navigateur interdit la lecture d'un canvas local.
-const paintedOutfits = new Set(['capuche','slime','golem','momie','sable','arcaniste','matou','sorciere','sac','papy','ondine']);
+const paintedOutfits = new Set(['momie','sable']);
 const neutralCloth = new Set(['karateka','commando','pilote','parrain','marie','mariee']);
 const specialCloth = new Set(['paladin','ange','brasimir','clown','mime']);
 const charVarImg = new Map();
@@ -3083,6 +3083,29 @@ function materialMask(key, face, x, y, hue, sat, top, r, g, b) {
   const ice = hueWeight(hue, 211, 52, 12);
   const back = face === 'up', side = face === 'right';
   switch (key) {
+    // Les gouttes séparées du corps font partie de Gloop. Garder le sourire rose.
+    case 'slime': return hueWeight(hue,113,66,10);
+    case 'golem': return hueWeight(hue,199,39,10)*dyeUnit((sat-13)/18);
+    case 'arcaniste': return hueWeight(hue,267,58,12);
+    case 'sorciere':
+      // Garder l'éclat rose des sorts, dissocier le velours et la peau.
+      if (!back) {
+        const eyeY = face==='big' ? .459 : .407;
+        const dx = side ? x-.66 : Math.abs(x-(face==='big' ? .49 : .50))-.078;
+        if ((dx/.05)**2+((y-eyeY)/.053)**2<1) return 0;
+      }
+      if(y<.32 && hue>298 && hue<356) return 1;
+      if(y>.337 && hue>=295 && hue<331) return 1;
+      return hueWeight(hue,267,49,9);
+    case 'matou':
+      if (!back && y>.29 && y<.51 && (side ? x>.52 : x>.17 && x<.82)) return 0;
+      if (y>.91 || !back && y>.60 && y<.76 && !side && (x<.22 || x>.78)) return 0;
+      return hueWeight(hue,245,40,10)*dyeUnit((sat-14)/19);
+    case 'sac': return y>.31 && y<.79 ? hueWeight(hue,210,45,10) : 0;
+    case 'papy': return y>.39 ? hueWeight(hue,210,38,8)*dyeUnit((sat-10)/15) : 0;
+    case 'ondine':
+      if (!back && y>.325 && y<.445 && (side ? x>.69 : x>.35 && x<.65)) return 0;
+      return hueWeight(hue,207,55,12);
     case 'robot':
     case 'koala':
       // Le casque, les yeux et le pelage gardent leur teinte. Gants, poignets,
@@ -3094,6 +3117,7 @@ function materialMask(key, face, x, y, hue, sat, top, r, g, b) {
       return Math.max(hot, ice * dyeUnit((sat - 26) / 27));
     case 'chevalier':
       // Plumet, écharpe et cape, plus les pans bleus, sans teindre le heaume.
+      if (y < .106 && hue<42 && sat>25 || y < .21 && hue<21 && sat>44) return 1;
       if (!side && y > (back ? .33 : .255) && y < .49 && x>.25 && x<.75 && sat<68) return 0;
       return Math.max(red, y > .55 ? ice * dyeUnit((sat - 29) / 28) : 0);
     case 'gamin':
@@ -3120,14 +3144,15 @@ function materialMask(key, face, x, y, hue, sat, top, r, g, b) {
       return hueWeight(hue,345,23,6) * dyeUnit((sat - 28) / 32);
     case 'aigle': return y < .60 ? ice : 0;
     case 'ninja':
+      if(y>.196 && y<.293 && hue<24 && sat>48)return 1;
       if (!back && y > .32 && y < .47 && (side ? x > .48 : x > .24 && x < .78)) return 0;
       return red;
     case 'robotte': return hueWeight(hue,328,42) * dyeUnit((sat-11)/16);
-    case 'bombot': return y > .34 ? Math.max(hot,ice) : 0;
-    case 'faucheur': return hueWeight(hue,218,69);
+    case 'bombot': return y > .34 ? Math.max(hot,ice*dyeUnit((sat-19)/21)) : 0;
+    case 'faucheur': return hueWeight(hue,224,71)*dyeUnit((sat-9)/17);
     case 'astral': return hueWeight(hue,226,96);
-    case 'azteque': return Math.max(hueWeight(hue,179,40), hot);
-    case 'marechal': return hot;
+    case 'azteque': return Math.max(hueWeight(hue,179,42), hot);
+    case 'marechal': return !back && y>.30 && y<.47 ? 0 : hot;
     case 'magma': return hueWeight(hue,17,55);
     case 'cocorico':
     case 'phenix': return hueWeight(hue,2,35,11);
@@ -3140,16 +3165,24 @@ function materialMask(key, face, x, y, hue, sat, top, r, g, b) {
     case 'rockeuse':
       if (y > .71 || (y > .28 && y < .54 && !back && x > .26 && (x < .74 || side))) return hot;
       return hueWeight(hue,359,25,8) * dyeUnit((sat-14)/18);
-    case 'hacker': return hueWeight(hue,228,92);
+    case 'hacker': return hueWeight(hue,234,94,10);
     case 'cowboy':
-      if (y < .298 || back && y < .343) return hueWeight(hue,17,32) * dyeUnit((sat-22)/26);
-      if (!back && y < .47 || y > .65) return 0;
-      return crimson;
+      if (y < (back ? .353 : side ? .289 : .274)) {
+        if (side && ((x-.802)/.048)**2+((y-.154)/.061)**2<1) return 0;
+        if (!side && !back && ((x-.5)/.102)**2+((y-.141)/.077)**2<1) return 0;
+        return hueWeight(hue,13,31,7)*dyeUnit((sat-11)/20);
+      }
+      if (!back && y < (side ? .402 : .446) || y > .64) return 0;
+      return hueWeight(hue,350,21,5)*dyeUnit((sat-24)/25);
     case 'mineur':
-      if (y < .30) return hueWeight(hue,41,30);
+      if (y < (side ? .274 : .30)) return hueWeight(hue,35,38,9);
+      if (!back && y<.43) return 0;
       return hot;
-    case 'bricolo': return hueWeight(hue,206,56) * dyeUnit((sat-15)/20);
-    case 'prospecteur': return y > .46 ? ice : 0;
+    case 'bricolo': return hueWeight(hue,211,56) * dyeUnit((sat-13)/18);
+    case 'prospecteur':
+      // La pioche dépasse derrière l'épaule, son acier reste bleu-gris.
+      if(y<.442 || y>.90) return 0;
+      return Math.max(ice*dyeUnit((sat-17)/29),y<.68 ? crimson : 0);
     case 'legionnaire':
       if (y > .26 && y < .47 && !back && (side ? x>.49 : x>.25 && x<.75)) return 0;
       return hot;
@@ -3158,10 +3191,10 @@ function materialMask(key, face, x, y, hue, sat, top, r, g, b) {
     case 'dryade':
     case 'sylve':
     case 'lutin':
-    case 'fee': return hueWeight(hue,111,64,14);
+    case 'fee': return hueWeight(hue,111,61,9);
     case 'barde':
-      if (y > .33 && y < .49 || y > .83) return 0;
-      return Math.max(crimson, y < .30 ? ice : 0);
+      if (y > .83 || !back && y>.335 && y<.493 && (side ? x>.49 : x>.245 && x<.755)) return 0;
+      return Math.max(hueWeight(hue,345,22,6)*dyeUnit((sat-12)/20), y < .30 ? ice : 0);
     case 'peintre':
       if (y > .618 || side && y > .37 && x > .47 || y > .33 && y < .51) return 0;
       return hueWeight(hue,342,29,9);
@@ -3213,9 +3246,26 @@ function dyeMask(source, key, d, w, h) {
   // Un bord, une couture sombre ou une couleur protégée ne doivent pas déborder.
   const mask = weight.slice();
   for (let p=w+1; p<weight.length-w-1; p++) {
-    if (!weight[p] || weight[p]===255) continue;
+    if (weight[p]===255 || !d[p*4+3] || p%w===0 || p%w===w-1) continue;
     const inner = Math.min(weight[p-1],weight[p+1],weight[p-w],weight[p+w]);
+    if (!weight[p]) {
+      // Ne fermer que les trous isolés de même pigment. Préserver les
+      // gravures claires, le contour et les ornements de couleur différente.
+      if (inner<210) continue;
+      const j=p*4, r=d[j],g=d[j+1],b=d[j+2];
+      if (Math.max(r,g,b)<32 || Math.max(r,g,b)-Math.min(r,g,b)<10) continue;
+      let similar=0;
+      for(const q of [p-1,p+1,p-w,p+w]){
+        const a=4*q;
+        if(Math.abs(r-d[a])+Math.abs(g-d[a+1])+Math.abs(b-d[a+2])<82)similar++;
+      }
+      if(similar<2)continue;
+    }
     if (inner > weight[p]) mask[p] = inner;
+    else if(weight[p]>75 && weight[p]<252){
+      const strong=(weight[p-1]>200)+(weight[p+1]>200)+(weight[p-w]>200)+(weight[p+w]>200);
+      if(strong>=2)mask[p]=Math.min(255,Math.round(weight[p]*1.38));
+    }
   }
   dyeMasks.set(source,mask);
   return mask;
@@ -3227,7 +3277,7 @@ function applyFabric(data, mask, key, v) {
   const tone = rgb.map(n => (n-lo)/(hi-lo || 1));
   const black = name === 'Noir', white = name === 'Blanc', gray = name === 'Gris';
   const soft = name === 'Rose' || name === 'Blond';
-  const gain = soft ? .74 : .80 + .16*(hi-lo);
+  const gain = soft ? .77 : .875 + .115*(hi-lo);
   const green = tone[1] > .8 && tone[0] < .45;
   // Un peu plus de bleu dans les ombres et de chaleur sur les arêtes.
   const highlight = [ .050, .028, -.040 ], shadow = [ -.014, .012, .069 ];
@@ -3245,7 +3295,9 @@ function applyFabric(data, mask, key, v) {
     } else {
       span = (max-min) * gain;
       dark = mid-span*.5 - (green ? span*.062 : 0);
-      if (soft) dark += (255-max)*.12;
+      if (soft) dark += (255-max)*.12*dyeUnit((mid-15)/65);
+      // Éclaircir les demi-teintes sans éclaircir le trait de contour.
+      dark += Math.min(1,mid/96) * (255-max) * (name==='Orange' || name==='Jaune' ? .105 : .038);
     }
     for (let k=0; k<3; k++) {
       const t = black || white || gray ? k*.5 : tone[k] + shadow[k]*(1-mid/255) + highlight[k]*mid/255;
@@ -3268,6 +3320,9 @@ function applyPaint(pixels, art, key, cv, c) {
   for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
     const i=4*(y*w+x);
     if (!pixels[i+3] || !paint[i+3] || x>=left && x<left+bw && y>=top && y<top+bh) continue;
+    // Le sable et le lin des tenues peintes entourent des yeux très sombres.
+    // Ne pas donner aux pupilles et aux contours noirs le ton du tissu.
+    if ((key==='momie'||key==='sable') && Math.max(pixels[i],pixels[i+1],pixels[i+2])<32) continue;
     pixels[i] = paint[i]; pixels[i+1] = paint[i+1]; pixels[i+2] = paint[i+2];
   }
 }
@@ -3298,6 +3353,7 @@ function tintSprite(source, key, v, art) {
     pixels.data.set(teindre(pixels.data,mask,CHAR_VARS[key][v][1]));
   }
   else if (art) applyPaint(pixels.data,art,key,cv,c);
+  else if (key==='capuche') paintHood(key,v,pixels.data,w,h);
   else if (neutralCloth.has(key)) paintNeutral(key,v,pixels.data,w,h);
   else {
     const mask = dyeMask(source,key,pixels.data,w,h);
@@ -3323,7 +3379,10 @@ function whitePanels(key,v,d,w) {
         if (!d[j+3]) continue;
         const r=d[j], g=d[j+1], b=d[j+2], light=(r+2*g+b)/4;
         const weight = dyeUnit((light-66)/65)*dyeUnit((65-Math.max(r,g,b)+Math.min(r,g,b))/27);
-        if (weight) for (let k=0;k<3;k++) d[j+k] += weight*(light*rgb[k]/231 - d[j+k]);
+        if (weight) for (let k=0;k<3;k++) {
+          const shine=dyeUnit((light-197)/58);
+          d[j+k] += weight*(light*rgb[k]/231*(1-shine*.52)+light*shine*.52 - d[j+k]);
+        }
       }
     }
   }
@@ -3331,12 +3390,36 @@ function whitePanels(key,v,d,w) {
 
 // Tissus neutres : convertir ombres, demi-teintes et reflets séparément.
 // Le visage, les accessoires et les contours conservent leur couleur.
+// La capuche et les manches partagent des gris roses. Le dos porte un sac
+// brun, le torse un tee-shirt blanc. Ils restent distincts du sweat.
+function paintHood(key,v,d,w,h) {
+  const mask=new Uint8ClampedArray(d.length);
+  for(const [face,frames] of Object.entries(CHAR_RECTS[key])){
+    if(face==='bomb')continue;
+    for(const [ox,oy,fw,fh] of frames){
+      for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+        const i=4*((oy+y)*w+ox+x),u=x/fw,t=y/fh;
+        if(!d[i+3]||t>.715)continue;
+        const r=d[i],g=d[i+1],b=d[i+2];
+        const hood = face==='up' && t<.401 || t<.115 || (face==='big'||face==='down')&&t<.396&&(u<.158||u>.852);
+        if(r<44|| !hood && (r>236||r-b>23||g-b>8||b-g>31||g>r+7))continue;
+        if(hood && face!=='up' && (r-b>31 || g-b>11 || r<120&&r-b>12))continue;
+        if(face==='up'&&t>.433&&u>.23&&u<.77)continue;
+        if(face==='right'&&t>.40&&u<.29)continue;
+        if((face==='big'||face==='down')&&t>.39&&u>.424&&u<.592)continue;
+        if(face!=='up'&&t>.165&&t<.39&&(face==='right'?u>.56:u>.24&&u<.76))continue;
+        mask[i+3]=Math.round(255*dyeUnit((r-44)/36)*(hood?1:dyeUnit((25-r+b)/9)));
+      }
+    }
+  }
+  d.set(teindre(d,mask,CHAR_VARS[key][v][1]));
+}
 function paintNeutral(key, v, data, w, h) {
   const dye = CHAR_VARS[key][v][1].slice(1).match(/../g).map(s => parseInt(s, 16));
   const bride = key === 'mariee', light = bride || key === 'karateka';
   const pilot = key === 'pilote', commando = key === 'commando';
   const pale = !light && Math.min(...dye) > 134;
-  const anchor = light ? 236 : commando ? 80 : pilot ? 55 : 53;
+  const anchor = light ? 236 : commando ? 89 : pilot ? 60 : 58;
   const lo = light ? 0 : 12;
   const smooth = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
   // Certains pas réutilisent la même pose.
@@ -3365,7 +3448,7 @@ function paintNeutral(key, v, data, w, h) {
           const warm = bride ? smooth(6, 18, r - b) : smooth(31, 43, r - b);
           mask = smooth(38, 88, l) * (1 - smooth(69, 84, sat)) * (1 - warm);
         } else if (pilot) {
-          if ((t > .315 && t < .48) || t > .89) continue;
+          if ((t > .31 && t < .48) || t > .89) continue;
           mask = smooth(1, 12, b - r) * smooth(0, 12, b - g) * (1 - smooth(100, 153, l));
         } else {
           if (key === 'parrain' && t > .28 && t < .49) continue;
@@ -3376,6 +3459,7 @@ function paintNeutral(key, v, data, w, h) {
           if (!commando && t < .28 && (r - b < 4 || l > 78)) mask = 1;
         }
         if (!mask) continue;
+        mask=mask*mask*(3-2*mask);
         const ramp = Math.min(1, (l - lo) / (anchor - lo));
         const shadow = pale ? ramp * (1.85 - .85 * ramp) : ramp;
         const shine = Math.max(0, (l - anchor) / (255 - anchor)) * (light ? .23 : 1);

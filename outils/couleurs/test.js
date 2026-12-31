@@ -109,3 +109,18 @@ for(const [,hex] of testAuto.slice(1)){
 assert.equal(variants.size,6);
 assert.ok(!costumeAuto(new Uint8Array(80).fill(190),5,4).some(Boolean));
 console.log('Nouveau personnage, six variantes, bombe et zones protégées vérifiés.');
+
+// Régressions observées sur les petites et les grandes poses du catalogue.
+const greenBubble = materialMask('slime','big',.08,.8,97,154,230,130,230,76);
+assert.equal(greenBubble,1,'goutte détachée de Gloop');
+assert.equal(materialMask('slime','down',.50,.61,343,144,225,225,81,122),0,'bouche de Gloop');
+assert.equal(blue('matou','big',.52,.38),0,'yeux de Matoun');
+assert.ok(blue('matou','up',.51,.17)>.9,'chapeau de Matoun');
+assert.equal(blue('ondine','big',.42,.38),0,'iris de Maréva');
+assert.ok(blue('ondine','up',.42,.38)>.9,'cheveux de dos');
+assert.equal(materialMask('cowboy','big',.5,.14,21,118,159,159,82,41),0,'étoile du chapeau');
+assert.equal(red('mineur','down',.5,.36),0,'reflet des lunettes');
+assert.ok(red('prospecteur','right',.52,.58)>.9,'manche visible de profil');
+assert.equal(materialMask('sorciere','big',.412,.46,277,116,191,146,75,191),0,'iris');
+assert.ok(materialMask('sorciere','right',.89,.43,297,116,191,185,75,191)>.9,'orbe de profil');
+console.log('Détails de costumes et accessoires vérifiés.');
