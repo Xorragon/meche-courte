@@ -461,6 +461,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .txt{font:700 18px/1.2 var(--font-body);color:var(--parchment);background:rgba(0,0,0,.28);border:2px solid rgba(243,229,192,.3);border-radius:10px;padding:8px 12px;width:min(240px,100%);user-select:text;-webkit-user-select:text}
 .txt:focus{outline:3px solid var(--gold);outline-offset:2px;border-color:var(--parchment)}
 #opt-name2[hidden]{display:none}
+#opt-name2{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:end}
+#opt-name2>div{min-width:0}
+#opt-name2 .txt{width:100%;height:42px;font-size:16px;padding:6px 8px}
+#opt-name2 select{color-scheme:dark;cursor:pointer}
+#opt-name2 option{background:#162a2b;color:#fff8e5}
+#opt-name2 select:disabled{opacity:.55;cursor:default}
+#var2-in{border-color:var(--sw,rgba(243,229,192,.3))}
+@media(max-width:540px){#opt-name2{grid-template-columns:1fr 1fr}#opt-name2>div:first-child{grid-column:1/-1}}
 .elo-badge{--r0:#6b3b17;--r1:#b8733a;--r2:#f0b07a;--rg:200,120,60;position:relative;display:inline-flex;align-items:center;gap:6px;font:800 13px/1 var(--font-body);letter-spacing:.04em;color:var(--parchment);
   background:linear-gradient(180deg,rgba(28,22,14,.92),rgba(12,10,8,.92)) padding-box,linear-gradient(135deg,var(--r2),var(--r1) 45%,var(--r0)) border-box;
   border:3px solid transparent;border-radius:14px;padding:3px 12px 3px 4px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 14px rgba(var(--rg),.35);background-size:100% 100%,200% 200%}
@@ -717,21 +725,26 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #collection{background:rgba(6,10,7,.9);backdrop-filter:blur(6px)}
 #shop{background:rgba(6,9,12,.92);backdrop-filter:blur(6px);z-index:11}
 #unlock{z-index:12}
-.varpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin:-10px 0 14px}
+/* Couleurs des tenues. Le nom et la coche identifient la sélection sans dépendre de la teinte. */
+.varpick{--dot:clamp(32px,4.6vh,44px);display:flex;align-items:center;justify-content:center;width:100%;gap:clamp(0px,.3vw,5px);padding:5px 6px;margin:-6px 0 14px;border-radius:16px;background:rgba(5,18,22,.49);border:1px solid #f6edd026;color:var(--parchment)}
 .varpick[hidden]{display:none}
-.varpick .vp-l{font:800 11px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
-.varpick button{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;border:2px solid rgba(243,229,192,.14);background:rgba(10,16,10,.45);color:var(--parchment);font:700 12px/1 var(--font-body);cursor:pointer}
-.varpick button i{width:16px;height:16px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.18)}
-.varpick button[aria-checked="true"]{border-color:var(--gold);background:rgba(255,214,110,.14)}
-.varpick button:hover,.varpick button:focus-visible{border-color:rgba(255,214,110,.7)}
-.varpick.flash button[aria-checked="true"]{animation:vpflash .5s 2}
-@keyframes vpflash{50%{box-shadow:0 0 0 4px rgba(255,214,110,.45)}}
+.varpick .vp-l{flex:0 0 94px;font:800 11px/1.3 var(--font-body);text-transform:uppercase;letter-spacing:.08em;color:#c5d6d5;text-align:left}
+.varpick .vp-l b{display:block;font:900 15px/1.1 var(--font-body);color:#ffe49c;letter-spacing:0;text-transform:none}
+.varpick button{display:grid;place-items:center;position:relative;flex:0 1 var(--dot);min-width:0;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;outline-offset:1px}
+.varpick button i{display:grid;place-items:center;width:77%;height:77%;border-radius:50%;background:linear-gradient(#fff3,transparent 50%,#0002),var(--sw);box-shadow:inset 0 0 0 2px #fff4,0 2px 0 #0008}
+.varpick button[aria-checked=true] i{box-shadow:0 0 0 2px #102a30,0 0 0 4px #ffde81}
+.varpick button[aria-checked=true] i::after{content:"";height:41%;width:23%;border:solid white;border-width:0 3px 3px 0;filter:drop-shadow(0 1px 1px #14131c);transform:translateY(-9%) rotate(45deg)}
+.varpick button:hover i{transform:scale(1.08)}
+.varpick button:focus-visible{outline:2px dashed white}
+.coll-var{margin:2px 0 4px}
+.coll-prev .varpick{flex-wrap:wrap;gap:1px;--dot:25px;padding:5px 2px}
+.coll-prev .vp-l{flex-basis:100%;text-align:center;margin-bottom:2px}
+.coll-prev .vp-l b{display:inline-block;margin-left:8px}
+@media(max-width:540px){.varpick{--dot:36px;padding:4px;gap:1px}.varpick .vp-l{flex-basis:65px}.varpick .vp-l b{font-size:12px}.varpick .vp-l span{font-size:9px}}
 .camp-wave{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:#ff9d8f}
 .camp-wave button{min-width:34px;padding:4px 8px;border-radius:8px;border:1px solid #ff9d8f66;background:#0000;color:#ffe;font:inherit;cursor:pointer}
 .camp-wave button[aria-checked="true"]{background:#ff9d8f;color:#201010;font-weight:700}
-.coll-var{justify-content:center;margin:2px 0 4px}
-.coll-var button{padding:4px}.coll-var button span{display:none}
-@media (max-width:520px){.varpick button{padding:4px}.varpick button span{display:none}}
+
 .coin{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 34% 30%,#fff6c4 0 18%,#f7cd4e 40%,#c98b1c 100%);box-shadow:inset 0 0 0 1.5px #8d5d0e,0 1px 0 rgba(0,0,0,.35)}
 .home-hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px}
 .home-hrow .home-h{margin:0}
@@ -849,6 +862,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .coll-frame b{font-weight:800}
 @media (max-width:760px){.coll-main{grid-template-columns:1fr}.coll-prev{position:static;order:-1;flex-direction:row;flex-wrap:wrap;justify-content:center}.coll-prev canvas{width:96px;height:96px}.coll-grid{grid-template-columns:repeat(5,1fr);max-height:none}}
 @media (max-width:520px){#rkv-cards{gap:12px}#rkv-cards .rkv-p{width:calc(50% - 6px)}.charpick{grid-template-columns:repeat(5,1fr);gap:5px}.charpick canvas{width:46px;height:48px}.charpick button{font-size:11px}}
+.net-players .ch[data-swatch]::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.35em;border-radius:50%;vertical-align:middle;border:1px solid #fff9;background:var(--sw)}
 .net-players .ch{font-weight:800;font-size:12px;color:var(--parchment);opacity:.8}
 .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(580px,100%)}
 .home-play .mbtns{width:100%;grid-template-columns:repeat(6,1fr)}
@@ -1471,21 +1485,23 @@ body.h2coll .h2-modes,body.h2coll .h2-side,body.h2coll #home2 .h2-ar{display:non
 body.h2coll .h2-go{grid-template-columns:calc(196 * var(--u)) calc(436 * var(--u)) 1fr}
 body.h2coll #h2-coll{display:block}
 #h2-coll #collection{position:static;height:100%;padding:0;overflow:visible;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:auto}
-#h2-coll .collbox{position:static;width:100%;max-width:none;height:100%;margin:0;padding:0;display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:calc(12 * var(--u));background:none;border:0;box-shadow:none;animation:none;transform:none}
+#h2-coll .collbox{position:static;width:100%;max-width:none;height:100%;margin:0;padding:0;display:grid;grid-template:auto auto minmax(0,1fr)/auto minmax(0,1fr);gap:calc(12 * var(--u));background:none;border:0;box-shadow:none;animation:none;transform:none}
 #h2-coll .kicker,#h2-coll h2,#h2-coll #coll-shop,#h2-coll #coll-cv,#h2-coll #coll-name,#h2-coll .coll-info,#h2-coll .coll-frame,#h2-coll .coll-xp,#h2-coll .cta kbd{display:none}
 #h2-coll .row{grid-area:1/1;position:static;margin:0;padding:0;background:none}
 #h2-coll .cta{height:42px;padding:0 18px;border-radius:99px;background:rgba(8,15,11,.66);color:var(--parchment);font:800 16px/1 var(--font-body);box-shadow:none}
 #h2-coll .coll-tabs{grid-area:1/2;margin:0;justify-content:flex-end;align-items:center;flex-wrap:nowrap}#h2-coll .coll-tabs button{height:42px;padding:0 15px;font-size:15px;white-space:nowrap}
-#h2-coll .coll-main{grid-area:2/1/3/3;display:block;min-height:0;height:100%;container-type:inline-size;--n:5;--g:calc(9 * var(--u));background:rgba(7,12,8,.74);border:1px solid rgba(243,229,192,.14);border-radius:calc(22 * var(--u));overflow:hidden}
+#h2-coll .coll-main{grid-area:3/1/4/3;display:block;min-height:0;height:100%;container-type:inline-size;--n:5;--g:calc(9 * var(--u));background:rgba(7,12,8,.74);border:1px solid rgba(243,229,192,.14);border-radius:calc(22 * var(--u));overflow:hidden}
 #h2-coll .coll-grid{position:relative;height:100%;max-height:none;align-content:start;grid-auto-rows:max-content;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--g);padding:calc(11 * var(--u));scrollbar-width:thin;scrollbar-color:#4b6b58 transparent}
 #h2-coll .coll-grid button{--c:calc((100cqw - 22 * var(--u) - (var(--n) - 1) * var(--g)) / var(--n) / 64);position:relative;overflow:hidden;isolation:isolate;aspect-ratio:64/97;justify-content:flex-end;padding:0 calc(2 * var(--c)) calc(5 * var(--c));border-width:calc(1.6 * var(--c));border-radius:calc(14 * var(--c));font-size:calc(12.5 * var(--c));background-color:rgba(13,20,14,.9)}
 #h2-coll .coll-grid button[data-tier]{border-width:calc(2 * var(--c))}#h2-coll .coll-grid button[data-tier="8"],#h2-coll .coll-grid button[data-tier="9"],#h2-coll .coll-grid button[data-tier="10"],#h2-coll .coll-grid button[data-tier="11"]{border-width:calc(3 * var(--c));padding:0 calc(1 * var(--c)) calc(4 * var(--c))}
 #h2-coll .coll-grid canvas{position:absolute;inset:0;width:100%;height:100%}#h2-coll .coll-grid button>span{position:relative;z-index:1}
 #h2-coll .coll-prev{display:contents}
+#h2-coll .coll-var{grid-area:2/1/3/-1;flex-wrap:nowrap;gap:clamp(1px,.35vw,7px);margin:0;--dot:clamp(29px,calc(43 * var(--u)),48px)}
+#h2-coll .coll-var .vp-l{flex-basis:clamp(66px,calc(105 * var(--u)),110px);margin:0;text-align:left}
+#h2-coll .coll-var .vp-l b{display:block;margin:0}
+body.clair.h2aur #h2-coll .coll-var{display:none}
+@media(max-height:520px){#h2-coll .coll-var{padding:2px 4px;--dot:29px}#h2-coll .coll-var .vp-l span{display:none}#h2-coll .coll-var .vp-l b{font-size:12px}}
 #h2-coll .coll-aura{display:none!important}
-#h2-coll .coll-var{position:absolute;z-index:2;top:calc(120 * var(--u));left:calc(30 * var(--u));width:auto;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(9 * var(--u));background:none;border:0}#h2-coll .coll-var[hidden]{display:none}
-#h2-coll .coll-var button{width:calc(40 * var(--u));height:calc(40 * var(--u));padding:0;display:grid;place-items:center;border:0;background:none;font-size:0;border-radius:50%}
-#h2-coll .coll-var button i{width:calc(32 * var(--u));height:calc(32 * var(--u));border-radius:30%;border:3px solid rgba(0,0,0,.35);box-shadow:none;background:var(--sw)}#h2-coll .coll-var [aria-checked=true] i{box-shadow:0 0 0 3px #fff6dc}
 /* les auras, dessinées sur le perso, à gauche et à droite de lui quand la collection est ouverte */
 .h2-au{display:none;position:absolute;inset:0;z-index:2;pointer-events:none;--aw:calc(92 * var(--u));--ah:calc(142 * var(--u))}body.h2coll .h2-au{display:block}
 #home2 .aurapick{height:100%;width:100%;margin:0;gap:calc(9 * var(--u));grid-template:repeat(3,minmax(0,var(--ah)))/var(--aw) var(--aw) minmax(0,1fr) var(--aw) var(--aw);align-content:center}
@@ -1521,7 +1537,6 @@ body.h2coll .h2{grid-template:auto 34% minmax(0,1fr) auto/minmax(0,1fr);grid-tem
 body.h2coll .h2-nav{display:none}body.h2coll .h2-name{bottom:auto;top:0;left:0;right:0;position:static;display:flex;align-items:baseline;gap:10px;justify-content:center;margin-bottom:8px}body.h2coll .h2-name p{margin:0}body.h2coll .h2-name h3{font-size:22px}
 body.h2coll #home2 .h2-play .mbtn{height:64px;font-size:34px}
 #h2-coll .coll-main{--n:4;border-radius:18px}#h2-coll .coll-tabs button,#h2-coll .cta{height:38px;padding:0 12px;font-size:14px}
-#h2-coll .coll-var{top:calc(72px + env(safe-area-inset-top));gap:3px;max-height:34vh;flex-wrap:wrap}#h2-coll .coll-var button{width:36px;height:36px}#h2-coll .coll-var button i{width:28px;height:28px}
 .h2-au{--aw:calc(54 * var(--u));--ah:calc(92 * var(--u))}#home2 .aurapick{gap:5px}#home2 .aurapick button{border-radius:11px;padding:0 0 4px}
 .h2-pop{position:fixed;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));width:auto}
 }
@@ -1539,7 +1554,6 @@ body.h2coll #home2 .h2-play .mbtn{height:64px;font-size:34px}
 .h2c.camp{font-size:calc(29 * var(--u))}.h2c.br{font-size:calc(22 * var(--u))}#home2 .h2c.camp .mbtn b,#home2 .h2c.br .mbtn b{left:14px;top:12px}#h2-camp{left:15px;top:calc(16px + 30 * var(--u));font-size:14px}
 #home2 .h2c.sm .mbtn{gap:2px;padding:0 13px}#home2 .h2c.sm .mbtn span{font-size:10.5px}
 body.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}#h2-coll .coll-tabs button,#h2-coll .cta{height:34px;padding:0 11px;font-size:13px}#h2-coll .coll-main{--n:6;border-radius:16px}
-#h2-coll .coll-var{top:calc(56 * var(--u));gap:1px;max-height:calc(230 * var(--u));flex-wrap:wrap}#h2-coll .coll-var button{width:34px;height:34px}#h2-coll .coll-var button i{width:26px;height:26px}
 .h2-au{--aw:calc(54 * var(--u));--ah:calc(82 * var(--u))}#home2 .aurapick{gap:4px}#home2 .aurapick button{border-radius:10px;padding:0 0 3px}
 }
 @media (max-width:560px){.home-snd{position:relative}.home-snd #home-swap{position:absolute;z-index:2;right:0;top:calc(100% + 8px);background:#2b2513}}
@@ -1611,10 +1625,10 @@ body.clair.h2coll #h2-coll{position:relative;display:flex;flex-direction:column;
 body.clair .h2-tabs{display:flex;gap:calc(9 * var(--u));margin-left:calc(112 * var(--u))}
 body.clair .h2-tabs button{flex:1;height:calc(46 * var(--u));display:flex;align-items:center;justify-content:center;gap:.5em;border:2px solid rgba(211,255,246,.13);border-radius:calc(13 * var(--u));background:rgba(5,24,41,.56);color:#d5eaec;font:900 calc(22 * var(--u))/1 var(--font-body);cursor:pointer}
 body.clair .h2-tabs button[aria-selected=true]{border-color:#c8ffe5;color:#032f36;background:linear-gradient(#91f5d1,#44d7c1);box-shadow:0 3px 0 #248a83}body.clair .h2-tabs button[aria-selected=true]::before{background:#032f36}
-body.clair #h2-coll #collection{flex:1;height:auto;min-height:0}body.clair #h2-coll .collbox{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:calc(10 * var(--u))}
+body.clair #h2-coll #collection{flex:1;height:auto;min-height:0}body.clair #h2-coll .collbox{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);gap:calc(10 * var(--u))}
 body.clair #h2-coll .row{position:absolute;left:calc(15 * var(--u));top:calc(15 * var(--u))}body.clair #h2-coll .cta{height:calc(46 * var(--u));padding:0 calc(14 * var(--u));background:none;box-shadow:none;text-shadow:none;color:#d5eaec;font-size:calc(17 * var(--u))}
 body.clair #h2-coll .coll-tabs{grid-area:1/1;justify-content:flex-start;gap:calc(8 * var(--u))}body.clair #h2-coll .coll-tabs button{height:calc(34 * var(--u));padding:0 calc(16 * var(--u));font-size:calc(15 * var(--u));border-color:transparent;background:rgba(36,80,97,.57);color:#d5eaec}body.clair #h2-coll .coll-tabs button[aria-selected=true]{background:var(--gold);color:#182b32}
-body.clair #h2-coll .coll-main{grid-area:2/1;background:none;border:0;border-radius:calc(13 * var(--u))}body.clair #h2-coll .coll-grid{padding:calc(6 * var(--u));scrollbar-color:#70d3c1 transparent}
+body.clair #h2-coll .coll-main{grid-area:3/1;background:none;border:0;border-radius:calc(13 * var(--u))}body.clair #h2-coll .coll-grid{padding:calc(6 * var(--u));scrollbar-color:#70d3c1 transparent}
 body.clair #h2-coll .coll-grid button{--c:calc((100cqw - 12 * var(--u) - (var(--n) - 1) * var(--g)) / var(--n) / 64)}
 body.clair #h2-coll .coll-grid button{font-size:calc(11.4 * var(--c));letter-spacing:-.035em}
 body.clair #h2-coll .coll-grid button:not([data-tier]){background:radial-gradient(ellipse at 50% 35%,#29566a,#113345 74%);border-color:rgba(182,235,226,.18);box-shadow:inset 0 3px 0 rgba(160,230,251,.07),0 calc(1.4 * var(--c)) 0 #061725}
@@ -2132,8 +2146,10 @@ body.clair #home2 .h2-side button.scroll-btn{flex:none;font-size:0;gap:5px;paddi
         </div>
       </div>
       <div class="opt" id="opt-name2">
-        <label class="opt-label" for="name2-in">Pseudo du joueur 2</label>
-        <input id="name2-in" class="txt" maxlength="16" spellcheck="false" autocapitalize="off">
+        <div><label class="opt-label" for="name2-in">Pseudo du joueur 2</label>
+          <input id="name2-in" class="txt" maxlength="16" spellcheck="false" autocapitalize="off"></div>
+        <div><label class="opt-label" for="skin2-in">Perso J2</label><select id="skin2-in" class="txt"></select></div>
+        <div><label class="opt-label" for="var2-in">Couleur J2</label><select id="var2-in" class="txt"></select></div>
       </div>
       <div class="opt" id="opt-bots">
         <span class="opt-label" id="lbl-bots">Ordis dans l'arène</span>
@@ -2839,7 +2855,7 @@ const SHOP_TIERS = [null,
   { name: 'Légendaire', price: 4000, c: '#ffc94a' }];
 const shopPrice = ch => ch && ch.shop ? SHOP_TIERS[ch.shop].price : 0;
 const CHAR_ART = { prospecteur: 'le ' };   // article devant le nom : depuis que les persos ont un nom propre (Karato, Pimpona…), presque plus aucun
-// Couleurs de perso : variante n = planche assets/perso-<clé>-<n>.png, mêmes cadres que l'originale (n = 0)
+// Couleurs de perso : indices conservés pour les sauvegardes et le jeu en ligne (0 = originale)
 const CHAR_VARS = {
   capuche: [['Gris', '#9b9ba3'], ['Rouge', '#b8322f'], ['Bleu', '#2f62b8'], ['Vert', '#2f9a46'], ['Violet', '#7a4ab8'], ['Moutarde', '#c49a22'], ['Rose', '#d47aa8'], ['Noir', '#2a2a30']],
   mage: [['Bleu', '#2f4fb8'], ['Rouge', '#b8322f'], ['Vert', '#2f9a46'], ['Violet', '#7a3ab8'], ['Noir', '#2a2a30'], ['Blanc', '#e6e6ee'], ['Orange', '#d9761e']],
@@ -2861,28 +2877,28 @@ const CHAR_VARS = {
   chatbotte: [['Rouge', '#b11623'], ['Bleu', '#185fc3'], ['Vert', '#1eb12a'], ['Violet', '#7617ba'], ['Noir', '#564b4b'], ['Jaune', '#d4a61b'], ['Rose', '#cc3d78']],
   gobelin: [['Vert', '#b5d84a'], ['Bleu', '#59a3d8'], ['Rouge', '#cd545e'], ['Violet', '#b262cd'], ['Gris', '#b9bdad'], ['Orange', '#e38c4e'], ['Turquoise', '#59d8b8']],
   cramoisi: [['Rouge', '#b22549'], ['Bleu', '#296ac4'], ['Vert', '#2cb238'], ['Violet', '#7d27bb'], ['Noir', '#585051'], ['Orange', '#d6572d'], ['Cyan', '#29c4b7']],
-  karateka: [['Blanc', '#ede8ee'], ['Bleu', '#82a0ca'], ['Noir', '#434547'], ['Rouge', '#ca8288'], ['Jaune', '#e2d099'], ['Vert', '#87be8b'], ['Rose', '#e2afc4']],
-  pilote: [['Bleu marine', '#2b2e54'], ['Bordeaux', '#7e4641'], ['Vert', '#3f764d'], ['Noir', '#303032'], ['Violet', '#673c76'], ['Blanc', '#d3d6da'], ['Bleu ciel', '#617ba0']],
-  commando: [['Noir', '#646167'], ['Kaki', '#727c55'], ['Sable', '#a18e74'], ['Marine', '#4d5f77'], ['Rouge', '#77494d'], ['Blanc', '#cacdd2'], ['Rose', '#916879']],
+  karateka: [['Blanc', '#ede8ee'], ['Bleu', '#517dc5'], ['Noir', '#434547'], ['Rouge', '#d2484f'], ['Jaune', '#edbf51'], ['Vert', '#399e6d'], ['Rose', '#ee92b8']],
+  pilote: [['Bleu marine', '#2b2e54'], ['Bordeaux', '#913447'], ['Vert', '#3f764d'], ['Noir', '#303032'], ['Violet', '#673c76'], ['Blanc', '#d3d6da'], ['Bleu ciel', '#617ba0']],
+  commando: [['Noir', '#646167'], ['Kaki', '#727c55'], ['Sable', '#a18e74'], ['Marine', '#4d5f77'], ['Rouge', '#a43a4a'], ['Blanc', '#cacdd2'], ['Rose', '#916879']],
   mineur: [['Rouge', '#cf2f3d'], ['Bleu', '#347de4'], ['Vert', '#37cf44'], ['Violet', '#9332d9'], ['Noir', '#544d4e'], ['Blanc', '#feeeee'], ['Rose', '#ee5b98']],
   cowboy: [['Rouge', '#b12d38'], ['Bleu', '#3156c3'], ['Vert', '#33b153'], ['Violet', '#802fba'], ['Noir', '#544e4d'], ['Jaune', '#d4c736'], ['Rose', '#cc5285']],
   dryade: [['Vert', '#a9c74e'], ['Orange', '#d17252'], ['Rouge', '#bd5059'], ['Bleu', '#5aacc7'], ['Violet', '#9f66c7'], ['Rose', '#db8bba'], ['Doré', '#dba356']],
   sac: [['Bleu', '#4986b1'], ['Rouge', '#b15149'], ['Vert', '#4aa862'], ['Violet', '#9749b1'], ['Jaune', '#c3b950'], ['Noir', '#47484c'], ['Rose', '#c37294']],
   lutin: [['Vert', '#aac655'], ['Bleu', '#609cc6'], ['Rouge', '#bc5b74'], ['Violet', '#8a66bc'], ['Orange', '#d07759'], ['Turquoise', '#60c69c'], ['Rose', '#da8fc7']],
   golem: [['Bleu', '#41dcea'], ['Rouge', '#ea414f'], ['Vert', '#41ea4f'], ['Violet', '#a341ea'], ['Jaune', '#f6c944'], ['Rose', '#f668ba'], ['Orange', '#f68e44']],
-  mecha: [['Blanc', '#d5d5d2'], ['Rouge', '#e1989e'], ['Bleu', '#98b7e1'], ['Noir', '#4b4d51'], ['Jaune', '#eddaa0'], ['Vert', '#97d59c'], ['Rose', '#edb7ce']],
+  mecha: [['Blanc', '#d5d5d2'], ['Rouge', '#d96068'], ['Bleu', '#98b7e1'], ['Noir', '#4b4d51'], ['Jaune', '#eddaa0'], ['Vert', '#97d59c'], ['Rose', '#edb7ce']],
   rockeuse: [['Auburn', '#8b373e'], ['Blond', '#bc9661'], ['Noir', '#3f3433'], ['Bleu', '#4c72a7'], ['Rose', '#bc6c9a'], ['Violet', '#8556a7'], ['Vert', '#52a059']],
   robotte: [['Rose', '#f076a9'], ['Bleu', '#7694f0'], ['Vert', '#76e491'], ['Violet', '#d176f0'], ['Rouge', '#e47a70'], ['Orange', '#fcb17c'], ['Cyan', '#76e6f0']],
   hacker: [['Cyan', '#233363'], ['Rouge', '#632823'], ['Vert', '#236328'], ['Violet', '#532363'], ['Orange', '#634823'], ['Rose', '#632c3a'], ['Jaune', '#5e6323']],
   arcaniste: [['Violet', '#502fb0'], ['Rouge', '#b02f3a'], ['Bleu', '#2f65b0'], ['Vert', '#33a750'], ['Noir', '#524f58'], ['Orange', '#c26f34'], ['Cyan', '#2fa5b0']],
-  olympien: [['Blanc', '#fcf8eb'], ['Rouge', '#e3737c'], ['Bleu', '#73a2e3'], ['Vert', '#80d687'], ['Violet', '#bd87e3'], ['Noir', '#525458'], ['Doré', '#fcda75']],
+  olympien: [['Blanc', '#fcf8eb'], ['Rouge', '#d04e5b'], ['Bleu', '#73a2e3'], ['Vert', '#80d687'], ['Violet', '#bd87e3'], ['Noir', '#525458'], ['Doré', '#fcda75']],
   legionnaire: [['Rouge', '#b0222e'], ['Bleu', '#2667c2'], ['Vert', '#29b035'], ['Violet', '#7b24b9'], ['Noir', '#585050'], ['Jaune', '#d3c529'], ['Rose', '#ca487e']],
   parrain: [['Noir', '#50424f'], ['Bleu marine', '#2c3a64'], ['Bordeaux', '#642c30'], ['Blanc', '#cec9c2'], ['Marron', '#72523c'], ['Vert', '#34623f'], ['Violet', '#4f3064']],
   sable: [['Or', '#ebcb6d'], ['Argent', '#e1e8f3'], ['Rose', '#f7aecc'], ['Bleu', '#9fcbeb'], ['Vert', '#9ddf97'], ['Violet', '#daa6eb'], ['Rouge', '#df7c73']],
   elfe: [['Rouge', '#ad1622'], ['Bleu', '#1842be'], ['Vert', '#1dad41'], ['Violet', '#8e17b6'], ['Noir', '#534c4c'], ['Jaune', '#d0c01a'], ['Rose', '#c73c76']],
   mandarin: [['Rouge', '#8f0f1a'], ['Bleu', '#11349d'], ['Vert', '#168f34'], ['Violet', '#5e1096'], ['Noir', '#463f3f'], ['Jade', '#1d9664'], ['Rose', '#a42f60']],
   marie: [['Noir', '#413a47'], ['Bleu marine', '#283660'], ['Bordeaux', '#60282d'], ['Blanc', '#e9e4dc'], ['Gris', '#979ba2'], ['Vert', '#305e3c'], ['Violet', '#4b2d60']],
-  mariee: [['Blanc', '#ebe8f4'], ['Rose', '#fcc7dd'], ['Bleu', '#c1dff4'], ['Or', '#fce8ad'], ['Lilas', '#dfc1f4'], ['Rouge', '#e38c93'], ['Noir', '#4a494e']],
+  mariee: [['Blanc', '#ebe8f4'], ['Rose', '#fcc7dd'], ['Bleu', '#c1dff4'], ['Or', '#fce8ad'], ['Lilas', '#dfc1f4'], ['Rouge', '#be384a'], ['Noir', '#4a494e']],
   bricolo: [['Bleu', '#42548c'], ['Rouge', '#8c4842'], ['Vert', '#428553'], ['Violet', '#79428c'], ['Jaune', '#9a9349'], ['Noir', '#2f3233'], ['Rose', '#9a6179']],
   momie: [['Lin', '#f3e7d4'], ['Vert', '#bcf3aa'], ['Bleu', '#aad5f3'], ['Rose', '#ffbed9'], ['Noir', '#6d6864'], ['Doré', '#f3d98b'], ['Violet', '#d9b5f3']],
   fee: [['Vert', '#92d264'], ['Bleu', '#6f98d2'], ['Rose', '#e792c4'], ['Violet', '#9f7ad2'], ['Orange', '#dc8669'], ['Rouge', '#c76971'], ['Doré', '#dcac69']],
@@ -2894,15 +2910,474 @@ const CHAR_VARS = {
   sylve: [['Vert', '#7ca247'], ['Orange', '#aa724a'], ['Rouge', '#9a484e'], ['Bleu', '#508da2'], ['Violet', '#8459a2'], ['Rose', '#b27699'], ['Doré', '#b2884e']],
   prospecteur: [['Bleu', '#3f6fb1'], ['Rouge', '#b13f49'], ['Vert', '#42a84a'], ['Violet', '#823fb1'], ['Jaune', '#c3a346'], ['Noir', '#474a4c'], ['Rose', '#c36b9e']],
 };
-// Choix des couleurs coupé pour l'instant (demande du joueur) : tout le monde garde la couleur d'origine. Remettre true pour le rallumer.
-const VARS_ON = false;
-const hasVars = key => VARS_ON && !!CHAR_VARS[key];
-const charVarImg = {};
-function varImg(key, v) {
-  const id = key + '-' + v; let im = charVarImg[id];
-  if (!im) { im = charVarImg[id] = new Image(); im.onload = () => warmImg(im); im.src = `assets/perso-${id}.png?v=${SPR_V}`; }
-  return im.complete && im.naturalWidth ? im : null;
+// Nom et pastille de la tenue d’origine pour les persos sans série complète de PNG.
+const TINT_ZONES = {
+  astral: ['Azur', '#5fb9fa'], clown: ['Bleu', '#2984ed'],
+  mime: ['Rouge', '#df253f'], ange: ['Or', '#fad257'],
+  faucheur: ['Marine', '#4f568f'], azteque: ['Turquoise', '#4dbcb5'],
+  bombot: ['Bleu', '#318dc5'], marechal: ['Bordeaux', '#af2242'],
+  magma: ['Orange', '#ff902d'], paladin: ['Cuivre', '#ad5532'],
+  koala: ['Bleu', '#46a2e7'], cocorico: ['Rouge', '#eb4336'],
+  phenix: ['Rouge', '#eb4534'], brasimir: ['Violet', '#bd50dd']
+};
+const TINT_COLORS = [['Rouge', '#f34656'], ['Orange', '#ff902d'], ['Vert', '#18ca87'], ['Bleu', '#357ff0'],
+  ['Violet', '#9c61ee'], ['Rose', '#f45daf'], ['Cyan', '#43d8eb']];
+for (const [key, [name, col]] of Object.entries(TINT_ZONES)) {
+  const skip = ({ Azur: 'Bleu', Marine: 'Bleu', Turquoise: 'Cyan', Bordeaux: 'Rouge', Cuivre: 'Orange', Or: 'Orange' })[name] || name;
+  CHAR_VARS[key] = [[name, col], ...TINT_COLORS.filter(([n]) => n !== skip)];
 }
+const hasVars = key => !!CHAR_VARS[key];
+const validVar = (key, v) => Number.isInteger(v) && v > 0 && v < (CHAR_VARS[key]?.length || 0) ? v : 0;
+const playerVar = p => validVar(CHARS[p?.skin]?.key, p?.cs?.[7]);
+// Les variantes déjà peintes restent utiles pour les tissus neutres, les camaïeux
+// complexes et comme secours si le navigateur interdit la lecture d'un canvas local.
+const paintedOutfits = new Set(['capuche','slime','golem','momie','sable','arcaniste','matou','sorciere','rodeur','sac','papy','ondine']);
+const neutralCloth = new Set(['karateka','commando','pilote','parrain','marie','mariee']);
+const specialCloth = new Set(['paladin','ange','brasimir','clown','mime']);
+const charVarImg = new Map();
+function variantReady() { document.dispatchEvent(new Event('variantready')); }
+function paintedSprite(key, v, base) {
+  const id = key + '-' + v;
+  if (!charVarImg.has(id)) {
+    const im = new Image();
+    charVarImg.set(id, null);
+    im.onload = () => { charVarImg.set(id, prepareCharSheet(key, im)); variantReady(); };
+    im.onerror = () => { charVarImg.set(id, false); variantReady(); };
+    im.src = 'assets/perso-' + id + '.png?v=' + SPR_V;
+  }
+  const art = charVarImg.get(id);
+  if (!art || !base || !sheetReady(base) || noRead.has(base)) return art || base;
+  return tintSprite(base,key,v,art);
+}
+function charSprite(ch, v, base) {
+  if (!ch) return base;
+  base = base || (ch.sheet != null ? SHEET_SKINS[ch.sheet].happy : charImg[ch.key]);
+  if (!validVar(ch.key, v)) return base;
+  if (paintedOutfits.has(ch.key)) return paintedSprite(ch.key, v, base);
+  return sheetReady(base) ? tintSprite(base, ch.key, v) : base;
+}
+// Les vignettes et les joueurs actifs partagent les planches. On conserve les
+// plus récentes, dans la limite de 24 millions de pixels (~96 Mo de RGBA).
+const tintCache = new WeakMap(), tintRecent = new Map(), noRead = new WeakSet();
+let tintPixels = 0;
+function rememberTint(cv, cache, v) {
+  cache[v] = cv;
+  tintRecent.set(cv, { cache, v });
+  tintPixels += cv.width*cv.height;
+  while (tintPixels > 24000000 && tintRecent.size > 1) {
+    const [old, ref] = tintRecent.entries().next().value;
+    delete ref.cache[ref.v]; tintRecent.delete(old);
+    tintPixels -= old.width*old.height;
+  }
+  return cv;
+}
+const dyeUnit = t => Math.max(0, Math.min(1,t));
+function hueWeight(hue, center, radius, edge = 10) {
+  const dist = Math.abs((hue - center + 540) % 360 - 180);
+  return dyeUnit((radius - dist) / edge);
+}
+// Chaque famille décrit un matériau. Un rouge de tissu, par exemple, s'arrête
+// avant les cuirs orangés. Les limites en x et y sont relatives à la pose.
+function materialMask(key, face, x, y, hue, sat, top, r, g, b) {
+  const red = hueWeight(hue, 349, 27, 9);
+  const hot = red * dyeUnit((sat - 14) / 20);
+  const crimson = hueWeight(hue,348,22,7) * dyeUnit((sat - 19) / 24);
+  const ice = hueWeight(hue, 211, 52, 12);
+  const back = face === 'up', side = face === 'right';
+  switch (key) {
+    case 'robot':
+    case 'koala':
+      // Le casque, les yeux et le pelage gardent leur teinte. Gants, poignets,
+      // col, bandes des chaussures et empiècements bleus forment une tenue.
+      if (face === 'pose') {
+        if (y < .47 || y < .61 && x > .34 && x < .66) return 0;
+        if (y < .70 && sat < 59) return 0;
+      } else if (y < (key === 'koala' ? .436 : .552)) return 0;
+      return Math.max(hot, ice * dyeUnit((sat - 26) / 27));
+    case 'chevalier':
+      // Plumet, écharpe et cape, plus les pans bleus, sans teindre le heaume.
+      if (!side && y > (back ? .33 : .255) && y < .49 && x>.25 && x<.75 && sat<68) return 0;
+      return Math.max(red, y > .55 ? ice * dyeUnit((sat - 29) / 28) : 0);
+    case 'gamin':
+      // Le bord de la visière passe devant les cheveux. Distinguer le rouge
+      // saturé du tissu des tons bruns de la mèche et du teint.
+      if (y > .22 && y < .414) {
+        if (y >= .32 && (back || x > (side ? .38 : .255))) return 0;
+        if (side && y < .31 && x < .65) return crimson * dyeUnit((sat-48)/36);
+        return hueWeight(hue,347,20,4) * dyeUnit((sat-47)/33);
+      }
+      if (y < .22 && !back && !side && x > .63) return crimson * dyeUnit((sat-60)/43);
+      if (y >= .414 && y < .47 && !back && (side ? x > .64 : x > .38 && x < .63)) return 0;
+      return hot;
+    case 'renard':
+      // Les oreilles et le museau restent roux, y compris en vue latérale.
+      if (y < .38 && (side ? x < .49 : x < .24 || x > .76)) return 0;
+      if (!back && y > .43 && y < .54 && (side ? x > .52 : x > .3 && x < .7)) return 0;
+      return Math.max(hot, hueWeight(hue,78,35));
+    case 'mage':
+      if (!back && y > .32 && y < .66 && (side ? x > .56 && x < .76 : x > .35 && x < .7) && sat < 77) return 0;
+      return hueWeight(hue,222,56);
+    case 'ours':
+      if (y < .40 || back && y < .54 && x > .27 && x < .73) return 0;
+      return hueWeight(hue,345,23,6) * dyeUnit((sat - 28) / 32);
+    case 'aigle': return y < .60 ? ice : 0;
+    case 'ninja':
+      if (!back && y > .32 && y < .47 && (side ? x > .48 : x > .24 && x < .78)) return 0;
+      return red;
+    case 'robotte': return hueWeight(hue,328,42) * dyeUnit((sat-11)/16);
+    case 'bombot': return y > .34 ? Math.max(hot,ice) : 0;
+    case 'faucheur': return hueWeight(hue,218,69);
+    case 'astral': return hueWeight(hue,226,96);
+    case 'azteque': return Math.max(hueWeight(hue,179,40), hot);
+    case 'marechal': return hot;
+    case 'magma': return hueWeight(hue,17,55);
+    case 'cocorico':
+    case 'phenix': return hueWeight(hue,2,35,11);
+    case 'mecha':
+      if (y < .46 || back && y < .56) return 0;
+      return hueWeight(hue,349,20,7) * dyeUnit((sat-15)/22);
+    case 'olympien':
+      if (y < (back ? .435 : .392) || y > .82) return 0;
+      return hueWeight(hue,350,21,7) * dyeUnit((sat-20)/27);
+    case 'rockeuse':
+      if (y > .71 || (y > .28 && y < .54 && !back && x > .26 && (x < .74 || side))) return hot;
+      return hueWeight(hue,359,25,8) * dyeUnit((sat-14)/18);
+    case 'hacker': return hueWeight(hue,228,92);
+    case 'cowboy':
+      if (y < .298 || back && y < .343) return hueWeight(hue,17,32) * dyeUnit((sat-22)/26);
+      if (!back && y < .47 || y > .65) return 0;
+      return crimson;
+    case 'mineur':
+      if (y < .30) return hueWeight(hue,41,30);
+      return hot;
+    case 'bricolo': return hueWeight(hue,206,56) * dyeUnit((sat-15)/20);
+    case 'prospecteur': return y > .46 ? ice : 0;
+    case 'legionnaire':
+      if (y > .26 && y < .47 && !back && (side ? x>.49 : x>.25 && x<.75)) return 0;
+      return hot;
+    case 'gobelin':
+    case 'orc':
+    case 'dryade':
+    case 'sylve':
+    case 'lutin':
+    case 'fee': return hueWeight(hue,111,64,14);
+    case 'barde':
+      if (y > .33 && y < .49 || y > .83) return 0;
+      return Math.max(crimson, y < .30 ? ice : 0);
+    case 'peintre':
+      if (y > .618 || side && y > .37 && x > .47 || y > .33 && y < .51) return 0;
+      return hueWeight(hue,342,29,9);
+    case 'pompiere': return y < .32 ? hueWeight(hue,355,27,8) * dyeUnit((sat-14)/20) : 0;
+    case 'amazone': return y > .43 ? hot : 0;
+    case 'elfe':
+    case 'mandarin':
+    case 'salpetre': return crimson;
+    case 'chatbotte': return y > .76 || y > .30 && y < .45 ? 0 : crimson;
+    case 'petardier':
+    case 'cramoisi': return hot;
+    default: return 0;
+  }
+}
+// Le masque contient seulement les pixels du costume. On le partage entre les
+// coloris d'une même planche. Les carrés des bombes n'en font jamais partie.
+const dyeMasks = new WeakMap();
+function dyeMask(source, key, d, w, h) {
+  if (dyeMasks.has(source)) return dyeMasks.get(source);
+  const weight = new Uint8Array(w*h);
+  const special = specialCloth.has(key);
+  function paintFrame(face, ox, oy, fw, fh) {
+    for (let iy = 0; iy < fh; iy++) for (let ix = 0; ix < fw; ix++) {
+      const p = (oy+iy)*w+ox+ix, j = p*4;
+      if (!d[j+3]) continue;
+      const r = d[j], g = d[j+1], b = d[j+2];
+      const max = Math.max(r,g,b), sat = max - Math.min(r,g,b);
+      if (max < 20 || sat < 5) continue;
+      const hue = (360 + 60 * (max === r ? (g-b)/sat : max === g ? 2+(b-r)/sat : 4+(r-g)/sat)) % 360;
+      const mask = special ? specialMask(key, ox+ix,oy+iy,w,h,hue,sat,max,r,g,b)
+        : materialMask(key, face, ix/fw, iy/fh, hue, sat, max, r,g,b);
+      if (mask > 0) weight[p] = Math.round(255 * mask * dyeUnit((sat-5)/12) * dyeUnit((max-20)/17));
+    }
+  }
+  if (key === 'robot' && w === 2*h) {
+    paintFrame('pose',0,0,h,h); paintFrame('pose',h,0,h,h);
+  } else if (!CHAR_RECTS[key]) paintFrame('sheet',0,0,w,h);
+  else {
+    const seen = new Set();
+    for (const [face, frames] of Object.entries(CHAR_RECTS[key])) {
+      if (face === 'bomb') continue;
+      for (const [x,y,fw,fh] of frames) {
+        if (seen.has(y*w+x)) continue;
+        seen.add(y*w+x); paintFrame(face,x,y,fw,fh);
+      }
+    }
+  }
+  // Lever les petits trous d'anticrénelage uniquement à l'intérieur du tissu.
+  // Un bord, une couture sombre ou une couleur protégée ne doivent pas déborder.
+  const mask = weight.slice();
+  for (let p=w+1; p<weight.length-w-1; p++) {
+    if (!weight[p] || weight[p]===255) continue;
+    const inner = Math.min(weight[p-1],weight[p+1],weight[p-w],weight[p+w]);
+    if (inner > weight[p]) mask[p] = inner;
+  }
+  dyeMasks.set(source,mask);
+  return mask;
+}
+function applyFabric(data, mask, key, v) {
+  const [name, hex] = CHAR_VARS[key][v];
+  const rgb = hex.slice(1).match(/../g).map(b => parseInt(b,16)/255);
+  const lo = Math.min(...rgb), hi = Math.max(...rgb);
+  const tone = rgb.map(n => (n-lo)/(hi-lo || 1));
+  const black = name === 'Noir', white = name === 'Blanc', gray = name === 'Gris';
+  const soft = name === 'Rose' || name === 'Blond';
+  const gain = soft ? .74 : .80 + .16*(hi-lo);
+  const green = tone[1] > .8 && tone[0] < .45;
+  // Un peu plus de bleu dans les ombres et de chaleur sur les arêtes.
+  const highlight = [ .050, .028, -.040 ], shadow = [ -.014, .012, .069 ];
+  for (let p=0; p<mask.length; p++) {
+    if (!mask[p]) continue;
+    const j = 4*p, mix = mask[p]/255;
+    const r=data[j],g=data[j+1],b=data[j+2],max=Math.max(r,g,b),min=Math.min(r,g,b);
+    // Teinter les ombres et les hautes lumières séparément pour conserver
+    // les plis, le reflet du métal et les accents clairs du pixel source.
+    const mid=(min+max)*.5;
+    let dark, span;
+    if (black || white || gray) {
+      const value = black ? 10 + mid*.31 + (mid*mid*.0012) : white ? Math.min(248, max*.69+mid*.33+19) : mid;
+      dark = value*.935; span = value*.065;
+    } else {
+      span = (max-min) * gain;
+      dark = mid-span*.5 - (green ? span*.062 : 0);
+      if (soft) dark += (255-max)*.12;
+    }
+    for (let k=0; k<3; k++) {
+      const t = black || white || gray ? k*.5 : tone[k] + shadow[k]*(1-mid/255) + highlight[k]*mid/255;
+      data[j+k] += mix*(dark+span*t-data[j+k]);
+    }
+  }
+}
+function unreadableOutfit(source,key,v) {
+  const pose = key === 'robot' && (source.naturalWidth || source.width) === 2*(source.naturalHeight || source.height);
+  return TINT_ZONES[key] || pose ? source : paintedSprite(key,v,source);
+}
+// Les anciens PNG ont des bords légèrement différents. Reprendre leur pigment
+// sur le contour original pour éviter un fourmillement en changeant de tenue.
+function applyPaint(pixels, art, key, cv, c) {
+  const w = cv.width, h = cv.height;
+  if (art.width !== w || art.height !== h) return;
+  c.clearRect(0,0,w,h); c.drawImage(art,0,0);
+  const paint = c.getImageData(0,0,w,h).data;
+  const [left,top,bw,bh] = CHAR_RECTS[key].bomb[0];
+  for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
+    const i=4*(y*w+x);
+    if (!pixels[i+3] || !paint[i+3] || x>=left && x<left+bw && y>=top && y<top+bh) continue;
+    pixels[i] = paint[i]; pixels[i+1] = paint[i+1]; pixels[i+2] = paint[i+2];
+  }
+}
+function tintSprite(source, key, v, art) {
+  if (!validVar(key, v)) return source;
+  let cache = tintCache.get(source);
+  if (!cache) tintCache.set(source, cache = []);
+  if (cache[v]) {
+    const cv = cache[v], ref = tintRecent.get(cv);
+    tintRecent.delete(cv); tintRecent.set(cv,ref);
+    return cv;
+  }
+  if (noRead.has(source)) return unreadableOutfit(source,key,v);
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const w = cv.width = source.naturalWidth || source.width, h = cv.height = source.naturalHeight || source.height;
+  cv.fr = source.fr; cv.src = (source.src || key) + '#' + v;
+  c.drawImage(source,0,0);
+  let pixels;
+  try { pixels = c.getImageData(0,0,w,h); }
+  catch (err) {
+    // Un fichier local peut rendre le canvas illisible. Ne jamais teinter
+    // l'image entière (peau, yeux et accessoires compris).
+    noRead.add(source);
+    return unreadableOutfit(source,key,v);
+  }
+  if (art) applyPaint(pixels.data,art,key,cv,c);
+  else if (neutralCloth.has(key)) paintNeutral(key,v,pixels.data,w,h);
+  else {
+    const mask = dyeMask(source,key,pixels.data,w,h);
+    if (key === 'mecha' || key === 'olympien') whitePanels(key,v,pixels.data,w);
+    applyFabric(pixels.data,mask,key,v);
+  }
+  c.putImageData(pixels,0,0);
+  return rememberTint(cv,cache,v);
+}
+
+// Armure blanche de Mékaro et tunique crème de Lympio. Elles ont très peu
+// de chroma, contrairement à l'écharpe et à la cape de la même tenue.
+function whitePanels(key,v,d,w) {
+  const mecha = key === 'mecha';
+  const rgb = CHAR_VARS[key][v][1].slice(1).match(/../g).map(n=>parseInt(n,16));
+  for (const [face,frames] of Object.entries(CHAR_RECTS[key])) {
+    if (face === 'bomb' || !mecha && face === 'up') continue;
+    for (const [ox,oy,fw,fh] of frames) {
+      const start = Math.floor(fh * (mecha ? .49 : .45));
+      for (let y=start; y<fh; y++) for (let x=0; x<fw; x++) {
+        if (!mecha && (y/fh > .79 || x/fw < .25 || x/fw > .77)) continue;
+        const j = 4*((y+oy)*w+x+ox);
+        if (!d[j+3]) continue;
+        const r=d[j], g=d[j+1], b=d[j+2], light=(r+2*g+b)/4;
+        const weight = dyeUnit((light-66)/65)*dyeUnit((65-Math.max(r,g,b)+Math.min(r,g,b))/27);
+        if (weight) for (let k=0;k<3;k++) d[j+k] += weight*(light*rgb[k]/231 - d[j+k]);
+      }
+    }
+  }
+}
+
+// Tissus neutres : convertir ombres, demi-teintes et reflets séparément.
+// Le visage, les accessoires et les contours conservent leur couleur.
+function paintNeutral(key, v, data, w, h) {
+  const dye = CHAR_VARS[key][v][1].slice(1).match(/../g).map(s => parseInt(s, 16));
+  const bride = key === 'mariee', light = bride || key === 'karateka';
+  const pilot = key === 'pilote', commando = key === 'commando';
+  const pale = !light && Math.min(...dye) > 134;
+  const anchor = light ? 236 : commando ? 80 : pilot ? 55 : 53;
+  const lo = light ? 0 : 12;
+  const smooth = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // Certains pas réutilisent la même pose.
+  const seen = new Set();
+  for (const [pose, frames] of Object.entries(CHAR_RECTS[key])) {
+    if (pose === 'bomb') continue;
+    for (const [x, y, fw, fh] of frames) {
+      if (seen.has(y * w + x)) continue;
+      seen.add(y * w + x);
+      for (let iy = 0; iy < fh; iy++) for (let ix = 0; ix < fw; ix++) {
+        const j = 4 * ((y + iy) * w + x + ix);
+        if (!data[j + 3]) continue;
+        const u = ix / fw, t = iy / fh;
+        const r = data[j], g = data[j + 1], b = data[j + 2];
+        const l = (r + 2 * g + b) / 4;
+        if (l <= lo) continue;
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        let mask;
+        if (light) {
+          if (!bride && t < .43) continue;
+          if (bride && pose !== 'up') {
+            if (t > .28 && t < .46 && (pose === 'right' ? u > .68 : u > .28 && u < .74)) continue;
+            const flowerX = pose === 'right' ? .827 : pose === 'big' ? .259 : .293;
+            if (((u - flowerX) / .148) ** 2 + ((t - .65) / .09) ** 2 <= 1) continue;
+          }
+          const warm = bride ? smooth(6, 18, r - b) : smooth(31, 43, r - b);
+          mask = smooth(38, 88, l) * (1 - smooth(69, 84, sat)) * (1 - warm);
+        } else if (pilot) {
+          if ((t > .315 && t < .48) || t > .89) continue;
+          mask = smooth(1, 12, b - r) * smooth(0, 12, b - g) * (1 - smooth(100, 153, l));
+        } else {
+          if (key === 'parrain' && t > .28 && t < .49) continue;
+          if (key === 'marie' && t > .27 && t < .54) continue;
+          if (commando && pose !== 'up' && t > .30 && t < .43 && u > .20 && (u < .80 || pose === 'right')) continue;
+          if (!commando && t > .896) continue;
+          mask = (1 - smooth(21, 36, sat - Math.max(0, b - r))) * (1 - smooth(4, 14, r - b));
+          if (!commando && t < .28 && (r - b < 4 || l > 78)) mask = 1;
+        }
+        if (!mask) continue;
+        const ramp = Math.min(1, (l - lo) / (anchor - lo));
+        const shadow = pale ? ramp * (1.85 - .85 * ramp) : ramp;
+        const shine = Math.max(0, (l - anchor) / (255 - anchor)) * (light ? .23 : 1);
+        for (let k = 0; k < 3; k++) {
+          const target = lo + shadow * (dye[k] - lo) + shine * (255 - dye[k]);
+          data[j + k] += mask * (target - data[j + k]);
+        }
+      }
+    }
+  }
+}
+
+// Sur les planches en cases de 224 px, l'emplacement de l'encolure varie selon le pas.
+// Mimo sourit juste au-dessus du foulard. Les boucles de Klownzo et sa bombe restent intactes.
+const SCARF_TOP = [125,121,121,121,122,115,113,111,112,112,116,109,108,110,109,108,114,113,115,114,114,113];
+const VEST_TOP = [130,129,128,129,130,122,124,125,122,126,126,124,122,121,122,122,126,122,128,127,122,124];
+function specialMask(key, x, y, w, h, hue, chroma, max, r, g, b) {
+  if (max < 25 || chroma < 5) return 0;
+  const vivid = Math.min(1, (chroma - 5) / 17, (max - 25) / 32);
+  if (key === 'clown' || key === 'mime') {
+    const i = (y / 224 | 0) * 6 + (x / 224 | 0), u = x % 224, t = y % 224;
+    if (i >= 22) return 0;
+    if (key === 'mime') {
+      if (t < SCARF_TOP[i] || t > 156 || u < 69 || u > 142 || (hue > 13 && hue < 333)) return 0;
+      return Math.min(vivid, hue < 180 ? (13 - hue) / 8 : (hue - 333) / 9);
+    }
+    if (t < VEST_TOP[i] || t > 191 || (i === 5 && u > 132) || hue <= 171 || hue >= 245) return 0;
+    return Math.min(vivid, (hue - 171) / 12, (245 - hue) / 11);
+  }
+  if (key === 'brasimir') {
+    // Cape carmin, cornes, flammes et armure violette, jusqu'aux reflets magenta.
+    // Les ferrures, la flamme de la mèche et la bombe du lancer restent d'origine.
+    if ((x >= 896 && y >= 672) || (x >= 1247 && y >= 92 && y < 169 && hue < 284 &&
+        (x - 1283) ** 2 + (y - 131) ** 2 < 1400)) return 0;
+    if (hue > 8 && hue < 238) return 0;
+    return Math.min(vivid, hue < 180 ? (8 - hue) / 9 : (hue - 238) / 13);
+  }
+  if (key === 'ange') {
+    if ((x >= 512 && x < 567) || hue < 21 || hue >= 68) return 0;
+    // Les couleurs exactes du visage se retrouvent dans l'or des manches.
+    // Protéger les joues, la frange des sourcils et les oreilles selon la pose.
+    if (x >= 567) {
+      if (y < 116 && ((y >= 92 && x >= 603 && x <= 676) ||
+          (y >= 82 && x >= 618 && x <= 669) || (y >= 68 && x >= 648 && x <= 666))) return 0;
+    } else if (x < 146) {
+      const u = x < 75 ? x : x - 72, t = x < 75 ? y : y - 4;
+      if (t < 64 && ((t >= 51 && u >= 17 && u <= 59) || (t >= 45 && u >= 23 && u <= 55) ||
+          (t >= 36 && u >= 43 && u <= 53))) return 0;
+    } else if (x >= 290) {
+      const u = x < 366 ? x - 326 : x < 438 ? x - 399 : x - 471;
+      if (y <= 65 && ((y >= 51 && u >= 0) || (y >= 44 && u >= 11 && u <= 28) ||
+          (y >= 37 && u >= 16 && u <= 26))) return 0;
+    }
+    if (y >= (x >= 567 ? 156 : 82) && b > 98 && hue < 41 && chroma < 98) return 0;
+    return Math.min(vivid, (hue - 21) / 9, (68 - hue) / 9);
+  }
+  if (key === 'paladin') {
+    // Limite du col différente selon les poses, notamment le portrait large à droite.
+    const collar = x < 68 ? 57 : x < 137 ? 59 : x < 276 ? 57 : x < 353 ? 55 :
+      x < 430 ? 57 : x < 507 ? 54 : x < 560 ? 224 : 98;
+    if (x >= 625 && x <= 651 && y >= 145 && y <= 173 && hue >= 204 && hue <= 290) return vivid;
+    if (y < collar || (hue > 38 && hue < 334)) return 0;
+    // Préserver l'acier poli (peu saturé) et éviter les mouchetures au bord du tissu.
+    const metal = hue > 180 ? 1 : Math.max(0, (chroma / max - .21) * 4);
+    return Math.min(vivid, metal, hue < 180 ? (38 - hue) / 12 : (hue - 334) / 11);
+  }
+  return 0;
+}
+
+// Fragments des cases voisines sur les premières planches : x, y, largeur, hauteur dans le PNG.
+const STRAYS = {
+  renard: [[512,32,4,25],[584,31,6,31]],
+  mage: [[605,17,6,28]],
+  gamin: [[498,39,4,8],[573,34,5,17],[504,24,4,8]],
+  ours: [[564,80,6,13],[646,21,5,14]],
+  chevalier: [[451,81,4,15],[511,73,9,21]],
+  sorciere: [[543,28,8,16],[615,26,7,16]],
+  rodeur: [[78,66,4,19],[151,26,4,15],[157,49,3,14],[382,45,2,12],[554,53,3,14],[629,52,5,16],[559,18,3,9]],
+};
+// Les anciens coloris de Rapax et Grizzo datent d'avant l'ajout du pas inversé.
+// Mêmes poses et mêmes axes que outils/persos/mirror_legs.py, sans lire les pixels.
+function prepareCharSheet(key, im) {
+  const stains = STRAYS[key];
+  if (!stains && key !== 'aigle') return im;
+  const R = CHAR_RECTS[key], missing = [R.down, R.up].filter(([, [x, , w]]) => x + w > im.naturalWidth);
+  if (!missing.length && !stains) return im;
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(im.naturalWidth, ...missing.map(([, [x, , w]]) => x + w + 2));
+  cv.height = im.naturalHeight;
+  cv.src = im.src; // identifiant de la planche pour le cache des contours
+  const c = cv.getContext('2d');
+  c.drawImage(im, 0, 0);
+  if (stains) for (const patch of stains) c.clearRect(...patch);
+  for (const [[sx, sy, w, h, ax], [x, y, , , mid]] of missing) {
+    const cut = Math.floor(h * .6) + 3;
+    c.save(); c.translate(x + mid, y);
+    c.drawImage(im, sx, sy, w, cut, -ax, 0, w, cut);
+    c.scale(-1, 1);
+    c.drawImage(im, sx, sy + cut, w, h - cut, -ax, cut, w, h - cut);
+    c.restore();
+  }
+  return cv;
+}
+
 const sheetOfSkin = k => SHEET_SKINS[k] || (CHARS[k] && CHARS[k].sheet != null ? SHEET_SKINS[CHARS[k].sheet] : null);
 const CHAR_RECTS = {"robot":{"down":[[0,0,62,126,30.0,126],[64,0,63,132,32.0,132],[129,0,63,127,32.0,127]],"up":[[194,0,64,128,32.0,128],[260,0,62,128,30.0,128],[324,0,61,129,30.0,129]],"right":[[387,0,70,131,35.0,131],[459,0,64,125,31.0,125],[525,0,67,129,33.0,129]],"bomb":[[594,0,58,72,31.0,72]],"big":[[654,0,126,220,64.0,220]]},"renard":{"down":[[0,0,70,128,35.0,128],[72,0,70,129,34.0,129],[144,0,73,123,33.0,123]],"up":[[219,0,69,128,36.0,128],[290,0,70,123,35.0,123],[362,0,74,129,36.0,129]],"right":[[438,0,72,129,34.0,129],[512,0,70,125,34.0,125],[584,0,74,128,36.0,128]],"bomb":[[660,0,60,72,31.0,72]],"big":[[722,0,174,220,83.0,220]]},"mage":{"down":[[0,0,77,130,40.0,130],[79,0,65,129,32.0,129],[146,0,76,130,35.0,130]],"up":[[224,0,75,126,40.0,126],[301,0,74,131,37.0,131],[377,0,81,129,37.0,129]],"right":[[460,0,74,128,35.0,128],[536,0,67,125,32.0,125],[605,0,81,128,37.0,128]],"bomb":[[688,0,63,72,30.0,72]],"big":[[753,0,177,220,90.0,220]]},"gamin":{"down":[[0,0,73,128,39.0,128],[75,0,67,133,32.0,133],[144,0,69,128,31.0,128]],"up":[[215,0,70,128,35.0,128],[287,0,65,125,31.0,125],[354,0,70,132,34.0,132]],"right":[[426,0,76,125,35.0,125],[504,0,74,122,32.0,122],[580,0,74,128,28.0,128]],"bomb":[[656,0,61,72,33.0,72]],"big":[[719,0,146,220,71.0,220]]},"ours":{"down":[[0,0,80,126,43.0,126],[1035,0,88,126,44.0,126],[0,0,80,126,43.0,126]],"up":[[253,0,77,121,39.0,121],[1125,0,80,121,40.0,121],[253,0,77,121,39.0,121]],"right":[[489,0,81,128,37.0,128],[572,0,72,130,34.0,130],[646,0,81,133,40.0,133]],"bomb":[[729,0,59,72,34.0,72]],"big":[[790,0,241,220,132.0,220]]},"chevalier":{"down":[[0,0,63,128,33.0,128],[65,0,60,129,30.0,129],[127,0,63,129,31.0,129]],"up":[[192,0,59,127,30.0,127],[253,0,61,128,30.0,128],[316,0,62,129,30.0,129]],"right":[[380,0,75,129,39.0,129],[457,0,63,127,31.0,127],[522,0,62,128,30.0,128]],"bomb":[[586,0,59,72,31.0,72]],"big":[[647,0,141,220,70.0,220]]},"sorciere":{"down":[[0,0,79,130,42.0,130],[81,0,69,133,34.0,133],[152,0,83,128,38.0,128]],"up":[[237,0,72,127,38.0,127],[311,0,73,129,37.0,129],[386,0,79,129,37.0,129]],"right":[[467,0,74,128,38.0,128],[543,0,70,118,35.0,118],[615,0,78,126,38.0,126]],"bomb":[[695,0,70,72,42.0,72]],"big":[[767,0,197,220,94.0,220]]},"slime":{"down":[[0,0,89,123,47.0,123],[91,0,80,126,40.0,126],[173,0,85,129,42.0,129]],"up":[[260,0,82,126,42.0,126],[344,0,83,130,41.0,130],[429,0,92,127,46.0,127]],"right":[[523,0,80,129,41.0,129],[605,0,75,129,37.0,129],[682,0,82,129,43.0,129]],"bomb":[[766,0,61,72,33.0,72]],"big":[[829,0,181,220,91.0,220]]},"aigle":{"down":[[0,0,62,128,32.0,128],[783,0,66,128,33.0,128],[0,0,62,128,32.0,128]],"up":[[187,0,59,131,29.0,131],[248,0,60,137,30.0,137],[310,0,59,134,29.0,134]],"right":[[371,0,72,128,36.0,128],[445,0,64,125,29.0,125],[511,0,68,126,34.0,126]],"bomb":[[581,0,59,72,33.0,72]],"big":[[642,0,137,220,68.0,220]]},"ninja":{"down":[[0,0,80,130,43.0,130],[82,0,67,128,34.0,128],[151,0,74,128,39.0,128]],"up":[[227,0,82,128,47.0,128],[311,0,71,129,37.0,129],[384,0,79,130,35.0,130]],"right":[[465,0,83,126,45.0,126],[550,0,72,128,37.0,128],[624,0,72,127,37.0,127]],"bomb":[[698,0,64,72,32.0,72]],"big":[[764,0,175,220,102.0,220]]},"rodeur":{"down":[[0,0,76,129,39.0,129],[78,0,77,128,36.0,128],[157,0,78,128,34.0,128]],"up":[[237,0,73,129,40.0,129],[312,0,72,128,38.0,128],[386,0,89,124,41.0,124]],"right":[[477,0,80,129,41.0,129],[559,0,75,126,36.0,126],[636,0,83,122,40.0,122]],"bomb":[[721,0,54,72,24.0,72]],"big":[[777,0,189,220,87.0,220]]},"astral":{"down":[[0,0,70,134,37.0,133],[671,0,76,134,38.0,133],[0,0,70,134,37.0,133]],"up":[[140,0,65,146,34.0,145],[207,0,67,134,34.0,133],[140,0,65,146,34.0,145]],"right":[[276,0,62,146,29.0,145],[340,0,64,138,31.0,137],[406,0,62,142,29.0,141]],"bomb":[[470,0,76,72,36.0,71]],"big":[[548,0,119,220,58.0,220]]},"capuche":{"down":[[0,0,61,129,30.0,129],[63,0,62,129,31.0,129],[0,0,61,129,30.0,129]],"up":[[127,0,58,129,30.0,129],[187,0,59,129,29.0,129],[127,0,58,129,30.0,129]],"right":[[248,0,68,127,29.0,127],[318,0,64,126,28.0,126],[384,0,66,127,28.0,127]],"bomb":[[452,0,52,72,24.0,72]],"big":[[506,0,107,220,53.0,220]]},"amazone":{"down":[[0,0,74,132,37.0,132],[76,0,67,132,33.0,132],[0,0,74,132,37.0,132]],"up":[[145,0,66,126,33.0,126],[213,0,67,126,32.0,126],[145,0,66,126,33.0,126]],"right":[[282,0,75,130,35.0,130],[359,0,72,127,34.0,127],[433,0,72,127,34.0,127]],"bomb":[[507,0,49,72,24.0,72]],"big":[[558,0,130,220,64.0,220]]},"ange":{"down":[[0,0,73,126,37.0,126],[75,0,70,130,34.0,130],[0,0,73,126,37.0,126]],"up":[[147,0,70,125,35.0,125],[219,0,69,129,34.0,129],[147,0,70,125,35.0,125]],"right":[[290,0,74,128,35.0,128],[366,0,70,127,33.0,127],[438,0,72,129,34.0,129]],"bomb":[[512,0,53,72,24.0,72]],"big":[[567,0,145,220,72.0,220]]},"faucheur":{"down":[[0,0,76,131,39.0,131],[78,0,75,129,38.0,129],[0,0,76,131,39.0,131]],"up":[[155,0,72,126,35.0,126],[229,0,68,129,34.0,129],[155,0,72,126,35.0,126]],"right":[[299,0,78,129,39.0,129],[379,0,77,127,39.0,127],[458,0,78,124,39.0,124]],"bomb":[[538,0,57,72,24.0,72]],"big":[[597,0,150,220,76.0,220]]},"matou":{"down":[[0,0,77,129,39.0,129],[79,0,76,129,38.0,129],[0,0,77,129,39.0,129]],"up":[[157,0,76,127,37.0,127],[235,0,74,132,37.0,132],[157,0,76,127,37.0,127]],"right":[[311,0,82,130,39.0,130],[395,0,81,130,38.0,130],[478,0,82,125,39.0,125]],"bomb":[[562,0,52,72,24.0,72]],"big":[[616,0,144,220,74.0,220]]},"petardier":{"down":[[0,0,68,130,34.0,130],[70,0,68,130,35.0,130],[0,0,68,130,34.0,130]],"up":[[140,0,67,128,33.0,128],[209,0,67,128,33.0,128],[140,0,67,128,33.0,128]],"right":[[278,0,75,129,33.0,129],[355,0,75,124,34.0,124],[432,0,72,123,33.0,123]],"bomb":[[506,0,54,72,25.0,72]],"big":[[562,0,128,220,63.0,220]]},"salpetre":{"down":[[0,0,69,128,34.0,128],[71,0,68,128,33.0,128],[0,0,69,128,34.0,128]],"up":[[141,0,72,128,36.0,128],[215,0,73,128,37.0,128],[141,0,72,128,36.0,128]],"right":[[290,0,75,132,35.0,132],[367,0,75,127,34.0,127],[444,0,73,129,35.0,129]],"bomb":[[519,0,53,72,24.0,72]],"big":[[574,0,134,220,67.0,220]]},"barde":{"down":[[0,0,74,129,37.0,129],[76,0,71,133,35.0,133],[0,0,74,129,37.0,129]],"up":[[149,0,75,131,37.0,131],[226,0,70,124,35.0,124],[149,0,75,131,37.0,131]],"right":[[298,0,70,126,34.0,126],[370,0,72,122,37.0,122],[444,0,74,127,38.0,127]],"bomb":[[520,0,56,72,25.0,72]],"big":[[578,0,141,220,71.0,220]]},"azteque":{"down":[[0,0,70,131,36.0,131],[72,0,68,130,35.0,130],[0,0,70,131,36.0,131]],"up":[[142,0,74,127,38.0,127],[218,0,74,128,37.0,128],[142,0,74,127,38.0,127]],"right":[[294,0,69,128,34.0,128],[365,0,69,127,35.0,127],[436,0,70,128,36.0,128]],"bomb":[[508,0,60,72,25.0,72]],"big":[[570,0,135,220,69.0,220]]},"chatbotte":{"down":[[0,0,75,129,37.0,129],[77,0,74,130,37.0,130],[0,0,75,129,37.0,129]],"up":[[153,0,74,129,37.0,129],[229,0,74,129,37.0,129],[153,0,74,129,37.0,129]],"right":[[305,0,81,128,38.0,128],[388,0,76,127,36.0,127],[466,0,78,128,37.0,128]],"bomb":[[546,0,48,72,25.0,72]],"big":[[596,0,143,220,70.0,220]]},"gobelin":{"down":[[0,0,75,129,37.0,129],[77,0,74,131,36.0,131],[0,0,75,129,37.0,129]],"up":[[153,0,73,124,36.0,124],[228,0,74,126,36.0,126],[153,0,73,124,36.0,124]],"right":[[304,0,76,130,37.0,130],[382,0,74,128,34.0,128],[458,0,74,128,36.0,128]],"bomb":[[534,0,69,72,37.0,72]],"big":[[605,0,157,220,78.0,220]]},"cramoisi":{"down":[[0,0,76,128,37.0,128],[78,0,73,129,36.0,129],[0,0,76,128,37.0,128]],"up":[[153,0,77,128,40.0,128],[232,0,73,127,37.0,127],[153,0,77,128,40.0,128]],"right":[[307,0,79,128,36.0,128],[388,0,74,125,34.0,125],[464,0,77,128,34.0,128]],"bomb":[[543,0,50,72,24.0,72]],"big":[[595,0,161,220,77.0,220]]},"karateka":{"down":[[0,0,79,128,44.0,128],[81,0,70,130,37.0,130],[0,0,79,128,44.0,128]],"up":[[153,0,69,126,33.0,126],[224,0,68,123,33.0,123],[153,0,69,126,33.0,126]],"right":[[294,0,80,130,42.0,130],[376,0,77,123,39.0,123],[455,0,73,129,37.0,129]],"bomb":[[530,0,53,72,26.0,72]],"big":[[585,0,142,220,79.0,220]]},"bombot":{"down":[[0,0,79,130,40.0,130],[81,0,75,132,38.0,132],[0,0,79,130,40.0,130]],"up":[[158,0,76,125,38.0,125],[236,0,73,127,36.0,127],[158,0,76,125,38.0,125]],"right":[[311,0,72,129,36.0,129],[385,0,71,123,34.0,123],[458,0,73,133,36.0,133]],"bomb":[[533,0,53,72,25.0,72]],"big":[[588,0,177,220,88.0,220]]},"pilote":{"down":[[0,0,69,129,35.0,129],[71,0,68,130,34.0,130],[0,0,69,129,35.0,129]],"up":[[141,0,67,128,32.0,128],[210,0,66,127,32.0,127],[141,0,67,128,32.0,128]],"right":[[278,0,74,128,36.0,128],[354,0,74,126,34.0,126],[430,0,75,128,38.0,128]],"bomb":[[507,0,49,72,24.0,72]],"big":[[558,0,119,220,60.0,220]]},"commando":{"down":[[0,0,70,127,34.0,127],[72,0,66,129,33.0,129],[0,0,70,127,34.0,127]],"up":[[140,0,67,129,34.0,129],[209,0,68,128,34.0,128],[140,0,67,129,34.0,129]],"right":[[279,0,74,128,32.0,128],[355,0,69,127,29.0,127],[426,0,69,128,30.0,128]],"bomb":[[497,0,53,72,24.0,72]],"big":[[552,0,132,220,67.0,220]]},"cowboy":{"down":[[0,0,73,129,36.0,129],[75,0,71,126,36.0,126],[0,0,73,129,36.0,129]],"up":[[148,0,71,131,35.0,131],[221,0,71,130,34.0,130],[148,0,71,131,35.0,131]],"right":[[294,0,76,126,35.0,126],[372,0,78,130,38.0,130],[452,0,80,129,39.0,129]],"bomb":[[534,0,56,72,25.0,72]],"big":[[592,0,135,220,65.0,220]]},"mineur":{"down":[[0,0,71,130,34.0,130],[73,0,70,129,34.0,129],[0,0,71,130,34.0,130]],"up":[[145,0,70,130,35.0,130],[217,0,66,127,32.0,127],[145,0,70,130,35.0,130]],"right":[[285,0,77,129,36.0,129],[364,0,73,124,32.0,124],[439,0,74,126,35.0,126]],"bomb":[[515,0,57,72,35.0,72]],"big":[[574,0,139,220,66.0,220]]},"dryade":{"down":[[0,0,74,129,38.0,129],[76,0,74,129,37.0,129],[0,0,74,129,38.0,129]],"up":[[152,0,75,134,37.0,134],[229,0,70,127,34.0,127],[152,0,75,134,37.0,134]],"right":[[301,0,75,131,36.0,131],[378,0,74,119,34.0,119],[454,0,73,127,34.0,127]],"bomb":[[529,0,59,72,25.0,72]],"big":[[590,0,145,220,73.0,220]]},"sac":{"down":[[0,0,62,130,31.0,130],[64,0,60,130,29.0,130],[0,0,62,130,31.0,130]],"up":[[126,0,64,127,32.0,127],[192,0,61,130,31.0,130],[126,0,64,127,32.0,127]],"right":[[255,0,65,127,28.0,127],[322,0,66,125,28.0,125],[390,0,62,126,27.0,126]],"bomb":[[454,0,54,72,24.0,72]],"big":[[510,0,116,220,59.0,220]]},"marechal":{"down":[[0,0,75,125,37.0,125],[77,0,74,130,36.0,130],[0,0,75,125,37.0,125]],"up":[[153,0,75,131,38.0,131],[230,0,70,129,34.0,129],[153,0,75,131,38.0,131]],"right":[[302,0,73,130,34.0,130],[377,0,70,125,33.0,125],[449,0,69,129,34.0,129]],"bomb":[[520,0,56,72,24.0,72]],"big":[[578,0,152,220,76.0,220]]},"lutin":{"down":[[0,0,81,126,42.0,126],[83,0,77,130,37.0,130],[0,0,81,126,42.0,126]],"up":[[162,0,82,127,43.0,127],[246,0,77,126,39.0,126],[162,0,82,127,43.0,127]],"right":[[325,0,78,129,35.0,129],[405,0,76,128,34.0,128],[483,0,74,128,35.0,128]],"bomb":[[559,0,55,72,25.0,72]],"big":[[616,0,166,220,81.0,220]]},"golem":{"down":[[0,0,79,128,39.0,128],[81,0,72,126,36.0,126],[0,0,79,128,39.0,128]],"up":[[155,0,79,130,39.0,130],[236,0,74,130,36.0,130],[155,0,79,130,39.0,130]],"right":[[312,0,74,128,35.0,128],[388,0,73,124,33.0,124],[463,0,75,129,35.0,129]],"bomb":[[540,0,66,72,36.0,72]],"big":[[608,0,167,220,83.0,220]]},"magma":{"down":[[0,0,69,129,34.0,129],[71,0,67,130,33.0,130],[0,0,69,129,34.0,129]],"up":[[140,0,70,130,35.0,130],[212,0,65,127,32.0,127],[140,0,70,130,35.0,130]],"right":[[279,0,71,130,34.0,130],[352,0,69,124,33.0,124],[423,0,70,129,35.0,129]],"bomb":[[495,0,60,72,25.0,72]],"big":[[557,0,153,220,76.0,220]]},"paladin":{"down":[[0,0,66,130,35.0,130],[68,0,67,133,35.0,133],[0,0,66,130,35.0,130]],"up":[[137,0,69,127,35.0,127],[208,0,66,129,33.0,129],[137,0,69,127,35.0,127]],"right":[[276,0,75,127,37.0,127],[353,0,75,128,38.0,128],[430,0,75,126,40.0,126]],"bomb":[[507,0,51,72,24.0,72]],"big":[[560,0,135,220,74.0,220]]},"mecha":{"down":[[0,0,73,129,38.0,129],[75,0,70,130,37.0,130],[0,0,73,129,38.0,129]],"up":[[147,0,67,128,32.0,128],[216,0,66,128,32.0,128],[147,0,67,128,32.0,128]],"right":[[284,0,80,128,39.0,128],[366,0,76,127,35.0,127],[444,0,74,130,36.0,130]],"bomb":[[520,0,48,72,24.0,72]],"big":[[570,0,136,220,68.0,220]]},"rockeuse":{"down":[[0,0,72,130,38.0,130],[74,0,72,132,39.0,132],[0,0,72,130,38.0,130]],"up":[[148,0,68,128,33.0,128],[218,0,67,127,32.0,127],[148,0,68,128,33.0,128]],"right":[[287,0,80,130,40.0,130],[369,0,75,129,34.0,129],[446,0,74,127,34.0,127]],"bomb":[[522,0,56,72,25.0,72]],"big":[[580,0,137,220,74.0,220]]},"robotte":{"down":[[0,0,72,131,38.0,131],[74,0,71,132,37.0,132],[0,0,72,131,38.0,131]],"up":[[147,0,62,128,30.0,128],[211,0,62,128,31.0,128],[147,0,62,128,30.0,128]],"right":[[275,0,77,127,41.0,127],[354,0,75,123,38.0,123],[431,0,75,127,39.0,127]],"bomb":[[508,0,60,72,36.0,72]],"big":[[570,0,137,220,72.0,220]]},"hacker":{"down":[[0,0,72,129,35.0,129],[74,0,72,130,35.0,130],[0,0,72,129,35.0,129]],"up":[[148,0,70,128,35.0,128],[220,0,70,127,35.0,127],[148,0,70,128,35.0,128]],"right":[[292,0,80,130,36.0,130],[374,0,79,125,35.0,125],[455,0,80,128,36.0,128]],"bomb":[[537,0,49,72,25.0,72]],"big":[[588,0,142,220,69.0,220]]},"arcaniste":{"down":[[0,0,75,131,38.0,131],[77,0,73,131,38.0,131],[0,0,75,131,38.0,131]],"up":[[152,0,75,130,38.0,130],[229,0,72,127,36.0,127],[152,0,75,130,38.0,130]],"right":[[303,0,79,127,37.0,127],[384,0,76,126,37.0,126],[462,0,77,125,37.0,125]],"bomb":[[541,0,57,72,25.0,72]],"big":[[600,0,146,220,71.0,220]]},"olympien":{"down":[[0,0,69,129,34.0,129],[71,0,69,129,34.0,129],[0,0,69,129,34.0,129]],"up":[[142,0,70,127,35.0,127],[214,0,66,126,33.0,126],[142,0,70,127,35.0,127]],"right":[[282,0,70,130,33.0,130],[354,0,67,125,30.0,125],[423,0,67,130,30.0,130]],"bomb":[[492,0,50,72,24.0,72]],"big":[[544,0,131,220,65.0,220]]},"koala":{"down":[[0,0,82,128,39.0,128],[84,0,76,126,35.0,126],[0,0,82,128,39.0,128]],"up":[[162,0,80,129,41.0,129],[244,0,76,127,38.0,127],[162,0,80,129,41.0,129]],"right":[[322,0,76,133,35.0,133],[400,0,76,127,36.0,127],[478,0,77,130,37.0,130]],"bomb":[[557,0,54,72,24.0,72]],"big":[[613,0,171,220,79.0,220]]},"legionnaire":{"down":[[0,0,63,129,32.0,129],[65,0,62,129,31.0,129],[0,0,63,129,32.0,129]],"up":[[129,0,61,127,31.0,127],[192,0,61,126,31.0,126],[129,0,61,127,31.0,127]],"right":[[255,0,66,129,33.0,129],[323,0,62,125,31.0,125],[387,0,64,128,33.0,128]],"bomb":[[453,0,49,72,24.0,72]],"big":[[504,0,116,220,57.0,220]]},"parrain":{"down":[[0,0,73,129,37.0,129],[75,0,72,130,35.0,130],[0,0,73,129,37.0,129]],"up":[[149,0,72,126,36.0,126],[223,0,72,126,36.0,126],[149,0,72,126,36.0,126]],"right":[[297,0,77,131,38.0,131],[376,0,75,129,36.0,129],[453,0,77,131,38.0,131]],"bomb":[[532,0,47,72,24.0,72]],"big":[[581,0,138,220,67.0,220]]},"sable":{"down":[[0,0,76,133,40.0,133],[78,0,75,129,40.0,129],[0,0,76,133,40.0,133]],"up":[[155,0,76,126,35.0,126],[233,0,77,126,36.0,126],[155,0,76,126,35.0,126]],"right":[[312,0,81,133,42.0,133],[395,0,76,126,38.0,126],[473,0,78,128,39.0,128]],"bomb":[[553,0,54,72,24.0,72]],"big":[[609,0,139,220,72.0,220]]},"elfe":{"down":[[0,0,79,131,38.0,131],[81,0,77,130,37.0,130],[0,0,79,131,38.0,131]],"up":[[160,0,73,125,36.0,125],[235,0,70,127,35.0,127],[160,0,73,125,36.0,125]],"right":[[307,0,83,129,39.0,129],[392,0,75,120,33.0,120],[469,0,78,129,35.0,129]],"bomb":[[549,0,57,72,25.0,72]],"big":[[608,0,148,220,73.0,220]]},"mandarin":{"down":[[0,0,69,130,35.0,130],[71,0,69,130,35.0,130],[0,0,69,130,35.0,130]],"up":[[142,0,67,128,32.0,128],[211,0,68,128,32.0,128],[142,0,67,128,32.0,128]],"right":[[281,0,65,131,30.0,131],[348,0,67,127,32.0,127],[417,0,67,130,33.0,130]],"bomb":[[486,0,56,72,25.0,72]],"big":[[544,0,128,220,63.0,220]]},"marie":{"down":[[0,0,69,129,34.0,129],[71,0,69,128,34.0,128],[0,0,69,129,34.0,129]],"up":[[142,0,66,128,33.0,128],[210,0,66,129,32.0,129],[142,0,66,128,33.0,128]],"right":[[278,0,70,129,34.0,129],[350,0,70,129,34.0,129],[422,0,69,127,33.0,127]],"bomb":[[493,0,68,72,36.0,72]],"big":[[563,0,121,220,60.0,220]]},"mariee":{"down":[[0,0,77,126,39.0,126],[79,0,75,132,37.0,132],[0,0,77,126,39.0,126]],"up":[[156,0,67,132,33.0,132],[225,0,65,130,33.0,130],[156,0,67,132,33.0,132]],"right":[[292,0,79,130,40.0,130],[373,0,76,124,38.0,124],[451,0,75,127,39.0,127]],"bomb":[[528,0,55,72,25.0,72]],"big":[[585,0,149,220,72.0,220]]},"bricolo":{"down":[[0,0,70,127,35.0,127],[72,0,69,129,36.0,129],[0,0,70,127,35.0,127]],"up":[[143,0,63,129,32.0,129],[208,0,67,128,32.0,128],[143,0,63,129,32.0,129]],"right":[[277,0,80,127,34.0,127],[359,0,85,127,36.0,127],[446,0,82,128,35.0,128]],"bomb":[[530,0,57,72,24.0,72]],"big":[[589,0,145,220,77.0,220]]},"momie":{"down":[[0,0,78,129,41.0,129],[80,0,76,132,39.0,132],[0,0,78,129,41.0,129]],"up":[[158,0,82,128,41.0,128],[242,0,74,128,34.0,128],[158,0,82,128,41.0,128]],"right":[[318,0,85,128,44.0,128],[405,0,78,124,38.0,124],[485,0,78,127,38.0,127]],"bomb":[[565,0,54,72,24.0,72]],"big":[[621,0,158,220,82.0,220]]},"fee":{"down":[[0,0,74,129,39.0,129],[76,0,70,129,35.0,129],[0,0,74,129,39.0,129]],"up":[[148,0,69,129,34.0,129],[219,0,67,129,33.0,129],[148,0,69,129,34.0,129]],"right":[[288,0,78,128,38.0,128],[368,0,69,127,33.0,127],[439,0,73,127,34.0,127]],"bomb":[[514,0,49,72,24.0,72]],"big":[[565,0,149,220,74.0,220]]},"orc":{"down":[[0,0,77,130,39.0,130],[79,0,71,131,35.0,131],[0,0,77,130,39.0,130]],"up":[[152,0,80,126,40.0,126],[234,0,70,125,35.0,125],[152,0,80,126,40.0,126]],"right":[[306,0,71,129,32.0,129],[379,0,74,122,34.0,122],[455,0,74,129,34.0,129]],"bomb":[[531,0,53,72,24.0,72]],"big":[[586,0,173,220,87.0,220]]},"ondine":{"down":[[0,0,74,130,37.0,130],[76,0,76,133,38.0,133],[0,0,74,130,37.0,130]],"up":[[154,0,74,130,37.0,130],[230,0,70,129,34.0,129],[154,0,74,130,37.0,130]],"right":[[302,0,82,127,40.0,127],[386,0,72,129,33.0,129],[460,0,72,127,35.0,127]],"bomb":[[534,0,59,72,25.0,72]],"big":[[595,0,153,220,76.0,220]]},"papy":{"down":[[0,0,69,128,34.0,128],[71,0,67,128,33.0,128],[0,0,69,128,34.0,128]],"up":[[140,0,70,131,35.0,131],[212,0,66,127,33.0,127],[140,0,70,131,35.0,131]],"right":[[280,0,78,128,36.0,128],[360,0,77,124,35.0,124],[439,0,75,128,34.0,128]],"bomb":[[516,0,50,72,25.0,72]],"big":[[568,0,144,220,73.0,220]]},"cocorico":{"down":[[0,0,81,129,39.0,129],[83,0,76,127,37.0,127],[0,0,81,129,39.0,129]],"up":[[161,0,82,129,43.0,129],[245,0,75,130,39.0,130],[161,0,82,129,43.0,129]],"right":[[322,0,84,126,39.0,126],[408,0,81,123,40.0,123],[491,0,82,125,40.0,125]],"bomb":[[575,0,56,72,25.0,72]],"big":[[633,0,172,220,85.0,220]]},"peintre":{"down":[[0,0,72,129,35.0,129],[74,0,73,129,36.0,129],[0,0,72,129,35.0,129]],"up":[[149,0,67,127,31.0,127],[218,0,68,127,32.0,127],[149,0,67,127,31.0,127]],"right":[[288,0,64,128,33.0,128],[354,0,63,128,30.0,128],[419,0,62,130,32.0,130]],"bomb":[[483,0,68,72,37.0,72]],"big":[[553,0,144,220,69.0,220]]},"phenix":{"down":[[0,0,73,131,37.0,131],[75,0,69,130,34.0,130],[0,0,73,131,37.0,131]],"up":[[146,0,71,127,35.0,127],[219,0,70,128,34.0,128],[146,0,71,127,35.0,127]],"right":[[291,0,78,129,36.0,129],[371,0,77,123,35.0,123],[450,0,75,128,35.0,128]],"bomb":[[527,0,53,72,24.0,72]],"big":[[582,0,144,220,72.0,220]]},"pompiere":{"down":[[0,0,67,126,33.0,126],[69,0,68,130,34.0,130],[0,0,67,126,33.0,126]],"up":[[139,0,64,129,32.0,129],[205,0,65,128,32.0,128],[139,0,64,129,32.0,129]],"right":[[272,0,74,130,35.0,130],[348,0,73,127,34.0,127],[423,0,74,125,34.0,125]],"bomb":[[499,0,58,72,24.0,72]],"big":[[559,0,126,220,62.0,220]]},"sylve":{"down":[[0,0,80,130,41.0,130],[82,0,80,131,40.0,131],[0,0,80,130,41.0,130]],"up":[[164,0,76,129,38.0,129],[242,0,79,130,38.0,130],[164,0,76,129,38.0,129]],"right":[[323,0,81,127,37.0,127],[406,0,82,120,38.0,120],[490,0,83,126,38.0,126]],"bomb":[[575,0,53,72,25.0,72]],"big":[[630,0,165,220,87.0,220]]},"prospecteur":{"down":[[0,0,71,129,36.0,129],[73,0,74,130,38.0,130],[0,0,71,129,36.0,129]],"up":[[149,0,68,128,34.0,128],[219,0,68,127,34.0,127],[149,0,68,128,34.0,128]],"right":[[289,0,86,129,45.0,129],[377,0,80,128,38.0,128],[459,0,82,127,40.0,127]],"bomb":[[543,0,68,72,37.0,72]],"big":[[613,0,154,220,78.0,220]]}};
 const charImg = {};
@@ -3182,8 +3657,8 @@ if (!Number.isInteger(settings.skin) || settings.skin < 0 || settings.skin >= CH
 if (!settings.unl || typeof settings.unl !== 'object') settings.unl = {};
 if (settings.svV !== 1) { delete settings.svBest; settings.svV = 1; }   // Survivor ouvert à tous (2026-12-14) : les records faits pendant les essais en mode admin repartent de zéro
 const charLockedReal = i => { const ch = CHARS[i]; return !!(ch && (ch.gone || !settings.unl[ch.key] && ((ch.elo && !(ELO.me && ELO.me.elo >= ch.elo)) || ch.camp || ch.soon || ch.code || ch.shop || ch.tower))); };
-if (!settings.cvar || typeof settings.cvar !== 'object') settings.cvar = {};
-const varOf = i => { const ch = CHARS[i], L = ch && hasVars(ch.key) && CHAR_VARS[ch.key]; if (!L) return 0; const v = settings.cvar[ch.key] | 0; return v > 0 && v < L.length ? v : 0; };
+if (!settings.cvar || typeof settings.cvar !== 'object' || Array.isArray(settings.cvar)) settings.cvar = {};
+const varOf = i => { const key = CHARS[i]?.key; return validVar(key, settings.cvar[key]); };
 const lockText = ch => ch.shop ? `🪙 ${shopPrice(ch)}` : ch.code ? 'Code secret' : ch.tower ? '🗼 ???' : ch.soon ? 'Bientôt' : ch.camp ? '⚔️ ???' : `${ch.elo} Elo`;   // mystère (2026-12-09) : on devine que c'est un défi de campagne, sans que ce soit dit
 const charLocked = i => !!(CHARS[i] && CHARS[i].gone) || (!settings.admin && charLockedReal(i));
 if ((CHARS[settings.skin].elo || CHARS[settings.skin].camp || CHARS[settings.skin].soon || CHARS[settings.skin].code || CHARS[settings.skin].shop || CHARS[settings.skin].tower) && !settings.admin && !settings.unl[CHARS[settings.skin].key]) settings.skin = DEF_SKIN;
@@ -3503,7 +3978,7 @@ const needLbl = it => it.desc || needTxt(it.need);
 const cosMap = () => settings.admin ? (settings.adminCos || (settings.adminCos = COS_DEF())) : settings.cos;
 const cosIdx = (L, v) => { v = Number(v) | 0; return v >= 0 && v < L.length ? v : 0; };
 const cosClean = a => Array.isArray(a) ? [cosIdx(BOMB_SKINS, a[0]), cosIdx(FLAME_SKINS, a[1]), cosIdx(CARD_STYLES, a[2]), cosIdx(CARD_PHRASES, a[3]), clamp(Number(a[4]) | 0, 0, ACH.length), clamp(Number(a[5]) | 0, 0, PRES_MAX), cosIdx(MEGA_FX, a[6]), clamp(Number(a[7]) | 0, 0, 15)] : [0, 0, 0, 0, 0, 0, 0, 0];
-// [bombe, flammes, style de carte, phrase, titre (succès + 1, 0 = aucun), étoiles de prestige du perso, finale de giga bombe] du joueur local
+// [bombe, flammes, style de carte, phrase, titre (succès + 1, 0 = aucun), étoiles de prestige du perso, finale de giga bombe, variante du perso] du joueur local
 function myCos() {
   const m = cosMap(), out = [['b', BOMB_SKINS], ['f', FLAME_SKINS], ['c', CARD_STYLES], ['p', CARD_PHRASES]].map(([k, L]) => { const v = cosIdx(L, m[k]); return cosOk(L, v) ? v : 0; });
   const ti = Number(m.t) | 0, mf = cosIdx(MEGA_FX, m.m); out.push(ti > 0 && cosOk(ACH, ti - 1) ? ti : 0, presOf(settings.skin), cosOk(MEGA_FX, mf) ? mf : 0, varOf(settings.skin));
@@ -3969,6 +4444,11 @@ const AI_STYLES = [
 const aiSty = p => ((!G.camp || G.camp.twBots) && (G.mode === 'match' || G.mode === 'br') && p.ai.sty) || AI_STYLES[1];
 function newAI(lv, i) {
   return { sty: AI_STYLES[(Math.random() * 3) | 0], lv, path: [], cd: 0.25 + i * 0.1 + Math.random() * 0.1, sig: -1, stuck: 0, goal: -1, nb: shuffled(NB), noise: (lv.noise || 1) * (0.7 + Math.random() * 0.6), plan: null, stopB: null, kickT: -9, nKick: 0, nThrow: 0, mis: new WeakMap(), wanderT: 0, nBomb: 0, seen: new WeakMap(), pend: false, pendT: 0, deep: false };
+}
+function makeLocalPlayer() {
+  const me = makePlayer(0, null, settings.name);
+  me.skin = settings.skin; me.cs = myCos();
+  return me;
 }
 function makePlayer(i, lv, nick) {
   return {
@@ -11211,8 +11691,7 @@ function startBr() {
   Sfx.init();
   setMapSize(BR_COLS, BR_ROWS);
   G.mode = 'br'; G.paused = false; G.tg = null;
-  const list = [makePlayer(0, null, settings.name)];
-  list[0].skin = settings.skin;
+  const list = [makeLocalPlayer()];
   G.players = list;
   for (let i = 1; i < BR_SIZE; i++) list.push(makePlayer(i, brBotLevel(), brBotName()));
   setPlayers(list); G.pointsMode = false;
@@ -11837,7 +12316,7 @@ function showBrEnd() {
   const lines = rk.slice(0, 10).map((p, i) => `${ordinal(i + 1)} ${nameOf(p.id)} · ${p.peak | 0} pts`);
   const mi = rk.indexOf(G.players[me]); if (mi >= 10) lines.push(`…\n${ordinal(mi + 1)} ${nameOf(me)} · ${G.players[me].peak | 0} pts`);
   const es = $('#end-score'); es.textContent = lines.join('\n'); es.style.fontSize = '18px'; es.style.whiteSpace = 'pre-line';
-  clEnd(rk.map((p, i) => [p, i]).filter(([, i]) => i < 10 || i === mi).map(([p, i]) => [ordinal(i + 1), nameOf(p.id), `${p.peak | 0} pts`, p.skin, p.pal.ui, i === 0, p.id === me]), w, true);
+  clEnd(rk.map((p, i) => [p, i]).filter(([, i]) => i < 10 || i === mi).map(([p, i]) => [ordinal(i + 1), nameOf(p.id), `${p.peak | 0} pts`, p, p.pal.ui, i === 0, p.id === me]), w, true);
   $('#end-note').textContent = 'Classement au meilleur score atteint pendant la partie.' + (NET.role === 'guest' ? " L'hôte peut relancer une partie." : '');
   $('#end-elo').textContent = '';
   $('#again').hidden = NET.role === 'guest';
@@ -11959,13 +12438,13 @@ function drawEmoteBubble(c, x, y, n, age, col) {
 // Carte de victime : ce que voient ceux qu'un joueur a soufflés (style + phrase choisis par lui)
 const cardPortraits = {};
 function cardPortrait(p) {
-  const key = p.skin + ':' + p.id; let cv = cardPortraits[key];
-  if (!cv) {
-    cv = document.createElement('canvas'); cv.width = cv.height = 104; drawPortrait(cv, p.pal, p.skin, (p.cs && p.cs[7]) | 0);
-    const ch = CHARS[p.skin], im = ch && charImg[ch.key];
-    const SS = sheetOfSkin(p.skin);
-    if (SS ? sheetReady(SS.happy) : (!p.skin || (im && im.complete && im.naturalWidth))) cardPortraits[key] = cv;
-  }
+  const v = playerVar(p), art = charSprite(CHARS[p.skin], v);
+  const key = p.id + ':' + p.skin;
+  const saved = cardPortraits[key];
+  if (saved && saved.art === art && saved.color === p.pal.coat) return saved.cv;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 104;
+  drawPortrait(cv, p.pal, p.skin, v);
+  if (sheetReady(art)) cardPortraits[key] = { cv, art, color: p.pal.coat };
   return cv;
 }
 function drawCrown(c, x, y, s) {
@@ -12392,6 +12871,7 @@ function brAddHuman(L) {
   if (p.alive) scatterLoot(p);
   p.ai = null; p.remote = true; p.isBot = false; p.kills = 0; p.pts = 0; p.peak = 0; p.ct = null; p.ctNext = (G.brT || 0) + 20;
   p.nick = L.nick || 'Joueur'; if (Number.isInteger(L.skin)) p.skin = L.skin; p.aid = L.aid || '';
+  p.cs = L.gin ? L.gin.cs : null;
   L.slot = p.id; L.lastBomb = L.gin ? L.gin.b : 0; L.lastKick = L.gin && L.gin.k ? L.gin.k[0] : 0; L.lastStop = L.gin ? L.gin.st : 0; L.lastThrow = L.gin && L.gin.tw ? L.gin.tw[0] : 0;
   brSpawn(p);
   try { L.conn.send({ t: 'brhi', slot: p.id }); } catch (e) {}
@@ -13655,11 +14135,11 @@ function olSpr(im, sx, sy, w, h, col, S) {
 function drawOutline(c, im, sx, sy, w, h, col, x, y, S) { const { cv, m } = olSpr(im, sx, sy, w, h, col, S); c.drawImage(cv, x - m * S, y - m * S, (w + 2 * m) * S, (h + 2 * m) * S); }
 function drawChar(c, x, y, skin, pal, face, phase, moving, t, o) {
   if (skin === 0) skin = DEF_SKIN;   // Artificier retiré
-  { const SS = sheetOfSkin(skin); if (SS) { drawSheetChar(c, x, y, SS, pal, face, phase, moving, t, o || {}); return; } }
-  const ch = CHARS[skin], im = ch && ((o && o.cv > 0 && hasVars(ch.key) && varImg(ch.key, o.cv)) || charImg[ch.key]);
+  { const SS = sheetOfSkin(skin); if (SS) { drawSheetChar(c, x, y, SS, pal, face, phase, moving, t, o || {}, CHARS[skin]); return; } }
+  const ch = CHARS[skin], im = charSprite(ch, o?.cv);
   if (!im) return;   // image pas encore chargée (l'Artificier dessiné en code a été retiré)
   o = o || {};
-  if (skin === CL.sk && (o.win || o.dead !== undefined) && !(o.cv > 0) && clairOn() && CL.sm) { clPoseDraw(c, x, y, pal, o, t); return; }
+  if (skin === CL.sk && (o.win || o.dead !== undefined) && clairOn() && CL.sm) { clPoseDraw(c, x, y, pal, o, t); return; }
   const R = CHAR_RECTS[ch.key], fr = R[face === 'left' ? 'right' : face] || R.down;
   const [sx, sy, w, h, ax, bot] = fr[moving ? [0, 1, 2, 1][Math.floor(phase / (Math.PI / 2)) & 3] : 1];
   c.save();
@@ -13687,14 +14167,14 @@ function clLoad() {
   const im = CL.im = new Image(); im.onload = () => { const q = 176, o = document.createElement('canvas'); o.width = q * 2; o.height = q; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, q * 2, q); CL.sm = o; }; im.src = 'assets/clairiere/astro-poses.webp';
 }
 function clPoseDraw(c, x, y, pal, o, t) {
-  const ko = o.dead !== undefined, d = ko ? o.dead : 0, q = CL.sm.height, f = CHAR_RECTS.robot.down[1], k = f[3] * SPR_SCALE * (o.scale || 1) / (400 / 512 * q);
+  const ko = o.dead !== undefined, d = ko ? o.dead : 0, pose = tintSprite(CL.sm, 'robot', o.cv), q = CL.sm.height, f = CHAR_RECTS.robot.down[1], k = f[3] * SPR_SCALE * (o.scale || 1) / (400 / 512 * q);
   c.save(); c.translate(x, y);
   if (!o.noShadow) { c.globalAlpha = ko ? Math.min(1, (1 - d) * 3) : 1; c.fillStyle = 'rgba(20,35,10,.3)'; ell(c, 0, 15, 12, 4.2); c.fill(); c.strokeStyle = o.ol || pal.ui; c.lineWidth = 2; c.globalAlpha *= 0.85; ell(c, 0, 15, 13, 4.8); c.stroke(); }
   c.globalAlpha = ko ? Math.min(1, (1 - d) * 3) : 1;   // assourdi, il reste assis, puis s'efface
   const sq = ko ? 1 - 0.16 * Math.exp(-d * 9) * Math.cos(d * 26) : 1;
   c.translate(0, 17 - (o.hop || 0)); c.scale(k * (2 - sq), k * sq);
-  if (o.ol && !ko) drawOutline(c, CL.sm, 0, 0, q, q, o.ol, -q / 2, -q * 470 / 512, 1);
-  c.drawImage(CL.sm, ko ? q : 0, 0, q, q, -q / 2, -q * 470 / 512, q, q); c.restore();
+  if (o.ol && !ko) drawOutline(c, pose, 0, 0, q, q, o.ol, -q / 2, -q * 470 / 512, 1);
+  c.drawImage(pose, ko ? q : 0, 0, q, q, -q / 2, -q * 470 / 512, q, q); c.restore();
 }
 function drawCharBomb(c, x, y, b, t, im, fr) {
   const left = Math.max(0, b.timer), u = 1 - left / FUSE;
@@ -14186,7 +14666,7 @@ function render() {
       if (au) drawAura(c, hx, hy - (o.hop || 0), au, t, false, p.id);
       const zs = p.size && p.size !== 1; if (zs) { c.save(); c.translate(hx, hy + T * 0.42); c.scale(p.size, p.size); c.translate(-hx, -(hy + T * 0.42)); }
       if (p.clone) { c.save(); c.globalAlpha = 0.5 + 0.08 * Math.sin(t * 9); }
-      o.cv = (p.cs && p.cs[7]) | 0; if (campAlly(p)) o.ol = ALLY_COL;
+      o.cv = playerVar(p); if (campAlly(p)) o.ol = ALLY_COL;
       if (p.escort && G.esc && G.esc.invT > 0 && Math.sin(t * 22) > 0) { c.save(); c.globalAlpha = 0.45; drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }
       else if (p.mirror && G.rf) drawRfChar(c, hx, hy, p, face, t, o);
       else if (p.alive && p.twInvisT > G.t) { c.save(); c.globalAlpha = bpOn() && p !== G.players[localIdx()] ? 0.05 + 0.04 * Math.sin(t * 5) : 0.3 + 0.08 * Math.sin(t * 6); drawChar(c, hx, hy, p.skin, p.pal, face, p.phase, p.moving, t, o); c.restore(); }   // tour infinie : invisible
@@ -14427,7 +14907,7 @@ function drawPortrait(cv, pal, skin, v = 0) {
   }
   if (skin === MIRROR_SKIN) {   // ton reflet : ton perso, assombri et teinté de violet, avec un cadre de miroir
     c.restore();
-    const own = settings.skin | 0; drawPortrait(cv, palFor(0), CHARS[own] ? own : 0, v);
+    const own = settings.skin | 0; drawPortrait(cv, palFor(0), CHARS[own] ? own : 0, varOf(own));
     c.setTransform(s, 0, 0, s, 0, 0); c.save(); c.beginPath(); c.arc(26, 26, 26, 0, TAU); c.clip();
     c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(46,18,92,.58)'; c.fillRect(0, 0, 52, 52);
     c.globalCompositeOperation = 'source-over';
@@ -14478,10 +14958,10 @@ function drawPortrait(cv, pal, skin, v = 0) {
     c.restore(); return;
   }
   if (skin === NPC_SKIN) { if (sheetReady(KAB_IMG)) c.drawImage(KAB_IMG, 14, 6, 196, 196, -1, 4, 54, 54); else drawKaboum(c, 26, 31, 15, { t: 0.4, look: [0.3, 1] }); c.restore(); return; }
-  { const SS = sheetOfSkin(skin); if (SS) { const im = SS.happy; if (sheetReady(im)) c.drawImage(im, 30, 10, 164, 164, 0, 0, 52, 52); c.restore(); return; } }
+  { const SS = sheetOfSkin(skin); if (SS) { const im = charSprite(CHARS[skin], v, SS.happy); if (sheetReady(im)) c.drawImage(im, 30, 10, 164, 164, 0, 0, 52, 52); c.restore(); return; } }
   if (skin === DEMON_SKIN) { if (sheetReady(DK_IMG)) c.drawImage(DK_IMG, 22, 2, 184, 184, -3, 2, 58, 58); c.restore(); return; }
   if (skin === BOSS_SKIN) { if (bossReady()) c.drawImage(BOSS_IMG, 14, 0, 196, 196, -2, 2, 56, 56); else drawGolem(c, 26, 36, 17, { t: 0.3, portrait: true }); c.restore(); return; }
-  const ch = CHARS[skin], im = skin && ch && ((v > 0 && hasVars(ch.key) && varImg(ch.key, v)) || charImg[ch.key]);
+  const ch = CHARS[skin], im = skin && charSprite(ch, v);
   if (im) {
     // grand portrait de face, cadré sur la tête
     // même hauteur pour tous (la largeur varie : hache, bouclier, bâton…), centré sur l'axe du corps
@@ -14522,6 +15002,12 @@ const hudPlayer = i => G.mode === 'br' ? (i === 0 ? G.players[viewIdx()] : null)
   : G.camp && G.camp.mirror && G.mode === 'match' ? (i === 0 ? G.players[0] : i === 1 ? G.players.find(o => o.mirror && o.alive) || G.players[1] : null)
   : G.camp && G.camp.demon && G.mode === 'match' ? (i === 0 ? G.players[0] : null)
   : G.camp && G.camp.split && G.mode === 'match' ? (i === 0 ? G.players[0] : i === 1 ? G.players.find(o => o.team === 1 && o.alive) || G.players[1] : null) : G.players[i];
+function hudPortrait(card, p, force) {
+  const v = playerVar(p), im = charSprite(CHARS[p.skin], v);
+  if (!force && card._im === im && card._skin === p.skin && card._ready === sheetReady(im)) return;
+  card._skin = p.skin; card._im = im; card._ready = sheetReady(im);
+  drawPortrait(card.querySelector('.portrait'), p.pal, p.skin, v);
+}
 function setupHud() {
   document.body.classList.toggle('hudmany', G.mode !== 'br' && G.players.length > 2 && !(G.camp && (G.camp.split || G.camp.ninja)));
   if (G.mode !== 'br' && !G.sv) $('#br-ui').hidden = true;
@@ -14531,7 +15017,7 @@ function setupHud() {
     card.querySelector('.nm').textContent = nameOf(p.id); card.querySelector('.nm').title = nameOf(p.id);
     card.classList.toggle('tm0', !!G.teamsOn && !(p.team | 0)); card.classList.toggle('tm1', !!G.teamsOn && (p.team | 0) === 1);
     card.querySelector('.ptag').textContent = G.teamsOn ? TEAM_NAMES[p.team | 0] : G.camp && G.camp.twBots && p.ai ? `Niv. ${G.camp.lv + 1}` : p.npc ? 'Boss' : G.camp && (G.camp.boss || (G.camp.team && p.team === 0)) && (p.ai || p.isBot) ? 'Allié' : G.camp && NET.role && !p.ai && !p.isBot && i !== localIdx() ? 'Ami' : G.mode === 'br' ? (NET.spec ? 'Suivi' : 'Toi') : NET.role ? (i === localIdx() ? 'Toi' : (p.ai || p.isBot) ? 'Ordi' : 'Pote') : G.mode === 'demo' ? 'Démo' : p.ai ? 'Ordi' : (i === 0 ? 'J1' : 'J2');
-    drawPortrait(card.querySelector('.portrait'), p.pal, p.skin, (p.cs && p.cs[7]) | 0);
+    hudPortrait(card, p, true);
     const pips = card.querySelector('.pips'); pips.innerHTML = '';
     if (G.pointsMode || G.mode === 'br') { const s = document.createElement('span'); s.className = 'pts'; s.textContent = '0 pt'; pips.appendChild(s); continue; }
     for (let j = 0; j < G.winsNeeded; j++) { const s = document.createElement('span'); s.className = 'pip'; pips.appendChild(s); }
@@ -14566,6 +15052,7 @@ function updateHud() {
   if (G.camp && G.camp.split && G.mode === 'match' && !cards[1].hidden) { const n = G.players.filter(o => o.team === 1 && o.alive).length; setTxt(cards[1].querySelector('.ptag'), n > 1 ? `Ordi ×${n}` : 'Ordi', 'gl'); }
   for (let i = 0; i < 4; i++) {
     const p = hudPlayer(i); if (!p) continue;
+    hudPortrait(cards[i], p);
     const sts = cards[i].querySelectorAll('.st');
     setTxt(sts[0].lastChild, String(p.maxBombs), 'b' + i);
     setTxt(sts[1].lastChild, String(p.range), 'r' + i);
@@ -14635,6 +15122,36 @@ function syncTeams() {
     o.querySelector('.team-note').textContent = !settings.teams ? '' : ok ? `${TEAM_NAMES[0]} ${c0} contre ${TEAM_NAMES[1]} ${n - c0} · les bombes ne soufflent pas les coéquipiers` : 'Mets au moins un artificier dans chaque équipe (sinon : chacun pour soi).';
   });
 }
+// Sur un même clavier, J2 peut choisir le même perso que J1. Ses préférences restent sur cet appareil.
+const skin2Input = $('#skin2-in'), var2Input = $('#var2-in');
+const duoSkin = () => CHARS.findIndex((ch, i) => ch.key === settings.skin2 && !charLocked(i));
+function duoVar(i) {
+  const key = CHARS[i].key, n = settings.cvar2 && settings.cvar2[key];
+  // Suggérer une autre tenue pour un doublon, sans écraser un choix explicite.
+  return validVar(key, n == null && i === settings.skin && !varOf(i) ? 1 : n);
+}
+function syncDuoVar() {
+  const i = duoSkin(), list = i >= 0 && CHAR_VARS[CHARS[i].key];
+  var2Input.disabled = !list;
+  var2Input.replaceChildren(...(list || [['—']]).map(([name], n) => new Option(name, n)));
+  const v = list ? duoVar(i) : 0;
+  var2Input.value = String(v);
+  var2Input.style.setProperty('--sw', list ? list[v][1] : '');
+}
+function syncDuoPick() {
+  skin2Input.replaceChildren(new Option('Aléatoire', ''));
+  CHARS.forEach((ch, i) => { if (!charLocked(i)) skin2Input.add(new Option(ch.name, ch.key)); });
+  skin2Input.value = duoSkin() >= 0 ? settings.skin2 : '';
+  syncDuoVar();
+}
+skin2Input.addEventListener('change', () => { settings.skin2 = skin2Input.value; syncDuoVar(); saveSettings(); });
+var2Input.addEventListener('change', () => {
+  const ch = CHARS[duoSkin()]; if (!ch) return;
+  if (!settings.cvar2 || typeof settings.cvar2 !== 'object' || Array.isArray(settings.cvar2)) settings.cvar2 = {};
+  settings.cvar2[ch.key] = validVar(ch.key, Number(var2Input.value));
+  var2Input.style.setProperty('--sw', CHAR_VARS[ch.key][duoVar(duoSkin())][1]);
+  saveSettings();
+});
 function syncMenu() {
   document.querySelectorAll('.seg').forEach(seg => {
     const key = seg.dataset.key;
@@ -14647,6 +15164,7 @@ function syncMenu() {
     b.setAttribute('aria-pressed', v === eb ? 'true' : 'false');
   });
   $('#opt-name2').hidden = settings.mode !== 'duo';
+  if (settings.mode === 'duo') syncDuoPick();
   if (document.activeElement !== $('#nick-in')) $('#nick-in').value = settings.name;
   if (document.activeElement !== $('#name2-in')) $('#name2-in').value = settings.name2;
   document.querySelectorAll('.opt-diff').forEach(o => o.classList.toggle('disabled', eb === 0 && settings.mode !== 'online'));
@@ -14804,9 +15322,6 @@ function buildCharPicker() {
       if (hint) hint.textContent = '';
       settings.skin = i; saveSettings(); syncCharPicker();
       if (NET.role === 'host' && !NET.started) refreshHostLobby();
-      // perso à plusieurs couleurs : la rangée « Couleur » s'allume juste en dessous (sur l'accueil)
-      const vp = root === menuEl && hasVars(ch.key) && $('#varpick');
-      if (vp) { vp.classList.remove('flash'); void vp.offsetWidth; vp.classList.add('flash'); }
     });
   });
   if (root !== collEl) {   // dernière case de la vitrine : ouvre la collection
@@ -14839,13 +15354,17 @@ function sortCharBtns() {
 let collFilter = 'all', collFrom = null, collHover = -1, collPin = 0;
 function openColl(from) {
   const inp = h2On() && from === menuEl; collEl.classList.toggle('inp', inp); document.body.classList.toggle('h2coll', inp);
-  if (inp) { h2Close(); h2Tab(false); H2.mark = document.createComment(''); collEl.before(H2.mark); $('#h2-coll').append(collEl); }
+  if (inp) {
+    h2Close(); h2Tab(false); H2.mark = document.createComment(''); collEl.before(H2.mark); $('#h2-coll').append(collEl);
+    // Le sélecteur reste accessible quand on fait défiler la grille des persos.
+    collEl.querySelector('.coll-main').before($('#coll-var'));
+  }
   collFrom = from; collEl.hidden = false; collHover = collPin = settings.skin; collSetFilter(collFilter);
   collShow(settings.skin);
   try { $('#collch-' + CHARS[settings.skin].key).focus({ preventScroll: true }); } catch (e) {}
 }
 function closeColl() {
-  collEl.hidden = true; if (h2In()) { collEl.classList.remove('inp'); document.body.classList.remove('h2coll'); H2.mark.replaceWith(collEl); h2Hint(-1); syncCharPicker(); try { $('#h2-chg').focus({ preventScroll: true }); } catch (e) {} return; }
+  collEl.hidden = true; if (h2In()) { $('#coll-xp').before($('#coll-var')); collEl.classList.remove('inp'); document.body.classList.remove('h2coll'); H2.mark.replaceWith(collEl); h2Hint(-1); syncCharPicker(); try { $('#h2-chg').focus({ preventScroll: true }); } catch (e) {} return; }
   syncCharPicker();
   const r = collFrom || menuEl; try { r.querySelector('.coll-btn').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -14859,7 +15378,7 @@ function collShow(i) {
   collHover = i; const ch = CHARS[i], lk = charLocked(i);
   $('#coll-name').textContent = lk ? '???' : ch.name;
   const info = $('#coll-info'), xp = $('#coll-xp');
-  const cvb = $('#coll-var'), hasV = !lk && hasVars(ch.key); cvb.hidden = !hasV; if (hasV) varButtons(cvb, i, false); else cvb.innerHTML = '';
+  const cvb = $('#coll-var'), hasV = !lk && hasVars(ch.key); cvb.hidden = !hasV; if (hasV) varButtons(cvb, i); else cvb.innerHTML = '';
   if (lk) {
     info.innerHTML = collLockTxt(ch, i);
     xp.innerHTML = '';
@@ -14885,7 +15404,7 @@ const collEl = $('#collection');
 /* ---------- Accueil n° 2 « Ton perso en vedette » (2026-12-26, demande du joueur : « tu peux implémenter la 2, mais que je puisse basculer
    de l'original à cette nouvelle pour comparer un peu »). Les boutons sont les mêmes que ceux de l'accueil d'origine : ils changent juste
    de place (h2Apply les déplace dans les cases [data-h2], et les remet), donc tout marche pareil des deux côtés. La Collection s'ouvre
-   à la place des modes (h2In), avec les auras et les couleurs du perso à gauche. ---------- */
+   à la place des modes (h2In), avec les couleurs juste au-dessus de la grille. ---------- */
 const h2On = clairOn, h2In = () => collEl.classList.contains('inp'), h2Els = {}, h2Pops = [$('#h2-set'), $('#h2-grpop'), $('#h2-decpop')], h2Ops = [$('#h2-gear'), $('#h2-grp'), $('#h2-dec')];
 const h2El = id => h2Els[id] || (h2Els[id] = id === 'pick-hint' ? menuEl.querySelector('.pick-hint') : document.getElementById(id));
 function h2Apply(early) {
@@ -14928,7 +15447,9 @@ $('#h2-me').addEventListener('click', () => $('#btn-profile').click());
 // perso suivant ou précédent, dans l'ordre des cartes
 function h2Step(d) {
   const L = CHARS.map((_, i) => i).filter(i => !CHARS[i].gone && !charLocked(i)).sort((a, b) => (realXpOf(b) - realXpOf(a)) || (a - b)); if (!L.length) return;
-  H2.dir = d; $('#ch-' + CHARS[L[(L.indexOf(settings.skin) + d + L.length) % L.length]].key).click(); h2Hint(-1); h2Sync();
+  const next = L[(L.indexOf(settings.skin) + d + L.length) % L.length];
+  // En collection, le bouton de la grille actualise aussi les pastilles du personnage affiché.
+  H2.dir = d; $((h2In() ? '#collch-' : '#ch-') + CHARS[next].key).click(); h2Hint(-1); h2Sync();
 }
 $('#h2-prev').addEventListener('click', () => h2Step(-1)); $('#h2-next').addEventListener('click', () => h2Step(1));
 $('#h2-chg').addEventListener('click', () => openColl(menuEl));
@@ -14945,39 +15466,33 @@ function h2Sync() {
   h2Txt('#h2-name', CHARS[i].name); h2Txt('#h2-lvl', `niv. ${L}` + (P ? ` ★${P}` : ''));
   $('#h2-bar').style.width = (L < LV_MAX ? Math.max(4, Math.min(100, (x - lo) / (hi - lo) * 100)) : 100).toFixed(0) + '%';
   h2Txt('#h2-elo', ELO.me ? String(ELO.me.elo) : ''); h2Txt('#h2-camp', campDone() >= CAMP.length ? '★' : `${campDoneIn(ch)} / ${CAMP_N}`); $('#h2-camp').style.setProperty('--p', (campDone() >= CAMP.length ? 100 : campDoneIn(ch) / CAMP_N * 100) + '%');
-  const pk = i + '/' + v + '/' + !!charImg[CHARS[i].key]; if (H2.pk !== pk) { H2.pk = pk; drawPortrait($('#h2-me canvas'), PALS[0], i, v); }
+  const art = charSprite(CHARS[i], v), pk = i + '/' + v + '/' + sheetReady(art);
+  if (H2.pk !== pk || H2.portrait !== art) {
+    H2.pk = pk; H2.portrait = art; drawPortrait($('#h2-me canvas'), PALS[0], i, v);
+  }
 }
-// animations réduites : le perso ne court pas, on montre sa pose « big », préparée une fois à la bonne taille
-function h2Art(i, H, maxW) {
-  const ch = CHARS[i], v = varOf(i), im = (v > 0 && hasVars(ch.key) && varImg(ch.key, v)) || charImg[ch.key], R = CHAR_RECTS[ch.key];
-  if (!im || !R || !R.big) return null;
-  const [sx, sy, w, h, ax] = R.big[0], k = Math.min(H / h, maxW / w), o = document.createElement('canvas'); o.width = Math.ceil(w * k); o.height = Math.ceil(h * k);
-  const c = o.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, sx, sy, w, h, 0, 0, w * k, h * k); return { o, ax: ax * k, h: h * k };
-}
-// il court vers nous : ses 3 images de marche de face en grand (assets/cours-<clé>.webp, faites par outils/persos/cours.py), chargées quand on le choisit ; en attendant, celles de sa planche
-const RUN4 = {};
-function h2Run(c, i, S, t) {
-  const ch = CHARS[i], v = varOf(i), sheet = (v > 0 && hasVars(ch.key) && varImg(ch.key, v)) || charImg[ch.key], R = CHAR_RECTS[ch.key], ph = t / 0.7 % 1, n = [0, 1, 2, 1][Math.floor(ph * 4) & 3];   // un pas par image, le bond est entre deux pas
-  c.save();
-  for (let j = 0; j < 6; j++) { const u = (t * 1.5 + j / 6) % 1, k = 1 - u, d = j & 1 ? 1 : -1; c.fillStyle = `rgba(243,229,192,${(0.3 * k * Math.min(1, u * 8)).toFixed(3)})`; c.beginPath(); c.arc(d * (5 + u * 17) * S, (-1.5 - (1.5 + j % 3) * u * 1.8) * S, (1 + u * 2.6) * S, 0, TAU); c.fill(); }   // poussière de chaque côté des pieds
-  c.translate(0, -Math.abs(Math.sin((ph - 0.125) * 2 * TAU)) * 2.4 * S);
-  const im = v ? null : RUN4[ch.key] || (RUN4[ch.key] = Object.assign(new Image(), { src: `assets/cours-${ch.key}.webp?v=${SPR_V}-2` })), ok = im && im.complete && im.naturalWidth;
-  c.imageSmoothingQuality = 'high';
-  if (sheetOfSkin(i) && ok) { const w = im.naturalHeight, q = S * T * 1.3 / 196 * 224; c.drawImage(im, (Math.floor(ph * 4) & 3) * w, 0, w, w, -q / 2, -q * 214 / 224, q, q); c.restore(); return; }
-  if (sheetOfSkin(i) || !sheet || !R) { c.scale(S, S); drawChar(c, 0, -17, i, PALS[0], 'down', ph * TAU, true, t, { noShadow: true, cv: v }); c.restore(); return; }
-  c.rotate(Math.sin(ph * 2 * TAU) * 0.024);
-  const F = R.down, k = S * SPR_SCALE * 1.03;
-  if (ok) { const w = im.naturalWidth / 3, h = im.naturalHeight, q = k / 4; c.drawImage(im, n * w, 0, w, h, -w * q / 2, -Math.max(...F.map(f => f[5])) * 4 * q, w * q, h * q); }
-  else { const [sx, sy, w, h, ax, bot] = F[n]; c.drawImage(sheet, sx, sy, w, h, -ax * k, -bot * k, w * k, h * k); }
-  c.restore();
+// Même pose debout et mêmes dimensions pour la tenue d'origine et les variantes.
+// Le point d'ancrage reste sous les pieds pendant la respiration.
+function h2Art(i, H, maxW, v = varOf(i)) {
+  const ch = CHARS[i], im = charSprite(ch, v);
+  if (!im || !sheetReady(im)) return null;
+  const [sx, sy, w, h, ax] = ch.sheet != null ? [0, 0, 224, 214, 112] : CHAR_RECTS[ch.key].big[0];
+  const k = Math.min(H / h, maxW / (2 * Math.max(ax, w - ax)));
+  const o = document.createElement('canvas'); o.width = Math.ceil(w * k); o.height = Math.ceil(h * k);
+  const c = o.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, sx, sy, w, h, 0, 0, w * k, h * k);
+  return { o, ax: ax * k, h: h * k };
 }
 function h2Draw(t) {
   if (t - H2.st > 0.4 || t < H2.st) { H2.st = t; h2Sync(); }
   const cv = $('#h2-cv'), dpr = Math.min(2, window.devicePixelRatio || 1), W0 = Math.round(cv.clientWidth * dpr), H0 = Math.round(cv.clientHeight * dpr), HH = H0 / 1.2; if (!W0 || !H0) return;   // le canevas dépasse un peu en haut et en bas, pour les lueurs
   if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; H2.key = ''; }
   // l'aura la plus grande (Divine) prend 66 unités au-dessus des pieds et 10 en dessous : tout tient entre la barre du haut et « Classé »
-  const S = HH / 77, i = settings.skin, key = [i, varOf(i), W0, H0, !!charImg[CHARS[i].key], !!(varOf(i) && varImg(CHARS[i].key, varOf(i)))].join();
-  if (H2.key !== key) { if (H2.key.split(',')[0] !== String(i)) H2.sw = t; H2.key = key; H2.art = reduceMotion ? h2Art(i, S * 58, W0 * 0.62) : null; }
+  const S = Math.min(HH / 77, W0 / 69), i = settings.skin, v = varOf(i), im = charSprite(CHARS[i], v);
+  const key = [i, v, W0, H0, sheetReady(im)].join();
+  if (H2.key !== key || H2.source !== im) {
+    if (H2.key.split(',')[0] !== String(i)) H2.sw = t;
+    H2.source = im; H2.key = key; H2.art = h2Art(i, S * 58, W0 * .78, v);
+  }
   const c = cv.getContext('2d'), x = W0 / 2, y = HH * 1.14 - 10.5 * S, A = H2.art, au = auraOf(i), q = Math.min(1, (t - H2.sw) / 0.22), e = 1 - (1 - q) ** 3;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W0, H0);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,207,90,.55)'); g.addColorStop(0.6, 'rgba(255,122,47,.2)'); g.addColorStop(1, 'rgba(255,122,47,0)');
@@ -14985,7 +15500,11 @@ function h2Draw(t) {
   const aura = front => { if (!au) return; c.save(); c.translate(x, y - 15 * S); c.scale(S, S); drawAura(c, 0, 0, au, t, front, i); c.restore(); };
   c.globalAlpha = e; aura(false);
   c.save(); c.translate(x + (1 - e) * H2.dir * H0 * 0.12, y);
-  if (A) c.drawImage(A.o, -A.ax, -A.h); else h2Run(c, i, S, t);
+  if (A) {
+    const breath = reduceMotion ? 0 : Math.sin(t * 2.35) * .009;
+    c.scale(1 - breath * .35, 1 + breath);
+    c.drawImage(A.o, -A.ax, -A.h);
+  }
   c.restore(); aura(true); c.globalAlpha = 1;
 }
 // ---------- Boutique : rotation de la semaine (change le lundi à 0 h UTC, la même pour tous les joueurs)
@@ -15050,25 +15569,49 @@ $('#coll-shop').addEventListener('click', () => openShop($('#coll-shop')));
 $('#shop-close').addEventListener('click', closeShop);
 document.querySelectorAll('#collection .coll-tabs button').forEach(b => b.addEventListener('click', () => collSetFilter(b.dataset.f)));
 $('#coll-close').addEventListener('click', closeColl);
-function varButtons(box, i, label) {
+// Une seule rangée de boutons. Garder le focus dans la collection, y compris à la manette.
+function varButtons(box, i) {
   const ch = CHARS[i], L = CHAR_VARS[ch.key], cur = varOf(i);
-  box.innerHTML = label ? '<span class="vp-l">Couleur</span>' : '';
-  L.forEach(([name, col], n) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(n === cur));
-    b.title = name; b.setAttribute('aria-label', `${ch.name} ${name.toLowerCase()}`); b.style.setProperty('--sw', col);
-    b.innerHTML = `<i aria-hidden="true"></i><span>${name}</span>`;
-    b.addEventListener('click', () => setVar(i, n)); box.appendChild(b);
+  if (box.dataset.key !== ch.key || !box.childElementCount) {
+    box.dataset.key = ch.key;
+    box.innerHTML = '<span class="vp-l"><span>Couleur</span><b aria-live="polite"></b></span>';
+    L.forEach(([name, col], n) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.title = window.T(name);
+      b.setAttribute('aria-label', ch.name + ' · ' + window.T(name)); b.style.setProperty('--sw', col);
+      b.innerHTML = '<i aria-hidden="true"></i>';
+      b.addEventListener('click', () => setVar(i, n, box));
+      b.addEventListener('keydown', e => {
+        const next = { ArrowLeft: n - 1, ArrowRight: n + 1, Home: 0, End: L.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault(); e.stopPropagation();
+        setVar(i, (next + L.length) % L.length, box);
+      });
+      box.appendChild(b);
+    });
+  }
+  box.querySelector('.vp-l b').textContent = window.T(L[cur][0]);
+  box.querySelectorAll('button').forEach((b, n) => {
+    b.setAttribute('aria-checked', String(n === cur)); b.tabIndex = n === cur ? 0 : -1;
   });
 }
-function setVar(i, n) {
-  settings.cvar[CHARS[i].key] = n; saveSettings(); syncVarPick();
-  if (!collEl.hidden && collHover === i) varButtons($('#coll-var'), i, false);
+function setVar(i, n, box) {
+  if (charLocked(i)) return;
+  const ch = CHARS[i];
+  if (box.id === 'coll-var' && i !== settings.skin) {
+    settings.skin = collPin = i; syncCharPicker();
+  }
+  settings.cvar[ch.key] = validVar(ch.key, n);
+  charSprite(ch, n);
+  if (h2On() && i === settings.skin) h2Sync();
+  saveSettings(); syncVarPick();
+  if (!collEl.hidden && collHover === i) varButtons($('#coll-var'), i);
   if (NET.role === 'host' && !NET.started) refreshHostLobby();
-  try { document.querySelector(`#varpick [aria-checked="true"], #coll-var [aria-checked="true"]`).focus({ preventScroll: true }); } catch (e) {}
+  box.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
 }
 function syncVarPick() {
   const box = $('#varpick'), i = settings.skin, ok = hasVars(CHARS[i].key) && !charLocked(i);
-  box.hidden = !ok; if (ok) varButtons(box, i, true); else box.innerHTML = '';
+  box.hidden = !ok; if (ok) varButtons(box, i); else box.innerHTML = '';
 }
 function syncCharPicker() {
   syncXpUi(); syncVarPick();
@@ -15123,17 +15666,18 @@ const CLH = { prof: null, end: null, art: {} };
 function clHero(cv, H, t) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W0 = Math.round(cv.clientWidth * dpr), H0 = Math.round(cv.clientHeight * dpr); if (!W0 || !H0) return;
   if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; }
-  const c = cv.getContext('2d'), S = Math.min(H0 / 80, W0 / 62), x = W0 / 2, y = H0 - 11.5 * S, hop = H.win && !reduceMotion ? Math.abs(Math.sin(t * 4.2)) * 3.4 * S : 0, pose = H.win && H.i === CL.sk && !varOf(H.i) && CL.im && CL.im.naturalWidth;
+  const c = cv.getContext('2d'), S = Math.min(H0 / 80, W0 / 62), x = W0 / 2, y = H0 - 11.5 * S, hop = H.win && !reduceMotion ? Math.abs(Math.sin(t * 4.2)) * 3.4 * S : 0, pose = H.win && H.i === CL.sk && CL.im && CL.im.naturalWidth;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W0, H0); c.imageSmoothingQuality = 'high';
   c.fillStyle = 'rgba(4,30,34,.42)'; ell(c, x, y + 1.2 * S, 17 * S, 4 * S); c.fill();
   const aura = front => { if (!H.au) return; c.save(); c.translate(x, y - 15 * S); c.scale(S, S); drawAura(c, 0, 0, H.au, t, front, H.i); c.restore(); };
   aura(false);
-  if (pose) { const k = 56 * S / 400; c.drawImage(CL.im, 0, 0, 512, 512, x - 256 * k, y - hop - 470 * k, 512 * k, 512 * k); }
+  if (pose) { const k = 56 * S / 400; c.drawImage(tintSprite(CL.im, 'robot', H.cv), 0, 0, 512, 512, x - 256 * k, y - hop - 470 * k, 512 * k, 512 * k); }
   else {
-    const key = [H.i, varOf(H.i), W0, H0, !!charImg[CHARS[H.i].key]].join(); if (H.key !== key) { H.key = key; H.art = h2Art(H.i, S * 56, W0 * 0.8); }
+    const im = charSprite(CHARS[H.i], H.cv), key = [H.i, H.cv, W0, H0, sheetReady(im)].join();
+    if (H.key !== key || H.im !== im) { H.key = key; H.im = im; H.art = h2Art(H.i, S * 56, W0 * .8, H.cv || 0); }
     const b = 1 + (reduceMotion ? 0 : Math.sin(t * 2.2) * 0.008);
     if (H.art) c.drawImage(H.art.o, x - H.art.ax, y - hop - H.art.h * b, H.art.o.width, H.art.h * b);
-    else { c.save(); c.translate(x, y - hop); c.scale(S, S); drawChar(c, 0, -17, H.i, PALS[0], 'down', 0, false, t, { noShadow: true }); c.restore(); }
+    else { c.save(); c.translate(x, y - hop); c.scale(S, S); drawChar(c, 0, -17, H.i, PALS[0], 'down', 0, false, t, { noShadow: true, cv: H.cv }); c.restore(); }
   }
   aura(true);
 }
@@ -15141,22 +15685,36 @@ function clDraw(t) {
   if (!profEl.hidden && CLH.prof) clHero($('#prof-hero'), CLH.prof, t);
   if (!endEl.hidden && CLH.end) clHero($('#end-hero'), CLH.end, t);
 }
-/* Fin de partie : une ligne par joueur (ou par équipe), et le vainqueur en grand. L : [place, nom, score, perso, couleur, gagnant, toi] */
+/* Fin de partie : une ligne par joueur (ou par équipe), et le vainqueur en grand. L : [place, nom, score, joueur(s), couleur, gagnant, toi] */
 function clEnd(L, who, win) {
-  const ol = $('#end-rows'), p = G.players[who]; ol.innerHTML = ''; CLH.end = p ? { i: p.skin === 0 ? DEF_SKIN : p.skin, au: p.ai ? 0 : who === localIdx() ? auraOf(p.skin) : p.aura | 0, win } : null;
+  const ol = $('#end-rows'), p = G.players[who]; ol.innerHTML = ''; CLH.end = p ? { cv: playerVar(p), i: p.skin === 0 ? DEF_SKIN : p.skin, au: p.ai ? 0 : who === localIdx() ? auraOf(p.skin) : p.aura | 0, win } : null;
   endEl.classList.toggle('many', L.length > 5);
-  for (const [pl, nm, sc, sk, col, top, me] of L) {
+  for (const [pl, nm, sc, players, col, top, me] of L) {
     const li = document.createElement('li'), a = document.createElement('i'), n = document.createElement('b'), v = document.createElement('span'); if (top) li.classList.add('top'); if (me) li.classList.add('me');
     a.textContent = pl; n.textContent = nm; v.textContent = sc; li.style.setProperty('--pc', col); li.append(a);
-    for (const k of [].concat(sk)) { const cv = document.createElement('canvas'); cv.width = cv.height = 88; profPortrait(cv, k === 0 ? DEF_SKIN : k, false, 1); li.append(cv); }
+    for (const player of [].concat(players)) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 88;
+      cv.player = player; profPortrait(cv, player.skin || DEF_SKIN, false, 1, playerVar(player)); li.append(cv);
+    }
     li.append(n, v); ol.append(li);
   }
+}
+document.addEventListener('variantready', () => {
+  if (endEl.hidden) return;
+  for (const cv of document.querySelectorAll('#end-rows canvas')) {
+    const p = cv.player; if (p) profPortrait(cv, p.skin || DEF_SKIN, false, 1, playerVar(p));
+  }
+});
+function fitCard(c, cv, aura) {
+  // Pieds à y = 49. Préserver les chapeaux et les auras dans les petites cartes.
+  const k = Math.min(cv.width / 52, cv.height / (aura ? 78 : 70));
+  c.setTransform(k, 0, 0, k, cv.width / 2 - 26 * k, cv.height - (aura ? 59 : 55) * k);
 }
 function drawCharPicker(t) {
   if (clairOn()) clDraw(t);
   if (!shopEl.hidden) for (const { cv, i } of shopCards) {
     const c = cv.getContext('2d'), k = cv.width / 100; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0);
-    drawChar(c, 50, 72, i, PALS[0], ['down', 'right', 'up', 'left'][Math.floor(t / 2.2 + i) & 3], t * 9, true, t, { scale: 1.55 });
+    drawChar(c, 50, 72, i, PALS[0], ['down', 'right', 'up', 'left'][Math.floor(t / 2.2 + i) & 3], t * 9, true, t, { scale: 1.55, cv: charLocked(i) ? 0 : varOf(i) });
   }
   if (menuEl.hidden && h2In()) closeColl();   // on a lancé une partie depuis la Collection de l'accueil n° 2
   if (!menuEl.hidden && h2On()) h2Draw(t);
@@ -15182,6 +15740,7 @@ function drawCharPicker(t) {
       c.lineWidth = 3; c.strokeStyle = 'rgba(20,12,4,.85)'; c.strokeText('?', 26, 26); c.fillStyle = 'rgba(232,226,242,.8)'; c.fillText('?', 26, 26); c.textAlign = 'start';
       continue;
     }
+    if (!big) fitCard(c, cv, a);
     if (a) drawAura(c, 26, 33, a, t, false, a);
     drawChar(c, 26, 33, settings.skin, PALS[0], 'down', 0, false, t, { noShadow: false, cv: varOf(settings.skin) });
     if (a) drawAura(c, 26, 33, a, t, true, a);
@@ -15199,12 +15758,13 @@ function drawCharPicker(t) {
     if (cv.width !== 144) { cv.width = 144; cv.height = 152; b._k = ''; }
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     const sel = i === settings.skin, k = cv.width / 52;
-    c.setTransform(k, 0, 0, k, 0, 0);
     const lk = charLocked(i), L = levelOf(i), au = lk ? 0 : auraOf(i);
+    fitCard(c, cv, au);
     if (lk) { drawSilhouette(c, cv, s => drawChar(s, 26, 32, i, PALS[0], 'down', 0, false, t, { noShadow: true })); drawLock(c, 26, 26); return; }
     if (au) drawAura(c, 26, 32, au, t, false, i);
     drawChar(c, 26, 32, i, PALS[0], 'down', t * 9, sel, t, { noShadow: false, cv: varOf(i) });
     if (au) drawAura(c, 26, 32, au, t, true, i);
+    c.setTransform(k, 0, 0, k, 0, 0);
     if (L > 1) drawCardLevel(c, L, root === collEl || root === menuEl ? tierOf(i) : -1);   // le niveau reste affiché, même avec une aura (niveau 10 et plus)
     const bm = b.matches(':hover') ? xpBoostOf(i).m : 1;
     if (bm > 1) {   // rattrapage d'XP : seulement au survol, en grand au milieu de la case, à demi transparent
@@ -15217,9 +15777,10 @@ function drawCharPicker(t) {
 // carte de l'accueil n° 2 : le dessin couvre toute la carte (perso entier, aura non coupée) ; seulement les cartes visibles, et une seule fois pour les persos verrouillés
 function drawBigCard(b, cv, i, t, W, H, y0, y1) {
   const y = b.offsetTop; if (y > y1 || y + b.offsetHeight < y0) return;
-  const lk = charLocked(i), key = lk ? [W, H, !!charImg[CHARS[i].key]].join() : ''; if (lk && b._k === key) return; b._k = key;
+  const lk = charLocked(i), key = lk ? [W, H, sheetReady(charSprite(CHARS[i], 0))].join() : ''; if (lk && b._k === key) return; b._k = key;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const c = cv.getContext('2d'), k = W / 52.5, gy = H * 0.7 - 47 * k, au = lk ? 0 : auraOf(i), L = levelOf(i);
+  const c = cv.getContext('2d'), au = lk ? 0 : auraOf(i), L = levelOf(i);
+  const k = Math.min(W / 52.5, H * .7 / (au ? 68 : 63)), gy = H * .7 - 47 * k;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k, 0, 0, k, W / 2 - 26 * k, gy);
   if (lk) { drawSilhouette(c, cv, s => drawChar(s, 26, 32, i, PALS[0], 'down', 0, false, t, { noShadow: true })); c.setTransform(k, 0, 0, k, W / 2 - 26 * k, gy); drawLock(c, 26, 22); return; }
   if (au) drawAura(c, 26, 32, au, t, false, i);
@@ -15251,7 +15812,7 @@ const rkvOn = () => G.phase === 'intro' && G.round === 1 && G.phaseT > 3.05 && n
 function rkvData(p, n) {
   const me = n === localIdx(), bot = !!(p.ai || p.isBot), sk = p.skin | 0;
   const L = me ? levelOf(sk) : bot ? 0 : p.cl | 0, au = me ? auraOf(sk) : bot ? 0 : p.aura | 0, elo = me ? (ELO.me ? ELO.me.elo | 0 : 0) : bot ? 0 : p.elo | 0;
-  return { sk, L, au, elo, bot, tr: au ? au + 1 : L >= 2 ? 1 : 0, cv: me ? varOf(sk) : (p.cs || [])[7] | 0 };
+  return { sk, L, au, elo, bot, tr: au ? au + 1 : L >= 2 ? 1 : 0, cv: me ? varOf(sk) : playerVar(p) };
 }
 function rkvShow() {
   const box = $('#rkv-cards'); box.innerHTML = ''; rkvCards.length = 0;
@@ -15284,10 +15845,11 @@ function rkvTick(t) {
       } else o.rk.textContent = 'Non classé';
     }
     const c = o.cv.getContext('2d'), k = o.cv.width / 52;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, o.cv.width, o.cv.height); c.setTransform(k, 0, 0, k, 0, 0);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, o.cv.width, o.cv.height); fitCard(c, o.cv, d.au);
     if (d.au) drawAura(c, 26, 32, d.au, t, false, d.sk);
     drawChar(c, 26, 32, d.sk, PALS[0], 'down', t * 9, false, t, { noShadow: false, cv: d.cv });
     if (d.au) drawAura(c, 26, 32, d.au, t, true, d.sk);
+    c.setTransform(k, 0, 0, k, 0, 0);
     if (d.L > 1) drawCardLevel(c, d.L, d.tr);
     if (o.em) { const e = o.em.cv.getContext('2d'); e.setTransform(1, 0, 0, 1, 0, 0); e.clearRect(0, 0, 96, 96); e.translate(48, 50); e.scale(1.26, 1.26); drawRankEmblem(e, 26, o.em.r, t); }
   }
@@ -15346,7 +15908,7 @@ function svStart() {
   Sfx.init(); RUN.on = false; TW.on = false;
   G.mode = 'match'; G.paused = false;
   G.camp = { i: -1, surv: true, name: 'Survivor', foe: GLB_SKIN, brMap: true, cols: 45, rows: 39, wins: 1, time: 0.01 };
-  const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
+  const me = makeLocalPlayer(); me.team = 0;
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
   newRound(); setupHud(); me.kick = true; me.maxBombs = 2;
   const bu = $('#br-ui'); bu.classList.add('sv'); bu.hidden = false; brMiniT = 0;   // mini-carte du battle royale (demande du joueur)
@@ -15840,7 +16402,7 @@ const TR_MAX_BOTS = 3;
 function startTraining() {
   Sfx.init(); leaveOnline();
   G.mode = 'match'; G.paused = false; G.camp = null; G.tg = null;
-  const me = makePlayer(0, null, settings.name); me.skin = settings.skin;
+  const me = makeLocalPlayer();
   setPlayers([me]); G.pointsMode = false; G.round = 1; G.winsNeeded = 0;   // pas de manches à gagner (pas de pastilles)
   G.train = { lv: clamp(settings.diff | 0, 0, 9), beh: 'normal', tool: 'crate', fuse: FUSE, danger: false, slow: false, respawn: true, god: false, maxAll: false,
     b: { b: 1, r: 2, s: 0, k: true, w: false }, deaths: 0, kills: 0, bombs: 0, itemI: 0 };
@@ -16033,7 +16595,7 @@ window.addEventListener('gamepadconnected', () => { if (!tuPickEl.hidden && !$('
 function startTuto(pad) {
   leaveOnline();
   G.mode = 'match'; G.paused = false; G.camp = null; G.tg = null;
-  const me = makePlayer(0, null, settings.name), foe = makePlayer(1, null, 'Bombot'); me.skin = settings.skin;
+  const me = makeLocalPlayer(), foe = makePlayer(1, null, 'Bombot');
   setPlayers([me, foe]); G.pointsMode = false; G.round = 1; G.winsNeeded = 0;
   foe.skin = Math.max(0, CHARS.findIndex(ch => ch.key === 'bombot'));
   G.train = { lv: 0, beh: 'normal', tool: '', fuse: TU_FUSE, danger: false, slow: false, respawn: false, god: false, maxAll: false, b: {}, deaths: 0, kills: 0, bombs: 0, itemI: 0 };
@@ -16133,7 +16695,7 @@ function drawTutoFilm(t) {
     }
     for (const b of F.bombs) if (Math.round(b.y) === y && !b.air) drawBomb(c, (b.x + 0.5) * T, (b.y + 0.5) * T, b, t);
     if (foe && foe.dead < 1 && Math.round(foe.y) === y) drawChar(c, (foe.x + 0.5) * T, (foe.y + 0.5) * T, tuFoe().skin, tuFoe().pal, foe.dead < 0 ? foe.face : 'down', foe.phase, foe.moving, t, foe.dead < 0 ? {} : { dead: foe.dead });
-    if (Math.round(F.p.y) === y) drawChar(c, (F.p.x + 0.5) * T, (F.p.y + 0.5) * T, me.skin, me.pal, F.p.face, F.p.phase, F.p.moving, t, {});
+    if (Math.round(F.p.y) === y) drawChar(c, (F.p.x + 0.5) * T, (F.p.y + 0.5) * T, me.skin, me.pal, F.p.face, F.p.phase, F.p.moving, t, { cv: playerVar(me) });
   }
   { const a = G.flameT, b = G.flameBits, v = G.view; G.flameT = F.ft; G.flameBits = F.fb; G.view = null; try { drawFlames(c); } finally { G.flameT = a; G.flameBits = b; G.view = v; } }
   if (F.id === 'herse') drawTutoGate(c);
@@ -16317,9 +16879,12 @@ function drawTutoIris(c) { const U = G.tu, p = G.players[0]; if (U.t < 0.55 && !
 function startMatch() {
   Sfx.init();
   G.mode = 'match'; G.paused = false; G.camp = null;
-  const lv = botLv(), list = [];
-  for (let i = 0; i < humansLocal(); i++) list.push(makePlayer(i, null, i ? settings.name2 : settings.name));
-  list[0].skin = settings.skin;
+  const lv = botLv(), list = [makeLocalPlayer()];
+  if (humansLocal() > 1) {
+    const p = makePlayer(1, null, settings.name2), i = duoSkin();
+    if (i >= 0) { p.skin = i; csOf(p)[7] = duoVar(i); }
+    list.push(p);
+  }
   for (let i = 0, nb = effBots(); i < nb; i++) list.push(makePlayer(list.length, lv));
   setPlayers(list); applyTeams(list); G.round = 1; G.winsNeeded = settings.wins;
   newRound(); setupHud();
@@ -16571,7 +17136,7 @@ function showEnd() {
   const es = $('#end-score');
   es.textContent = G.players.length > 2 ? G.players.map(o => `${nameOf(o.id)} ${G.scores[o.id]}`).join('  ·  ') : `${nameOf(0)} ${G.scores[0]} – ${G.scores[1]} ${nameOf(1)}`;
   es.style.fontSize = G.players.length > 2 ? '22px' : '';
-  { const ids = G.players.map(o => o.id).sort((a, b) => (b === w) - (a === w) || G.scores[b] - G.scores[a] || a - b); clEnd(ids.map((i, k) => [ordinal(k + 1), nameOf(i), G.scores[i], G.players[i].skin, G.players[i].pal.ui, i === w, i === localIdx()]), w, true); }
+  { const ids = G.players.map(o => o.id).sort((a, b) => (b === w) - (a === w) || G.scores[b] - G.scores[a] || a - b); clEnd(ids.map((i, k) => [ordinal(k + 1), nameOf(i), G.scores[i], G.players[i], G.players[i].pal.ui, i === w, i === localIdx()]), w, true); }
   endEl.hidden = false;
   try { $('#again').focus({ preventScroll: true }); } catch (e) {}
 }
@@ -16585,7 +17150,7 @@ function showEndTeams() {
   const es = $('#end-score');
   es.textContent = [0, 1].map(t => `${TEAM_NAMES[t]} ${ts[t]} : ${joinFr(G.players.filter(o => o.team === t).map(o => nameOf(o.id)))}`).join('\n');
   es.style.fontSize = '20px'; es.style.whiteSpace = 'pre-line';
-  { const S = t => G.players.filter(o => o.team === t); clEnd([tw, 1 - tw].map((t, k) => [ordinal(k + 1), joinFr(S(t).map(o => nameOf(o.id))), ts[t], S(t).map(o => o.skin), TEAM_COLS[t], !k, !!me && me.team === t]), me && me.team === tw ? me.id : w >= 0 ? w : 0, true); }
+  { const S = t => G.players.filter(o => o.team === t); clEnd([tw, 1 - tw].map((t, k) => [ordinal(k + 1), joinFr(S(t).map(o => nameOf(o.id))), ts[t], S(t), TEAM_COLS[t], !k, !!me && me.team === t]), me && me.team === tw ? me.id : w >= 0 ? w : 0, true); }
   $('#end-note').textContent = NET.role === 'guest' ? "L'hôte peut lancer la revanche." : '';
   endEl.hidden = false;
   try { $('#again').focus({ preventScroll: true }); } catch (e) {}
@@ -16605,7 +17170,7 @@ function showEndPoints() {
   const es = $('#end-score');
   es.textContent = ids.map(i => `${ordinal(G.ranking[i])} ${nameOf(i)} · ${G.scores[i]} pt${G.scores[i] > 1 ? 's' : ''}`).join('\n');
   es.style.fontSize = '22px'; es.style.whiteSpace = 'pre-line';
-  clEnd(ids.map(i => [ordinal(G.ranking[i]), nameOf(i), `${G.scores[i]} pt${G.scores[i] > 1 ? 's' : ''}`, G.players[i].skin, G.players[i].pal.ui, win.includes(i), i === me]), win.includes(me) ? me : win[0], true);
+  clEnd(ids.map(i => [ordinal(G.ranking[i]), nameOf(i), `${G.scores[i]} pt${G.scores[i] > 1 ? 's' : ''}`, G.players[i], G.players[i].pal.ui, win.includes(i), i === me]), win.includes(me) ? me : win[0], true);
   // départage à égalité de points
   const best = G.scores[ids[0]], tiedPts = ids.filter(i => G.scores[i] === best);
   let note = '';
@@ -16831,10 +17396,10 @@ function warmSprites() {
     for (const im of WARM.imgs) if (im.complete && im.naturalWidth) WARM.c.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1);
   } catch (e) {}
 }
-function loadSheet(src, fr) { const im = new Image(); if (fr) im.fr = fr; im.onload = () => { warmImg(im); if (!document.getElementById('camp').hidden) renderCamp(); }; im.src = src; return im; }
+function loadSheet(src, fr) { const im = new Image(); if (fr) im.fr = fr; im.onload = () => { warmImg(im); variantReady(); if (!document.getElementById('camp').hidden) renderCamp(); }; im.src = src; return im; }
 const BOSS_IMG = loadSheet('assets/boss-grondor.png'), KAB_IMG = loadSheet('assets/npc-kaboum.png'), KAB_RAGE = loadSheet('assets/npc-kaboum-rage.png');   // Kaboum en colère : planche à part
 const DK_IMG = loadSheet('assets/boss-demon.png', SHEET_FR4), DK_BOMB = new Image(); DK_BOMB.onload = () => warmImg(DK_BOMB); DK_BOMB.src = 'assets/boss-demon-bombe.png';   // défi 10 : Brasimir (et le perso jouable)
-const sheetReady = im => im.complete && im.naturalWidth > 0, bossReady = () => sheetReady(BOSS_IMG);
+const sheetReady = im => im instanceof HTMLCanvasElement || !!(im?.complete && im.naturalWidth), bossReady = () => sheetReady(BOSS_IMG);
 // persos joueurs dessinés avec une planche (version joyeuse, et version triste quand leur coéquipier est tombé)
 const SHEET_SKINS = {
   [CLOWN_SKIN]: { name: 'Klownzo', happy: loadSheet('assets/npc-clown.png', SHEET_FR4), sad: loadSheet('assets/npc-clown-triste.png', SHEET_FR4) },
@@ -16842,9 +17407,9 @@ const SHEET_SKINS = {
   [DEMON_SKIN]: { name: 'Brasimir', happy: DK_IMG, sad: DK_IMG },   // débloqué en battant le défi 10
 };
 const CAST_T = 0.13;   // durée de la pose « bombe posée » des persos à planche (Klownzo, Mimo)
-function drawSheetChar(c, x, y, SS, pal, face, phase, moving, t, o) {
+function drawSheetChar(c, x, y, SS, pal, face, phase, moving, t, o, ch) {
   const p = o.p, sad = !!(p && p.alive && G.camp && G.camp.team && G.players.some(q => q !== p && q.team === p.team && !q.alive));
-  const img = sad && sheetReady(SS.sad) ? SS.sad : SS.happy;
+  const img = charSprite(ch, o.cv, sad && sheetReady(SS.sad) ? SS.sad : SS.happy);
   c.save(); c.translate(x, y);
   if (!o.noShadow) { c.fillStyle = 'rgba(20,35,10,.3)'; ell(c, 0, 15, 12, 4.2); c.fill(); c.strokeStyle = o.ol || pal.ui; c.lineWidth = 2; c.globalAlpha = 0.85; ell(c, 0, 15, 13, 4.8); c.stroke(); c.globalAlpha = 1; }
   if (o.dead !== undefined) { const d = o.dead; c.globalAlpha = Math.max(0, 1 - d); c.translate(0, -d * 12); c.rotate(d * 7); c.scale(1 - d * 0.5, 1 - d * 0.5); }
@@ -17250,7 +17815,7 @@ function drawTipAnim(now) {
   if (q < 0.62) { c.save(); c.translate((bx + 0.5) * S, y); drawBombBody(c, myCos()[0] || 1, 12, now / 1000, me.pal.ui); c.restore(); }
   if (q > 0.38 && q < 0.6) { c.fillStyle = '#ffd36e'; c.font = '800 18px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.fillText('Stop !', (stopAt + 0.5) * S, y + 38); }
   if (q >= 0.62 && q < 0.85) { const a = 1 - (q - 0.62) / 0.23; c.fillStyle = `rgba(255,176,32,${a.toFixed(2)})`; c.fillRect((stopAt - 2) * S + 6, y - 12, S * 5 - 12, 24); c.fillRect((stopAt) * S + 9, y - 2 * S, 24, S * 3); }
-  c.save(); c.translate(0.9 * S, y + 4); c.scale(0.8, 0.8); drawChar(c, 0, -8, settings.skin, palFor(0), 'right', now / 200, q < 0.1, now / 1000, { noShadow: true }); c.restore();
+  c.save(); c.translate(0.9 * S, y + 4); c.scale(0.8, 0.8); drawChar(c, 0, -8, settings.skin, palFor(0), 'right', now / 200, q < 0.1, now / 1000, { noShadow: true, cv: varOf(settings.skin) }); c.restore();
 }
 function tgtEnd(won) {
   if (G.phase !== 'play') return;
@@ -18470,7 +19035,7 @@ function twPlay() {
   if (f.boss) { startCampMatch(f.i, f.ex); twHud(); return; }
   G.mode = 'match'; G.paused = false;
   G.camp = { i: -1, itw: true, twBots: true, n: f.n, name: `Étage ${f.n}`, wins: 1, crates: f.crates, inset: 0, time: TW_TIME, lv: f.lv - 1 };
-  const me = makePlayer(0, null, settings.name); me.skin = settings.skin; me.team = 0;
+  const me = makeLocalPlayer(); me.team = 0;
   const list = [me];
   for (let j = 1; j <= f.foes; j++) { const o = makePlayer(j, AI_LV[f.lv - 1]); o.team = 1; o.ai.sty = AI_STYLES[f.sty]; list.push(o); }
   setPlayers(list); G.pointsMode = false; G.round = 1; G.winsNeeded = 1;
@@ -19264,7 +19829,7 @@ function twRender(meFrom, reveal) {
   $('#tw-svg').innerHTML = `<path class="ct-base" d="${twCurve(pts)}"/><path class="ct-dash" d="${twCurve(pts)}"/><path class="ct-done" d="${twCurve(pts.slice(0, Math.max(s.cur, s.best) + 1))}"/>`;
   // ton perso au-dessus de ton étage ; après un étage, il part de l'ancien et glisse (monte ou retombe)
   const me = $('#tw-me'), place = n => { const P = pos(n); me.style.left = (P.x - 22).toFixed(1) + 'px'; me.style.top = (P.y - (twIsBoss(n) ? 46 : 32) - 54).toFixed(1) + 'px'; };
-  drawPortrait(me.querySelector('canvas'), palFor(0), clamp(settings.skin | 0, 0, CHARS.length - 1));
+  drawPortrait(me.querySelector('canvas'), palFor(0), clamp(settings.skin | 0, 0, CHARS.length - 1), varOf(settings.skin));
   const from = meFrom && meFrom <= top + 1 ? meFrom : s.cur, view = n => Math.max(0, pos(n).y - sc.clientHeight * 0.58);
   me.style.transition = 'none'; place(from); void me.offsetWidth; me.style.transition = '';
   sc.scrollTop = view(from);
@@ -19457,7 +20022,7 @@ function renderCamp() {
     path.appendChild(b);
   });
   campJust = -1;
-  { const cv = $('#camp-me canvas'); drawPortrait(cv, palFor(0), clamp(settings.skin | 0, 0, CHARS.length - 1)); }
+  { const cv = $('#camp-me canvas'); drawPortrait(cv, palFor(0), clamp(settings.skin | 0, 0, CHARS.length - 1), varOf(settings.skin)); }
   renderCampCard(); renderRunBox();
   campTrailT = performance.now(); layoutTrail(); requestAnimationFrame(layoutTrail);
 }
@@ -19572,14 +20137,14 @@ function renderCampCard() {
 let vsT = 0, vsNext = null;
 function drawDuo(cv, a, b) {
   const t1 = document.createElement('canvas'), t2 = document.createElement('canvas'); t1.width = t1.height = t2.width = t2.height = 200;
-  drawPortrait(t1, a[0], a[1]); drawPortrait(t2, b[0], b[1]);
+  drawPortrait(t1, a[0], a[1], a[2]); drawPortrait(t2, b[0], b[1], b[2]);
   const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
   c.drawImage(t2, cv.width * 0.36, cv.height * 0.3, cv.width * 0.62, cv.height * 0.62);
   c.drawImage(t1, cv.width * 0.02, cv.height * 0.08, cv.width * 0.62, cv.height * 0.62);
 }
 function startCamp(i, note, tell) {   // tell : on arrive par la porte, sans passer par le sentier (sa description s'affiche la première fois)
   if (!campReady(i) && !RUN.on) return;
-  const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin }, foe = { pal: palFor(1), skin: c.foe };
+  const c = CAMP[i], me = { pal: palFor(0), skin: settings.skin, cs: myCos() }, foe = { pal: palFor(1), skin: c.foe };
   vsEl.innerHTML = `<div class="vs-side l" style="--vc:${me.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>Toi</span></div>`
     + `<div class="vs-side r" style="--vc:${c.npc ? '#d0302a' : c.targets ? '#e8b04a' : c.maze ? '#ffd35a' : c.volcano ? '#ff7a2f' : c.brz ? '#ff7ab0' : c.horde ? '#4cc3ff' : c.climb ? '#ff7a2f' : c.mirror ? '#b99cff' : c.curse ? '#c98bff' : c.bridge ? '#c99a5a' : c.ice ? '#6fc8ff' : c.mine ? '#d9a23a' : c.tower || c.clockBoss ? '#d9a63a' : foe.pal.ui}"><canvas width="300" height="300"></canvas><b></b><span>${c.duoBoss ? `2 boss · ${c.hp} et ${c.hp2} PV` : c.boss ? `Boss · ${c.hp} PV` : c.demon ? `Boss final · ${c.hp} PV` : c.climb ? `${c.rows - 2} rangées à grimper` : c.mirror ? '3 reflets · 1 PV chacun' : c.escort ? `À escorter · ${ESC_HP} cœurs` : c.vsBots ? `${c.bots} ordis · ${c.wins} manches gagnantes` : c.fort ? `Survivre ${c.survive} s` : c.tower ? `${TW_GATE_Y.length} salles · ${fmtTime(c.time)}` : c.clockBoss ? `Boss final · ${c.hp} PV` : c.ninja ? `Boss · ${c.duelist === 'cowboy' ? CB_HP : c.duelist === 'arcane' ? AR_HP : c.duelist === 'reaper' ? RP_HP : c.duelist === 'roller' ? RL_HP : c.duelist === 'karate' ? KR_HP : c.duelist === 'pompier' ? PP_HP : 3} PV` : c.npc ? 'Boss' : c.targets ? `${tgtCount(c)} cibles · ${c.ammo} bombes` : c.race ? `Course · ${RACE_GOAL} bonus` : c.maze ? '3 clés · Bandelia' : c.volcano ? 'Survie · 1 minute' : c.brz ? '4 brasiers à éteindre' : c.horde ? `${HD_GOAL} Glouboums à souffler` : 'Ordi ' + AI_LV_NAME[c.lv]}</span></div>`
     + `<div class="vs-mid">VS</div><div class="vs-top"><small>Campagne ${campCh(i) + 1} · défi ${campNum(i)} sur ${CAMP_N}</small></div>`;
@@ -19589,14 +20154,14 @@ function startCamp(i, note, tell) {   // tell : on arrive par la porte, sans pas
   if (c.team) {
     // deux portraits de chaque côté
     const mate = fr[0] ? [Number.isInteger(fr[0].skin) ? fr[0].skin : 0, cleanNick(fr[0].nick, 'Ami')] : [c.ally, CHARS[c.ally].name];
-    drawDuo(cvs[0], [me.pal, me.skin], [palFor(2), mate[0]]); drawDuo(cvs[1], [palFor(1), c.foes[0]], [palFor(3), c.foes[1]]);
+    drawDuo(cvs[0], [me.pal, me.skin, playerVar(me)], [palFor(2), mate[0], fr[0]?.gin?.cs?.[7]]); drawDuo(cvs[1], [palFor(1), c.foes[0]], [palFor(3), c.foes[1]]);
     bs[0].textContent = `${settings.name || CHARS[me.skin].name} et ${mate[1]}`; bs[1].textContent = foeName(c);
     vsEl.querySelector('.vs-side.l span').textContent = 'Ton équipe'; vsEl.querySelector('.vs-side.r span').textContent = `Ordis ${AI_LV_NAME[c.lv]}`;
   } else if (c.duo) {
-    drawPortrait(cvs[0], me.pal, me.skin); drawDuo(cvs[1], [palFor(1), c.foes[0]], [palFor(2), c.foes[1]]);
+    drawPortrait(cvs[0], me.pal, me.skin, playerVar(me)); drawDuo(cvs[1], [palFor(1), c.foes[0]], [palFor(2), c.foes[1]]);
     bs[0].textContent = settings.name || CHARS[me.skin].name; bs[1].textContent = 'Les jeunes mariés';
     vsEl.querySelector('.vs-side.r span').textContent = `2 boss · ${DUO_HP} PV chacun`;
-  } else { drawPortrait(cvs[0], me.pal, me.skin); drawPortrait(cvs[1], foe.pal, foe.skin); bs[0].textContent = settings.name || CHARS[me.skin].name; bs[1].textContent = c.targets ? c.stand || 'Le stand de tir' : foeName(c); }
+  } else { drawPortrait(cvs[0], me.pal, me.skin, playerVar(me)); drawPortrait(cvs[1], foe.pal, foe.skin, playerVar(foe)); bs[0].textContent = settings.name || CHARS[me.skin].name; bs[1].textContent = c.targets ? c.stand || 'Le stand de tir' : foeName(c); }
   vsEl.querySelector('.vs-top').append(c.name);
   if (note) { const n = document.createElement('small'); n.className = 'vs-run'; n.textContent = note; vsEl.querySelector('.vs-top').appendChild(n); }
   const said = !!(tell && c.desc && !campIsDone(i));
@@ -19613,7 +20178,7 @@ function startCampMatch(i, ex) {   // ex : réglages en plus (étage de boss de 
   const c = ex ? { ...CAMP[i], ...ex } : CAMP[i];
   Sfx.init();
   G.mode = 'match'; G.paused = false; G.camp = { i, ...c }; G.campPlay = 0;
-  const me = makePlayer(0, null, settings.name); me.skin = settings.skin;
+  const me = makeLocalPlayer();
   const seats = campSeats(c); for (const L of NET.links) L.slot = -1;
   if (c.boss) {
     // défi du boss : le joueur et ses alliés (ordis, ou amis en ligne) ; le boss n'est pas un joueur (G.boss)
@@ -19770,7 +20335,7 @@ const campFriends = () => NET.role === 'host' && NET.campLobby ? NET.links.filte
 const campSeats = c => campFriends().slice(0, campAllies(c));
 function seatFriend(L, slot) {
   const p = makePlayer(slot, null, L.nick || 'Ami'); p.remote = true; p.aid = L.aid || ''; if (Number.isInteger(L.skin)) p.skin = L.skin;
-  L.slot = slot; if (L.gin) { L.lastBomb = L.gin.b; L.lastKick = L.gin.k ? L.gin.k[0] : 0; L.lastStop = L.gin.st; L.lastThrow = L.gin.tw ? L.gin.tw[0] : 0; }
+  L.slot = slot; if (L.gin) { p.cs = L.gin.cs; L.lastBomb = L.gin.b; L.lastKick = L.gin.k ? L.gin.k[0] : 0; L.lastStop = L.gin.st; L.lastThrow = L.gin.tw ? L.gin.tw[0] : 0; }
   return p;
 }
 function campNetStart() {
@@ -19892,13 +20457,18 @@ function syncScrollBtns() {
   const [n, g] = scrollsLeftNG(), b = $('#btn-scrolls');
   if (b) { b.hidden = !(n + g); b.innerHTML = `📜 ${[n ? `<b>${n}</b> parchemin${n > 1 ? 's' : ''}` : '', g ? `<b class="gold">${g}</b> doré${g > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')} à utiliser`; }
 }
+function drawScrollPortrait() {
+  drawPortrait($('#scr-cv'), palFor(0), scrSkin, varOf(scrSkin));
+}
+// Repeindre le portrait courant quand la planche arrive, sans effacer le résultat du dernier parchemin.
+document.addEventListener('variantready', () => { if (!scrollEl.hidden) drawScrollPortrait(); });
 function renderScrolls(msg) {
   const [n, g] = scrollsLeftNG(), list = scrChars();
   if (!list.includes(scrSkin)) scrSkin = list[0] || 0;
   const have = [n ? `${n} parchemin${n > 1 ? 's' : ''} (${SCROLL_XP} XP chacun)` : '', g ? `${g} parchemin${g > 1 ? 's' : ''} doré${g > 1 ? 's' : ''} (${GOLD_XP.toLocaleString('fr-FR')} XP chacun)` : ''].filter(Boolean).join(' et ');
   $('#scr-text').textContent = n + g ? `Tu as ${have}. Choisis le perso qui en profite (◀ ▶), puis utilise-les quand tu veux.`
     : scrollsEarned() ? 'Tu as utilisé tous tes parchemins. Réussis de nouveaux défis de la campagne pour en gagner d\'autres.' : 'Chaque défi réussi de la campagne donne des parchemins d\'XP, de plus en plus nombreux, et les défis 5 et 10 des parchemins dorés.';
-  drawPortrait($('#scr-cv'), palFor(0), scrSkin);
+  drawScrollPortrait();
   $('#scr-who').innerHTML = xpPanelHtml(scrSkin);
   $('#scr-one').hidden = !n; $('#scr-gold').hidden = !g;
   $('#scr-one').disabled = !n || settings.admin; $('#scr-gold').disabled = !g || settings.admin; $('#scr-all').disabled = n + g < 2 || settings.admin;
@@ -20192,7 +20762,7 @@ function exitDrawRow(c, y, t) {
     if (!o) { roof(); return; }
     const p = exitMe(), on = E.step !== 'walk', vx = (E.vx + 0.5) * T, up = E.look === 'truck' ? 62 : 15, dx = E.look === 'truck' ? -20 : 0;
     c.save(); c.beginPath(); c.rect(0, 0, E.look === 'cart' ? (COLS - MN_ROOF) * T : COLS * T - EXIT_ROOF, ROWS * T); c.clip();
-    const hero = () => { if (on) drawChar(c, vx + dx, cy - up * Math.min(1, E.goT * 6) - Math.abs(Math.sin(t * 7)) * 3, p.skin, p.pal, 'right', 0, false, t, { p, noShadow: true }); };
+    const hero = () => { if (on) drawChar(c, vx + dx, cy - up * Math.min(1, E.goT * 6) - Math.abs(Math.sin(t * 7)) * 3, p.skin, p.pal, 'right', 0, false, t, { p, noShadow: true, cv: playerVar(p) }); };
     if (E.look === 'truck') { drawPpTruck(c, vx, cy + 21, 1, t); hero(); } else { hero(); drawCart(c, vx, cy, true, 1, 0, t, true); }
     c.restore(); roof(); return;
   }
@@ -20250,13 +20820,13 @@ function exitPorch(c, rx, cy, o, P, t, kind) {
 function exitDrawHero(c, p, t) {
   const E = G.exit; if (p !== exitMe()) return false;
   const cut = E.k !== 'door' || E.dir !== 'right' ? 0 : E.look === 'mirror' ? E.x * T + 2 : E.look === 'breach' ? (E.x + 1) * T - 3 : (E.x + 1) * T - EXIT_ROOF - 5;   // bord du toit, ou plan du miroir
-  if (E.step === 'walk') { if (!cut || !E.open || p.x < E.x - 1.2 || Math.abs(p.y - E.y) > 0.6) return false; c.save(); c.beginPath(); c.rect(0, 0, cut, ROWS * T); c.clip(); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, p.moving, t, { p }); c.restore(); return true; }
+  if (E.step === 'walk') { if (!cut || !E.open || p.x < E.x - 1.2 || Math.abs(p.y - E.y) > 0.6) return false; c.save(); c.beginPath(); c.rect(0, 0, cut, ROWS * T); c.clip(); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, p.moving, t, { p, cv: playerVar(p) }); c.restore(); return true; }
   if (E.k === 'ride') return true;   // dans le wagon, ou sur le toit du camion
-  if (E.k === 'door' && E.step === 'go') { c.save(); if (cut) { c.beginPath(); c.rect(0, 0, cut, ROWS * T); c.clip(); } c.globalAlpha = clamp(1.5 - E.goT / EXIT_FADE * 1.5, 0, 1); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, true, t, { p }); c.restore(); return true; }
+  if (E.k === 'door' && E.step === 'go') { c.save(); if (cut) { c.beginPath(); c.rect(0, 0, cut, ROWS * T); c.clip(); } c.globalAlpha = clamp(1.5 - E.goT / EXIT_FADE * 1.5, 0, 1); drawChar(c, (p.x + 0.5) * T, (p.y + 0.5) * T, p.skin, p.pal, p.face, p.phase, true, t, { p, cv: playerVar(p) }); c.restore(); return true; }
   if (E.step !== 'go') return true;
   const q = clamp(E.goT / (E.k === 'fall' ? 0.9 : 0.55), 0, 1), s = 1 - q * (E.k === 'fall' ? 0.92 : 0.4);
   c.save(); c.translate((p.x + 0.5) * T, (p.y + 0.5) * T + (E.k === 'fall' ? q * 26 : -q * 6)); if (E.k === 'fall') c.rotate(q * 5); c.scale(s, s); c.globalAlpha = E.k === 'fall' ? clamp(2.4 - q * 2.4, 0, 1) : clamp(1.6 - q * 1.6, 0, 1);
-  drawChar(c, 0, 0, p.skin, p.pal, E.k === 'fall' ? 'down' : 'up', p.phase, true, t, { p, noShadow: true }); c.restore(); return true;
+  drawChar(c, 0, 0, p.skin, p.pal, E.k === 'fall' ? 'down' : 'up', p.phase, true, t, { p, noShadow: true, cv: playerVar(p) }); c.restore(); return true;
 }
 // flèche qui montre la sortie
 function drawExitTop(c, t) {
@@ -20508,17 +21078,20 @@ async function rpc(fn, args) {
 // ---------- Comptes : identifiant + mot de passe ; la progression (XP, auras, persos débloqués, codes) est gardée sur le compte
 // Créer un compte transforme le compte anonyme de ce navigateur (même Elo) et y envoie la progression actuelle.
 // Se connecter ailleurs : la progression du compte est fusionnée avec celle de l'appareil (XP max par perso, déblocages cumulés).
-const progOf = () => ({ rv: settings.rv | 0, xp: settings.xp || {}, unl: settings.unl || {}, codes: settings.codes || [], auraSel: settings.auraSel || {}, skin: charLockedReal(settings.skin) ? DEF_SKIN : settings.skin | 0, st: settings.st || {}, cos: settings.cos || COS_DEF() });
+const progOf = () => ({ rv: settings.rv | 0, xp: settings.xp || {}, unl: settings.unl || {}, codes: settings.codes || [], auraSel: settings.auraSel || {}, cvar: settings.cvar || {}, skin: charLockedReal(settings.skin) ? DEF_SKIN : settings.skin | 0, st: settings.st || {}, cos: settings.cos || COS_DEF() });
 var ACC = { saving: false, last: '', at: 0, t: 0, err: '' };   // var : saveSettings peut l'appeler très tôt
 function mergeProgLocal(p) {
   if (!p || typeof p !== 'object') return;
   const rv = Number.isInteger(p.rv) ? p.rv : 0;
   if (rv < (settings.rv | 0)) return;
-  if (rv > (settings.rv | 0)) { settings.rv = rv; settings.xp = {}; settings.unl = {}; settings.codes = []; settings.auraSel = {}; settings.skin = DEF_SKIN; settings.st = {}; settings.cos = COS_DEF(); settings.cosKnown = undefined; settings.cosNew = []; }
+  if (rv > (settings.rv | 0)) { settings.rv = rv; settings.xp = {}; settings.unl = {}; settings.codes = []; settings.auraSel = {}; settings.cvar = {}; settings.skin = DEF_SKIN; settings.st = {}; settings.cos = COS_DEF(); settings.cosKnown = undefined; settings.cosNew = []; }
   if (p.xp && typeof p.xp === 'object') for (const k in p.xp) { const v = Number(p.xp[k]); if (Number.isFinite(v) && v > (Number(settings.xp[k]) || 0)) settings.xp[k] = v; }
   if (p.unl && typeof p.unl === 'object') for (const k in p.unl) if (p.unl[k] === true) settings.unl[k] = true;
   if (Array.isArray(p.codes)) { if (!Array.isArray(settings.codes)) settings.codes = []; for (const c of p.codes) if (typeof c === 'string' && !settings.codes.includes(c)) settings.codes.push(c); }
   if (p.auraSel && typeof p.auraSel === 'object') for (const k in p.auraSel) if (Number.isInteger(p.auraSel[k])) settings.auraSel[k] = p.auraSel[k];
+  if (p.cvar && typeof p.cvar === 'object' && !Array.isArray(p.cvar)) {
+    for (const { key } of CHARS) if (Number.isInteger(p.cvar[key])) settings.cvar[key] = validVar(key, p.cvar[key]);
+  }
   if (Number.isInteger(p.skin) && p.skin >= 0 && p.skin < CHARS.length && !charLocked(p.skin)) settings.skin = p.skin;
   if (p.st && typeof p.st === 'object') for (const k of STAT_KEYS) { const v = Math.floor(Number(p.st[k]) || 0); if (v > statOf(k)) settings.st[k] = v; }
   if (p.cos && typeof p.cos === 'object') {
@@ -20630,7 +21203,7 @@ function logout() {
   if (!logoutArmed) { logoutArmed = true; b.textContent = 'Confirmer la déconnexion'; setTimeout(() => { logoutArmed = false; b.textContent = 'Se déconnecter'; }, 4000); $('#acc-msg').textContent = "Ta progression reste sur ton compte ; cet appareil repartira de zéro jusqu'à ta prochaine connexion."; $('#acc-msg').className = 'rule secret-msg'; return; }
   logoutArmed = false; b.textContent = 'Se déconnecter';
   if (JSON.stringify(progOf()) !== ACC.last) saveProg(true);
-  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.srb = {}; settings.codes = []; settings.auraSel = {}; settings.skin = DEF_SKIN; settings.rv = 0;
+  settings.account = null; settings.xp = {}; settings.unl = {}; settings.sr = {}; settings.srb = {}; settings.codes = []; settings.auraSel = {}; settings.cvar = {}; settings.skin = DEF_SKIN; settings.rv = 0;
   ACC.last = ''; ACC.at = 0; ACC.err = ''; ELO.me = null; saveSettings();
   syncCharPicker(); renderEloBadge(); refreshMe();
   setAccMode('log'); renderAccount();
@@ -20872,7 +21445,7 @@ function pubOf() {
   const ti = (Number(m.t) | 0) > 0 && cosOkReal(ACH, (Number(m.t) | 0) - 1) ? Number(m.t) | 0 : 0;
   const sk = charLockedReal(settings.skin) ? 0 : settings.skin, sel = settings.auraSel[CHARS[sk].key], amax = auraOfLevel(levelOfXp(realXpOf(sk)));
   return {
-    fav: CHARS[fav].key, sk: CHARS[sk].key, al: accLevel(), au: Number.isInteger(sel) ? Math.min(sel, amax) : amax, ch, st,
+    fav: CHARS[fav].key, sk: CHARS[sk].key, cv: varOf(sk), al: accLevel(), au: Number.isInteger(sel) ? Math.min(sel, amax) : amax, ch, st,
     cs: [ok(BOMB_SKINS, m.b), ok(FLAME_SKINS, m.f), ok(CARD_STYLES, m.c), ok(CARD_PHRASES, m.p), ti],
     em: (Array.isArray(m.e) ? m.e : []).map(v => Number(v) | 0).filter(v => cosOkReal(EMOTES, v)).slice(0, 4),
     ach: ACH.map((_, i) => i).filter(i => cosOkReal(ACH, i)),
@@ -20905,16 +21478,16 @@ function openProfile(id, from) {
   rpc('mc_profile', { p_id: id }).then(d => { if (!profEl.hidden) renderProfile(d); }).catch(() => { if (!profEl.hidden) renderProfile({ name: 'Profil', pub: {}, err: true }); });
 }
 function closeProfile() {
-  profEl.hidden = true;
+  profEl.hidden = true; profileArt.length = 0;
   if (profFrom === 'ranks') { ranksEl.hidden = false; try { $('#ranks-close').focus({ preventScroll: true }); } catch (e) {} }
   else if (profFrom === 'friends') openFriends();
   else { menuEl.hidden = false; try { $(h2On() ? '#h2-me' : '#btn-profile').focus({ preventScroll: true }); } catch (e) {} }
 }
 const charIdx = key => Math.max(0, CHARS.findIndex(c => c.key === key));
-function profPortrait(cv, skin, locked, f) {
+function profPortrait(cv, skin, locked, f, v = 0) {
   f = f || 0.8;
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 104; drawPortrait(tmp, palFor(0), skin);
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 104; drawPortrait(tmp, palFor(0), skin, v);
   const r = cv.width / 2;
   if (locked) { c.fillStyle = '#2a2638'; c.beginPath(); c.arc(r, r, r * f, 0, TAU); c.fill(); c.fillStyle = 'rgba(243,229,192,.7)'; c.font = `${Math.round(r * 0.7)}px "Bagel Fat One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', r, r + 2); }
   else c.drawImage(tmp, r * (1 - f), r * (1 - f), r * 2 * f, r * 2 * f);
@@ -20941,7 +21514,22 @@ function rankedVal(d, k) {
   if (k === '@l10') return (v > 0 ? '+' : '') + v;
   return String(v);
 }
+// Après le chargement d’une tenue, ne repeindre que les canevas concernés pour conserver l’onglet et le défilement.
+const profileArt = [];
+function paintProfile(i, v, draw) {
+  draw();
+  const im = charSprite(CHARS[i], v);
+  if (v || !sheetReady(im)) profileArt.push({ i, v, draw, im, ready: sheetReady(im) });
+}
+document.addEventListener('variantready', () => {
+  if (profEl.hidden) return;
+  for (const a of profileArt) {
+    const im = charSprite(CHARS[a.i], a.v);
+    if (a.im !== im || a.ready !== sheetReady(im)) { a.im = im; a.ready = sheetReady(im); a.draw(); }
+  }
+});
 function renderProfile(d) {
+  profileArt.length = 0; CLH.prof = null;
   const P = d.pub || {}, st = P.st || {}, mine = !!d.mine;
   $('#prof-kicker').textContent = mine ? 'Mon profil' : 'Profil';
   $('#prof-name').textContent = d.name || '';
@@ -20950,10 +21538,13 @@ function renderProfile(d) {
   { const al = mine ? accLevel() : accLevelOfCh(P.ch, P.al), e = $('#prof-acc'); e.innerHTML = ''; if (!d.loading && (mine || Object.keys(P).length)) { e.append('Niveau de compte '); const b = document.createElement('b'); b.textContent = al; e.append(b); } }
   // portrait du perso porté (ombre si tu ne l'as pas encore débloqué), cadre du rang, étoiles
   const sk = charIdx(P.sk || P.fav || CHARS[0].key), ch = P.ch || {}, pres = ch[CHARS[sk].key] ? ch[CHARS[sk].key][1] | 0 : 0;
+  const outfit = mine ? varOf(sk) : validVar(CHARS[sk].key, P.cv);
   const pc = $('#prof-portrait'), c = pc.getContext('2d');
-  profPortrait(pc, sk, charLocked(sk), 0.62);
-  if (d.elo > 0) { const rk = rankOf(d.elo), k = 120 * 0.62 / 26; c.save(); c.translate(120, 120); c.scale(k, k); drawRankFrame(c, 26, rk, 0); c.restore(); }
-  if (pres) { c.save(); c.font = '800 26px "Alegreya Sans", sans-serif'; const txt = '★ ' + pres, w = c.measureText(txt).width + 22; c.fillStyle = '#e8b23a'; rr(c, 120 - w / 2, 204, w, 32, 16); c.fill(); c.fillStyle = '#3a2206'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 120, 221); c.restore(); }
+  paintProfile(sk, outfit, () => {
+    profPortrait(pc, sk, charLocked(sk), 0.62, outfit);
+    if (d.elo > 0) { const rk = rankOf(d.elo), k = 120 * 0.62 / 26; c.save(); c.translate(120, 120); c.scale(k, k); drawRankFrame(c, 26, rk, 0); c.restore(); }
+    if (pres) { c.save(); c.font = '800 26px "Alegreya Sans", sans-serif'; const txt = '★ ' + pres, w = c.measureText(txt).width + 22; c.fillStyle = '#e8b23a'; rr(c, 120 - w / 2, 204, w, 32, 16); c.fill(); c.fillStyle = '#3a2206'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 120, 221); c.restore(); }
+  });
   const rkEl = $('#prof-rank'), rkTxt = rkEl.querySelector('span'), em = rkEl.querySelector('canvas').getContext('2d');
   em.setTransform(1, 0, 0, 1, 0, 0); em.clearRect(0, 0, 64, 64); rkEl.classList.toggle('no', !(d.elo > 0));
   if (d.elo > 0) {
@@ -20969,7 +21560,7 @@ function renderProfile(d) {
   if (d.loading || d.err || d.error) return;
   const cl = clairOn(), box = cls => { const s = document.createElement('section'); s.className = 's-' + cls; body.append(s); return s; };
   const sec = (title, cls) => { const h = document.createElement('h3'); h.textContent = title; const div = document.createElement('div'); div.className = cls; box(cls).append(h, div); return div; };
-  { const lk = charLocked(sk), L = (ch[CHARS[sk].key] || [0])[0] | 0, e = $('#prof-star'); CLH.prof = lk ? null : { i: sk, au: mine ? auraOf(sk) : auraOfLevel(L) }; profEl.classList.toggle('lk', lk); e.textContent = '★ ' + pres; e.hidden = !pres; }
+  { const lk = charLocked(sk), L = (ch[CHARS[sk].key] || [0])[0] | 0, e = $('#prof-star'); CLH.prof = lk ? null : { i: sk, cv: outfit, au: mine ? auraOf(sk) : auraOfLevel(L) }; profEl.classList.toggle('lk', lk); e.textContent = '★ ' + pres; e.hidden = !pres; }
   // statistiques
   const tabs = document.createElement('div'); tabs.className = 'prof-tabs'; tabs.setAttribute('role', 'tablist');
   const hSt = document.createElement('h3'); hSt.textContent = 'Statistiques'; const sSt = box('prof-stats'); sSt.append(hSt, tabs);
@@ -21010,14 +21601,24 @@ function renderProfile(d) {
   const cv = sec(list.length ? 'Persos' : 'Persos (aucun niveau gagné pour l’instant)', 'prof-chars');
   for (const [k, [L, pr]] of list) {
     const i = charIdx(k), lk = charLocked(i), div = document.createElement('div'); if (k === P.fav) div.className = 'fav';
-    const pc2 = document.createElement('canvas'); pc2.width = pc2.height = 80; profPortrait(pc2, i, lk);
+    const v = mine ? varOf(i) : i === sk ? outfit : 0;
+    const pc2 = document.createElement('canvas');
+    paintProfile(i, v, () => {
+      pc2.width = cl ? 132 : 80; pc2.height = cl ? 150 : 80;
+      if (!cl || lk) { profPortrait(pc2, i, lk, 0.8, v); return; }
+      const g = pc2.getContext('2d'), A = h2Art(i, 146, 130, v);
+      if (A) g.drawImage(A.o, 66 - A.o.width / 2, 149 - A.o.height);
+      else { g.setTransform(2.6, 0, 0, 2.6, 0, 0); drawChar(g, 25, 38, i, PALS[0], 'down', 0, false, 0, { noShadow: true, cv: v }); }
+    });
     const tx = document.createElement('span'); tx.textContent = lk ? '???' : CHARS[i].name; const sm = document.createElement('small'); sm.textContent = `niv. ${L}` + (pr ? ` · ★${pr}` : '') + (k === P.fav ? ' · préféré' : ''); tx.appendChild(sm);
-    if (cl) { pc2.width = 132; pc2.height = 150; const g = pc2.getContext('2d'); if (lk) profPortrait(pc2, i, true); else { const A = h2Art(i, 146, 130); if (A) g.drawImage(A.o, 66 - A.o.width / 2, 149 - A.o.height); else { g.setTransform(2.6, 0, 0, 2.6, 0, 0); drawChar(g, 25, 38, i, PALS[0], 'down', 0, false, 0, { noShadow: true }); } } const u = document.createElement('u'); u.style.setProperty('--p', Math.min(100, L) + '%'); tx.append(u); const q = FRAMES.filter(f => f.lv <= L).pop(); if (q) div.style.setProperty('--tc', q.c); }
+    if (cl) { const u = document.createElement('u'); u.style.setProperty('--p', Math.min(100, L) + '%'); tx.append(u); const q = FRAMES.filter(f => f.lv <= L).pop(); if (q) div.style.setProperty('--tc', q.c); }
     div.append(pc2, tx); cv.appendChild(div);
   }
   // style porté
-  const sty = sec('Style', 'prof-cos'), owner = { id: 0, skin: sk, pal: palFor(0), cs: [cs[0] | 0, cs[1] | 0, cs[2] | 0, cs[3] | 0, cs[4] | 0, pres] };
-  const fig = (label, w, h, cls, draw) => { const f = document.createElement('figure'), k2 = document.createElement('canvas'); k2.width = w; k2.height = h; k2.className = cls; draw(k2.getContext('2d')); const cap = document.createElement('figcaption'); cap.textContent = label; f.append(k2, cap); sty.appendChild(f); };
+  const sty = sec('Style', 'prof-cos'), owner = { id: 0, skin: sk, pal: palFor(0), cs: [cs[0] | 0, cs[1] | 0, cs[2] | 0, cs[3] | 0, cs[4] | 0, pres, 0, outfit] };
+  const fig = (label, w, h, cls, draw) => { const f = document.createElement('figure'), k2 = document.createElement('canvas'); k2.width = w; k2.height = h; k2.className = cls;
+    paintProfile(sk, cls === 'card' ? outfit : 0, () => { k2.width = w; draw(k2.getContext('2d')); });
+    const cap = document.createElement('figcaption'); cap.textContent = label; f.append(k2, cap); sty.appendChild(f); };
   fig((BOMB_SKINS[cs[0] | 0] || BOMB_SKINS[0]).name, 112, 112, 'sq', g => { g.setTransform(2.1, 0, 0, 2.1, 0, 0); drawBomb(g, 26.7, 27, { timer: FUSE * 0.8, owner }, 1); });
   fig('Flammes ' + (FLAME_SKINS[cs[1] | 0] || FLAME_SKINS[0]).name.toLowerCase(), 128, 128, 'sq', g => drawFlamePreview(g, cs[1] | 0, 1));
   fig('Carte de victime', 570, 168, 'card', g => { g.setTransform(1.5, 0, 0, 1.5, 0, 0); drawVictimCard(g, owner, d.name || '', 190, 56, 1, '', 1, owner.cs); });
@@ -21558,6 +22159,7 @@ window.addEventListener('keydown', e => {
     else if (code === 'ArrowRight' && !REPLAY.rec) replaySeek(REPLAY.t + 3);
     return;
   }
+  if (e.target === skin2Input || e.target === var2Input) return;
   if (e.target && e.target.type === 'range') return;   // flèches sur un curseur de volume : pas pour le jeu
   if (!tuPickEl.hidden) { if (code.startsWith('Arrow')) { e.preventDefault(); navMove(tuPickEl, code.slice(5).toLowerCase()); } return; }
   if (!keysEl.hidden) { if (code === 'Escape') closeKeys(); return; }
@@ -21945,8 +22547,8 @@ function failOnline(msg) {
 }
 /* ---------- Salon (hôte) : jusqu'à 3 potes + des ordis, 4 artificiers au total ---------- */
 function lobbyList() {
-  const out = [{ k: 'h', n: settings.name, e: ELO.me ? ELO.me.elo | 0 : 0, s: settings.skin }];
-  NET.links.forEach(L => out.push({ k: 'h', n: L.nick || 'Pote', e: L.elo | 0, s: L.skin | 0 }));
+  const out = [{ k: 'h', n: settings.name, e: ELO.me ? ELO.me.elo | 0 : 0, s: settings.skin, v: varOf(settings.skin) }];
+  NET.links.forEach(L => out.push({ k: 'h', n: L.nick || 'Pote', e: L.elo | 0, s: L.skin | 0, v: L.gin ? L.gin.cs[7] : 0 }));
   for (let i = 0, nb = NET.pub || NET.campLobby ? 0 : effBots(); i < nb; i++) out.push({ k: 'b', n: PALS[out.length].name });
   return out;
 }
@@ -21959,7 +22561,16 @@ function renderNetPlayers(list, you) {
     b.textContent = cleanNick(pl.n, pal.name);
     sp.textContent = i === you ? 'toi' : pl.k === 'b' ? 'ordi' : NET.pub ? 'joueur' : i === 0 ? 'hôte' : 'pote';
     li.append(b);
-    if (pl.k !== 'b') { const ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = charName(clamp(num(pl.s) | 0, 0, CHARS.length - 1)); li.append(ch); }
+    if (pl.k !== 'b') {
+      const ch = document.createElement('span'), i = clamp(num(pl.s) | 0, 0, CHARS.length - 1);
+      ch.className = 'ch'; ch.textContent = charName(i);
+      const key = CHARS[i].key, list = CHAR_VARS[key];
+      if (list) {
+        const [name, col] = list[validVar(key, pl.v)];
+        ch.dataset.swatch = ''; ch.title = name; ch.style.setProperty('--sw', col);
+      }
+      li.append(ch);
+    }
     const e = num(pl.e) | 0; if (pl.k !== 'b' && e > 0) { const em = document.createElement('em'); em.textContent = e; em.title = 'Elo'; li.append(em); }
     li.append(sp); ul.appendChild(li);
   });
@@ -22066,7 +22677,7 @@ function onHostData(L, d) {
       const em = L.gin.em;
       if (em) { if (L.lastEm === undefined || em[0] < L.lastEm) L.lastEm = em[0]; else if (em[0] > L.lastEm) { L.lastEm = em[0]; doEmote(rp, em[1]); } }
     }
-    if (L.gin && L.gin.sk !== L.skin) { L.skin = L.gin.sk; if (!NET.started) refreshHostLobby(); else if (G.mode === 'br' && G.players[L.slot] && G.players[L.slot].remote) G.players[L.slot].skin = L.skin; }
+    if (L.gin && (L.gin.sk !== L.skin || L.gin.cs[7] !== L.outfit)) { L.skin = L.gin.sk; L.outfit = L.gin.cs[7]; if (!NET.started) refreshHostLobby(); else if (G.mode === 'br' && G.players[L.slot] && G.players[L.slot].remote) G.players[L.slot].skin = L.skin; }
     if (L.gin && (L.gin.aid !== L.aid || L.gin.el !== L.elo)) {
       L.aid = L.gin.aid; L.elo = L.gin.el;
       const p = G.players[L.slot]; if (NET.started && p && p.remote) p.aid = L.aid;
@@ -22107,8 +22718,7 @@ function startOnlineMatch() {
   Sfx.init(); NET.mi++; NET.started = true; NET.hostSlot = 0;
   G.mode = 'match'; G.paused = false;
   NET.mid = Array.from({ length: 16 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[(Math.random() * 36) | 0]).join('');
-  const lv = botLv(), list = [makePlayer(0, null, settings.name)];
-  list[0].skin = settings.skin;
+  const lv = botLv(), list = [makeLocalPlayer()];
   list[0].aid = myAid();
   NET.links.forEach((L, i) => {
     L.slot = i + 1; const p = makePlayer(i + 1, null, L.nick); p.remote = true; p.aid = L.aid || ''; if (Number.isInteger(L.skin)) p.skin = L.skin; list.push(p);
@@ -22547,6 +23157,9 @@ function opponentLeft(msg) {
 const num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : 0;
 function readGuest(pr) {
   if (!pr || pr.role !== 'guest') return null;
+  const sk = Number.isInteger(pr.sk) && CHARS[pr.sk] && !CHARS[pr.sk].gone ? pr.sk : DEF_SKIN;
+  const specKey = pr.specKey ?? pr.sk;   // anciens clients : sk était aussi la touche du pouvoir
+  const cs = cosClean(pr.cs); cs[7] = validVar(CHARS[sk].key, cs[7]);
   return {
     mi: num(pr.mi), rd: num(pr.rd), x: clamp(num(pr.x), 1, COLS - 2), y: clamp(num(pr.y), 1, ROWS - 2),
     f: num(pr.f) | 0, m: pr.m ? 1 : 0, b: num(pr.b) | 0, st: num(pr.st) | 0,
@@ -22554,9 +23167,9 @@ function readGuest(pr) {
     tw: Array.isArray(pr.tw) && pr.tw.length === 5 ? pr.tw.map(v => num(v) | 0) : null,
     nk: cleanNick(pr.nk, ''), pid: typeof pr.pid === 'string' ? pr.pid.slice(0, 32) : '',
     aid: typeof pr.aid === 'string' && /^[a-z0-9]{12}$/.test(pr.aid) ? pr.aid : '', el: clamp(num(pr.el) | 0, 0, 9999),
-    sk: clamp(num(pr.sk) | 0, 0, CHARS.length - 1), au: clamp(num(pr.au) | 0, 0, 10), cl: clamp(num(pr.cl) | 0, 0, 999), lf: num(pr.lf) | 0,
-    cs: cosClean(pr.cs), em: Array.isArray(pr.em) && pr.em.length === 2 ? [num(pr.em[0]) | 0, num(pr.em[1]) | 0] : null,
-    gt: num(pr.gt), sp: num(pr.sp) | 0, sk: typeof pr.sk === 'string' && pr.sk.length < 12 ? pr.sk : '', bp: Number.isInteger(pr.bp) ? clamp(pr.bp, -1, 2) : -1, tp: num(pr.tp) | 0,
+    sk, au: clamp(num(pr.au) | 0, 0, 10), cl: clamp(num(pr.cl) | 0, 0, 999), lf: num(pr.lf) | 0,
+    cs, em: Array.isArray(pr.em) && pr.em.length === 2 ? [num(pr.em[0]) | 0, num(pr.em[1]) | 0] : null,
+    gt: num(pr.gt), sp: num(pr.sp) | 0, specKey: typeof specKey === 'string' && specKey.length < 12 ? specKey : '', bp: Number.isInteger(pr.bp) ? clamp(pr.bp, -1, 2) : -1, tp: num(pr.tp) | 0,
   };
 }
 function applyGuestInput() {
@@ -22567,7 +23180,7 @@ function applyGuestInput() {
         p.x = gi.x; p.y = gi.y; p.face = FACES[gi.f] || 'down'; p.moving = !!gi.m;
         if (gi !== L.ginUsed) { L.ginUsed = gi; if (gi.gt && L.clk) { p.nclk = L.clk; netSample(p, gi.gt, gi.x, gi.y); } }
       }
-      if (gi.sp > (L.lastSpec | 0)) { L.lastSpec = gi.sp; p.specQueued = gi.sk && p.twSpecs && p.twSpecs.includes(gi.sk) ? gi.sk : true; NET.urgent = true; }
+      if (gi.sp > (L.lastSpec | 0)) { L.lastSpec = gi.sp; p.specQueued = gi.specKey && p.twSpecs && p.twSpecs.includes(gi.specKey) ? gi.specKey : true; NET.urgent = true; }
       if (gi.b > L.lastBomb) { L.lastBomb = gi.b; bombTry(p); NET.urgent = true; }
       if (gi.k && gi.k[0] > L.lastKick) { L.lastKick = gi.k[0]; if (p.kick) doKick(gi.k[1], gi.k[2], Math.sign(gi.k[3]), Math.sign(gi.k[4]), p); NET.urgent = true; }
       if (gi.st > L.lastStop) { L.lastStop = gi.st; stopKicked(p); NET.urgent = true; }
@@ -22700,7 +23313,10 @@ function decodeSnap(s) {
     if (i !== NET.me) p.aura = Array.isArray(s.au) ? clamp(num(s.au[i]) | 0, 0, 10) : 0;
     if (i !== NET.me) p.elo = Array.isArray(s.eo) ? clamp(num(s.eo[i]) | 0, 0, 9999) : 0;
     if (i !== NET.me) p.cl = Array.isArray(s.cl) ? clamp(num(s.cl[i]) | 0, 0, 999) : 0;
-    if (i !== NET.me && Array.isArray(s.cs)) p.cs = cosClean(s.cs[i]);
+    if (i === NET.me) { if (first || newMatch || !p.cs) p.cs = myCos(); }
+    else if (Array.isArray(s.cs)) {
+      p.cs = cosClean(s.cs[i]); p.cs[7] = CHARS[sk] ? validVar(CHARS[sk].key, p.cs[7]) : 0;
+    }
     if (Array.isArray(s.kl)) p.kills = num(s.kl[i]) | 0;
     if (Array.isArray(s.kb)) p.killedBy = num(s.kb[i]) | 0;
   });
@@ -22884,7 +23500,7 @@ function sendGuest() {
       f: Math.max(0, FACES.indexOf(me.face)), m: me.moving ? 1 : 0, b: NET.bombSeq, k: NET.kickReq, st: NET.stopSeq, tw: NET.throwReq,
       nk: settings.name, pid: settings.pid, aid: myAid(), el: ELO.me ? ELO.me.elo | 0 : 0, sk: settings.skin, au: me.aura | 0, cl: levelOf(settings.skin), lf: me.life | 0,
       cs: myCos(), em: [NET.emSeq | 0, NET.emN | 0],
-      sp: NET.specSeq | 0, sk: NET.specKey || '', bp: NET.bpPick ?? -1, tp: NET.tpSeen | 0,   // mode « Boosts » : coup spécial, choix du boost, déplacement d'office reçu
+      sp: NET.specSeq | 0, specKey: NET.specKey || '', bp: NET.bpPick ?? -1, tp: NET.tpSeen | 0,   // mode « Boosts » : coup spécial, choix du boost, déplacement d'office reçu
     };
     // hôte à jour : les infos fixes ne partent que quand elles changent, et une fois sur 10
     if (NET.hostPv >= 2) {
@@ -22978,7 +23594,7 @@ function activeRoot() {
   return null;
 }
 function focusables(root) {
-  return [...root.querySelectorAll('button, input, a[href], tr[tabindex]')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('[hidden]'));
+  return [...root.querySelectorAll('button, input, #opt-name2 select, a[href], tr[tabindex]')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('[hidden]'));
 }
 function navMove(root, dir) {
   const els = focusables(root); if (!els.length) return;
@@ -23101,7 +23717,9 @@ function pollPads() {
       if (hit(0)) {
         document.body.classList.add('pad-nav');
         const el = document.activeElement;
-        if (el && root.contains(el) && el !== document.body) el.click();
+        if (root === soloEl && (el === skin2Input || el === var2Input) && !el.disabled) {
+          el.selectedIndex = (el.selectedIndex + 1) % el.length; el.dispatchEvent(new Event('change'));
+        } else if (el && root.contains(el) && el !== document.body) el.click();
         else navMove(root, 'down');
       } else if (hit(1)) navBack(root);
       else if (hit(pb.pause)) { if (root === menuEl) menuSearch(); else if (root === soloEl) onPlay(); else if (root === pauseEl) resume(); else if (root === campEl) { if (campEl.classList.contains('hub')) { const el = document.activeElement; if (el && el.tagName === 'BUTTON' && campEl.contains(el)) el.click(); else campOpenCh(campCur()); } else startCamp(campSel); } else if (root === tipEl) closeTip(); else if (root === unlockEl) closeUnlock(); else if (root === svEndEl) svStart(); }
@@ -23426,9 +24044,9 @@ function boot(data) {
   else if (typeof settings.muted === 'boolean') Sfx.muted = settings.muted;   // son coupé : gardé d'une visite à l'autre
   buildStatics(); syncMenu(); syncMute(); syncMusicBtn(); syncRumble(); renderKeyHelp(); buildCharPicker();
   for (const ch of CHARS.slice(1)) {
-    if (ch.sheet != null) continue;   // Klownzo, Mimo : planches chargées avec SHEET_SKINS
+    if (ch.sheet != null) continue;   // Klownzo, Mimo, Brasimir : planches chargées avec SHEET_SKINS
     const im = new Image();
-    im.onload = () => { charImg[ch.key] = im; warmImg(im); setupHud(); };
+    im.onload = () => { charImg[ch.key] = prepareCharSheet(ch.key, im); warmImg(im); setupHud(); variantReady(); };
     im.src = 'assets/perso-' + ch.key + '.png?v=' + SPR_V;   // SPR_V : à changer quand les planches changent (sinon une planche en cache ne colle plus à CHAR_RECTS)
   }
   resize(); toMenu();

@@ -1,0 +1,86 @@
+// Depuis la racine : node outils/couleurs/test.js (Node 18+, sans dépendance).
+// Vérifie les fichiers et le cadrage après réparation. Ne nécessite ni serveur ni compte.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '../..');
+const source = fs.readFileSync(path.join(root, 'jeu.html'), 'utf8');
+const from = source.indexOf('const CHARS = [');
+const to = source.indexOf('const charImg = ', from);
+assert.ok(from > 0 && to > from);
+const copies = [];
+const context = { document: { createElement: () => ({
+  getContext: () => ({
+    drawImage(...args) { copies.push(args); },
+    clearRect() {}, save() {}, restore() {}, scale() {}, translate() {}
+  })
+}) } };
+const { CHARS, CHAR_VARS, CHAR_RECTS, TINT_ZONES, prepareCharSheet, validVar, playerVar, materialMask, specialMask, applyFabric } =
+  vm.runInNewContext(source.slice(from, to) +
+    '\n({CHARS, CHAR_VARS, CHAR_RECTS, TINT_ZONES, prepareCharSheet, validVar, playerVar, materialMask, specialMask, applyFabric})', context);
+
+function sheet(name) {
+  const src = path.join(root, 'assets', name + '.png');
+  const bytes = fs.readFileSync(src);
+  assert.equal(bytes.toString('ascii', 1, 4), 'PNG', src);
+  const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+  return { src, width, height, naturalWidth: width, naturalHeight: height };
+}
+
+let costumes = 0, frames = 0;
+for (const [i, ch] of CHARS.entries()) {
+  if (ch.gone) continue;
+  const key = ch.key, list = CHAR_VARS[key];
+  assert.ok(list && list.length > 1, key);
+  assert.equal(new Set(list.map(([name]) => name)).size, list.length, key);
+  for (const v of [undefined, null, -1, .5, '2', list.length, 99]) assert.equal(validVar(key, v), 0);
+  for (const [v, [, swatch]] of list.entries()) {
+    assert.match(swatch, /^#[a-f0-9]{6}$/i);
+    assert.equal(playerVar({ skin: i, cs: { 7: v } }), v);
+    costumes++;
+    if (ch.sheet != null) {
+      assert.ok(TINT_ZONES[key]);
+      const im = sheet(key === 'brasimir' ? 'boss-demon' : 'npc-' + key);
+      assert.ok(im.width >= 224 * 6 && im.height >= 224 * 4);
+      continue;
+    }
+    const base = sheet('perso-' + key + (v && !TINT_ZONES[key] ? '-' + v : ''));
+    copies.length = 0;
+    const im = prepareCharSheet(key, base);
+    for (const [pose, seq] of Object.entries(CHAR_RECTS[key])) {
+      for (const [x, y, w, h] of seq) {
+        const label = key + '-' + v + ' ' + pose;
+        assert.ok(x >= 0 && y >= 0 && x+w <= im.width && y+h <= im.height, label);
+        if (x+w > base.width) assert.ok(copies.length >= 3, label);
+        frames++;
+      }
+    }
+  }
+}
+console.log(CHAR_VARS && Object.keys(CHAR_VARS).length, 'persos,', costumes, 'tenues,', frames, 'cadrages vérifiés.');
+
+// Les mêmes rouges et bleus peuvent appartenir à deux éléments différents.
+// Limiter la sélection aux pièces visées, avant le choix de la nouvelle couleur.
+const red = (key, face, x,y) => materialMask(key,face,x,y,353,162,207,207,45,64);
+const blue = (key, face, x,y) => materialMask(key,face,x,y,217,103,210,107,149,210);
+assert.ok(red('chevalier','up',.5,.69) > .9, 'cape');
+assert.ok(red('chevalier','down',.5,.11) > .9, 'plumet');
+assert.equal(blue('chevalier','up',.5,.48),0,'métal du heaume');
+assert.ok(blue('mage','big',.1,.22) > .9, 'orbe');
+assert.ok(red('gamin','big',.71,.93) > .9, 'baskets');
+assert.equal(red('gamin','down',.5,.38),0,'visage de Gamino');
+assert.equal(red('ours','down',.5,.24),0,'gueule de Grizzo');
+assert.equal(blue('robot','big',.5,.42),0,'visière');
+assert.ok(blue('robot','big',.5,.68) > .9,'combinaison');
+const scarf = (x,y) => specialMask('mime',x,y,1344,896,355,150,207,207,57,69);
+assert.equal(scarf(112,115),0,'sourire de Mimo');
+assert.ok(scarf(112,136) > .9,'foulard de Mimo');
+const sample = new Uint8ClampedArray([205,34,65,173, 121,20,36,255, 205,34,65,128]);
+const original = sample.slice();
+applyFabric(sample,new Uint8Array([255,255,0]),'chevalier',2);
+assert.ok(sample[1] > sample[0] && sample[1] > sample[2], 'vert');
+assert.ok(sample[1] > sample[5],'contraste des plis');
+assert.equal(sample[3],173,'alpha');
+assert.deepEqual(sample.slice(8),original.slice(8),'zone préservée');
+console.log('Zones de teinte, détails protégés et transparence vérifiés.');
