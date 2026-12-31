@@ -1399,11 +1399,11 @@ body.touch .cta kbd,body.touch .ghost kbd{display:none}
 .lang-btn{font:800 12px/1 var(--font-body);letter-spacing:.06em}
 .home-snd .ibtn svg{width:18px;height:18px}
 .home-snd{margin-left:auto}
-/* ---------- Accueil n° 2 « Ton perso en vedette » (2026-12-26) : à côté de l'accueil d'origine, on passe de l'un à l'autre avec #home-swap ---------- */
+/* ---------- Nouveau menu « Ton perso en vedette » (2026-12-26), celui de tout le monde depuis le 2026-12-31 : les places. Couleurs et dessins : bloc « Clairière » plus bas. #home-swap (dans les réglages) ramène l'ancien ---------- */
 #home2{display:none}
 body.h2on #home2{display:contents}
 body.h2on .home{display:none}
-body.h2on #menu{padding:0;overflow:hidden;background:#0f1d16 url(assets/accueil-fond.webp) center/cover;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.h2on #menu{padding:0;overflow:hidden;background:#0c2f33;backdrop-filter:none;-webkit-backdrop-filter:none}
 #home2 i[data-h2]{display:contents;font-style:normal}
 .h2{--u:min(calc(100vw / 1366),calc(100vh / 768));position:relative;width:min(100%,calc(1480 * var(--u)));height:100%;margin:0 auto;padding:calc(18 * var(--u)) calc(30 * var(--u)) calc(32 * var(--u));display:grid;gap:calc(14 * var(--u)) calc(24 * var(--u));grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) calc(470 * var(--u));grid-template-areas:"top top" "hero side" "go side"}
 .h2::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,rgba(70,160,110,.42),transparent);left:-6%;right:32%;top:4%;bottom:-4%;pointer-events:none}
@@ -1547,7 +1547,7 @@ body.h2coll .h2{grid-template-columns:minmax(0,1fr) 54%}#h2-coll .coll-tabs butt
    et le décor de base. Tout est sous body.clair : enlever ce bloc, clairOn() et assets/clairiere suffit pour revenir en arrière. --a : 1 px de la maquette de 1920 ---------- */
 @font-face{font-family:"Nunito Titre";src:url(assets/clairiere/nunito-titre.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 @font-face{font-family:Nunito;src:url(assets/clairiere/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
-body.clair{--night:#041d26;--night-2:#10394a;--parchment:#fff8e1;--gold:#ffdb67;--ember:#ff8424;--muted:#a9cdd0;--font-display:"Nunito Titre","Arial Rounded MT Bold",sans-serif;--font-body:Nunito,"Trebuchet MS",sans-serif;
+body.clair{--i-decor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16.5 9h.1' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--night:#041d26;--night-2:#10394a;--parchment:#fff8e1;--gold:#ffdb67;--ember:#ff8424;--muted:#a9cdd0;--font-display:"Nunito Titre","Arial Rounded MT Bold",sans-serif;--font-body:Nunito,"Trebuchet MS",sans-serif;
   --mint:#6ff2d0;--panel:linear-gradient(157deg,rgba(22,69,81,.96),rgba(10,40,59,.97) 78%);--edge:rgba(189,255,244,.27);--dim:0 4px 0 rgba(3,28,42,.7),0 9px 16px rgba(9,35,42,.22),inset 0 2px 0 rgba(255,255,255,.07);font-weight:700;--i-amis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M8.5 10a3.5 3.5 0 1 1 .01 0M16 4a3.3 3.3 0 0 1 0 6.4M18 14q4 1 4 5'/%3E%3C/svg%3E");--i-groupe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3q2-1 4 0l3 1.5q3 0 4 4.5l1.5 8q-.4 5-4.5 2l-3-3H9l-3 3q-4.4 3-4.5-2L3 9q1-4.5 4-4.5zM5.5 10h5m-2.5-2.5v5M15.6 11h.1M18 8h.1'/%3E%3C/svg%3E");--i-classement:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11h6v10H3zM9 5h6v16H9zM15 14h6v7h-6z'/%3E%3C/svg%3E");--i-boutique:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v10h16V10M2 8l2-5h16l2 5a3.4 3.4 0 0 1-6.7 0 3.4 3.4 0 0 1-6.6 0A3.4 3.4 0 0 1 2 8ZM10 20v-5h4v5'/%3E%3C/svg%3E");--i-persos:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 10A4 4 0 1 1 12.01 10'/%3E%3C/svg%3E");--i-auras:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3C9 10 8 11 2 12c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v5m-2.5-2.5h5M19 17v4m-2-2h4'/%3E%3C/svg%3E");--i-survivor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 1 .01 0M12 16a4 4 0 1 1 .01 0M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4'/%3E%3C/svg%3E");--i-boosts:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 4 14h7l-1 8 10-13h-8z'/%3E%3C/svg%3E");--i-solo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 3v5c0 5-4 8-9 11-5-3-9-6-9-11V6zM10 9l5 3-5 3Z'/%3E%3C/svg%3E");--i-train:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 1 .01 0M12 17a5 5 0 1 1 .01 0M12 12l8-8M17 7V3l4-2v3h2l-2 3Z'/%3E%3C/svg%3E");--i-right:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 5l7 7-7 7'/%3E%3C/svg%3E");--i-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5l7 7-7 7M13 5l7 7-7 7'/%3E%3C/svg%3E");--i-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12H3l8-8M3 12l8 8'/%3E%3C/svg%3E");}
 body.clair .overlay{background:rgba(3,22,34,.86)}
 body.clair .cta{color:#fffbe4;background:linear-gradient(154deg,#ffbd3a,#ff801c 54%,#fa6121);box-shadow:0 5px 0 #ad4616,0 12px 24px rgba(3,30,42,.4),inset 0 2px 0 rgba(255,244,177,.5);text-shadow:0 2px 0 #a84116}
@@ -1580,7 +1580,6 @@ body.clair #h2-elo{right:calc(6% + 46 * var(--u));color:#7c2d06;font-weight:900}
 /* modes */
 body.clair .h2-modes{grid-template-rows:minmax(0,1.14fr) minmax(0,.96fr) calc(84 * var(--u)) calc(84 * var(--u));gap:calc(17 * var(--u)) calc(16 * var(--u))}
 body.clair .h2c{border-radius:calc(23 * var(--u));background:var(--panel);box-shadow:0 calc(5 * var(--u)) 0 rgba(3,29,43,.81),0 12px 18px rgba(5,25,39,.33)}body.clair .h2c::after{border-color:var(--edge)}
-body.clair .h2c>img{display:none}
 body.clair .h2c.camp{background:linear-gradient(90deg,rgba(59,11,41,.91),rgba(84,18,39,.27) 59%,rgba(69,21,34,0) 83%),url(assets/clairiere/campagne.webp) 58% center/cover;font-size:calc(47 * var(--u))}body.clair .h2c.camp::after{border-color:rgba(255,182,138,.61)}
 body.clair .h2c.br{background:linear-gradient(90deg,rgba(6,36,82,.9),rgba(14,70,136,.36) 64%,rgba(11,80,155,.02)),url(assets/clairiere/royale.webp) center/cover;font-size:calc(40 * var(--u))}body.clair .h2c.br::after{border-color:rgba(161,223,254,.6)}
 body.clair .h2c.br::before{content:"";position:absolute;right:7%;bottom:0;height:98%;aspect-ratio:1;background:url(assets/clairiere/bombes.webp) center/contain no-repeat;filter:drop-shadow(0 5px 0 rgba(12,34,65,.35));pointer-events:none}
@@ -1592,6 +1591,20 @@ body.clair .h2c.sm{border-radius:calc(18 * var(--u));background:var(--panel);fon
 body.clair .h2c.sm::before{content:"";position:absolute;left:calc(20 * var(--u));top:50%;width:calc(34 * var(--u));height:calc(34 * var(--u));transform:translateY(-50%);background:var(--ic);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;pointer-events:none}
 body.clair #home2 .h2c.sm .mbtn{padding-left:calc(69 * var(--u))}body.clair #home2 .h2c.sm .mbtn span{color:#bfdbdf}
 body.clair .h2-pop{background:var(--panel);border-color:var(--edge)}
+/* choix du décor, bouton admin */
+#h2-dec{--i:var(--i-decor)}#h2-decpop{width:min(620px,calc(100vw - 24px))}#h2-decs{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#h2-decs button{position:relative;padding:0;overflow:hidden;border-radius:14px;border:2px solid var(--edge);background:#0a2839;color:#fff8e1;font:900 14.5px/1 var(--font-body);cursor:pointer;transition:filter .12s,transform .12s}#h2-decs button:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-2px)}
+#h2-decs img{display:block;width:100%;height:auto;aspect-ratio:13/9;object-fit:cover}#h2-decs span{display:block;padding:9px 4px 10px;text-align:center;white-space:nowrap}
+#h2-decs button[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}#h2-decs button[aria-checked=true] span{color:var(--gold)}
+#h2-decs button:disabled{cursor:default;color:#9dbcc2}#h2-decs button:disabled img{filter:grayscale(.8) brightness(.34)}#h2-decs button:disabled::after{content:"";position:absolute;left:50%;top:38%;width:26px;height:26px;transform:translate(-50%,-50%);background:#cfe3e4;-webkit-mask:var(--j-lock) center/contain no-repeat;mask:var(--j-lock) center/contain no-repeat}
+body.clair #home2 #admin-pill{flex:none;height:calc(46 * var(--u));min-height:0;margin:0;padding:0 calc(15 * var(--u));border-radius:calc(16 * var(--u));font:900 calc(16 * var(--u))/1 var(--font-body);white-space:nowrap}body.clair #home2 .h2-pop #home-swap{height:auto;min-height:38px;width:auto;flex:1 1 auto;justify-content:center;padding:0 14px;border-radius:10px;font-size:14px}body.clair #home2 .h2-pop #home-swap span{display:inline}
+@media (min-aspect-ratio:4/5) and (min-height:521px){body.clair #home2 .h2-nav{gap:calc(8 * var(--u))}body.clair #home2 .h2-nav button{padding:0 calc(13 * var(--u));gap:calc(7 * var(--u))}body.clair #home2 #h2-me{flex-shrink:0}body.clair #h2-me span{max-width:calc(118 * var(--u))}}
+@media (max-aspect-ratio:4/5){#h2-decs{grid-template-columns:repeat(3,minmax(0,1fr))}#h2-decs button{font-size:13.5px}
+body.clair #home2 #admin-pill{height:46px;padding:0 6px;font-size:12px;border-radius:14px}body.clair .h2-top:has(#admin-pill:not([hidden])){gap:5px}body.clair .h2-top:has(#admin-pill:not([hidden])) #h2-me{flex-shrink:0;gap:5px;padding-right:11px!important}body.clair #home2 .h2-side:has(.scroll-btn:not([hidden])) button:not(.scroll-btn){padding:0 9px;font-size:13px;gap:6px}body.clair #home2 .h2-side:has(.scroll-btn:not([hidden])) button::before{width:15px;height:15px}}
+@media (min-aspect-ratio:4/5) and (max-height:520px){#h2-decpop{width:min(470px,56vw)}#h2-decs{gap:7px}#h2-decs button{font-size:12px;border-radius:11px}#h2-decs span{padding:6px 2px 7px}
+body.clair #home2 #admin-pill{height:38px;padding:0 10px;font-size:13px;border-radius:12px}}
+@media (max-aspect-ratio:4/5) and (max-height:739px){body.clair #home2 .h2-ar{top:74%}}
+@media (min-aspect-ratio:4/5) and (max-height:520px) and (max-width:760px){body.clair .h2-nav,body.clair .h2-top{gap:4px}body.clair #home2 .h2-nav button{padding:0 8px;font-size:12.5px}body.clair #home2 #admin-pill{padding:0 5px;font-size:11.5px}body.clair #home2 #h2-me{flex-shrink:0;gap:5px;padding-right:9px!important}body.clair #home2 .h2-ar{top:68%}}
 /* persos et auras : un seul panneau, deux onglets */
 body.clair.h2coll .h2{grid-template-columns:minmax(0,1fr) calc(600 * var(--u));gap:calc(12 * var(--u)) calc(28 * var(--u))}body.clair.h2coll .h2-go{display:flex}
 body.clair.h2coll #h2-coll{position:relative;display:flex;flex-direction:column;gap:calc(10 * var(--u));padding:calc(15 * var(--u));border-radius:calc(23 * var(--u));border:2px solid rgba(186,227,223,.31);background:linear-gradient(135deg,#10394a,rgba(6,30,49,.97));box-shadow:0 calc(5 * var(--u)) 0 rgba(3,29,43,.81),0 12px 18px rgba(5,25,39,.33)}
@@ -1874,7 +1887,7 @@ body.clair #end-rows li{min-height:40px;font-size:16px}body.clair #end-rows canv
 /* petite fenêtre : onglets sans dessin */
 @media (min-aspect-ratio:4/5) and (max-width:1240px){body.clair .cos-tabs{gap:calc(8 * var(--v))}body.clair .cos-tabs button{padding:0 calc(8 * var(--v))}body.clair .cos-tabs button::before{display:none}}
 /* accueil : le bouton des parchemins tient dans la rangée sous le perso */
-body.clair #home2 .h2-go .h2-side button.scroll-btn{flex:none;font-size:0;gap:5px;padding:0 12px}body.clair #home2 .h2-go .scroll-btn b{font-size:max(14px,calc(17 * var(--u)))}body.clair #home2 .h2-go .scroll-btn::before{content:"📜";font-size:max(14px,calc(17 * var(--u)))}
+body.clair #home2 .h2-side button.scroll-btn{flex:none;font-size:0;gap:5px;padding:0 12px}body.clair #home2 .scroll-btn b{font-size:max(14px,calc(17 * var(--u)))}body.clair #home2 .scroll-btn::before{content:"📜";font-size:max(14px,calc(17 * var(--u)))}
 /* fin du style Clairière */
 .nick-in:disabled{opacity:1;color:var(--parchment);-webkit-text-fill-color:var(--parchment);cursor:default;border-color:rgba(243,229,192,.18);background:rgba(243,229,192,.03)}
 .vol-tip{position:fixed;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#14231b;border:1.5px solid rgba(243,229,192,.25);box-shadow:0 8px 24px rgba(0,0,0,.5);color:var(--parchment);font-weight:700;font-size:13px;white-space:nowrap}
@@ -2019,7 +2032,7 @@ body.clair #home2 .h2-go .h2-side button.scroll-btn{flex:none;font-size:0;gap:5p
 <div id="menu" class="overlay">
   <div class="home">
     <div class="home-top">
-      <span class="home-snd"><button id="home-swap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg><span>Nouvel accueil</span></button><button class="ibtn lang-btn" id="home-lang" type="button" data-notr></button><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button></span></div>
+      <span class="home-snd"><button id="home-swap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg><span>Nouveau menu</span></button><button class="ibtn lang-btn" id="home-lang" type="button" data-notr></button><button class="ibtn" id="home-mute" type="button" aria-label="Couper le son" aria-pressed="false"></button><button class="ibtn" id="home-music" type="button" aria-label="Couper la musique" aria-pressed="false"></button></span></div>
 
     <div class="home-grid">
     <section class="home-play" aria-label="Jouer">
@@ -2076,10 +2089,11 @@ body.clair #home2 .h2-go .h2-side button.scroll-btn{flex:none;font-size:0;gap:5p
       <button class="h2p" id="h2-me" type="button" aria-label="Mon profil"><canvas width="104" height="104" aria-hidden="true"></canvas><span data-notr></span><b></b></button>
       <i data-h2="elo-badge"></i>
       <span class="h2-sp"></span>
-      <nav class="h2-nav"><i data-h2="btn-friends"></i><button id="h2-grp" type="button" aria-expanded="false">Groupe</button><i data-h2="btn-ranks"></i><i data-h2="btn-shop"></i></nav>
-      <i data-h2="home-swap"></i>
+      <i data-h2="admin-pill"></i>
+      <nav class="h2-nav"><i data-h2="btn-friends"></i><button id="h2-grp" type="button" aria-expanded="false">Groupe</button><button id="h2-dec" type="button" aria-expanded="false">Décor</button><i data-h2="btn-ranks"></i><i data-h2="btn-shop"></i></nav>
       <button class="h2p" id="h2-gear" type="button" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
-      <div class="h2-pop" id="h2-set" hidden><i data-h2="nick-form"></i><i data-h2="home-lang"></i><i data-h2="home-mute"></i><i data-h2="home-music"></i><i data-h2="btn-keys"></i><i data-h2="btn-help"></i><i data-h2="btn-account"></i><i data-h2="btn-secret"></i><i data-h2="mapv2-pill"></i><i data-h2="admin-pill"></i><i data-h2="fresh-pill"></i></div>
+      <div class="h2-pop" id="h2-set" hidden><i data-h2="nick-form"></i><i data-h2="home-lang"></i><i data-h2="home-mute"></i><i data-h2="home-music"></i><i data-h2="btn-keys"></i><i data-h2="btn-help"></i><i data-h2="btn-account"></i><i data-h2="btn-secret"></i><i data-h2="home-swap"></i><i data-h2="fresh-pill"></i></div>
+      <div class="h2-pop" id="h2-decpop" hidden><div id="h2-decs" role="radiogroup" aria-label="Décor des maps"></div></div>
       <div class="h2-pop" id="h2-grpop" hidden><i data-h2="btn-create"></i><i data-h2="btn-join"></i></div>
     </div>
     <div class="h2-hero">
@@ -2095,8 +2109,8 @@ body.clair #home2 .h2-go .h2-side button.scroll-btn{flex:none;font-size:0;gap:5p
       <p id="h2-hint" role="status"></p><i data-h2="pick-hint"></i>
     </div>
     <div class="h2-modes">
-      <div class="h2c camp"><img src="assets/accueil-campagne.webp" alt="" width="800" height="500"><i data-h2="btn-camp"></i><span id="h2-camp"></span></div>
-      <div class="h2c br"><img src="assets/accueil-royale.webp" alt="" width="800" height="300"><i data-h2="btn-br"></i></div>
+      <div class="h2c camp"><i data-h2="btn-camp"></i><span id="h2-camp"></span></div>
+      <div class="h2c br"><i data-h2="btn-br"></i></div>
       <div class="h2c sm sv"><i data-h2="btn-sv"></i></div><div class="h2c sm bo"><i data-h2="btn-exp"></i></div>
       <div class="h2c sm so"><i data-h2="btn-solo"></i></div><div class="h2c sm tr"><i data-h2="btn-train"></i></div>
     </div>
@@ -12649,8 +12663,8 @@ function line(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1,
    briques une à une, planches et ferrures, mousse qui retombe), sol en dalles d'herbe biseautées avec ombres portées des murs
    et des piliers. Bouton « 🗺️ Décor test » à côté de « Mode admin ✕ » pour comparer avec l'ancien. ---------- */
 // 2026-12-15 : décors au choix (bouton « 🗺️ Décor » de l'accueil, pour tout le monde) ; le décor de base reste celui par défaut
-// style « Clairière » (maquette d'Astra, 2026-12-29) : au choix avec #home-swap ; son décor remplace celui de base
-const clairOn = () => !!settings.home2 && settings.look === 'clairiere';
+// style « Clairière » (maquette d'Astra, 2026-12-29) : le menu et le style de tout le monde depuis le 2026-12-31 ; #home-swap ramène l'ancien (settings.menu)
+const clairOn = () => settings.menu !== 'ancien';
 const DECOR_THEMES = ['', 'foret', 'prairie', 'desert', 'volcan', 'neige', 'hopital'];
 const DECOR_NAMES = { '': 'Base', foret: 'Forêt', prairie: 'Prairie', desert: 'Désert', volcan: 'Volcan', neige: 'Neige', hopital: 'Hôpital', clairiere: 'Clairière' };
 const DECOR_OLD = { canyon: 'desert', ruines: 'prairie' };   // décors du 2026-12-15 matin, remplacés
@@ -12660,7 +12674,7 @@ const DECOR_ALSO = { neige: ['Le lac gelé'], volcan: ['Le volcan', 'L\'ascensio
 // la Neige, sans défi pour l'instant : ouverte à tous pour les tests
 // désert : débloqué aussi par Cowlin (l'ancien défi qui le donnait), pour ne pas le reprendre à ceux qui l'avaient (2026-12-19)
 const DECOR_BY_OLD = { desert: ['Cowlin'] };
-const decorUnlocked = d => { if (!d || d === 'neige') return true; const L = [DECOR_BY[d], ...(DECOR_BY_OLD[d] || [])].filter(Boolean); return L.some(n => { const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); }); };
+const decorUnlocked = d => { if (!d || d === 'neige' || settings.admin) return true; const L = [DECOR_BY[d], ...(DECOR_BY_OLD[d] || [])].filter(Boolean); return L.some(n => { const i = CAMP.findIndex(c => c.name === n); return i >= 0 && campIsDone(i); }); };
 const decorOfCamp = c => { if (!c || !c.name) return null; for (const d in DECOR_BY) if (DECOR_BY[d] === c.name || (DECOR_ALSO[d] || []).includes(c.name)) return d; return null; };
 const decorTheme = () => {
   const dc = G.mode === 'match' && G.camp ? decorOfCamp(G.camp) : null; if (dc) return dc;   // défi de campagne : son décor
@@ -14872,11 +14886,11 @@ const collEl = $('#collection');
    de l'original à cette nouvelle pour comparer un peu »). Les boutons sont les mêmes que ceux de l'accueil d'origine : ils changent juste
    de place (h2Apply les déplace dans les cases [data-h2], et les remet), donc tout marche pareil des deux côtés. La Collection s'ouvre
    à la place des modes (h2In), avec les auras et les couleurs du perso à gauche. ---------- */
-const h2On = () => !!settings.home2, h2In = () => collEl.classList.contains('inp'), h2Els = {}, h2Pops = [$('#h2-set'), $('#h2-grpop')];
+const h2On = clairOn, h2In = () => collEl.classList.contains('inp'), h2Els = {}, h2Pops = [$('#h2-set'), $('#h2-grpop'), $('#h2-decpop')], h2Ops = [$('#h2-gear'), $('#h2-grp'), $('#h2-dec')];
 const h2El = id => h2Els[id] || (h2Els[id] = id === 'pick-hint' ? menuEl.querySelector('.pick-hint') : document.getElementById(id));
 function h2Apply(early) {
   const on = h2On(), was = document.body.classList.contains('h2on');
-  const cl = clairOn(), wc = document.body.classList.contains('clair'), nm = cl ? 'Style : Clairière' : on ? 'Style : Vert' : 'Style : Ancien';
+  const cl = clairOn(), wc = document.body.classList.contains('clair'), nm = on ? 'Ancien menu' : 'Nouveau menu';
   $('#home-swap span').textContent = nm; $('#home-swap').setAttribute('aria-label', nm);
   if (on === was && cl === wc) return;
   h2Close(); if (h2In()) closeColl(); if (cl) clLoad();
@@ -14894,12 +14908,22 @@ window.addEventListener('resize', h2Place);
 function h2Tab(a) { document.body.classList.toggle('h2aur', a); $('#h2-tp').setAttribute('aria-selected', String(!a)); $('#h2-ta').setAttribute('aria-selected', String(a)); }
 $('#h2-tp').addEventListener('click', () => h2Tab(false)); $('#h2-ta').addEventListener('click', () => h2Tab(true));
 h2Apply(true);   // dès le chargement : pas d'ancien accueil qui apparaît un instant
-$('#home-swap').addEventListener('click', () => { const n = clairOn() ? 0 : settings.home2 ? 2 : 1; settings.home2 = n > 0; settings.look = n === 2 ? 'clairiere' : ''; saveSettings(); h2Apply(); try { $('#home-swap').focus({ preventScroll: true }); } catch (e) {} });
+$('#home-swap').addEventListener('click', () => { settings.menu = h2On() ? 'ancien' : ''; delete settings.home2; delete settings.look; saveSettings(); h2Apply(); buildSprites(); groundDirty = true; try { (h2On() ? $('#h2-gear') : $('#home-swap')).focus({ preventScroll: true }); } catch (e) {} });
 // petites fenêtres : réglages, groupe
-function h2Close() { let c = false; for (const p of h2Pops) if (!p.hidden) { p.hidden = true; c = true; } $('#h2-gear').setAttribute('aria-expanded', 'false'); $('#h2-grp').setAttribute('aria-expanded', 'false'); return c; }
+function h2Close() { let c = false; for (const p of h2Pops) if (!p.hidden) { p.hidden = true; c = true; } for (const b of h2Ops) b.setAttribute('aria-expanded', 'false'); return c; }
 const h2Pop = () => h2Pops.find(p => !p.hidden) || null;
-for (const [b, p] of [['#h2-gear', h2Pops[0]], ['#h2-grp', h2Pops[1]]]) $(b).addEventListener('click', () => { const open = p.hidden; h2Close(); p.hidden = !open; $(b).setAttribute('aria-expanded', String(open)); if (open && inputMode === 'pad') navMove(p, 'down'); });
-document.addEventListener('pointerdown', e => { if (h2Pop() && !e.target.closest('.h2-pop, #h2-gear, #h2-grp')) h2Close(); });
+h2Ops.forEach((b, i) => b.addEventListener('click', () => { const p = h2Pops[i], open = p.hidden; h2Close(); p.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open && i === 2) decorPop(); if (open && inputMode === 'pad') navMove(p, 'down'); }));
+document.addEventListener('pointerdown', e => { if (h2Pop() && !e.target.closest('.h2-pop, #h2-gear, #h2-grp, #h2-dec')) h2Close(); });
+// choix du décor des maps, pour tout le monde (2026-12-31) : une vignette par décor ; un clic choisit. Verrouillé : la campagne qui le donne, sans dévoiler le défi
+function setDecor(th) { settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; }
+function decorPop() {
+  const g = $('#h2-decs'), t0 = settings.mapV2 ? DECOR_OLD[settings.decor] || settings.decor || 'foret' : settings.decor || '', cur = DECOR_THEMES.includes(t0) && decorUnlocked(t0) ? t0 : ''; g.innerHTML = '';
+  for (const d of DECOR_THEMES) {
+    const b = document.createElement('button'), im = document.createElement('img'), s = document.createElement('span'), ok = decorUnlocked(d); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(d === cur)); b.disabled = !ok;
+    im.src = `assets/decor/vignette-${d || 'base'}.webp`; im.alt = ''; im.width = 312; im.height = 216; s.textContent = ok ? DECOR_NAMES[d || 'clairiere'] : `Campagne ${campCh(CAMP.findIndex(c => c.name === DECOR_BY[d])) + 1}`;
+    b.append(im, s); b.addEventListener('click', () => { setDecor(d); for (const o of g.children) o.setAttribute('aria-checked', String(o === b)); }); g.append(b);
+  }
+}
 $('#h2-me').addEventListener('click', () => $('#btn-profile').click());
 // perso suivant ou précédent, dans l'ordre des cartes
 function h2Step(d) {
@@ -21280,11 +21304,11 @@ function setAdmin(on) {
   if (charLocked(settings.skin)) settings.skin = DEF_SKIN;
   saveSettings(); syncCharPicker(); renderAdminPill(); buildSprites(); groundDirty = true;   // décor test : seulement en mode admin
 }
-function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = settings.admin ? 'Mode admin ✓' : 'Mode admin ✗'; b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = DECOR_THEMES.filter(decorUnlocked).length < 2; m.textContent = `🗺️ Décor : ${DECOR_NAMES[decorTheme()]}`; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
+function renderAdminPill() { const b = document.getElementById('admin-pill'); if (settings.admin) settings.adminKnown = true; if (b) { b.hidden = !settings.admin && !settings.adminKnown; b.textContent = (clairOn() ? 'Admin' : 'Mode admin') + (settings.admin ? ' ✓' : ' ✗'); b.title = settings.admin ? 'Cliquer pour revenir à ta vraie progression' : 'Cliquer pour repasser en mode admin'; b.classList.toggle('off', !settings.admin); } const m = document.getElementById('mapv2-pill'); if (m) { m.hidden = DECOR_THEMES.filter(decorUnlocked).length < 2; m.textContent = `🗺️ Décor : ${DECOR_NAMES[decorTheme()]}`; } const f = document.getElementById('fresh-pill'); if (f) f.hidden = !settings.fresh; }
 /* Compte neuf de test (code « TOUTNEUF », 2026-12-09) : la vraie sauvegarde est mise de côté dans « meche-courte-vrai », et le jeu
    redémarre comme pour un nouveau joueur (niveau 1, aucun perso, aucune campagne, pièces de départ, pas de compte), en gardant
    seulement les réglages de l'appareil (touches, manette, son, graphismes, caméra, pseudo). Rien n'est envoyé au serveur. */
-const FRESH_KEEP = ['mode', 'bots', 'diff', 'diffV', 'wins', 'rumble', 'keys', 'keyLabels', 'pad', 'gfx', 'gfxLv', 'gfxCap', 'cam', 'music', 'muted', 'volS', 'volM', 'name', 'name2'];
+const FRESH_KEEP = ['mode', 'bots', 'diff', 'diffV', 'wins', 'rumble', 'keys', 'keyLabels', 'pad', 'gfx', 'gfxLv', 'gfxCap', 'cam', 'music', 'muted', 'volS', 'volM', 'name', 'name2', 'menu'];
 function setFresh(on) {
   try {
     if (on) {
@@ -21447,7 +21471,7 @@ function drawCosPreviews(now) {
 }
 $('#admin-pill').addEventListener('click', () => setAdmin(!settings.admin));   // bascule (2026-12-11), comme le décor test
 $('#btn-sv').addEventListener('click', () => svStart());
-$('#mapv2-pill').addEventListener('click', () => { const L = DECOR_THEMES.filter(decorUnlocked), th = L[(L.indexOf(decorTheme() === 'clairiere' ? '' : decorTheme()) + 1) % L.length]; settings.decor = th; settings.mapV2 = th !== ''; saveSettings(); renderAdminPill(); buildSprites(); groundDirty = true; });
+$('#mapv2-pill').addEventListener('click', () => { const L = DECOR_THEMES.filter(decorUnlocked), th = L[(L.indexOf(decorTheme() === 'clairiere' ? '' : decorTheme()) + 1) % L.length]; setDecor(th); });
 $('#fresh-pill').addEventListener('click', () => setFresh(false));
 $('#btn-account').addEventListener('click', openAccount);
 $('#acc-close').addEventListener('click', closeAccount);
@@ -22992,7 +23016,7 @@ function navBack(root) {
   else if (root === profEl) closeProfile();
   else if (root === accEl()) closeAccount();
   else if (root === campEl) campBack();
-  else if (h2Pops.includes(root)) { h2Close(); try { $('#h2-gear').focus({ preventScroll: true }); } catch (e) {} }
+  else if (h2Pops.includes(root)) { h2Close(); try { h2Ops[h2Pops.indexOf(root)].focus({ preventScroll: true }); } catch (e) {} }
   else if (root === twPickEl) {}   // le boost se choisit : pas de retour
   else if (root === twEl) twBack();
   else if (root === unlockEl) closeUnlock();

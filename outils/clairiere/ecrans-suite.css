@@ -48,4 +48,4 @@ body.clair #end-rows li{min-height:40px;font-size:16px}body.clair #end-rows canv
 /* petite fenêtre : onglets sans dessin */
 @media (min-aspect-ratio:4/5) and (max-width:1240px){body.clair .cos-tabs{gap:[8]}body.clair .cos-tabs button{padding:0 [8]}body.clair .cos-tabs button::before{display:none}}
 /* accueil : le bouton des parchemins tient dans la rangée sous le perso */
-body.clair #home2 .h2-go .h2-side button.scroll-btn{flex:none;font-size:0;gap:5px;padding:0 12px}body.clair #home2 .h2-go .scroll-btn b{font-size:max(14px,calc(17 * var(--u)))}body.clair #home2 .h2-go .scroll-btn::before{content:"📜";font-size:max(14px,calc(17 * var(--u)))}
+body.clair #home2 .h2-side button.scroll-btn{flex:none;font-size:0;gap:5px;padding:0 12px}body.clair #home2 .scroll-btn b{font-size:max(14px,calc(17 * var(--u)))}body.clair #home2 .scroll-btn::before{content:"📜";font-size:max(14px,calc(17 * var(--u)))}
