@@ -16,9 +16,9 @@ const context = { document: { createElement: () => ({
     clearRect() {}, save() {}, restore() {}, scale() {}, translate() {}
   })
 }) } };
-const { CHARS, CHAR_VARS, CHAR_RECTS, TINT_ZONES, prepareCharSheet, validVar, playerVar, materialMask, specialMask, applyFabric } =
+const { CHARS, CHAR_VARS, CHAR_RECTS, TINT_ZONES, automaticCostumes, costumeAuto, teindre, prepareCharSheet, validVar, playerVar, materialMask, specialMask, applyFabric } =
   vm.runInNewContext(source.slice(from, to) +
-    '\n({CHARS, CHAR_VARS, CHAR_RECTS, TINT_ZONES, prepareCharSheet, validVar, playerVar, materialMask, specialMask, applyFabric})', context);
+    '\n({CHARS, CHAR_VARS, CHAR_RECTS, TINT_ZONES, automaticCostumes, costumeAuto, teindre, prepareCharSheet, validVar, playerVar, materialMask, specialMask, applyFabric})', context);
 
 function sheet(name) {
   const src = path.join(root, 'assets', name + '.png');
@@ -40,12 +40,12 @@ for (const [i, ch] of CHARS.entries()) {
     assert.equal(playerVar({ skin: i, cs: { 7: v } }), v);
     costumes++;
     if (ch.sheet != null) {
-      assert.ok(TINT_ZONES[key]);
+      assert.ok(TINT_ZONES[key] || automaticCostumes.has(key));
       const im = sheet(key === 'brasimir' ? 'boss-demon' : 'npc-' + key);
       assert.ok(im.width >= 224 * 6 && im.height >= 224 * 4);
       continue;
     }
-    const base = sheet('perso-' + key + (v && !TINT_ZONES[key] ? '-' + v : ''));
+    const base = sheet('perso-' + key + (v && !automaticCostumes.has(key) && !TINT_ZONES[key] ? '-' + v : ''));
     copies.length = 0;
     const im = prepareCharSheet(key, base);
     for (const [pose, seq] of Object.entries(CHAR_RECTS[key])) {
@@ -84,3 +84,28 @@ assert.ok(sample[1] > sample[5],'contraste des plis');
 assert.equal(sample[3],173,'alpha');
 assert.deepEqual(sample.slice(8),original.slice(8),'zone préservée');
 console.log('Zones de teinte, détails protégés et transparence vérifiés.');
+
+// Nouveau personnage sans variantes peintes, avec une case bombe de même couleur.
+const sim = source.slice(from,to).replace('const CHARS = [',"const CHARS = [{key:'testAuto'},");
+const testAuto = vm.runInNewContext(sim+"\nCHAR_VARS.testAuto", {});
+assert.equal(testAuto.length,7);
+const fixture = new Uint8ClampedArray([
+  221,20,45,255, 181,8,36,255, 212,15,29,255, 219,157,111,255,
+  211,13,41,255, 12,9,9,255, 250,245,242,255, 212,14,29,0
+]);
+const auto = costumeAuto(fixture,4,2,[2,0,1,1]);
+assert.deepEqual([...auto],[255,255,0,0,255,0,0,0]);
+const rgba=new Uint8ClampedArray(fixture.length);
+auto.forEach((v,i)=>rgba[i*4+3]=v);
+const variants=new Set();
+for(const [,hex] of testAuto.slice(1)){
+  const out=teindre(fixture,rgba,hex);
+  variants.add(out.join(','));
+  for(let p=0;p<8;p++){
+    assert.equal(out[4*p+3],fixture[4*p+3]);
+    if(!auto[p])assert.deepEqual([...out.slice(p*4,p*4+4)],[...fixture.slice(p*4,p*4+4)]);
+  }
+}
+assert.equal(variants.size,6);
+assert.ok(!costumeAuto(new Uint8Array(80).fill(190),5,4).some(Boolean));
+console.log('Nouveau personnage, six variantes, bombe et zones protégées vérifiés.');

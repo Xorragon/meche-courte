@@ -2867,7 +2867,7 @@ const CHAR_VARS = {
   sorciere: [['Violet', '#43298f'], ['Rouge', '#8f2932'], ['Bleu', '#29548f'], ['Vert', '#2c8834'], ['Noir', '#433d48'], ['Orange', '#ac5d25'], ['Rose', '#9d4478']],
   aigle: [['Bleu', '#6dbef7'], ['Rouge', '#eb6872'], ['Vert', '#6eeb78'], ['Violet', '#bd6df7'], ['Jaune', '#fff371'], ['Noir', '#66696f'], ['Blanc', '#f1f6ff']],
   ninja: [['Rouge', '#d21e2d'], ['Bleu', '#206edc'], ['Vert', '#25c733'], ['Jaune', '#f1be23'], ['Violet', '#871ed2'], ['Blanc', '#ffe8e9'], ['Cyan', '#20dccd']],
-  rodeur: [['Violet', '#85288d'], ['Rouge', '#8d3028'], ['Vert', '#2b8642'], ['Bleu', '#28418d'], ['Orange', '#94562a'], ['Noir', '#383539'], ['Cyan', '#2a8b94']],
+  rodeur: [['Violet', '#932c99'], ['Rouge', '#f13d32'], ['Vert', '#37c360'], ['Bleu', '#438aff'], ['Orange', '#ff821b'], ['Noir', '#555667'], ['Cyan', '#1dc9d8']],
   amazone: [['Rouge', '#b2313b'], ['Bleu', '#3151b2'], ['Vert', '#34a951'], ['Violet', '#7c31b2'], ['Noir', '#4d4545'], ['Blanc', '#f9e7e6'], ['Rose', '#c45281']],
   matou: [['Bleu', '#3b3393'], ['Rouge', '#93333b'], ['Vert', '#358c3c'], ['Violet', '#7b3393'], ['Noir', '#403f47'], ['Orange', '#9a6036'], ['Rose', '#a24d71']],
   petardier: [['Rouge', '#b0202c'], ['Bleu', '#2465c2'], ['Vert', '#27b033'], ['Violet', '#7a22b9'], ['Jaune', '#d3c527'], ['Noir', '#504749'], ['Rose', '#ca467d']],
@@ -2926,12 +2926,104 @@ for (const [key, [name, col]] of Object.entries(TINT_ZONES)) {
   const skip = ({ Azur: 'Bleu', Marine: 'Bleu', Turquoise: 'Cyan', Bordeaux: 'Rouge', Cuivre: 'Orange', Or: 'Orange' })[name] || name;
   CHAR_VARS[key] = [[name, col], ...TINT_COLORS.filter(([n]) => n !== skip)];
 }
+// Détecter une seule famille sur toute la planche, jamais une teinte par pose.
+// Les contours, les couleurs chair et l'image de la bombe sont exclus du vote.
+function costumeAuto(d,w,h,bomb,guide) {
+  const n=w*h, bins=new Float64Array(36), hues=new Int16Array(n).fill(-1);
+  const out=new Uint8Array(n), manual=Number.isFinite(guide);
+  let count=0;
+  for(let p=0;p<n;p++){
+    const i=p*4,x=p%w,y=Math.floor(p/w);
+    if(d[i+3]<24 || bomb && x>=bomb[0] && y>=bomb[1] && x<bomb[0]+bomb[2] && y<bomb[1]+bomb[3])continue;
+    count++;
+    const r=d[i],g=d[i+1],b=d[i+2],top=Math.max(r,g,b),s=top-Math.min(r,g,b);
+    if(s<9 || top<24)continue;
+    const hue=Math.round(360+60*(top===r?(g-b)/s:top===g?2+(b-r)/s:4+(r-g)/s))%360;
+    if(!manual && hue>=8 && hue<=48 && (b>top*.20 || top<164))continue;
+    hues[p]=hue;
+    if(s>=31 && top>=58 && d[i+3]>140)bins[Math.round(hue/10)%36]+=s/top;
+  }
+  let best=0,center=guide;
+  if(!manual){
+    for(let j=0;j<36;j++){
+      const score=bins[j]+.7*(bins[(j+35)%36]+bins[(j+1)%36]);
+      if(score>best){best=score;center=j*10}
+    }
+    if(best<Math.max(1,count*.012))return out;
+  }
+  const dist=a=>Math.abs((a-center+540)%360-180);
+  for(let p=0;p<n;p++)if(hues[p]>=0 && dist(hues[p])<=23)out[p]=255;
+  // Reflets et ombres contigus, sans traverser un contour.
+  const seed=out.slice();
+  for(let p=w+1;p<n-w-1;p++){
+    if(seed[p] || hues[p]<0 || p%w===0 || p%w===w-1 || dist(hues[p])>43)continue;
+    if(seed[p-1]+seed[p+1]+seed[p-w]+seed[p+w]>=510)out[p]=255;
+  }
+  return out;
+}
+// Masque en alpha, même taille que la planche. Le RGB du masque est ignoré.
+function teindre(src,masque,hex){
+ const out=new Uint8ClampedArray(src), rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+ const ramp=[[0,0,0],rgb.map((a,k)=>a*.22+[5,2,6][k]),rgb.map(a=>a*.57),rgb,rgb.map(a=>a+(255-a)*.49),[255,255,255]];
+ const stops=[0,36,77,132,185,255];
+ for(let i=0;i<src.length;i+=4){
+  if(!src[i+3]||!masque[i+3])continue;
+  let a=masque[i+3]/255,r=src[i],g=src[i+1],b=src[i+2],l=(Math.max(r,g,b)+Math.min(r,g,b))/2,j=1;
+  while(stops[j]<l)j++;
+  let t=(l-stops[j-1])/(stops[j]-stops[j-1]);
+  for(let k=0;k<3;k++)out[i+k]=src[i+k]*(1-a)+a*(ramp[j-1][k]*(1-t)+ramp[j][k]*t)
+ }
+ return out
+}
+const automaticCostumes=new Map(), costumeFiles=new Map();
+for(const ch of CHARS){
+  if(ch.gone || CHAR_VARS[ch.key])continue;
+  automaticCostumes.set(ch.key,ch);
+  CHAR_VARS[ch.key]=[['Original','#898994'],['Rouge','#f13d32'],['Vert','#37c360'],
+    ['Bleu','#438aff'],['Orange','#ff821b'],['Noir','#555667'],['Cyan','#1dc9d8']];
+}
+function loadCostumeMask(ch,base){
+  const key=ch.key, im=new Image();
+  costumeFiles.set(base,null);
+  im.onload=()=>{
+    try{
+      const w=base.naturalWidth||base.width,h=base.naturalHeight||base.height;
+      if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('dimensions');
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const g=c.getContext('2d');g.drawImage(im,0,0);
+      const rgba=g.getImageData(0,0,w,h).data;
+      const b=CHAR_RECTS[key]?.bomb?.[0];
+      if(b)for(let y=b[1];y<b[1]+b[3];y++)for(let x=b[0];x<b[0]+b[2];x++)rgba[(y*w+x)*4+3]=0;
+      costumeFiles.set(base,rgba);variantReady();
+    }catch(e){im.onerror()}
+  };
+  im.onerror=()=>{costumeFiles.set(base,false);console.warn('Masque non chargé',key);variantReady()};
+  im.src='assets/'+(ch.sheet==null?'perso-':key==='brasimir'?'boss-':'npc-')+(key==='brasimir'?'demon':key)+'.mask.png?v='+SPR_V;
+}
+function costumePixels(source,key,d,w,h){
+  if(dyeMasks.has(source))return dyeMasks.get(source);
+  const mask=new Uint8ClampedArray(d.length);
+  if(key==='rodeur' && w===968 && h===220){
+    for(let i=0;i<d.length;i+=4){
+      const x=i/4%w,y=Math.floor(i/4/w),r=d[i],g=d[i+1],b=d[i+2];
+      if(!d[i+3]||x>=721&&x<777||x>=858&&x<=882&&y>=109&&y<=122)continue;
+      if(r-g<3&&b-g<24||r-g<(b-g)*.19||x>=895&&y>=90&&y<=119)continue;
+      if(b-g>3&&r-g>2||b-g>14&&r>g-3||r>g+26&&b>=g-3&&r<130)mask[i+3]=255;
+    }
+  } else {
+    const weights=costumeAuto(d,w,h,CHAR_RECTS[key]?.bomb?.[0],automaticCostumes.get(key)?.dyeHue);
+    for(let p=0;p<weights.length;p++)mask[4*p+3]=weights[p];
+    if(!weights.some(Boolean))console.warn('Tenue ambiguë, original conservé',key);
+  }
+  dyeMasks.set(source,mask);
+  return mask;
+}
 const hasVars = key => !!CHAR_VARS[key];
 const validVar = (key, v) => Number.isInteger(v) && v > 0 && v < (CHAR_VARS[key]?.length || 0) ? v : 0;
 const playerVar = p => validVar(CHARS[p?.skin]?.key, p?.cs?.[7]);
 // Les variantes déjà peintes restent utiles pour les tissus neutres, les camaïeux
 // complexes et comme secours si le navigateur interdit la lecture d'un canvas local.
-const paintedOutfits = new Set(['capuche','slime','golem','momie','sable','arcaniste','matou','sorciere','rodeur','sac','papy','ondine']);
+const paintedOutfits = new Set(['capuche','slime','golem','momie','sable','arcaniste','matou','sorciere','sac','papy','ondine']);
 const neutralCloth = new Set(['karateka','commando','pilote','parrain','marie','mariee']);
 const specialCloth = new Set(['paladin','ange','brasimir','clown','mime']);
 const charVarImg = new Map();
@@ -2953,6 +3045,12 @@ function charSprite(ch, v, base) {
   if (!ch) return base;
   base = base || (ch.sheet != null ? SHEET_SKINS[ch.sheet].happy : charImg[ch.key]);
   if (!validVar(ch.key, v)) return base;
+  if(ch.mask===true && sheetReady(base)){
+    if(!costumeFiles.has(base))loadCostumeMask(ch,base);
+    const file=costumeFiles.get(base);
+    if(file===null)return base;
+    if(file)return tintSprite(base,ch.key,v);
+  }
   if (paintedOutfits.has(ch.key)) return paintedSprite(ch.key, v, base);
   return sheetReady(base) ? tintSprite(base, ch.key, v) : base;
 }
@@ -3157,7 +3255,7 @@ function applyFabric(data, mask, key, v) {
 }
 function unreadableOutfit(source,key,v) {
   const pose = key === 'robot' && (source.naturalWidth || source.width) === 2*(source.naturalHeight || source.height);
-  return TINT_ZONES[key] || pose ? source : paintedSprite(key,v,source);
+  return automaticCostumes.has(key) || TINT_ZONES[key] || pose ? source : paintedSprite(key,v,source);
 }
 // Les anciens PNG ont des bords légèrement différents. Reprendre leur pigment
 // sur le contour original pour éviter un fourmillement en changeant de tenue.
@@ -3195,7 +3293,11 @@ function tintSprite(source, key, v, art) {
     noRead.add(source);
     return unreadableOutfit(source,key,v);
   }
-  if (art) applyPaint(pixels.data,art,key,cv,c);
+  if(costumeFiles.get(source) || automaticCostumes.has(key) || key==='rodeur'){
+    const mask=costumeFiles.get(source)||costumePixels(source,key,pixels.data,w,h);
+    pixels.data.set(teindre(pixels.data,mask,CHAR_VARS[key][v][1]));
+  }
+  else if (art) applyPaint(pixels.data,art,key,cv,c);
   else if (neutralCloth.has(key)) paintNeutral(key,v,pixels.data,w,h);
   else {
     const mask = dyeMask(source,key,pixels.data,w,h);
