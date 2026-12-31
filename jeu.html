@@ -3048,20 +3048,226 @@ function costumePixels(source,key,d,w,h){
 }
 // p + 4 couleurs RRGGBB. Les tirets conservent la matière d'origine.
 // Format borné et indépendant de l'index des tenues historiques.
+// Champs : légendes, teintes initiales, zones des préréglages, sélection des matières.
+const looksHD={
+robot:['Panneaux|Coque|Joints|Antenne','208beb e3edf9 dc3040 ffa622','1'],
+renard:['Cuir|Verres|Fourrure|Boucles','bc3123 a5ef21 e99745 98a0b3','1'],
+mage:['Robe|Chapeau|Or|Cristaux','354fd0 2734ba ffd23a 16baff','12'],
+gamin:['Veste|Casquette|Jean|T-shirt','eb2632 ed2834 365d94 f5f6fa','12'],
+ours:['Fourrure|Tissu|Métal|Or','aa622e c82529 a5a8bc edac42','2'],
+chevalier:['Plume et cape|Armure|Tissu|Dorures','db1836 cad6ec 1753b7 fcca45','1'],
+sorciere:['Robe|Chapeau|Magie|Dorures','412072 412171 e145fa f5b952','12'],
+slime:['Gelée|Bord lumineux|Iris|Joues','45ea5c b5ff28 297841 ff9199','12'],
+aigle:['Plumes|Bec|Tenue|Tatouages','4c9afa ffb540 253755 9e3725','1'],
+ninja:['Bandeau|Cagoule|Tunique|Ceinture','e31f32 28345f 273354 e42d35','14'],
+astral:['Cœur|Aura|Énergie|Étoile','2185fd b77dff ffadcd fbc06d','12'],
+clown:['Perruque|Chapeau|Veste|Galons','fa5344 763395 255cc1 fbc521','3'],
+mime:['Béret|Foulard|Rayures|Pantalon','29242d e72c30 41414b 2f2c33','2'],
+capuche:['Capuche|Veste|T-shirt|Pantalon','a38a91 95828a f6eeee 5f4847','12'],
+amazone:['Cape|Cheveux|Armure|Rubis','a62929 6f3422 da984c cd2632','1'],
+ange:['Tunique|Cheveux|Ailes|Or','fffaf0 ffd35d d9e3ff ffc033','1'],
+faucheur:['Capuche|Cape|Flammes|Lame','293253 25294a 14f6fb b1c2d7','12'],
+matou:['Robe|Chapeau|Gemmes|Or','3a358e 4635a4 4fdafa f5bf5b','12'],
+petardier:['Veste|Chapeau|Pantalon|Dorures','c31e23 283159 242947 fabe42','1'],
+salpetre:['Manteau|Chapeau|Dorures|Bottes','be1e21 ae1e25 eba63a 513330','12'],
+barde:['Cape|Chapeau|Plume et short|Luth et or','ae2541 a62d43 256ed9 e2a341','12'],
+azteque:['Turquoise|Plumes rouges|Or|Ivoire','35b9ae d84031 e8aa4c f6e4be','1'],
+chatbotte:['Cape|Chapeau|Plume|Bottes','c6232d 27233d fdb13d 6c3823','1'],
+gobelin:['Peau|Armure|Tissu|Ceinture','acd433 91849e c03b38 875443','1'],
+cramoisi:['Cape|Capuche|Armure|Dorures','a9253a b72433 605976 fcca58','12'],
+karateka:['Kimono|Bandeau|Cheveux|Ceinture','eeeaf0 da2527 54322a 24202d','1'],
+bombot:['Blindage|Métal|Énergie|Mèche et or','d32430 72668c 189dd7 ffb321','1'],
+pilote:['Uniforme|Casquette|Or|Chaussures','222f63 f7f5fa f4bd3d 34313a','1'],
+commando:['Casque|Armure|Visière|Sangles','42434a 40424a 8dc533 b0a477','12'],
+cowboy:['Chapeau|Foulard|Jean|Bottes','9f542c da2426 3872aa 9c4821','1'],
+mineur:['Casque|Foulard|Tenue|Visière','ffc62a d82a23 354167 e5872e','1'],
+dryade:['Feuillage|Tunique|Fleurs|Bottes','8fca1c 88cc30 ffea83 86582e','12'],
+sac:['Veste|Sac|Gants|Pantalon','27639b d6a679 e7e3eb 272637','1'],
+marechal:['Uniforme|Casquette|Cape|Or','1d294d 222747 a52224 edb533','12'],
+lutin:['Capuche|Tunique|Peau|Cuir','29744b 277753 b9cc38 854c24','12'],
+golem:['Cristaux|Casque|Bras|Jambes','17cafd 978f99 918996 837f8a','1'],
+magma:['Flammes|Lave|Roche|Poings','ff8124 ff9f13 7d3737 9a4639','12'],
+paladin:['Cape|Armure|Cheveux|Bottes','ae2a22 958e8d 67392d 74452c','1'],
+mecha:['Armure|Écharpe|Cheveux|Énergie','eae4e6 b32f3a 854432 25b8dd','1'],
+rockeuse:['Cheveux|Bandana|Veste|Bottes','ac4949 e73043 423844 a13135','1'],
+robotte:['Chevelure|Détails|Coque|Diodes','e13d8d f64392 eae8fc 24cce3','12'],
+hacker:['Capuche|Veste|Néons|Baskets','27365b 233151 14e0e3 263455','12'],
+arcaniste:['Capuche|Robe|Or|Magie','5f38b5 4b2da1 ecc274 cd9bfd','12'],
+olympien:['Tunique|Cape|Cheveux|Or','f7f2e1 b82927 e56316 f5bf38','1'],
+koala:['Panneaux|Fourrure|Combinaison|Galons','238fd7 b1a9b8 f1eced eb462a','1'],
+legionnaire:['Plume|Cape|Armure|Or','bf1d2a c91f28 e1d7cc d9943e','12'],
+parrain:['Costume|Chapeau|Cravate|Chemise','453945 413645 c41621 f3efed','12'],
+sable:['Turban|Sable|Cape|Gants','41497b e6ab39 3e476d 835127','13'],
+elfe:['Chapeau|Cape|Cheveux|Dorures','ca1723 b01d27 dbd2e8 edac40','12'],
+mandarin:['Coiffe|Robe|Or|Bottes','99171a b41623 e6ad3e 271e27','12'],
+marie:['Costume|Chapeau|Chemise|Cheveux','292736 242131 fffbe6 79442a','12'],
+mariee:['Robe|Voile|Cheveux|Bouquet','ecebff e5e2f8 98563b fff4eb','1'],
+bricolo:['Tenue|Casque|Visière|Outils','343f6b efebeb 25c9ed f8b537','1'],
+momie:['Turban|Bandes|Bras|Jambes','f7ecd2 efe4cf e9d8be e8dac5','1234'],
+fee:['Cheveux|Robe|Ailes|Chaussures','74b32c 349933 b9f4ec 296d38','12'],
+orc:['Peau|Cuir|Métal|Cheveux','a9c64b 865034 928991 643728','1'],
+ondine:['Cheveux|Robe|Bottes|Perles','28b0fb 1d83dc 4ebff6 c1f5ff','12'],
+papy:['Chemise|Short|Sandales|Barbe','52addd f0cc93 2469ab e6e0e1','1'],
+cocorico:['Plumes|Crête|Bec et pattes|Bombe','e1251c eb281e fdc621 293764','12'],
+peintre:['Béret|Foulard|Blouse|Pantalon','cf1d36 ca1e2b f9ebd0 426598','1'],
+phenix:['Plumes|Ailes|Or|Pattes','ee4422 ef3924 f9bb13 eb8b21','12'],
+pompiere:['Casque|Tenue|Bandes|Cheveux','e32428 343348 f4e43e 75402f','1'],
+sylve:['Chapeau|Cape|Cheveux|Bâton et or','1e5939 2f6225 80c524 e7b556','12'],
+prospecteur:['Chemise|Casque|Salopette|Cuir','d0452a f3a523 2561ad 8d4821','1'],
+brasimir:['Armure|Cape|Magie|Dorures','4d215e c61f53 f62bda f5ac30','1']
+};
+const humanFaces=new Set('mage gamin sorciere clown mime capuche amazone ange petardier salpetre barde karateka pilote commando cowboy mineur dryade marechal paladin mecha rockeuse olympien legionnaire parrain elfe mandarin marie mariee bricolo fee ondine papy peintre pompiere sylve prospecteur'.split(' '));
+function hdArea(k,x,y,r,g,b,back){
+ const v=Math.max(r,g,b),d=v-Math.min(r,g,b),s=d/v,a=Math.abs(x-.5);
+ if(v<31)return 0;
+ const h=d?((v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:0;
+ const red=s>.32&&(h>332||h<13),gold=s>.32&&h>=29&&h<66,
+ blue=s>.24&&h>181&&h<256,cyan=s>.27&&h>=154&&h<201,
+ green=s>.28&&h>=64&&h<=163,purple=s>.21&&h>238&&h<328,
+ brown=s>.22&&h<37&&v<200,metal=s<.24||s<.46&&b>r,
+ light=metal&&v>122,dark=metal&&v<=133,skin=h<37&&s>.13&&v>159,
+ head=y<.51,feet=y>.81,eye=!back&&a<.248&&y>.30&&y<.46;
+ // Les peaux, y compris les demi-teintes chaudes, restent hors des teintures.
+ if(!back&&y>.26&&y<.54&&a<.35&&h<42&&s>.085&&v>153&&s<.79&&
+   humanFaces.has(k))return 0;
+ if(eye&&humanFaces.has(k)&&y>.345&&y<.452&&h>160&&h<275)return 0;
+ switch(k){
+ case 'robot':return red?3:gold&&y<.24?4:blue&&y>.54?1:light&&!(a<.256&&y>.39&&y<.58)?2:0;
+ case 'renard':return green?2:gold||h>=16&&h<30&&s>.4&&v>165?3:red&&!(a<.17&&y>.44&&y<.55)||brown&&y>.56?1:metal&&y>.56?4:0;
+ case 'mage':return gold&&s>.49?3:cyan||blue&&x<.28&&head?4:blue&&!eye?(y<.44?2:1):0;
+ case 'gamin':return red?(y<.406?2:1):blue&&y>.54?3:light&&y>.47&&y<.75?4:0;
+ case 'ours':return gold?4:red&&y>.47?2:metal&&a>.19?3:h<30&&s>.43&&!red?1:0;
+ case 'chevalier':return red?1:gold?4:blue&&s>.48&&y>.48?3:metal&&v>56&&!eye||light?2:0;
+ case 'sorciere':return gold&&s>.44?4:purple||red&&h>310||h>=325&&h<340?(eye?0:h>287||a>.34&&y>.33?3:y<.36?2:1):0;
+ case 'slime':return (red||h>310||h<45&&s>.17)&&a>.134&&y>.5&&y<.8?4:h>=59&&h<171&&s>.18?(v<150&&y>.39&&y<.68?3:h<102?2:1):0;
+ case 'aigle':return blue?(y<.59?1:3):gold&&head?2:red&&y>.42?4:dark&&y>.58?3:0;
+ case 'ninja':return red?(y<.46?1:4):blue||metal&&v<120?eye?0:y<.5?2:3:0;
+ case 'astral':return s<.06?0:h>19&&h<=78?4:h>282||h<=19?3:h>222?2:1;
+ case 'clown':return y<.255&&(purple||red)?2:y<.55&&a>.21&&s>.34?1:y>.54&&blue?3:y>.5&&gold?4:0;
+ case 'mime':return red&&y>.45?2:dark?(y<.285?1:y>.697?4:y>.51?3:0):0;
+ case 'capuche':return y>.7&&!light?4:y>.43&&a<.13&&light?3:!skin&&(metal||s<.39)&&!eye?(head?1:2):0;
+ case 'amazone':return red?(head?4:1):brown&&head&&!eye?2:gold?3:0;
+ case 'ange':return gold?(y>.14&&y<.49?2:4):light&&y>.365?(a>.25?3:1):0;
+ case 'faucheur':return cyan?3:light&&(y<.15||x<.175)?4:(blue||purple||dark)&&!eye?(y<.57?1:2):0;
+ case 'matou':return gold?4:cyan&&!eye?3:(blue||purple)&&!eye?(y<.388?2:1):0;
+ case 'petardier':return gold?4:red?1:blue||dark?(y<.38?2:y>.7?3:0):0;
+ case 'salpetre':return gold?3:red?(y<.354?2:1):feet&&(dark||brown)?4:0;
+ case 'barde':return gold&&s>.42?4:blue&&!eye?3:red||h>330&&s>.38?(y<.369?2:1):0;
+ case 'azteque':return cyan||green?1:gold?3:red||h<21&&s>.5&&v>130?2:light||s<.31&&v>166?4:0;
+ case 'chatbotte':return red?1:gold&&y<.3?3:dark&&y<.34?2:brown&&y>.66?4:0;
+ case 'gobelin':return green?1:red&&y>.5?3:metal&&!eye?2:brown&&y>.5?4:0;
+ case 'cramoisi':return red||h>320&&s>.37?(y<.54?2:1):gold?4:metal&&!eye||purple?3:0;
+ case 'karateka':return light&&y>.415?1:red?2:(brown||dark)&&y<.28?3:dark&&y>.5?4:0;
+ case 'bombot':return red?1:blue&&s>.55||cyan?3:gold?4:metal||purple?2:0;
+ case 'pilote':return gold&&s>.43?3:light&&y<.3?2:feet&&(dark||brown)?4:(blue||dark)&&!eye?1:0;
+ case 'commando':return green?3:gold||h>29&&h<66&&s>.12?4:(metal||blue)&&!eye?(head?1:2):0;
+ case 'cowboy':return red?2:blue&&y>.57?3:(brown||h<35&&s>.52)?(y<.35?1:y>.72?4:0):0;
+ case 'mineur':return (gold||h<31&&s>.49)&&y<.279?1:red&&y>.38?2:head&&y>.277&&(gold||h<30&&s>.41)?4:y>.48&&(blue||dark)?3:0;
+ case 'dryade':return gold||h<38&&s>.35&&y<.23?3:green?(head?1:2):brown&&y>.67?4:0;
+ case 'sac':return blue||cyan?1:head&&h<44&&s>.19?2:light&&y>.5?3:dark&&y>.58?4:0;
+ case 'marechal':return gold?4:red?3:(blue||dark)&&!eye?(y<.315?2:1):0;
+ case 'lutin':return green||gold?(h<86&&v>100?3:head?1:2):brown&&y>.45?4:0;
+ case 'golem':return blue&&s>.48||cyan?1:metal||purple?(y<.35?2:y>.714?4:3):0;
+ case 'magma':return gold||h<30&&s>.74&&v>190?(y<.31?1:2):s>.17?(a>.235&&y>.43?4:3):0;
+ case 'paladin':return red&&y>.415?1:metal&&y>.38?2:brown?(head?3:feet?4:0):0;
+ case 'mecha':return cyan||blue&&s>.52?4:red&&y>.38?2:metal&&y>.44?1:brown&&head&&!eye?3:0;
+ case 'rockeuse':return (red||h>319&&s>.25||brown)&&y<.564?(y<.25&&h>330&&s>.66?2:1):red&&feet?4:metal&&y>.5?3:0;
+ case 'robotte':return cyan?4:h>288&&s>.22||red?(y<.18||a>.288&&y<.636?1:2):light&&!eye?3:0;
+ case 'hacker':return cyan?3:metal||blue||purple?feet?4:head?1:2:0;
+ case 'arcaniste':return gold?3:purple||blue||h>300&&s>.25?(v>194&&s<.54||h>275?4:head?1:2):0;
+ case 'olympien':return light&&y>.43?1:red&&y>.38?2:gold?4:h<30&&s>.6&&head?3:0;
+ case 'koala':return blue&&s>.45||cyan?1:gold||red?4:metal&&!eye?(head?2:3):0;
+ case 'legionnaire':return red?(head?1:2):gold?4:metal&&!eye?3:0;
+ case 'parrain':return red?3:light&&!eye?4:dark||purple?(y<.31?2:y>.49?1:0):0;
+ case 'sable':return blue||purple||metal?(head?1:3):brown&&y>.52?4:h<65&&s>.22?2:0;
+ case 'elfe':return gold?4:red?(y<.34?1:2):metal&&y<.65&&!eye?3:0;
+ case 'mandarin':return gold?3:red?(y<.37?1:2):feet&&dark?4:0;
+ case 'marie':return light&&y>.47?3:(dark||blue)?(y<.32?2:y>.5?1:0):brown&&head&&!eye?4:0;
+ case 'mariee':return y<.55&&h<35&&s>.22&&!eye&&v>52?3:light||purple||s<.27&&v>145?(x<.37&&y>.56&&y<.791?4:y<.50||a>.29&&y<.65?2:1):0;
+ case 'bricolo':return cyan||blue&&s>.48?3:gold&&s>.49?4:metal||blue?(y<.26?2:y>.45?1:0):0;
+ case 'momie':return v>72&&s<.55&&!(eye&&v<114)?(y<.48?1:y>.739?4:a>.19?3:2):0;
+ case 'fee':return green&&s>.41?(head?1:feet?4:2):light||cyan||h>130&&s<.42?3:0;
+ case 'orc':return green||h>54&&h<72&&s>.41?1:metal&&!eye?3:brown?(y<.17?4:2):0;
+ case 'ondine':return (blue||cyan||light)&&!eye?(v>192&&s<.36?4:head?1:feet?3:2):0;
+ case 'papy':return blue||cyan?(feet?3:1):light&&head?4:y>.655&&y<.84&&h<52&&s>.16&&a<.28?2:0;
+ case 'cocorico':return (blue||dark||purple)&&x>.62&&y>.40?4:red||h<25&&s>.47?(head?2:1):gold?3:0;
+ case 'peintre':return red?(head?1:2):light&&y>.46?3:blue&&y>.65?4:0;
+ case 'phenix':return gold?(feet?4:3):red||h<32&&s>.55?(a>.235&&y>.34?2:1):0;
+ case 'pompiere':return red&&y<.31?1:gold&&s>.42?3:brown&&y>.23&&y<.6&&!eye?4:(dark||blue||purple)&&y>.4?2:0;
+ case 'sylve':return gold&&s>.49||x<.247&&brown?4:green||h>60&&h<172&&s>.28?(h<98&&v>105?3:y<.385?1:2):0;
+ case 'prospecteur':return red?1:gold&&head?2:blue?3:brown&&y>.5?4:0;
+ case 'brasimir':return gold?4:h>271&&h<321&&v>149?3:red||h>320&&s>.45?2:purple||blue||dark?1:0;
+ }
+ return 0;
+}
+// Regroupe les pixels adjacents d'une même surface avant d'attribuer une matière.
+// Les traits encrés restent des frontières. Aucune propagation entre les poses.
+const partCache=new WeakMap();
+function partsMap(base,key,d,w,h,hd=false){
+ if(partCache.has(base))return partCache.get(base);
+ const m=new Uint8Array(w*h),R=hd||w===512&&h===512?null:CHAR_RECTS[key],counts=[0,0,0,0,0];
+ const rows=hd||w===512&&h===512?[['big',0,0,w,h]]:R?Object.entries(R).filter(([f])=>f!=='bomb').flatMap(([f,rs])=>rs.map(r=>[f,...r])):Array.from({length:w*h/(224*224)},(_,i)=>['pose',i*224%w,Math.floor(i*224/w)*224,224,224]);
+ const visited=new Uint8Array(w*h),q=new Uint32Array(w*h),votes=new Uint32Array(5);
+ for(const [face,x0,y0,W,H] of rows){
+  const maxX=x0+W-1,maxY=y0+H-1;
+  for(let y=y0;y<=maxY;y++)for(let x=x0;x<=maxX;x++){
+   const p=y*w+x,i=p*4;
+   if(d[i+3]<35||Math.max(d[i],d[i+1],d[i+2])<32){visited[p]=1;continue}
+   m[p]=hdArea(key,(x-x0)/W,(y-y0)/H,d[i],d[i+1],d[i+2],face==='up');
+  }
+  for(let y=y0;y<=maxY;y++)for(let x=x0;x<=maxX;x++){
+   let p=y*w+x;if(visited[p])continue;
+   q[0]=p;visited[p]=1;votes.fill(0);
+   let top=1;
+   for(let a=0;a<top;a++){
+    let z=q[a],u=z%w,v=(z/w)|0,i=z*4;
+    votes[m[z]]++;
+    for(let k=0;k<4;k++){
+     if(k===0&&u===x0||k===1&&u===maxX||k===2&&v===y0||k===3&&v===maxY)continue;
+     let t=z+(k===0?-1:k===1?1:k===2?-w:w);
+     if(visited[t]||key==="astral"&&m[z]!==m[t]||key==="slime"&&m[z]!==m[t])continue;
+     const j=t*4,r=d[j]-d[i],g=d[j+1]-d[i+1],b=d[j+2]-d[i+2];
+     if(Math.max(Math.abs(r),Math.abs(g),Math.abs(b))>(hd?26:39)||Math.max(r,g,b)-Math.min(r,g,b)>(hd?17:26))continue;
+     visited[t]=1;q[top++]=t;
+    }
+   }
+   let k=0;for(let a=1;a<=4;a++)if(votes[a]>votes[k])k=a;
+   for(let a=0;a<top;a++)m[q[a]]=k;
+  }
+ }
+ for(let i=0;i<m.length;i++)counts[m[i]]++;
+ const layout={m,count:counts,pivot:[0,145,145,145,145],linked:false};
+ partCache.set(base,layout);return layout;
+}
+
 function freeCode(v){
-  return typeof v==='string' && v.length===25 && /^p(?:[0-9a-f]{6}|------){4}$/.test(v) && v!=='p------------------------';
+  return typeof v==='string' && v.length===25 && /^[pq](?:[0-9a-f]{6}|------){4}$/.test(v) && v.slice(1)!=='------------------------';
 }
 function freeParts(v){
   return freeCode(v)?v.slice(1).match(/.{6}/g).map(s=>s==='------'?null:'#'+s):[null,null,null,null];
 }
-function freePack(a){
-  const v='p'+a.map(x=>x?x.slice(1).toLowerCase():'------').join('');
+function freePack(a,kind='p'){
+  const v=kind+a.map(x=>x?x.slice(1).toLowerCase():'------').join('');
   return freeCode(v)?v:0;
 }
 function variantInfo(key,v){
   return freeCode(v)?['Sur mesure',freeParts(v).find(Boolean)]:CHAR_VARS[key][validVar(key,v)];
 }
 const freeMasks=new WeakMap();
+// Contour inférieur de la tête, de la nuque à la mâchoire.
+// Les anneaux de la queue sont tous rattachés aux membres.
+function rodExtremity(x,y){
+ if(x<150)return true;
+ if(x>345)return y>323;
+ if(x<202)return y>321;
+ if(x<229)return y>315-(x-202)*.26;
+ if(x<248)return y>308+(x-229)*.13;
+ if(x<272)return y>310+(x-248)*.57;
+ if(x<282)return y>324+(x-272)*1.76;
+ if(x<308)return y>342+(x-282)*.33;
+ return y>347+(x-308)*.68;
+}
+
 function freeLayerMap(base,key,d,w,h,hd=false){
   if(freeMasks.has(base))return freeMasks.get(base);
   const n=w*h,m=new Uint8Array(n),record=CHARS.find(ch=>ch.key===key);
@@ -3110,12 +3316,12 @@ function freeLayerMap(base,key,d,w,h,hd=false){
       if(rod){
         const back=face==='up',side=face==='right';
         const spark=hd?u>.77&&t<.43:face==='big'?u>.764&&t<.445:side?u<.21&&t<.511:back?u>.745&&t<.46:u>.79&&t<.50;
-        if(spark)continue;
+        if(spark||hd&&((x-706)**2/3000+(y-670)**2/1900<1))continue;
         const eye=hd?((x-640)**2/3400+(y-505)**2/1810<1||(x-853)**2/410+(y-544)**2/700<1)
           :!back&&(side?u<.39&&t>.29&&t<.46:t>.338&&t<.469&&u>.30&&u<.776);
         if(eye && r>178 && g>54 && g>b+32 && r-b>83){m[p]=4;continue}
         if(weight>35){
-          const limb=hd?(t>.55||u<.245&&t>.419||u>.64&&t>.54)
+          const limb=hd?rodExtremity(x*.5,y*.5)
              :back?t>.52:side?t>.51||u>.7&&t>.4:t>.56||u<.217&&t>.414;
           m[p]=limb?2:1;
         }else if(r>b+14&&g>b+2&&mid>46&&!(t>.45&&t<.593&&Math.abs(u-.48)<.105&&!side&&!back&&face!=='big'))m[p]=3;
@@ -3514,7 +3720,7 @@ function tintSprite(source, key, v, art) {
     return unreadableOutfit(source,key,v);
   }
   if(freeCode(v)){
-    freeTint(pixels.data,freeLayerMap(source,key,pixels.data,w,h),v);
+    freeTint(pixels.data,v[0]==='q'&&looksHD[key]?partsMap(source,key,pixels.data,w,h):freeLayerMap(source,key,pixels.data,w,h),v);
   }else if(costumeFiles.get(source) || automaticCostumes.has(key) || key==='rodeur'){
     const mask=costumeFiles.get(source)||costumePixels(source,key,pixels.data,w,h);
     pixels.data.set(teindre(pixels.data,mask,CHAR_VARS[key][v][1]));
@@ -15883,7 +16089,51 @@ function rodMenu(v,H,maxW){
   const size=Math.min(H*1.011,maxW*1.06);
   return {o:index?rodBuffer:rodSource.im,ax:size*.493,h:size*.998,size};
 }
+const hdPortraits=new Map();
+function portrait6(key,v){
+ const spec=looksHD[key];
+ if(!spec||freeCode(v)&&v[0]==='p')return null;
+ let entry=hdPortraits.get(key);
+ if(!entry){
+  const im=new Image();
+  entry={im,ready:false};hdPortraits.set(key,entry);
+  im.onload=()=>{
+   entry.ready=true;
+   if(hdPortraits.get(key)===entry){
+    H2.key='';for(const hero of [CLH.prof,CLH.end])if(hero&&typeof hero==='object')hero.key='';
+    variantReady();
+   }
+  };
+  im.src='assets/hd-'+key+'.webp?v=6';
+  if(hdPortraits.size>6)hdPortraits.delete(hdPortraits.keys().next().value);
+ }
+ if(!entry.ready)return null;
+ hdPortraits.delete(key);hdPortraits.set(key,entry);
+ if(!v)return entry.im;
+ if(entry.v===v)return entry.cv;
+ try{
+  if(!entry.cv){
+   const cv=document.createElement('canvas'),w=cv.width=entry.im.naturalWidth,h=cv.height=entry.im.naturalHeight;
+   const g=cv.getContext('2d');g.drawImage(entry.im,0,0);
+   const pix=g.getImageData(0,0,w,h);entry.original=pix.data.slice();
+   entry.layout=partsMap(entry,key,pix.data,w,h,true);entry.cv=cv;entry.pix=pix;
+  }
+  const code=freeCode(v)?v:freePack([1,2,3,4].map(n=>spec[2].includes(String(n))?CHAR_VARS[key][v][1]:null));
+  entry.pix.data.set(entry.original);
+  freeTint(entry.pix.data,entry.layout,code);
+  entry.cv.getContext('2d').putImageData(entry.pix,0,0);entry.v=v;
+  return entry.cv;
+ }catch(e){return null}
+}
+
 function h2Art(i, H, maxW, v = varOf(i)) {
+  const art=H>175&&portrait6(CHARS[i].key,v);
+  if(art){
+    const sc=Math.min(H/art.height,maxW/art.width),o=document.createElement('canvas');
+    o.width=Math.ceil(art.width*sc);o.height=Math.ceil(art.height*sc);
+    const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(art,0,0,o.width,o.height);
+    return {o,ax:o.width/2,h:o.height};
+  }
   const ch = CHARS[i], im = charSprite(ch, v);
   if (!im || !sheetReady(im)) return null;
   const [sx, sy, w, h, ax] = ch.sheet != null ? [0, 0, 224, 214, 112] : CHAR_RECTS[ch.key].big[0];
@@ -15989,21 +16239,23 @@ function openFree(i,box,duo=false){
   dlg.innerHTML='<header><h2 id="free-title"></h2><button type="button" class="free-reset" data-close>×</button></header><div class="free-body"><canvas width="610" height="704"></canvas><div><div data-fields></div><small data-tip></small></div></div><footer><button type="button" data-clear></button><button type="button" class="free-back"></button><button type="button" class="free-apply"></button></footer>';
   const get=q=>dlg.querySelector(q),cv=get('canvas'),g=cv.getContext('2d'),apply=get('.free-apply');
   const current=duo?duoVar(i):varOf(i),saved=settings[duo?'looks2':'looks']?.[key];
-  let parts=freeParts(freeCode(current)?current:saved);
-  const defs=rod?['#932c99','#512183','#f1ce95','#ff8a19']:[CHAR_VARS[key][0][1],CHAR_VARS[key][0][1],'#32194a','#fff1cf'];
-  const labels=ch.channels|| (rod? [tr('Carapace','Shell'),tr('Pattes et queue','Legs and tail'),tr('Ivoire','Ivory'),tr('Yeux','Eyes')] :
+  const spec=looksHD[key],kind=spec?'q':'p',previous=freeCode(current)?current:saved;
+  let parts=freeParts(previous?.[0]===kind?previous:null);
+  const defs=spec?spec[1].split(' ').map(v=>'#'+v):rod?['#932c99','#512183','#f1ce95','#ff8a19']:[CHAR_VARS[key][0][1],CHAR_VARS[key][0][1],'#32194a','#fff1cf'];
+  const labels=spec?spec[0].split('|'):ch.channels|| (rod? [tr('Carapace','Shell'),tr('Pattes et queue','Legs and tail'),tr('Ivoire','Ivory'),tr('Yeux','Eyes')] :
     [tr('Teinte globale','Base colour'),tr('Dégradé bas','Bottom tint'),tr('Ombres','Shadows'),tr('Reflets','Highlights')]);
   get('h2').textContent=ch.name+' · '+tr('Sur mesure','Custom');
   get('[data-close]').ariaLabel=tr('Fermer','Close');
   get('[data-clear]').textContent=tr('Original','Original');
   get('.free-back').textContent=tr('Annuler','Cancel');apply.textContent=tr('Appliquer','Apply');
   const tip=get('[data-tip]');
-  tip.textContent=tr('Clique sur une couleur ou saisis son code hexadécimal. ↺ rétablit une zone.','Pick a colour or enter its hex code. ↺ resets one area.');
+  tip.textContent=tr('Survole un nom pour voir la zone en vert. Choisis une couleur ou saisis son code. ↺ réinitialise la zone.','Hover over a name to highlight it in green. Choose a colour or enter a hex code. ↺ resets that area.');
   const inputs=[];
-  let pending=0;
+  let pending=0,inspect=-1;
   function preview(){
     pending=0;if(!dlg.open)return;
-    const v=freePack(parts),im=charSprite(ch,v);
+    const previewParts=inspect<0?parts:parts.map((_,n)=>n===inspect?'#00ff84':'#62657c');
+    const v=freePack(previewParts,kind),im=charSprite(ch,v);
     if(!sheetReady(im))return;
     const R=CHAR_RECTS[key];
     g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
@@ -16012,7 +16264,9 @@ function openFree(i,box,duo=false){
       g.drawImage(src,x,y,w,h,cx-w*s/2,bottom-h*s,w*s,h*s);
     }
     const hd=rod&&rodMenu(v,495,570);
-    if(hd)draw(hd.o,[0,0,1254,1254],305,511,502);
+    const portrait=spec&&portrait6(key,v);
+    if(portrait)draw(portrait,[0,0,portrait.width,portrait.height],305,511,496);
+    else if(hd)draw(hd.o,[0,0,1254,1254],305,511,502);
     else draw(im,R?R.big[0]:[0,0,224,224],305,511,495);
     const frames=R?[R.down[0],R.right[1],R.up[0]]:[[0,0,224,224],[224,0,224,224],[448,0,224,224]];
     frames.forEach((frame,j)=>draw(im,frame,129+176*j,685,145));
@@ -16028,8 +16282,10 @@ function openFree(i,box,duo=false){
     const row=document.createElement('div');row.className='free-line';
     row.innerHTML='<label><input type="color"><span></span></label><input type="text" maxlength="7" spellcheck="false" autocomplete="off"><button class="free-reset" type="button">↺</button>';
     const [col,hex]=row.querySelectorAll('input'),undo=row.querySelector('button');inputs.push([col,hex]);
-    if(!ch.channels&&n===1&&['robot','pompiere','aigle'].includes(key))row.hidden=true;
-    row.querySelector('span').textContent=label;
+    
+    const name=row.querySelector('span');name.textContent=label;
+    name.onpointerenter=e=>{if(e.pointerType==='mouse'){inspect=n;refresh()}};
+    name.onpointerleave=name.onpointerdown=()=>{inspect=-1;refresh()};
     col.value=parts[n]||defs[n];hex.value=parts[n]||'';hex.placeholder=tr('Auto','Auto');
     hex.setAttribute('aria-label',label+' · HEX');undo.title=tr('Rétablir ','Reset ')+label;
     col.oninput=()=>{hex.removeAttribute('aria-invalid');hex.value=parts[n]=col.value;refresh()};
@@ -16043,7 +16299,7 @@ function openFree(i,box,duo=false){
   dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.type==='text'){e.preventDefault();apply.click()}});
   apply.onclick=()=>{
     if(charLocked(i)||apply.disabled)return;
-    const v=freePack(parts),prop=duo?'looks2':'looks';
+    const v=freePack(parts,kind),prop=duo?'looks2':'looks';
     if(!settings[prop]||typeof settings[prop]!=='object')settings[prop]={};
     if(v)settings[prop][key]=v;
     dlg.close();

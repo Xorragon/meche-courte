@@ -1,32 +1,28 @@
 # Couleurs des personnages
 
-Dans le jeu, sélectionner la pastille arc-en-ciel, régler les couleurs et appliquer. Chaque champ vide garde le réglage automatique. Le bouton ↺ réinitialise un champ. Les préréglages numériques restent compatibles. Chaque joueur local peut rappeler sa dernière palette personnelle.
+Dans le jeu, sélectionner la pastille arc-en-ciel. Survoler le nom d’une pièce pour la repérer en vert. Ce survol ne modifie jamais la sélection. Choisir une teinte ou saisir six chiffres hexadécimaux. Un champ vide conserve la matière originale. ↺ réinitialise un champ.
+
+## Catalogue
+
+Chaque entrée de looksHD associe quatre noms, quatre couleurs indicatives et les zones à modifier pour les pastilles prédéfinies. Le portrait assets/hd-CLE.webp est chargé à la demande. Les planches de marche gardent leur résolution native. hdArea identifie les matières et partsMap attribue les zones en regroupant les pixels voisins de la même surface à l’intérieur de chaque pose. Une couleur de contrôle est disponible par survol. Les masques calculés peuvent nécessiter des retouches si le dessin change.
+
+Rodrak garde son portrait de 1254 × 1254 et sa palette p. Le contour de la nuque est défini dans rodExtremity. Pour les 65 autres personnages, les nouvelles palettes utilisent le préfixe q. Une ancienne palette p conserve son rendu sur le sprite original. L’ouverture de l’éditeur permet de repartir du dessin original pour créer les quatre nouvelles teintes. Ne pas convertir automatiquement les anciennes ombres en couleurs de pièces.
 
 ## Ajouter un personnage
 
-1. Intégrer la planche, les rectangles des poses et la fiche CHARS comme pour les autres personnages. Le jeu propose des teintes automatiques lorsque la clé est nouvelle. Vérifier les zones détectées sur toutes les poses.
-2. Pour contrôler exactement les zones, exporter un masque PNG sans perte à partir des calques du dessin. Garder la taille de la planche préparée, le cadrage et chaque pose, portrait compris. Utiliser le même nom avec le suffixe .mask.png, par exemple assets/perso-louve.mask.png pour assets/perso-louve.png.
-3. Dans la fiche CHARS, ajouter les propriétés suivantes en adaptant les quatre libellés.
+1. Intégrer sa planche, ses rectangles et sa fiche CHARS. Sans réglage spécifique le jeu tente une détection automatique.
+2. Pour un contrôle précis, exporter un masque PNG sans perte depuis les calques, aux mêmes dimensions que la planche préparée. Conserver chaque pose et le portrait. Nommer par exemple assets/perso-louve.mask.png pour assets/perso-louve.png.
+3. Dans CHARS ajouter les propriétés suivantes en adaptant les noms.
 
 ```js
 mask: 'rgb',
 channels: ['Cape', 'Tenue', 'Bottes', 'Bijoux']
 ```
 
-| Aplat du masque | Effet |
-| --- | --- |
-| Rouge #ff0000 | Zone 1 |
-| Vert #00ff00 | Zone 2 |
-| Bleu #0000ff | Zone 3 |
-| Blanc #ffffff | Zone 4 |
-| Noir ou transparent | Original conservé |
+Les aplats rouge, vert, bleu et blanc indiquent les zones 1 à 4. Le noir et la transparence protègent les détails fixes. Éviter le lissage du masque. Vérifier le chargement en HTTP et actualiser SPR_V si une image existante change.
 
-Utiliser des aplats opaques sans lissage. Les ombres et les reflets proviennent de la planche originale. Laisser les contours et les zones fixes transparents. Vérifier le chargement du masque dans la console du navigateur. En cas de fichier absent ou de dimensions incorrectes, le jeu tente la détection automatique. Actualiser SPR_V si une image déjà publiée change.
+Pour intégrer aussi un portrait HD séparé, fournir assets/hd-CLE.webp, ajouter la fiche dans looksHD et définir les correspondances de matières dans hdArea pour le portrait et les poses. Le mode q utilise ces correspondances. Il ne lit pas les aplats de la planche p.
 
-## Vérification
+## Tests
 
-Depuis la racine du site, lancer `node outils/couleurs/test.js`. Tester en HTTP, y compris la vue de dos, le profil et les deux joueurs locaux. Appliquer une couleur très vive à une zone à la fois pour repérer les oublis. Vérifier aussi les contours sur fond clair et sombre.
-
-Les personnages historiques utilisent les masques existants avec teinte, dégradé si pertinent, ombres et reflets. Rodrak a un traitement spécifique pour la planche et le portrait HD. Son portrait utilise des coordonnées propres au dessin de 1254 × 1254 pixels.
-
-Le champ cvar et la case 7 des cosmétiques acceptent un numéro de tenue ou la lettre p suivie de quatre groupes de six chiffres hexadécimaux minuscules. Six tirets indiquent un champ automatique. La valeur 0 rétablit l’original. Les deux clients doivent utiliser une version compatible pour voir les couleurs libres.
+Depuis la racine du site, lancer `node outils/couleurs/test.js`. Vérifier également en HTTP la face, le dos, le profil et les deux joueurs locaux. Choisir des teintes opposées sur les pièces voisines. Vérifier les contours sur fond clair et sombre. Les deux clients doivent utiliser la même version du jeu pour les nouvelles palettes.

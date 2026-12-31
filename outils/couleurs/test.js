@@ -147,3 +147,19 @@ assert.deepEqual([...layout.m],[1,2,3,4,0,0]);
 const result=api.freeTint(data,layout,v);
 assert.deepEqual([...result],[230,64,74,136,136,136,136,136,2,2,2,136,255,221,153,136,136,136,136,136,136,136,136,136]);
 console.log('Palettes libres, format réseau et masques RGB vérifiés.');
+
+const parts=vm.runInNewContext(source.slice(from,to)+'\n({looksHD,freePack,freeCode})',{});
+const code6=parts.freePack(['#fff000',null,'#aa77cc',null],'q');
+assert.equal(clean([0,0,0,0,0,0,0,code6])[7],code6);
+assert.equal(parts.freeCode('q------------------------'),false);
+for(const ch of CHARS.filter(c=>!c.gone&&c.key!=='rodeur')){
+ const [labels,colours,quick]=parts.looksHD[ch.key];
+ assert.equal(new Set(labels.split('|')).size,4,ch.key);
+ assert.match(colours,/^[a-f0-9]{6}( [a-f0-9]{6}){3}$/);
+ assert.match(quick,/^[1-4]+$/);
+ assert.equal(validVar(ch.key,code6),code6);
+ const file=fs.readFileSync(path.join(root,'assets','hd-'+ch.key+'.webp'));
+ assert.equal(file.toString('ascii',8,12),'WEBP');
+ assert.ok(file.length>5000,ch.key);
+}
+console.log('Portraits HD et quatre zones par personnage vérifiés.');
