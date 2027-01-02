@@ -21581,6 +21581,24 @@ window.addEventListener('keydown', e => {
     else if ((code === 'Enter' || code === 'NumpadEnter') && document.activeElement === document.body) { e.preventDefault(); useScrolls(1); }
     return;
   }
+  // Décor, Groupe et Réglages : laisser au pseudo ses touches d’édition.
+  const pop = !menuEl.hidden && h2On() ? h2Pop() : null;
+  if (pop && activeRoot() === pop) {
+    if (e.isComposing) return;
+    const f = document.activeElement;
+    const inPop = pop.contains(f);
+    if (code === 'Escape') {
+      e.preventDefault();
+      navBack(pop);
+    } else if (code.startsWith('Arrow') && !(inPop && f.tagName === 'INPUT')) {
+      e.preventDefault();
+      navMove(pop, code.slice(5).toLowerCase());
+    } else if ((code === 'Enter' || code === 'NumpadEnter') && (e.repeat || !inPop)) {
+      e.preventDefault();
+      if (!e.repeat) navMove(pop, 'down');
+    }
+    return;
+  }
   if (e.target && e.target.tagName === 'INPUT') { if (code === 'Escape') { if (!secretEl.hidden) closeSecret(); else if (!accEl().hidden) closeAccount(); else toMenu(); } return; }
   if (!secretEl.hidden) { if (code === 'Escape') closeSecret(); return; }
   if (!customEl.hidden) { if (code === 'Escape') closeCustom(); return; }
@@ -21613,7 +21631,6 @@ window.addEventListener('keydown', e => {
   }
   if (!menuEl.hidden) {
     const f = document.activeElement;
-    if (code === 'Escape' && h2Close()) return;
     if (h2On() && !h2Pop() && (code === 'ArrowLeft' || code === 'ArrowRight')) { h2Step(code === 'ArrowLeft' ? -1 : 1); return; }
     if ((code === 'Enter' || code === 'NumpadEnter') && !(f && menuEl.contains(f) && f.tagName !== 'BODY')) { e.preventDefault(); menuSearch(); }   // Entrée : le mode principal (Classé)
     return;
